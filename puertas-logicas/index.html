@@ -28,10 +28,11 @@ nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(-
 main{padding:1em}
 </style>
 <header><h1>Álgebra de Boole y puertas lógicas</h1><div>
-<button id="sym">Símbolos: ANSI</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="sym">Símbolos: ANSI</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <nav id="nav" role="tablist"></nav>
 <nav id="sub" role="tablist"></nav>
-<main id="main"></main>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
 <style>
 .title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
 .title h2{font-size:2em;color:var(--c)}
@@ -67,6 +68,21 @@ tr.hit td{background:rgba(245,158,11,.22)}
 .cellb{font:inherit;padding:0 .8em;border-width:1px}
 .stepb{text-align:left}
 .nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
 .key{margin:.6em 0;padding:.5em 1em}
 mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
 svg.wave{max-height:6em}
@@ -126,8 +142,8 @@ const EX=[
 let ex=0,seen=new Set();
 const GATES=[...KEYS,'res','reto'];
 const BOOLE=['boole','func'];
-const TABS=[['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c']];
-const MAIN=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c']];
+const TABS=[['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
+const MAIN=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
 let tab='boole',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
 const rows=k=>G[k].k==1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
@@ -273,7 +289,89 @@ function viewFunc(){
 <div class="card"><b>Tabla de verdad</b> (la misma función)<table class="exT"><tr><th>a</th><th>b</th><th>S</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr class="hit"><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></div></div>`;
 }
 
+let annot=false,tpl='blanco',fill=false,penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const TPL=[['blanco','En blanco'],['cuadro','Cuadrícula'],['t2','Tabla 2 var.'],['t3','Tabla 3 var.'],['t4','Tabla 4 var.'],['k2','Karnaugh 2'],['k3','Karnaugh 3'],['k4','Karnaugh 4']];
+function viewPiz(){
+  const n=+tpl[1];let inner='';
+  if(tpl[0]=='t'&&n){const rows=1<<n;
+    inner=`<table class="blank" style="--h:${n==4?'1.55em':n==3?'2.6em':'4em'}"><tr>${[...VN.slice(0,n),'S'].map(v=>`<th>${v}</th>`).join('')}</tr>${[...Array(rows).keys()].map(m=>`<tr>${[...bits(m,n)].map(x=>`<td>${fill?x:''}</td>`).join('')}<td></td></tr>`).join('')}</table>`}
+  if(tpl[0]=='k'){const nr=n==4?2:1,nc=n-nr,g=k=>k==1?['0','1']:['00','01','11','10'];
+    inner=`<table class="blank kb" style="--h:${n==4?'3.2em':'5em'}"><tr><th>${VN.slice(0,nr)} \\ ${VN.slice(nr,n)}</th>${g(nc).map(c=>`<th>${c}</th>`).join('')}</tr>${g(nr).map(r=>`<tr><th>${r}</th>${g(nc).map(()=>'<td></td>').join('')}</tr>`).join('')}</table>`}
+  return `<div class="pick tplbar">${TPL.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}${tpl[0]=='t'&&n?`<button data-fill="1" aria-pressed="${fill}">${fill?'Vaciar':'Rellenar'} combinaciones</button>`:''}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${inner}</div>`;
+}
+const drawing=()=>annot||tab=='piz';
+const key=()=>tab+(exo?'-ej':'')+(tab=='piz'?'-'+tpl:'');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${tab=='piz'?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight;
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
 function view(){
+  if(tab=='piz')return viewPiz();
   if(tab=='func')return viewFunc();
   if(tab=='tabla')return viewTabla();
   if(tab=='kar')return viewKar();
@@ -302,6 +400,7 @@ function render(){
   const group=inG?GATES:BOOLE.includes(tab)?BOOLE:null;
   $('#sub').innerHTML=group?TABS.filter(x=>group.includes(x[0])).map(x=>btn(x[0]=='boole'?['boole','Con ejemplos',x[2]]:x,x[0]==tab)).join(''):'';
   $('#main').innerHTML=exo?exercises():view();
+  board();
 }
 function go(t){exo=false;sol=false;seen.clear();tab=t;A=B=0;openAns=false;shown=false;if(t=='reto')pick();render()}
 function pick(){const o=KEYS.filter(k=>k!='not'&&k!=mystery);mystery=o[Math.random()*o.length|0];shown=false}
@@ -309,7 +408,16 @@ function toggle(x){if(x=='A')A^=1;else B^=1;render()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(d.tab)go(d.tab);
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(d.fill){fill=!fill;render()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tab)go(d.tab);
   else if(d.step){step=+d.step;render()}
   else if(d.row){S3[+d.row]^=1;render()}
   else if(d.cell){const m=+d.cell;ones.has(m)?ones.delete(m):ones.add(m);grp=-1;render()}
@@ -320,7 +428,7 @@ document.addEventListener('click',e=>{
   else if(d.in){toggle(d.in);$(`[data-in="${d.in}"]`).focus()}
   else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}if(d.act=='sol')sol=!sol;if(d.act=='reset'){S3=[...BOOK];step=1}if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
   else if(b.id=='sym'){iec=!iec;b.textContent='Símbolos: '+(iec?'IEC':'ANSI');render()}
-  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark'}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
   else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
 });
 document.addEventListener('keydown',e=>{
