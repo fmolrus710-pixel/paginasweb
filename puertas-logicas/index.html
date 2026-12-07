@@ -67,6 +67,9 @@ tr.hit td{background:rgba(245,158,11,.22)}
 .cellb{font:inherit;padding:0 .8em;border-width:1px}
 .stepb{text-align:left}
 .nw{white-space:nowrap}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
 .stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
 .eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
 table.kmap{table-layout:fixed;max-width:26em;margin:auto}
@@ -122,7 +125,8 @@ const EX=[
 {i:'🛗',n:'El ascensor',t:'«El ascensor se mueve si pulso un piso <b>y no</b> está la puerta abierta».',a:'¿Piso pulsado?',b:'¿Puerta abierta?',s:'¿Se mueve?',f:(a,b)=>a&(1-b)}];
 let ex=0,seen=new Set();
 const GATES=[...KEYS,'res','reto'];
-const TABS=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c']];
+const BOOLE=['boole','func'];
+const TABS=[['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c']];
 const MAIN=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c']];
 let tab='boole',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
@@ -223,6 +227,9 @@ function viewKar(){
 function tt(vars,list){const n=vars.length;return `<table class="exT"><tr>${[...vars,'S'].map(v=>`<th>${v}</th>`).join('')}</tr>${[...Array(1<<n).keys()].map(m=>`<tr>${[...bits(m,n)].map(x=>`<td>${x}</td>`).join('')}<td>${list.includes(m)?1:0}</td></tr>`).join('')}</table>`}
 const SEQ='Copia y completa la salida S para estas entradas:<br><code>A = 1 1 0 1</code><br><code>B = 1 0 0 1</code>';
 const EJ={
+func:[['Explica con tus palabras qué es una función lógica y qué valores pueden tomar sus variables.','Es la expresión matemática del comportamiento de un sistema digital. Sus variables solo valen 0 o 1.'],
+['¿De qué dos formas se puede representar una función lógica?','Con una expresión algebraica y con una tabla de verdad.'],
+['Dibuja la señal digital que corresponde a la secuencia 1 0 0 1 1 0.','Nivel alto en cada 1 y nivel bajo en cada 0.']],
 boole:[['¿Sirven como variable lógica? a) «La puerta está abierta» b) «¿Qué temperatura hace?» c) «Tengo batería» d) «Mi color favorito»','a) Sí b) No c) Sí d) No'],
 ['«La calefacción se enciende si hace frío y hay alguien en casa». Nombra las variables y haz la tabla.','A = hace frío, B = hay alguien. S = 1 solo con A = 1 y B = 1.'],
 ['«El coche pita si la puerta está abierta o las luces están encendidas». Haz la tabla.','S (filas 00, 01, 10, 11) = 0, 1, 1, 1'],
@@ -255,7 +262,19 @@ function exercises(){
   return `<div class="title"><h2>Ejercicios: ${name}</h2><span class="big">Hazlos en tu folio.</span><button data-act="sol">${sol?'Ocultar soluciones':'Ver soluciones'}</button></div><ol class="exl">${EJ[tab].map(([q,a])=>`<li class="card"><b></b>${F(q)}${sol?`<div class="ans">${F(a)}</div>`:''}</li>`).join('')}</ol>`;
 }
 
+function viewFunc(){
+  const wave='<svg class="wave" viewBox="0 0 420 130" role="img" aria-label="Señal digital que alterna entre nivel alto 1 y nivel bajo 0"><text x="0" y="32">1 alto</text><text x="0" y="108">0 bajo</text><path d="M95 25 H415 M95 100 H415" stroke="var(--line)" stroke-width="3" stroke-dasharray="8 8"/><path class="w on" d="M100 100 H150 V25 H220 V100 H270 V25 H370 V100 H410"/></svg>';
+  return `<div class="title"><h2>Álgebra de Boole y funciones lógicas</h2></div>
+<div class="split"><div class="card big">El <b>álgebra de Boole</b> es la herramienta matemática con la que describimos un <b>sistema electrónico digital</b> usando una función lógica.</div>
+<div class="card">Un circuito digital solo distingue <b>dos niveles</b> de tensión o corriente: alto (1) y bajo (0).${wave}</div></div>
+<div class="card key"><mark>Lo que hace un sistema digital se puede escribir en forma matemática: es su <b>función lógica</b>.</mark><br>Está formada por <b>variables binarias</b> (solo valen 0 o 1) unidas mediante <b>operaciones lógicas</b>.</div>
+<div class="card key"><mark>Una función lógica se puede representar de dos formas: con una <b>expresión algebraica</b> o con su <b>tabla de verdad</b>.</mark></div>
+<div class="split"><div class="card"><b>Expresión algebraica</b> (ejemplo de la bici)<div class="eqbig">S = a · <span class="ov">b</span></div>a = deberes hechos, b = está lloviendo, S = salgo con la bici.</div>
+<div class="card"><b>Tabla de verdad</b> (la misma función)<table class="exT"><tr><th>a</th><th>b</th><th>S</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr class="hit"><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></div></div>`;
+}
+
 function view(){
+  if(tab=='func')return viewFunc();
   if(tab=='tabla')return viewTabla();
   if(tab=='kar')return viewKar();
   if(tab=='boole'){const e=EX[ex],r=e.f(A,B),yn=v=>v?'SÍ = 1':'NO = 0';
@@ -279,8 +298,9 @@ function render(){
   document.documentElement.style.setProperty('--c',t[2]);
   const inG=GATES.includes(tab);
   const btn=([id,n,c],sel)=>`<button role="tab" data-tab="${id}" aria-selected="${sel}" style="--t:${c}">${n}</button>`;
-  $('#nav').innerHTML=MAIN.map(x=>btn(x,x[0]=='not'?inG:x[0]==tab)).join('')+(EJ[tab]?`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`:'');
-  $('#sub').innerHTML=inG?TABS.filter(x=>GATES.includes(x[0])).map(x=>btn(x,x[0]==tab)).join(''):'';
+  $('#nav').innerHTML=MAIN.map(x=>btn(x,x[0]=='not'?inG:x[0]=='boole'?BOOLE.includes(tab):x[0]==tab)).join('')+(EJ[tab]?`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`:'');
+  const group=inG?GATES:BOOLE.includes(tab)?BOOLE:null;
+  $('#sub').innerHTML=group?TABS.filter(x=>group.includes(x[0])).map(x=>btn(x[0]=='boole'?['boole','Con ejemplos',x[2]]:x,x[0]==tab)).join(''):'';
   $('#main').innerHTML=exo?exercises():view();
 }
 function go(t){exo=false;sol=false;seen.clear();tab=t;A=B=0;openAns=false;shown=false;if(t=='reto')pick();render()}
