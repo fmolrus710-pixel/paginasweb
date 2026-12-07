@@ -66,12 +66,70 @@ textarea{width:100%;min-height:120px;font:12px var(--mono);border:1px solid var(
 #ed span{font-size:12px;color:var(--muted);white-space:nowrap}
 
 </style>
+<style>
+#bef{margin-left:auto;background:#e8590c;border-color:#e8590c;font:700 15px var(--head);padding:10px 16px;white-space:nowrap;animation:ef-pulse 2.2s ease-in-out 3}
+header{flex-wrap:wrap}
+@keyframes ef-pulse{50%{transform:scale(1.06);box-shadow:0 0 0 7px rgba(232,89,12,.25)}}
+#ef{position:fixed;inset:0;z-index:100;background:var(--paper);overflow:auto;font-size:clamp(15px,1.25vw,19px);clip-path:circle(0 at 85% 40px);visibility:hidden;transition:clip-path .6s cubic-bezier(.6,0,.2,1),visibility 0s .6s}
+#ef.open{clip-path:circle(150% at 85% 40px);visibility:visible;transition:clip-path .6s cubic-bezier(.6,0,.2,1)}
+#ef button{font:700 .9em var(--head);min-height:0;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.45em 1em;transition:transform .18s,background .25s,color .25s,border-color .25s,box-shadow .18s}
+#ef button:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(22,38,59,.16)}
+#ef button.on{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff}
+.ef-top{position:sticky;top:0;z-index:4;background:var(--ink);padding:.5em .6em;display:flex;flex-wrap:wrap;gap:.3em;align-items:center}
+#ef .ef-top button{font-size:.8em;padding:.45em .7em}
+#ef .ef-top .ef-ex{margin-left:auto;background:#ffd43b;border-color:#ffd43b}
+.ef-wrap{max-width:1400px;margin:0 auto;padding:1em 1em 3em}
+.ef-in{animation:ef-in .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ef-in{from{opacity:0;transform:translateY(26px) scale(.98)}}
+#ef h2{font:700 2em/1.1 var(--head);margin:.2em 0;color:var(--c,var(--ink))}
+.ef-lead{margin:0 0 .8em;color:var(--muted);max-width:75ch}
+.ef-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:1em}
+#ef .ef-card{border-radius:16px;padding:.8em;text-align:left;border-top:8px solid var(--c);animation:ef-in .6s both;animation-delay:calc(var(--i)*90ms)}
+#ef .ef-card:hover{transform:translateY(-7px) rotate(-.4deg);border-color:var(--c)}
+.ef-card strong{display:block;font-size:1.35em;color:var(--c)}
+.ef-card span{display:block;font:400 .95em "Segoe UI",system-ui,sans-serif;color:var(--muted)}
+.ef-card svg{width:100%;height:auto;pointer-events:none}
+.ef-sub{display:flex;gap:.4em;flex-wrap:wrap;margin:.4em 0 .9em}
+.ef-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1em;align-items:start}
+@media(max-width:900px){.ef-grid{grid-template-columns:minmax(0,1fr)}}
+.ef-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8em 1em}
+.ef-stage svg{display:block;width:100%;height:auto;max-height:max(250px,calc(100vh - 345px))}
+#ef .ef-list{display:flex;flex-direction:column;gap:.45em;margin-bottom:.8em}
+#ef .ef-list button{border-radius:10px;text-align:left}
+.ef-txt{min-height:5em}
+.ef-f{background:#fff;border-left:6px solid var(--c);border-radius:6px;padding:.4em .8em;margin:.5em 0;font:1.2em Cambria,"Times New Roman",serif}
+.ef-ctl label{display:block;font-size:.95em;color:var(--ink);margin:.55em 0 0}
+.ef-ctl label b{float:right;font-family:var(--mono)}
+.ef-ctl input[type=range]{width:100%;accent-color:var(--c)}
+.ef-ctl select{width:100%;font-size:1em}
+.ef-out{font-size:1.05em;margin-top:.7em}
+.ef-out div{display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid var(--line);padding:.2em 0}
+.ef-flag{border-radius:8px;padding:.4em .7em;margin-top:.6em;font-weight:700;background:#ebf7ee;color:#1d6a2e;transition:background .3s,color .3s}
+.ef-flag.w{background:#fff5e6;color:#8a4b00}.ef-flag.b{background:#c92a2a;color:#fff;animation:ef-shake .4s}
+@keyframes ef-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#ef svg text{font:600 15px "Segoe UI",system-ui,sans-serif;fill:#16263b}
+.ef-dr{position:fixed;top:0;right:0;bottom:0;width:min(46em,100%);background:var(--card);box-shadow:-12px 0 40px rgba(0,0,0,.35);z-index:6;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .5s cubic-bezier(.3,.9,.2,1),visibility 0s .5s}
+.ef-dr.open{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.3,.9,.2,1)}
+.ef-drh{position:sticky;top:0;background:#ffd43b;padding:.6em 1em;display:flex;justify-content:space-between;align-items:center;gap:1em;font:700 1.2em var(--head)}
+.ef-drb{padding:.4em 1.2em 3em}
+#ef .ef-drb h3{font:700 1.2em var(--head);color:var(--c);border-bottom:3px solid var(--c);margin:1.1em 0 .4em}
+.ef-drb ol{padding-left:1.5em;margin:0}
+.ef-drb li{margin:.7em 0}
+.ef-drb summary{cursor:pointer;color:#1f5fa8;font-weight:700;font-size:.85em}
+.ef-drb details div{background:var(--paper);border-radius:8px;padding:.4em .8em;margin-top:.3em}
+.ef-ans{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin-top:.8em}
+.ef-fb{text-align:center;font-size:1.15em;min-height:3.4em;margin-top:.6em}
+#ef button.ef-ok{background:#2b8a3e;border-color:#2b8a3e;color:#fff;animation:ef-pulse .6s}
+#ef button.ef-ko{background:#c92a2a;border-color:#c92a2a;color:#fff;animation:ef-shake .4s}
+@media (prefers-reduced-motion:reduce){#ef,#ef *,#bef{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div id="app">
 <header>
 <svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><path d="M3 8h40" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M5 26l5-9h-10zM41 26l5-9h-10z" fill="none" stroke="#9ec5ff" stroke-width="1.6" transform="translate(-2 -1)"/><path d="M6 12q17 12 34 0" fill="none" stroke="#ff922b" stroke-width="2" stroke-dasharray="3 2"/></svg>
 <div><h1>Laboratorio de estructuras</h1><p>Vigas y pórticos planos · cálculo matricial · cargas puntuales y repartidas</p></div>
+<button id="bef" type="button">⚡ Esfuerzos: ejemplos y ejercicios</button>
 </header>
 
 <section class="card">
@@ -961,6 +1019,334 @@ function init(){
 }
 document.addEventListener('DOMContentLoaded',init);
 
+</script>
+<script>
+/* ===== Módulo: esfuerzos ===== */
+(function(){
+"use strict";
+const INK='#16263b',STEEL='#b8c4d4',BLUE='#1f6fd1',RED='#d9480f';
+const n1=v=>v.toFixed(1);
+const fm=(v,d)=>v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const L=(x1,y1,x2,y2,c=INK,w=3,ex='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
+const P=(d,c=INK,w=3,f='none',ex='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="${f}" stroke-linejoin="round" stroke-linecap="round" ${ex}/>`;
+const R=(x,y,w,h,f=STEEL,s=INK,rx=3)=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" rx="${rx}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+const C=(x,y,r,f=STEEL,s=INK)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+const T=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+function A(x1,y1,x2,y2,c=INK,w=5){
+  const a=Math.atan2(y2-y1,x2-x1),h=w*2.8,p=d=>`${n1(x2-h*Math.cos(a+d))} ${n1(y2-h*Math.sin(a+d))}`;
+  return L(x1,y1,x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a),c,w)+`<path d="M${n1(x2)} ${n1(y2)}L${p(.45)}L${p(-.45)}Z" fill="${c}"/>`;
+}
+/* resalte de la pieza que sufre el esfuerzo */
+const glow=(d,c,k,w=7)=>P(d,c,w+10*k,'none','opacity=".3"')+P(d,c,w);
+/* flecha curva de giro */
+function turn(cx,cy,rx,ry,dir,c){
+  const a0=dir>0?2.4:.7,a1=dir>0?5.3:-2.2,pt=a=>[cx+rx*Math.cos(a),cy+ry*Math.sin(a)],s=pt(a0),e=pt(a1),b=pt(a1-dir*.25);
+  return P(`M${n1(s[0])} ${n1(s[1])}A${rx} ${ry} 0 1 ${dir>0?1:0} ${n1(e[0])} ${n1(e[1])}`,c,5)+A(b[0],b[1],e[0]+(e[0]-b[0])*.4,e[1]+(e[1]-b[1])*.4,c,5);
+}
+const ground=(x1,x2,y)=>{let s=L(x1,y,x2,y);for(let x=x1+8;x<x2;x+=16)s+=L(x,y+2,x-8,y+12,INK,1.5);return s;};
+const tri=(x,y)=>P(`M${x} ${y}l-16 28h32z`,INK,2,STEEL);
+
+const E={
+ traccion:{n:'Tracción',c:BLUE,short:'Dos fuerzas que tiran y alargan la pieza.',
+  def:'Fuerzas en la dirección del eje que <b>tiran hacia fuera</b>. La pieza se alarga y su sección se estrecha ligeramente.',f:['σ = F / A','ΔL = F·L / (A·E)'],
+  ex:[
+  ['Puente colgante','Los cables principales y las péndolas cuelgan el tablero: trabajan a tracción. Las torres, en cambio, van a compresión.',k=>{
+    const d=14*k,deck=x=>270+d*Math.sin(Math.PI*Math.max(0,Math.min(1,(x-150)/300)));let h='';
+    for(let x=185;x<=415;x+=33){const t=(x-300)/150,y=205-135*t*t;h+=glow(`M${x} ${y+d*.5}L${x} ${deck(x)}`,BLUE,k,3);}
+    return R(138,60,24,270)+R(438,60,24,270)+glow(`M30 270L150 70Q300 ${340+d} 450 70L570 270`,BLUE,k,5)+h+P(`M20 270L150 270Q300 ${270+2*d} 450 270L580 270`,INK,10)+ground(110,190,330)+ground(410,490,330)+A(300,deck(300)+10,300,deck(300)+55,INK)+T(300,40,'Cables en tracción');}],
+  ['Cable de una grúa','El peso de la carga tira del cable hacia abajo y la pluma lo sujeta desde arriba.',k=>{
+    const y=215+22*k;return R(90,60,26,270)+P('M60 60H470M103 20L60 60M103 20L430 60')+ground(60,150,330)+C(420,72,12)+glow(`M420 84V${y}`,BLUE,k,4)+P(`M420 ${y}l-38 28h76z`,INK,2,'none')+R(375,y+28,90,50,'#ffd8a8')+A(420,y+82,420,y+122,INK)+T(420,y+58,'carga')+A(452,170,452,125,BLUE,4)+T(510,170,'tracción');}],
+  ['Tirante de una marquesina','El tirante inclinado sostiene el extremo de la marquesina. Si fuera un cable, solo podría trabajar así: a tracción.',k=>{
+    const y=220+12*k;return R(80,30,34,300,'#d9cfbb')+ground(60,200,330)+L(114,220,470,y,INK,14)+glow(`M114 70L465 ${y-6}`,BLUE,k,5)+C(114,220,7,INK)+[200,290,380].map(x=>A(x,150+k*8,x,208+(x-114)*12*k/356,INK,4)).join('')+T(330,100,'Tirante en tracción');}],
+  ['Barra inferior de una cercha','Con cargas hacia abajo sobre los nudos, el cordón inferior de esta cercha se estira para impedir que los apoyos se separen.',k=>{
+    const d=16*k;return P(`M70 260L185 130L300 ${260+d}L415 130L530 260M185 130H415`,INK,7)+P(`M70 260L185 130`,RED,7)+P('M415 130L530 260',RED,7)+L(185,130,415,130,RED,7)+glow(`M70 260L300 ${260+d}L530 260`,BLUE,k)+tri(70,262)+tri(530,262)+A(185,55,185,118)+A(415,55,415,118)+T(300,325,'Azul: tracción · Naranja: compresión · Negro: sin esfuerzo con esta carga');}],
+  ['Cuerda de tira y afloja','Cada equipo tira hacia su lado: la cuerda está en tracción en toda su longitud.',k=>{
+    const m=300+10*Math.sin(k*6),who=(x,dir)=>C(x-dir*24,120,18,'#ffd8a8')+P(`M${x-dir*18} 138L${x+dir*14} 215L${x+dir*50} 290M${x+dir*14} 215L${x+dir*10} 290M${x-dir*8} 160L${x+dir*28} 185`,INK,8);
+    return who(105,1)+who(495,-1)+glow('M133 185H467',BLUE,k,6)+R(m-6,170,12,46,'#e03131')+A(120,60,40-20*k,60)+A(480,60,560+20*k,60)+ground(40,560,292);}]
+ ]},
+ compresion:{n:'Compresión y pandeo',c:RED,short:'Fuerzas que aprietan; si la pieza es esbelta, se pandea.',
+  def:'Fuerzas en la dirección del eje que <b>aprietan</b>. La pieza se acorta y se ensancha. Si es <b>esbelta</b> (larga y delgada) puede doblarse de golpe hacia un lado antes de romper: <b>pandeo</b>.',f:['σ = F / A','P<sub>cr</sub> = π²·E·I / (K·L)²'],
+  ex:[
+  ['Pilares de un edificio','Cada pilar recibe el peso de los forjados que tiene encima y lo lleva a la cimentación.',k=>{
+    const d=12*k;let s=ground(60,540,320);[150,300,450].forEach(x=>s+=R(x-14-k*3,120+d,28+k*6,200-d,'#ffc9a8',RED));
+    return s+R(100,92+d,400,28,STEEL)+R(130,40+d,340,22,STEEL)+R(180,62+d,22,30)+R(398,62+d,22,30)+[150,300,450].map(x=>A(x,175+d,x,225+d,RED)+A(x,290,x,248+d,RED)).join('')+T(300,28+d,'peso');}],
+  ['Arco de piedra','La forma del arco hace que las dovelas se aprieten unas contra otras. La piedra resiste muy bien la compresión y mal la tracción.',k=>{
+    let s='';for(let i=0;i<11;i++){const a=Math.PI+i*Math.PI/11,b=a+Math.PI/11,p=(r,t)=>`${n1(300+r*Math.cos(t))} ${n1(300+r*Math.sin(t)+(r>0?6*k*Math.max(0,-Math.sin(t)):0))}`;s+=P(`M${p(150,a)}L${p(205,a)}L${p(205,b)}L${p(150,b)}Z`,INK,2,i%2?'#e9d8bd':'#dcc7a3');}
+    return s+glow(`M123 ${300}A177 ${177-6*k} 0 0 1 477 300`,RED,k,4)+A(300,30+k*12,300,88+k*8)+ground(60,170,300)+ground(430,540,300);}],
+  ['Patas de un taburete','Tu peso baja por las patas hasta el suelo: cada una queda comprimida.',k=>{
+    const d=10*k;return R(180,130+d,240,26,'#e9c699')+[205,380].map(x=>R(x-k*2,156+d,18+4*k,164-d,'#ffc9a8',RED)).join('')+L(214,250,389,250,INK,6)+ground(100,500,320)+A(300,40+d,300,125+d)+T(300,30,'peso');}],
+  ['Puntal de obra: pandeo','El puntal es muy esbelto. Al superar la carga crítica ya no se acorta: se curva bruscamente hacia un lado.',k=>{
+    const q=k<.45?0:(k-.45)/.55,d=22*q;return R(120,40+d+6*k,360,28,STEEL)+ground(120,480,320)+glow(`M300 ${68+d+6*k}Q${300+150*q} ${194+d/2} 300 320`,RED,q,10)+A(300,0,300,36+d+6*k)+T(470,200,q>0?'¡PANDEO!':'comprimido');}],
+  ['Presa y cimentaciones','El terreno aguanta el peso de zapatas, muros y presas de gravedad trabajando a compresión.',k=>{
+    return R(255,60,90,170,'#ffc9a8',RED)+R(180,230+5*k,240,50,STEEL)+P(`M60 ${280+5*k}H540`,INK,4)+A(300,5,300,55)+[210,255,300,345,390].map(x=>A(x,350,x,288+5*k,RED,4)).join('')+T(500,330,'terreno')+T(450,262,'zapata');}]
+ ]},
+ cortadura:{n:'Cortadura',c:'#7048e8',short:'Fuerzas muy próximas y opuestas que hacen deslizar secciones.',
+  def:'Dos fuerzas <b>perpendiculares al eje</b>, opuestas y muy cercanas, que tienden a hacer <b>deslizar</b> una sección respecto a la contigua.',f:['τ = F / A'],
+  ex:[
+  ['Tijeras','Las dos hojas empujan el material en sentidos opuestos, casi en el mismo plano, hasta separarlo.',k=>{
+    const a=24*(1-k),bl=(s,col)=>`<g transform="rotate(${s*a} 330 180)">${P(`M330 180L110 ${180-s*3}L330 ${180-s*30}Z`,INK,2,STEEL)}${L(330,180,450,180+s*52,INK,12)}${C(485,180+s*66,36,'none')}</g>`;
+    return R(150,100,24,160,'#ffe8cc')+bl(1)+bl(-1)+C(330,180,9,INK)+A(120,60,120,130,'#7048e8')+A(205,300,205,230,'#7048e8');}],
+  ['Remache que une dos chapas','Las chapas tiran en sentidos contrarios y el remache sufre cortadura justo en el plano que las separa.',k=>{
+    const d=16*k;return R(60-d,150,300,36,STEEL)+R(240+d,186,300,36,'#d5deea')+P(`M${278-d} 128h44v22h-8V186l${2*d} 0V222h8v22h-44v-22h8V186l${-2*d} 0V150h-8Z`,INK,2,'#b197fc')+glow('M240 186H360','#7048e8',k,3)+A(130,168,40-d,168)+A(470,204,560+d,204)+T(300,285,'plano de cortadura');}],
+  ['Extremo de una viga sobre su apoyo','El apoyo empuja hacia arriba y la carga cercana hacia abajo: ahí el esfuerzo cortante es muy grande.',k=>{
+    const d=12*k;return P(`M80 150H190V190H80Z`,INK,2,STEEL)+P(`M190 ${150+d}H540V${190+d}H190Z`,INK,2,STEEL)+glow(`M190 140V${205+d}`,'#7048e8',k,4)+tri(155,192)+ground(120,195,222)+A(235,50,235,145+d)+A(130,300,130,228,'#7048e8')+T(235,40,'carga')+T(130,325,'reacción')+T(400,260,'(deslizamiento exagerado)');}],
+  ['Punzonadora','El punzón baja y arranca un disco de chapa: la rotura se produce por cortadura en todo el contorno.',k=>{
+    const y=90+110*k,cut=y+60>190;return R(80,190,170,34,STEEL)+R(350,190,170,34,STEEL)+R(256,cut?y+60:190,88,34,'#b197fc')+R(260,y-50,80,110,'#868e96')+R(140,224,110,60,'#d9cfbb')+R(350,224,110,60,'#d9cfbb')+A(300,0,300,y-55)+T(430,170,'chapa')+(cut?glow('M253 190V224M347 190V224','#7048e8',k,3):'');}],
+  ['Bulón de una articulación','El pasador atraviesa tres piezas: trabaja a cortadura doble, en dos secciones a la vez.',k=>{
+    const d=14*k;return R(60-d,120,280,34,'#d5deea')+R(60-d,206,280,34,'#d5deea')+R(260+d,156,280,48,STEEL)+R(285,95,30,170,'#b197fc')+glow('M270 155H330M270 205H330','#7048e8',k,3)+A(110,180,35-d,180)+A(490,180,565+d,180)+T(300,310,'2 secciones cortadas');}]
+ ]},
+ torsion:{n:'Torsión',c:'#0b7285',short:'Momentos opuestos que retuercen la pieza sobre su eje.',
+  def:'Pares de fuerzas que <b>giran los extremos en sentidos opuestos</b> alrededor del eje de la pieza. Las generatrices rectas se convierten en hélices.',f:['M<sub>t</sub> = F · d','τ<sub>máx</sub> = 16·M<sub>t</sub> / (π·d³) (eje macizo)'],
+  ex:[
+  ['Destornillador','La mano gira el mango y el tornillo se resiste: el vástago queda retorcido.',k=>{
+    return R(70,130,170,100,'#ffa94d')+shaft(240,430,180,20,2.2*k)+P('M430 172h45l10 8-10 8h-45z',INK,2,'#868e96')+R(485,120,30,120,'#d9cfbb')+turn(110,180,28,80,1,'#0b7285')+turn(455,180,16,50,-1,RED)+T(155,262,'mano')+T(500,262,'tornillo');}],
+  ['Árbol de transmisión','El motor entrega un par en un extremo y las ruedas se oponen en el otro.',k=>{
+    return R(40,110,110,140,'#adb5bd')+shaft(150,450,180,30,2.6*k)+C(500,180,70,'#495057')+C(500,180,26,STEEL)+turn(185,180,22,62,1,'#0b7285')+turn(420,180,22,62,-1,RED)+T(95,275,'motor')+T(500,275,'rueda');}],
+  ['Llave de cruz','Dos fuerzas iguales y opuestas, separadas una distancia d, forman el par que retuerce el vástago.',k=>{
+    const a=-.5+.35*k,x=Math.cos(a)*150,y=Math.sin(a)*150;
+    return C(300,180,95,'#495057')+C(300,180,45,STEEL)+L(300-x,180-y,300+x,180+y,'#0b7285',16)+C(300,180,18,'#ffd8a8')+A(300+x,180+y,300+x-y*.5,180+y+x*.5,RED)+A(300-x,180-y,300-x+y*.5,180-y-x*.5,RED)+T(300,320,'M = F · d');}],
+  ['Escurrir una fregona o un trapo','Cada mano gira en un sentido: se ve a simple vista cómo la tela forma hélices.',k=>{
+    return shaft(170,430,180,44,4.5*k,'#a5d8ff')+R(100,120,70,120,'#ffd8a8')+R(430,120,70,120,'#ffd8a8')+turn(135,180,50,85,1,'#0b7285')+turn(465,180,50,85,-1,RED)+[250,300,350].map((x,i)=>C(x,250+((k*90+i*30)%80),5,'#339af0','#339af0')).join('');}],
+  ['Señal en bandera con viento','El viento empuja el panel lejos del mástil: además de flexionarlo, lo retuerce.',k=>{
+    const w=170*(1-.28*k);return R(150,50,22,280,STEEL)+ground(90,240,330)+glow('M161 70V320','#0b7285',k,6)+P(`M172 70L${172+w} ${70+28*k}V${160-14*k}L172 160Z`,INK,2,'#ffe066')+A(470,60,380-30*k,100)+T(500,50,'viento')+turn(161,205,50,18,1,'#0b7285')+T(340,240,'flexión + torsión');}]
+ ]},
+ flexion:{n:'Flexión',c:'#2b8a3e',short:'Cargas transversales que curvan la pieza.',
+  def:'Cargas <b>perpendiculares al eje</b> que curvan la pieza. Unas fibras se acortan (compresión, naranja) y las opuestas se alargan (tracción, azul). En medio está la <b>fibra neutra</b>.',f:['σ<sub>máx</sub> = M / W','W = b·h² / 6 (rectangular)'],
+  ex:[
+  ['Viga de un puente','Al pasar el camión la viga se curva hacia abajo: arriba se comprime y abajo se tracciona.',(k,t)=>{
+    const x=110+380*((t*.09)%1),s=Math.sin(Math.PI*(x-80)/440),d=48*Math.max(0,s);
+    return P(`M80 190Q300 ${190+2*d} 520 190`,RED,7)+P(`M80 214Q300 ${214+2*d} 520 214`,BLUE,7)+P(`M80 202Q300 ${202+2*d} 520 202`,INK,1.5,'none','stroke-dasharray="7 6"')+tri(80,218)+tri(520,218)+(()=>{const u=(x-80)/440,y=190+4*d*u*(1-u);return R(x-45,y-52,62,36,'#ffd43b')+R(x+19,y-42,26,26,'#74c0fc')+C(x-28,y-10,10,'#343a40')+C(x+26,y-10,10,'#343a40');})()+T(300,80,'Naranja: compresión · Azul: tracción');}],
+  ['Trampolín (voladizo)','Está sujeto por un extremo. Al revés que en el puente, la cara de arriba se estira y la de abajo se comprime.',k=>{
+    const d=95*k;return R(60,150,110,180,'#d9cfbb')+P(`M80 150Q300 150 500 ${150+d}`,BLUE,8)+P(`M80 164Q300 164 498 ${164+d}`,RED,8)+C(485,96+d,17,'#ffd8a8')+P(`M485 ${113+d}v22l-12 ${14}M485 ${135+d}l12 14`,INK,6)+P('M330 320q30-14 60 0t60 0t60 0t60 0',BLUE,4)+T(260,120,'tracción arriba');}],
+  ['Balda de una estantería','El peso de los libros comba la balda, sobre todo en el centro.',k=>{
+    const d=42*k;let s=R(80,90,22,240,'#e9c699')+R(498,90,22,240,'#e9c699');const cols=['#e64980','#228be6','#40c057','#fab005','#7950f2','#fd7e14'];
+    for(let i=0;i<12;i++){const x=115+i*31,u=(x+13-102)/396,y=220+4*d*u*(1-u);s+=R(x,y-80-(i%3)*10,27,80+(i%3)*10,cols[i%6]);}
+    return s+P(`M102 227Q300 ${227+2*d} 498 227`,'#a0703c',14);}],
+  ['Farola o árbol con viento','El viento es una carga transversal: el fuste se comporta como un voladizo vertical.',k=>{
+    const d=75*k;return ground(150,420,330)+P(`M270 330Q270 180 ${270+d} 60`,BLUE,8)+P(`M292 330Q292 180 ${290+d} 62`,RED,8)+P(`M${270+d} 60h70`,INK,8)+C(340+d,72,16,'#ffe066')+[100,170,240].map(y=>A(60+30*k,y,160+55*k,y,'#74c0fc',5)).join('')+T(100,60,'viento');}],
+  ['Eje de un carro o vagoneta','La carga cae sobre el eje y las ruedas lo sostienen en los extremos.',k=>{
+    const d=34*k;return P(`M140 230Q300 ${230+2*d} 460 230`,'#495057',16)+C(140,230,60,'none')+C(460,230,60,'none')+C(140,230,12,INK)+C(460,230,12,INK)+R(215,150+d,170,70,'#ffd8a8')+A(300,60+d,300,145+d)+ground(60,540,292);}]
+ ]}
+};
+function shaft(x1,x2,y,r,tw,fill='#c5d4e8'){
+  let s=R(x1,y-r,x2-x1,2*r,fill,INK,2);
+  for(let j=0;j<4;j++){let d='';for(let i=0;i<=30;i++){const u=i/30,a=j*Math.PI/2+.5+tw*u;if(Math.cos(a)<0){d+=' ';continue;}d+=(d===''||d.endsWith(' ')?'M':'L')+n1(x1+(x2-x1)*u)+' '+n1(y+r*Math.sin(a));}if(d.trim())s+=P(d.trim(),'#0b7285',3);}
+  return s;
+}
+const keys=Object.keys(E);
+const scene=(key,i,k,t)=>`<svg viewBox="0 0 600 360" role="img" aria-label="${E[key].ex[i][0]}">${E[key].ex[i][2](k,t)}</svg>`;
+
+/* ===== Experimentos ===== */
+const MAT={acero:['Acero',210,81,275],alu:['Aluminio',70,26,200],mad:['Madera (pino)',11,0.7,20]};
+const flag=(r,okTxt)=>r<=.7?['',okTxt||'✔ Resiste con margen']:r<=1?['w','⚠ Cerca del límite']:['b','✖ ¡Supera la resistencia!'];
+const rng=(id,n,min,max,step,val,u)=>({id,n,min,max,step,val,u});
+const matSel={id:'m',n:'Material',opts:Object.keys(MAT).map(k=>[k,MAT[k][0]]),val:'acero'};
+function axial(sign){return {
+  ctl:[rng('F','Fuerza F',0,200,1,60,'kN'),rng('d','Diámetro d',10,60,1,25,'mm'),rng('l','Longitud L',0.5,6,0.1,2,'m'),matSel],
+  run(v){const m=MAT[v.m],a=Math.PI*v.d*v.d/4,s=v.F*1000/a,dl=v.F*1000*v.l*1000/(a*m[1]*1000),r=s/m[3];
+    return {out:[['Área A',fm(a,0)+' mm²'],['Tensión σ = F/A',fm(s,1)+' MPa'],[sign>0?'Alargamiento ΔL':'Acortamiento ΔL',fm(dl,2)+' mm'],['Resistencia de referencia',m[3]+' MPa']],flag:flag(r),q:Math.min(1.3,r),d:v.d};},
+  draw(q,res,k){const e=q*k,len=300*(1+sign*.28*e),h=(40+res.d*1.4)*(1-sign*.22*e),x=300-len/2,col=sign>0?BLUE:RED;let s=R(x,180-h/2,len,h,STEEL);
+    for(let i=1;i<10;i++)s+=L(x+len*i/10,180-h/2,x+len*i/10,180+h/2,INK,1.5);
+    const g=30+70*e;if(sign>0)s+=A(x,180,x-g,180,col,8)+A(x+len,180,x+len+g,180,col,8);else s+=A(x-g,180,x-2,180,col,8)+A(x+len+g,180,x+len+2,180,col,8);
+    return s+P(`M150 ${70}V300M450 70V300`,'#868e96',1.5,'none','stroke-dasharray="6 6"')+T(300,330,'discontinuas: longitud inicial · deformación exagerada');}
+};}
+const LABS={
+ traccion:[['Tira de la barra',axial(1)]],
+ compresion:[['Aplasta la barra',axial(-1)],['Haz que pandee',{
+   ctl:[rng('F','Carga F',0,200,1,40,'kN'),rng('l','Longitud L',1,6,0.1,3,'m'),rng('a','Lado de la sección cuadrada',30,120,5,50,'mm'),
+     {id:'K',n:'Sujeción de los extremos',opts:[['1','Articulado – articulado (K = 1)'],['2','Empotrado – libre (K = 2)'],['0.7','Empotrado – articulado (K = 0,7)'],['0.5','Empotrado – empotrado (K = 0,5)']],val:'1'},matSel],
+   run(v){const m=MAT[v.m],K=+v.K,I=Math.pow(v.a,4)/12,pcr=Math.PI**2*m[1]*1000*I/Math.pow(K*v.l*1000,2)/1000,s=v.F*1000/(v.a*v.a),r=v.F/pcr,sr=s/m[3];
+     return {out:[['Carga crítica de Euler P<sub>cr</sub>',fm(pcr,1)+' kN'],['F / P<sub>cr</sub>',fm(r*100,0)+' %'],['Tensión σ = F/A',fm(s,1)+' MPa']],
+       flag:r>=1?['b','✖ ¡PANDEO! F supera la carga crítica']:sr>1?['b','✖ Rompe por aplastamiento antes de pandear']:r>.7||sr>.7?['w','⚠ Cerca del límite']:['','✔ Estable'],q:Math.min(1.5,r),K,l:v.l,a:v.a};},
+   draw(q,res,k){const H=90+res.l*35,y0=330,y1=y0-H,K=res.K,b=q>=1?Math.min(1,.55+(q-1)*1.5):0,amp=b*70*(.9+.1*k),w=Math.max(5,res.a/6);let d='';
+     for(let i=0;i<=40;i++){const u=i/40;let f;
+       if(K===2)f=1-Math.cos(Math.PI*u/2); else if(K===0.5)f=(1-Math.cos(2*Math.PI*u))/2; else if(K===0.7){const z=4.4934;f=(Math.sin(z*u)-z*u+z*(1-Math.cos(z*u)))/6.3;} else f=Math.sin(Math.PI*u);
+       d+=(i?'L':'M')+n1(300+amp*f)+' '+n1(y0-H*u);}
+     const topx=K===2?300+amp:300;
+     let s=ground(220,380,y0)+P(d,q>=1?'#c92a2a':RED,w)+A(topx,y1-70,topx,y1-8,INK,7);
+     s+=K===1?C(300,y0,7,'#fff'):R(280,y0-9,40,9,INK);
+     s+=K===2?'':(K===0.5?R(280,y1,40,9,INK):C(300,y1,7,'#fff'));
+     return s+T(470,200,q>=1?'¡PANDEO!':'recta y estable')+T(130,200,'L = '+fm(res.l,1)+' m');}
+ }]],
+ cortadura:[['Corta el pasador',{
+   ctl:[rng('F','Fuerza F',0,120,1,30,'kN'),rng('d','Diámetro del pasador',6,30,1,14,'mm'),{id:'n',n:'Secciones que trabajan',opts:[['1','Cortadura simple (1)'],['2','Cortadura doble (2)']],val:'1'}],
+   run(v){const a=Math.PI*v.d*v.d/4,n=+v.n,t=v.F*1000/(n*a),r=t/160;return {out:[['Área total n·A',fm(n*a,0)+' mm²'],['Tensión τ = F/(n·A)',fm(t,1)+' MPa'],['Resistencia a cortadura de referencia','160 MPa']],flag:flag(r),q:Math.min(1.3,r),d:v.d,n};},
+   draw(q,res,k){const e=q*k,d=34*e,w=14+res.d*1.6,br=q>1&&k>.8,V='#7048e8';let s;
+     if(res.n===1)s=R(70-d,140,290,40,STEEL)+R(240+d,180,290,40,'#d5deea')+P(`M${300-w/2-d} 120h${w}V${br?178:180}h${-w}Z`,INK,2,'#b197fc')+P(`M${300-w/2+d} ${br?182:180}h${w}V240h${-w}Z`,INK,2,'#b197fc')+glow('M240 180H360',V,e,3)+A(140,160,50-d,160)+A(460,200,550+d,200);
+     else s=R(70-d,104,290,36,STEEL)+R(70-d,220,290,36,STEEL)+R(240+d,140,290,80,'#d5deea')+R(300-w/2-d,85,w,55,'#b197fc')+R(300-w/2+d,br?143:140,w,br?74:80,'#b197fc')+R(300-w/2-d,220,w,55,'#b197fc')+glow('M240 140H360M240 220H360',V,e,3)+A(140,180,50-d,180)+A(460,180,550+d,180);
+     return s+T(300,330,'deslizamiento exagerado');}
+ }]],
+ torsion:[['Retuerce el eje',{
+   ctl:[rng('M','Momento torsor M',0,500,5,150,'N·m'),rng('d','Diámetro d',15,60,1,30,'mm'),rng('l','Longitud L',0.2,3,0.1,1,'m')],
+   run(v){const J=Math.PI*Math.pow(v.d,4)/32,t=v.M*1000*(v.d/2)/J,phi=v.M*1000*v.l*1000/(81000*J)*180/Math.PI,r=t/160;return {out:[['Tensión τ máx (en la superficie)',fm(t,1)+' MPa'],['Ángulo de torsión φ (acero)',fm(phi,2)+'°'],['Resistencia a cortadura de referencia','160 MPa']],flag:flag(r),q:Math.min(1.3,r),d:v.d};},
+   draw(q,res,k){const r=18+res.d*1.1;return R(60,180-r-25,45,2*r+50,'#adb5bd')+shaft(105,470,180,r,3.4*q*k)+turn(495,180,28,r+22,1,'#0b7285')+T(82,330,'fijo')+T(470,330,'se aplica el par')+T(290,40,'las líneas rectas se vuelven hélices (exagerado)');}
+ }]],
+ flexion:[['Dobla la viga',{
+   ctl:[rng('F','Carga central F',0,60,1,10,'kN'),rng('l','Luz L',1,8,0.5,4,'m'),rng('b','Ancho b',40,200,10,80,'mm'),rng('h','Canto h',40,300,10,160,'mm'),matSel],
+   run(v){const m=MAT[v.m],M=v.F*v.l/4,W=v.b*v.h*v.h/6,I=v.b*Math.pow(v.h,3)/12,s=M*1e6/W,f=v.F*1000*Math.pow(v.l*1000,3)/(48*m[1]*1000*I),r=s/m[3];
+     return {out:[['Momento máximo M = F·L/4',fm(M,1)+' kN·m'],['Módulo resistente W',fm(W/1000,0)+' cm³'],['Tensión σ máx = M/W',fm(s,1)+' MPa'],['Flecha F·L³/48EI',fm(f,1)+' mm']],flag:flag(r),q:Math.min(1.3,r),h:v.h,F:v.F,f:f/(v.l*1000)};},
+   draw(q,res,k){const d=(res.F?Math.min(90,res.f*2600):0)*k,h=18+res.h*.18,y=150,c=(off,col,w,ex='')=>P(`M80 ${y+off}Q300 ${y+off+2*d} 520 ${y+off}`,col,w,'none',ex);
+     let s=c(h/2,'#dde5ee',h)+c(0,RED,6)+c(h,BLUE,6)+c(h/2,INK,1.5,'stroke-dasharray="7 6"');
+     for(let i=1;i<10;i++){const u=i/10,x=80+440*u,yy=y+4*d*u*(1-u),a=Math.atan(4*d*(1-2*u)/440);s+=L(x+Math.sin(a)*0,yy,x-Math.sin(a)*h,yy+h*Math.cos(a),INK,1);}
+     return s+tri(80,y+h+3)+tri(520,y+h+3)+A(300,y+d-30-res.F,300,y+d-5,INK,7)+T(300,330,'naranja: compresión · azul: tracción · discontinua: fibra neutra');}
+ }]]
+};
+
+/* ===== Ejercicios ===== */
+const EX={
+ traccion:[
+  ['Un cable de acero de <b>10 mm de diámetro</b> sostiene <b>15 kN</b>. Calcula la tensión. Si el límite elástico es 275 MPa, ¿qué coeficiente de seguridad tiene?','A = 78,5 mm²; σ = 191 MPa; n = 275/191 = 1,44.'],
+  ['Una barra de <b>3 m</b> y <b>200 mm²</b> soporta una tracción de <b>30 kN</b> (E = 210 GPa). Calcula σ y el alargamiento.','σ = 150 MPa; ΔL = 2,14 mm.'],
+  ['Calcula el diámetro mínimo de un tirante que debe soportar <b>40 kN</b> sin superar <b>140 MPa</b>.','A ≥ 285,7 mm² → d ≥ 19,1 mm. Se elige 20 mm.']],
+ compresion:[
+  ['Un pilar de hormigón de <b>30 × 30 cm</b> recibe <b>900 kN</b>. Calcula la tensión de compresión.','σ = 900 000 / 90 000 = 10 MPa.'],
+  ['Un puntal de madera de <b>8 × 8 cm</b> y <b>3 m</b>, articulado en ambos extremos (E = 11 GPa). Calcula la carga crítica de pandeo.','I = 3,41·10⁶ mm⁴; P<sub>cr</sub> = 41,2 kN.'],
+  ['Si el puntal anterior mide <b>1,5 m</b>, ¿cuánto vale P<sub>cr</sub>? Calcula la tensión y razona si romperá antes por aplastamiento (resistencia 20 MPa).','P<sub>cr</sub> = 165 kN (4 veces más); σ = 25,7 MPa > 20 MPa: se aplasta antes, con unos 128 kN.'],
+  ['Aprieta una regla de plástico por sus extremos. Dibuja lo que ocurre y explica cómo cambiaría con una regla de la mitad de longitud.','Pandea hacia el lado de menor inercia. Con la mitad de longitud hace falta unas 4 veces más fuerza.']],
+ cortadura:[
+  ['Un remache de <b>8 mm</b> une dos chapas que tiran con <b>5 kN</b>. Calcula τ. ¿Y si trabajara a cortadura doble?','A = 50,3 mm²; τ = 99,5 MPa. Doble: 49,7 MPa.'],
+  ['¿Qué fuerza necesita una punzonadora para abrir un agujero de <b>20 mm</b> en una chapa de <b>3 mm</b> si la rotura a cortadura es de <b>300 MPa</b>?','Área cortada = π·20·3 = 188,5 mm²; F = 56,5 kN.'],
+  ['Dibuja unas tijeras cortando un papel. Señala las dos fuerzas y el plano de corte.','Fuerzas opuestas y casi alineadas; el plano de corte es el que separa las dos hojas.']],
+ torsion:[
+  ['Con una llave de cruz haces <b>150 N</b> con cada mano, separadas <b>40 cm</b>. ¿Qué momento torsor aplicas?','M = 150 · 0,40 = 60 N·m.'],
+  ['Un eje macizo de <b>30 mm</b> transmite <b>200 N·m</b>. Calcula la tensión tangencial máxima.','τ = 16·200 000/(π·30³) = 37,7 MPa.'],
+  ['Un motor de <b>15 kW</b> gira a <b>1500 rpm</b> y mueve un eje de <b>20 mm</b>. Calcula el par y τ máx.','M = P/ω = 95,5 N·m; τ = 60,8 MPa.']],
+ flexion:[
+  ['Viga biapoyada de <b>4 m</b> con <b>10 kN</b> en el centro. Calcula las reacciones y el momento flector máximo, y dibuja el diagrama.','Reacciones 5 kN; M máx = 10 kN·m en el centro (diagrama triangular).'],
+  ['La viga anterior es un <b>IPE 200</b> (W = 194 cm³). Calcula la tensión máxima.','σ = 10·10⁶ / 194 000 = 51,5 MPa.'],
+  ['Un balcón en voladizo de <b>1,5 m</b> soporta <b>2 kN</b> en el borde. Calcula M en el empotramiento. ¿Qué cara está traccionada?','M = 3 kN·m. La cara superior (ahí va la armadura).'],
+  ['Una tabla de <b>200 × 20 mm</b> se puede colocar plana o de canto. Calcula W en cada caso y explica cuál resiste más.','Plana: 13,3 cm³. De canto: 133 cm³: resiste 10 veces más (aunque puede volcar).']],
+ mixtos:[
+  ['En una bicicleta, indica una pieza sometida principalmente a cada uno de los cinco esfuerzos.','Ejemplos: radios (tracción), tija del sillín (compresión), pasadores de la cadena (cortadura), eje del pedalier (torsión), manillar (flexión).'],
+  ['En el <b>Laboratorio de estructuras</b> carga el «Pórtico empotrado con viento» y mira los diagramas N, V y M. ¿Qué barras están comprimidas y dónde es máximo el flector?','Las tres están comprimidas: pilar izquierdo ≈ 56 kN, dintel ≈ 23 kN y pilar derecho ≈ 64 kN. El flector máximo (≈ 53 kN·m) está en el nudo superior derecho.'],
+  ['Elige una estructura de tu instituto o de tu calle, dibújala y marca con colores qué esfuerzo soporta cada parte.','Respuesta abierta.']]
+};
+
+/* ===== Interfaz ===== */
+const root=document.createElement('div');root.id='ef';root.setAttribute('aria-label','Esfuerzos en las estructuras');
+root.innerHTML=`<nav class="ef-top"></nav><div class="ef-wrap"></div><aside class="ef-dr"><div class="ef-drh"><span></span><button data-a="cls">✕ Cerrar</button></div><div class="ef-drb"></div></aside>`;
+document.body.appendChild(root);
+const nav=root.querySelector('.ef-top'),wrap=root.querySelector('.ef-wrap'),dr=root.querySelector('.ef-dr');
+const st={view:'home',key:null,tab:'ej',i:0,lab:0,vals:{},res:null,q:0,quiz:null,score:0,total:0};
+let raf=0,last=0,t=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function drawNav(){
+  nav.innerHTML=`<button data-a="exit">← Calculadora</button><button data-go="" class="${st.view==='home'?'on':''}" style="--c:#e8590c">Inicio</button>`+
+    keys.map(k=>`<button data-go="${k}" style="--c:${E[k].c}" class="${st.view==='eff'&&st.key===k?'on':''}">${E[k].n}</button>`).join('')+
+    `<button data-go="reto" style="--c:#e8590c" class="${st.view==='quiz'?'on':''}">🎯 ¿Qué esfuerzo es?</button><button data-a="pause">${paused?'▶':'⏸'}</button><button class="ef-ex" data-a="ex" aria-expanded="${dr.classList.contains('open')}">✎ Ejercicios para el cuaderno</button>`;
+}
+function drawExercises(){
+  const one=st.view==='eff',list=one?[st.key]:keys.concat('mixtos');
+  dr.querySelector('.ef-drh span').textContent=one?'Ejercicios · '+E[st.key].n:'Ejercicios para el cuaderno';
+  let n=0;
+  dr.querySelector('.ef-drb').innerHTML=`<p>Copia el enunciado, haz un croquis con las fuerzas, anota los datos con unidades, escribe la fórmula y razona el resultado.</p>`+list.map(k=>{
+    const s=n+1;n+=EX[k].length;
+    return `<section style="--c:${k==='mixtos'?'#e8590c':E[k].c}"><h3>${k==='mixtos'?'Para pensar':E[k].n}</h3><ol start="${s}">${EX[k].map(e=>`<li>${e[0]}<details><summary>Ver solución</summary><div>${e[1]}</div></details></li>`).join('')}</ol></section>`;}).join('');
+  dr.scrollTop=0;
+}
+function home(){
+  wrap.innerHTML=`<h2 class="ef-in">¿Cómo sufre una estructura?</h2><p class="ef-lead ef-in">Cada pieza responde a las cargas con uno o varios <b>esfuerzos</b>. Elige uno para ver ejemplos reales y experimentar.</p><div class="ef-home">`+
+    keys.map((k,i)=>`<button class="ef-card" data-go="${k}" style="--c:${E[k].c};--i:${i}"><strong>${E[k].n}</strong><div data-mini="${k}">${scene(k,0,.5,2)}</div><span>${E[k].short}</span></button>`).join('')+`</div>`;
+}
+function effect(){
+  const e=E[st.key];
+  wrap.innerHTML=`<div style="--c:${e.c}"><h2 class="ef-in">${e.n}</h2><p class="ef-lead ef-in">${e.def}</p>
+  <div class="ef-sub"><button data-tab="ej" class="${st.tab==='ej'?'on':''}">Ejemplos reales</button><button data-tab="lab" class="${st.tab==='lab'?'on':''}">🔬 Experimenta</button></div><div class="ef-body"></div></div>`;
+  st.tab==='ej'?examples():lab();
+}
+function examples(){
+  const e=E[st.key];
+  wrap.querySelector('.ef-body').innerHTML=`<div class="ef-grid"><div class="ef-box ef-stage ef-in"></div><div><div class="ef-list">${e.ex.map((x,i)=>`<button data-ex="${i}" class="${i===st.i?'on':''}">${i+1}. ${x[0]}</button>`).join('')}</div><div class="ef-box ef-txt"></div>${e.f.map(f=>`<div class="ef-f">${f}</div>`).join('')}</div></div>`;
+  pick(st.i);
+}
+function pick(i){
+  st.i=i;t=0;
+  wrap.querySelectorAll('[data-ex]').forEach(b=>b.classList.toggle('on',+b.dataset.ex===i));
+  const x=E[st.key].ex[i];
+  for(const [sel,html] of [['.ef-stage',null],['.ef-txt',`<b>${x[0]}.</b> ${x[1]}`]]){
+    const el=wrap.querySelector(sel);if(html)el.innerHTML=html;el.classList.remove('ef-in');void el.offsetWidth;el.classList.add('ef-in');
+  }
+  frame();
+}
+function lab(){
+  const labs=LABS[st.key];st.lab=Math.min(st.lab,labs.length-1);
+  const def=labs[st.lab][1];st.vals={};def.ctl.forEach(c=>st.vals[c.id]=c.val);
+  wrap.querySelector('.ef-body').innerHTML=(labs.length>1?`<div class="ef-sub">${labs.map((l,i)=>`<button data-lab="${i}" class="${i===st.lab?'on':''}">${l[0]}</button>`).join('')}</div>`:'')+
+  `<div class="ef-grid"><div class="ef-box ef-stage ef-in"></div><div class="ef-box ef-ctl ef-in">${def.ctl.map(c=>c.opts?
+    `<label>${c.n}<select data-c="${c.id}">${c.opts.map(o=>`<option value="${o[0]}" ${o[0]===c.val?'selected':''}>${o[1]}</option>`).join('')}</select></label>`:
+    `<label>${c.n}<b data-v="${c.id}"></b><input type="range" data-c="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}"></label>`).join('')}<div class="ef-out"></div><div class="ef-flag" role="status"></div></div></div>`;
+  st.res=null;compute();st.q=0;frame();
+}
+function compute(){
+  const def=LABS[st.key][st.lab][1];
+  def.ctl.forEach(c=>{if(!c.opts){const v=+st.vals[c.id];st.vals[c.id]=v;wrap.querySelector(`[data-v="${c.id}"]`).textContent=fm(v,c.step<1?1:0)+' '+c.u;}});
+  st.res=def.run(st.vals);
+  wrap.querySelector('.ef-out').innerHTML=st.res.out.map(o=>`<div><span>${o[0]}</span><b>${o[1]}</b></div>`).join('');
+  const f=wrap.querySelector('.ef-flag'),[cls,txt]=st.res.flag;
+  if(f.textContent!==txt){f.className='ef-flag '+cls;f.textContent=txt;}
+}
+function newQuestion(){
+  let k,i;do{k=keys[Math.random()*keys.length|0];i=Math.random()*E[k].ex.length|0;}while(st.quiz&&st.quiz.k===k&&st.quiz.i===i||(k==='torsion'&&i===4)||(k==='traccion'&&i===3));
+  st.quiz={k,i,done:false};t=0;
+  wrap.innerHTML=`<h2 class="ef-in">¿Qué esfuerzo es?</h2><p class="ef-lead">Fíjate en cómo se deforma la pieza principal. Aciertos: <b class="ef-score">${st.score} / ${st.total}</b></p><div class="ef-box ef-stage ef-in"></div><div class="ef-ans">${keys.map(x=>`<button data-ans="${x}">${E[x].n}</button>`).join('')}</div><div class="ef-fb" role="status"></div>`;
+  frame();
+}
+function answer(b){
+  const q=st.quiz;if(q.done)return;q.done=true;st.total++;
+  const ok=b.dataset.ans===q.k;if(ok)st.score++;
+  b.classList.add(ok?'ef-ok':'ef-ko');wrap.querySelector(`[data-ans="${q.k}"]`).classList.add('ef-ok');
+  wrap.querySelector('.ef-score').textContent=st.score+' / '+st.total;
+  wrap.querySelector('.ef-fb').innerHTML=`${ok?'✔ ¡Correcto!':'✖ Era <b>'+E[q.k].n+'</b>.'} <b>${E[q.k].ex[q.i][0]}:</b> ${E[q.k].ex[q.i][1]}<br><button data-a="next">Siguiente →</button>`;
+}
+function frame(){
+  const k=(1-Math.cos(t*1.9))/2,stage=wrap.querySelector('.ef-stage');
+  if(st.view==='home'){wrap.querySelectorAll('[data-mini]').forEach(d=>d.innerHTML=scene(d.dataset.mini,0,k,t+2));return;}
+  if(!stage)return;
+  if(st.view==='quiz'){stage.innerHTML=scene(st.quiz.k,st.quiz.i,k,t).replace(/aria-label="[^"]*"/,'aria-label="Escena del reto"').replace(/<text[^>]*>[^<]*<\/text>/g,'').replace(/#1f6fd1|#d9480f|#7048e8|#0b7285/g,'#e67700').replace(/#b197fc|#ffc9a8/g,'#ced4da');return;}
+  if(st.tab==='ej'){stage.innerHTML=scene(st.key,st.i,k,t);return;}
+  const def=LABS[st.key][st.lab][1],pulse=.82+.18*(1-Math.cos(t*2.4))/2;
+  st.q+=(st.res.q-st.q)*(paused?1:.14);
+  stage.innerHTML=`<svg viewBox="0 0 600 360" role="img" aria-label="Experimento">${def.draw(st.q,st.res,paused?1:pulse)}</svg>`;
+}
+function loop(now){
+  const dt=Math.min(50,now-last)/1000;last=now;
+  if(!paused){t+=dt;frame();}
+  raf=requestAnimationFrame(loop);
+}
+function route(){
+  const m=location.hash.match(/^#esfuerzos(?:\/(\w+))?$/);
+  if(!m){root.classList.remove('open');dr.classList.remove('open');document.body.style.overflow='';cancelAnimationFrame(raf);raf=0;return;}
+  const p=m[1];
+  if(E[p]){if(st.key!==p){st.i=0;st.lab=0;st.tab='ej';}st.view='eff';st.key=p;}else st.view=p==='reto'?'quiz':'home';
+  root.classList.add('open');root.scrollTop=0;document.body.style.overflow='hidden';
+  drawNav();if(dr.classList.contains('open'))drawExercises();
+  st.view==='home'?home():st.view==='quiz'?newQuestion():effect();
+  if(!raf){last=performance.now();raf=requestAnimationFrame(loop);}
+}
+root.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go!==undefined)location.hash='esfuerzos'+(d.go?'/'+d.go:'');
+  else if(d.a==='exit')location.hash='';
+  else if(d.a==='ex'){const o=dr.classList.toggle('open');if(o)drawExercises();drawNav();}
+  else if(d.a==='cls'){dr.classList.remove('open');drawNav();}
+  else if(d.a==='pause'){paused=!paused;drawNav();frame();}
+  else if(d.a==='next')newQuestion();
+  else if(d.tab){st.tab=d.tab;effect();}
+  else if(d.ex!==undefined)pick(+d.ex);
+  else if(d.lab!==undefined){st.lab=+d.lab;effect();}
+  else if(d.ans)answer(b);
+});
+root.addEventListener('input',ev=>{const c=ev.target.dataset.c;if(c){st.vals[c]=ev.target.value;compute();if(paused)frame();}});
+document.addEventListener('keydown',ev=>{
+  if(!root.classList.contains('open'))return;
+  if(ev.key==='Escape'){if(dr.classList.contains('open')){dr.classList.remove('open');drawNav();}else location.hash='';}
+  if(st.view==='eff'&&st.tab==='ej'&&!/INPUT|SELECT/.test(ev.target.tagName)&&(ev.key==='ArrowRight'||ev.key==='ArrowLeft')){
+    const n=E[st.key].ex.length;pick((st.i+(ev.key==='ArrowRight'?1:n-1))%n);}
+});
+document.getElementById('bef').addEventListener('click',()=>{location.hash='esfuerzos';});
+window.addEventListener('hashchange',route);
+route();
+})();
 </script>
 </body>
 </html>
