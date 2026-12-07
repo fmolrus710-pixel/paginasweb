@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Navidad Álora y Alhaurín</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: cabecera fija (filtros + tira de fechas) y lista vertical de días. */
+:root{
+  --bg:#f7f3ea; --surface:#fffdf8; --ink:#1f2a24; --muted:#5f6b63; --line:#e3dccb;
+  --alora:#b3261e; --alora-bg:#f9e3df;
+  --alhaurin:#1d5c46; --alhaurin-bg:#dcefe6;
+  --cal:#2457a6; --cal-bg:#dde8f8;
+  --gold:#b07d12; --today:#fff1c7;
+  --display:'Fraunces',Georgia,serif; --body:'Nunito Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a17; --surface:#1d2521; --ink:#eee9dc; --muted:#a3ada6; --line:#2f3a34;
+  --alora:#ff8f86; --alora-bg:#3a1e1c; --alhaurin:#7fd1ad; --alhaurin-bg:#18332a;
+  --cal:#8fb4f0; --cal-bg:#1c2a40;
+  --gold:#e6b84a; --today:#3a3015; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#141a17; --surface:#1d2521; --ink:#eee9dc; --muted:#a3ada6; --line:#2f3a34;
+  --alora:#ff8f86; --alora-bg:#3a1e1c; --alhaurin:#7fd1ad; --alhaurin-bg:#18332a;
+  --cal:#8fb4f0; --cal-bg:#1c2a40;
+  --gold:#e6b84a; --today:#3a3015; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 8px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-family:var(--display);font-weight:800;font-size:1.5rem;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:.85rem;margin:2px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+button.chip{flex:0 0 auto;font:inherit;font-size:.85rem;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.chip.a[aria-pressed="true"]{background:var(--alora);border-color:var(--alora);color:#fff}
+button.chip.h[aria-pressed="true"]{background:var(--alhaurin);border-color:var(--alhaurin);color:#fff}
+button.chip.c[aria-pressed="true"]{background:var(--cal);border-color:var(--cal);color:#fff}
+:root[data-theme="dark"] button.chip.a[aria-pressed="true"],:root[data-theme="dark"] button.chip.h[aria-pressed="true"],:root[data-theme="dark"] button.chip.c[aria-pressed="true"]{color:#111}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.day-chip{flex:0 0 auto;width:46px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px 0 5px;font:inherit;color:var(--ink);cursor:pointer}
+.day-chip small{display:block;font-size:.65rem;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+.day-chip b{display:block;font-size:1rem;line-height:1.1}
+.day-chip .dots{display:flex;justify-content:center;gap:3px;height:6px;margin-top:3px}
+.dot{width:6px;height:6px;border-radius:50%}
+.dot.A{background:var(--alora)}.dot.H{background:var(--alhaurin)}.dot.C{background:var(--cal)}
+.day-chip.today{background:var(--today);border-color:var(--gold)}
+.day-chip.past{opacity:.55}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);padding-top:4px}
+.meta button{font:inherit;font-size:.85rem;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:4px 0}
+main{max-width:720px;margin:0 auto;padding:8px 16px 80px}
+section.day{scroll-margin-top:190px;margin-top:18px}
+section.day h2{font-family:var(--display);font-size:1.15rem;margin:0 0 8px;display:flex;align-items:center;gap:8px;text-transform:capitalize}
+.badge{font-family:var(--body);font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--gold);color:#fff;padding:2px 8px;border-radius:999px}
+:root[data-theme="dark"] .badge{color:#111}
+section.day.today h2{color:var(--gold)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.ev{background:var(--surface);border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:start}
+li.ev.A{border-left-color:var(--alora)}li.ev.H{border-left-color:var(--alhaurin)}li.ev.C{border-left-color:var(--cal)}
+section.today li.ev{background:var(--today)}
+.time{font-variant-numeric:tabular-nums;font-weight:800;font-size:.95rem}
+.time.none{color:var(--muted);font-weight:600;font-size:.8rem}
+.title{font-weight:700}
+.place{color:var(--muted);font-size:.88rem;margin-top:1px}
+.note{color:var(--muted);font-size:.8rem;margin-top:3px;font-style:italic}
+.tag{display:inline-block;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:999px;margin-top:5px}
+.tag.A{background:var(--alora-bg);color:var(--alora)}.tag.H{background:var(--alhaurin-bg);color:var(--alhaurin)}.tag.C{background:var(--cal-bg);color:var(--cal)}
+button.save{font:inherit;font-size:.8rem;font-weight:700;margin-top:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--gold);background:none;color:var(--ink);cursor:pointer}
+button.save.yes{background:var(--gold);color:#fff;border-color:var(--gold)}
+:root[data-theme="dark"] button.save.yes{color:#111}
+button.save[disabled]{opacity:.6;cursor:default}
+.saved{display:inline-block;margin-top:6px;font-size:.8rem;font-weight:800;color:var(--alhaurin)}
+.err{margin-top:6px;font-size:.8rem;color:var(--alora)}
+.act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button.x{font:inherit;width:36px;height:36px;margin:-6px -6px 0 0;border-radius:50%;border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer}
+button.x:hover{background:var(--line);color:var(--ink)}
+.hidden-panel{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+.hidden-panel h2{font-family:var(--display);font-size:1rem;margin:0 0 8px}
+.hidden-panel li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;padding:4px 0;border-bottom:1px solid var(--line)}
+.hidden-panel button{font:inherit;font-size:.82rem;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;flex:0 0 auto}
+.empty{margin:40px 0;text-align:center;color:var(--muted)}
+footer{max-width:720px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:.78rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Navidad en Álora y Alhaurín</h1>
+    <p class="sub" id="today-line"></p>
+    <div class="chips" id="f-town" role="group" aria-label="Municipio">
+      <button class="chip" data-town="all" aria-pressed="true">Todo</button>
+      <button class="chip a" data-town="A" aria-pressed="false">Álora</button>
+      <button class="chip h" data-town="H" aria-pressed="false">Alhaurín</button>
+      <button class="chip c" data-town="C" aria-pressed="false">Mi calendario</button>
+    </div>
+    <div class="chips" id="f-tag" role="group" aria-label="Tipo de evento">
+      <button class="chip" data-tag="ninos" aria-pressed="false">Niños</button>
+      <button class="chip" data-tag="zambomba" aria-pressed="false">Zambombas</button>
+      <button class="chip" data-tag="musica" aria-pressed="false">Música</button>
+      <button class="chip" data-tag="reyes" aria-pressed="false">Reyes Magos</button>
+    </div>
+    <div class="strip" id="strip" aria-label="Saltar a un día"></div>
+    <div class="meta"><span id="cal-status"></span><button id="refresh-cal" style="display:none">Actualizar</button></div>
+    <div class="meta"><span id="count"></span><span><button id="toggle-hidden" aria-pressed="false"></button> · <button id="toggle-past" aria-pressed="false">Mostrar pasados</button></span></div>
+  </div>
+</header>
+<main id="list" aria-live="polite"></main>
+<footer>Fuentes: programa «Álora en Navidad» (Ayuntamiento de Álora) y «Programa Navideño 26/27» (Ayuntamiento de Alhaurín de la Torre). Álora no publica horas.  Los programas pueden cambiar.</footer>
+
+<script>
+// Datos. m: A = Álora, H = Alhaurín de la Torre. t: hora o "". x: nota.
+var E=[
+// Alhaurín de la Torre
+{d:'2026-11-28',m:'H',t:'17:00',n:'Zambomba de los Verde',p:'Mirador de Bellavista',g:['zambomba']},
+{d:'2026-11-28',m:'H',t:'18:00',n:'Del Rocío a Belén',p:'',g:['musica']},
+{d:'2026-11-28',m:'H',t:'20:30',n:'Semblanza Navideña',p:'',g:[]},
+{d:'2026-12-03',m:'H',t:'17:00',n:'Inauguración del Belén del Mayor',p:'Centro del Mayor',g:[]},
+{d:'2026-12-03',m:'H',t:'18:00',n:'Zambomba «Al Son del Compás»',p:'Centro del Mayor',g:['zambomba']},
+{d:'2026-12-04',m:'H',t:'17:00',n:'Inauguración del Belén con la Pastoral San Juan',p:'Avda. España',g:[]},
+{d:'2026-12-04',m:'H',t:'17:30',n:'Zambomba «Familia Ballesteros»',p:'Plaza San Sebastián / Avda. España',g:['zambomba'],x:'Fiesta del encendido del alumbrado. El programa no repite la fecha de este bloque: se asume el 4 de diciembre.'},
+{d:'2026-12-04',m:'H',t:'19:00',n:'Encendido oficial del alumbrado',p:'Plaza San Sebastián / Avda. España',g:[],x:'Fecha asumida: 4 de diciembre.'},
+{d:'2026-12-04',m:'H',t:'19:15',n:'Animación musical con Dj Coelho',p:'Plaza San Sebastián / Avda. España',g:['musica'],x:'Fecha asumida: 4 de diciembre.'},
+{d:'2026-12-05',m:'H',t:'18:00',n:'Encuentro de Pastorales',p:'Casa de la Cultura',g:['musica']},
+{d:'2026-12-06',m:'H',t:'19:30',n:'Misa Flamenca',p:'Iglesia San Sebastián',g:['musica']},
+{d:'2026-12-12',m:'H',t:'12:00',n:'Zambomba «Encarni Navarro»',p:'Avda. España',g:['zambomba']},
+{d:'2026-12-12',m:'H',t:'13:30',n:'«No tengo el Madroño pa Polvorones»',p:'Avda. España',g:['zambomba']},
+{d:'2026-12-12',m:'H',t:'17:00',n:'Zambomba «Jerez suena en Navidad»',p:'Recinto Ferial',g:['zambomba']},
+{d:'2026-12-12',m:'H',t:'19:00',n:'Zambomba «Fernando Soto»',p:'Recinto Ferial',g:['zambomba']},
+{d:'2026-12-12',m:'H',t:'21:00',n:'Zambomba «Coro de la Abuela María»',p:'Recinto Ferial',g:['zambomba']},
+{d:'2026-12-13',m:'H',t:'12:00',n:'Concierto de Navidad de la Banda Municipal',p:'Teatro Metropolitano',g:['musica']},
+{d:'2026-12-19',m:'H',t:'18:00',n:'Zambomba «Manuel de la Curra»',p:'Recinto Ferial',g:['zambomba']},
+{d:'2026-12-19',m:'H',t:'20:00',n:'Zambomba de Jerez con María José Santiago',p:'Recinto Ferial',g:['zambomba']},
+{d:'2026-12-23',m:'H',t:'11:00',n:'Cuentacuentos «Rofelfo por Navidad»',p:'Sede vecinal de Torrealquería',g:['ninos']},
+{d:'2026-12-23',m:'H',t:'12:15',n:'Cuentacuentos «Rofelfo por Navidad»',p:'Sede vecinal de Pinos de Alhaurín',g:['ninos']},
+{d:'2026-12-23',m:'H',t:'13:30',n:'Cuentacuentos «Rofelfo por Navidad»',p:'Sede vecinal de Viñagrande',g:['ninos']},
+{d:'2026-12-26',m:'H',t:'12:00',n:'Teatro infantil «Peneque el Valiente»',p:'Finca El Portón',g:['ninos']},
+{d:'2026-12-27',m:'H',t:'11:00',n:'Tren panorámico con personajes Disney',p:'Barriada La Alquería',g:['ninos']},
+{d:'2026-12-27',m:'H',t:'12:00',n:'Tren panorámico con personajes Disney',p:'Barriada Torrealquería',g:['ninos']},
+{d:'2026-12-27',m:'H',t:'13:00',n:'Tren panorámico con personajes Disney',p:'Barriada El Romeral',g:['ninos']},
+{d:'2026-12-27',m:'H',t:'17:00',n:'Tren panorámico con personajes Disney',p:'Barriada El Peñón',g:['ninos']},
+{d:'2026-12-27',m:'H',t:'18:00',n:'Tren panorámico con personajes Disney',p:'Barriada Zapata',g:['ninos']},
+{d:'2026-12-28',m:'H',t:'11:00–14:00 y 16:00–20:00',n:'Creando Navidad en Alhaurín de la Torre',p:'Edificio de Promociones, Barriada El Peñón',g:[],x:'Autobús lanzadera.'},
+{d:'2026-12-29',m:'H',t:'11:00–14:00 y 16:00–20:00',n:'Creando Navidad en Alhaurín de la Torre',p:'Edificio de Promociones, Barriada El Peñón',g:[],x:'Autobús lanzadera.'},
+{d:'2026-12-30',m:'H',t:'11:00–14:00 y 16:00–20:00',n:'Creando Navidad en Alhaurín de la Torre',p:'Edificio de Promociones, Barriada El Peñón',g:[],x:'Autobús lanzadera.'},
+{d:'2026-12-31',m:'H',t:'12:00',n:'Campanadas de Fin de Año con nuestros mayores (humorista Vivy Lin)',p:'Centro del Mayor',g:[]},
+{d:'2026-12-31',m:'H',t:'12:00',n:'Campanadas de Fin de Año infantil y animación',p:'Recinto Ferial',g:['ninos']},
+{d:'2026-12-31',m:'H',t:'23:30',n:'Fiesta Fin de Año 2026: uvas y cotillón',p:'Recinto Ferial (apertura de puertas)',g:[]},
+{d:'2027-01-03',m:'H',t:'12:00',n:'Navidad Encantada',p:'Finca El Portón',g:[]},
+{d:'2027-01-04',m:'H',t:'18:30',n:'Heraldo de los Reyes Magos de Oriente',p:'Recorrido: Plza. España, C/ San Pablo, San Juan, San Miguel, Álamos, Gálvez Ginachero, Avda. España, Mirador de Bellavista, Parque Municipal',g:['reyes','ninos']},
+{d:'2027-01-05',m:'H',t:'17:00',n:'Gran Cabalgata de los Reyes Magos',p:'Salida Polideportivo Blas Infante, Avda. Reyes Católicos, llegada Campo de Fútbol Los Manantiales',g:['reyes','ninos']},
+// Álora (el cartel no indica horas)
+{d:'2026-11-28',m:'A',t:'',n:'Zambomba Los Cristinos',p:'Virgen de los Dolores',g:['zambomba']},
+{d:'2026-12-05',m:'A',t:'',n:'Belén viviente',p:'',g:[]},
+{d:'2026-12-06',m:'A',t:'',n:'Inauguración del alumbrado',p:'',g:[]},
+{d:'2026-12-06',m:'A',t:'',n:'Belén viviente',p:'',g:[]},
+{d:'2026-12-06',m:'A',t:'',n:'Zambomba Casa Pestiño',p:'',g:['zambomba']},
+{d:'2026-12-06',m:'A',t:'',n:'Zambomba Ana Pastrama',p:'',g:['zambomba']},
+{d:'2026-12-07',m:'A',t:'',n:'Reino hinchable navideño',p:'',g:['ninos']},
+{d:'2026-12-08',m:'A',t:'',n:'Reino hinchable navideño',p:'',g:['ninos']},
+{d:'2026-12-09',m:'A',t:'',n:'Pasacalles pastoral',p:'',g:['musica']},
+{d:'2026-12-10',m:'A',t:'',n:'Pasacalles pastoral',p:'',g:['musica']},
+{d:'2026-12-11',m:'A',t:'',n:'Mercadillo navideño',p:'',g:[]},
+{d:'2026-12-11',m:'A',t:'',n:'Zambomba «La estrella que nos guía»',p:'',g:['zambomba']},
+{d:'2026-12-12',m:'A',t:'',n:'Mercadillo navideño',p:'',g:[]},
+{d:'2026-12-12',m:'A',t:'',n:'Zambomba Amigos del Palo',p:'Señor de las Torres',g:['zambomba']},
+{d:'2026-12-13',m:'A',t:'',n:'Mercadillo navideño',p:'',g:[]},
+{d:'2026-12-13',m:'A',t:'',n:'Zambomba «Se armó el belén»',p:'Hermanas Vivar y Compañía',g:['zambomba']},
+{d:'2026-12-16',m:'A',t:'',n:'Merienda de la 3.ª edad',p:'Bda. Bermejo',g:[]},
+{d:'2026-12-17',m:'A',t:'',n:'Merienda de la 3.ª edad',p:'Bda. El Puente',g:[]},
+{d:'2026-12-17',m:'A',t:'',n:'Premios del concurso de postales navideñas',p:'',g:['ninos']},
+{d:'2026-12-18',m:'A',t:'',n:'Merienda de la 3.ª edad',p:'Álora',g:[]},
+{d:'2026-12-19',m:'A',t:'',n:'Taller infantil de cerámica',p:'Museo',g:['ninos']},
+{d:'2026-12-19',m:'A',t:'',n:'Zambomba «Al compás de Diciembre»',p:'',g:['zambomba']},
+{d:'2026-12-19',m:'A',t:'',n:'Zambomba Los Cristinos',p:'',g:['zambomba']},
+{d:'2026-12-20',m:'A',t:'',n:'Poblado navideño (gratis)',p:'',g:[]},
+{d:'2026-12-21',m:'A',t:'',n:'Pasacalles pastoral',p:'',g:['musica']},
+{d:'2026-12-21',m:'A',t:'',n:'Cine Navidad',p:'',g:[]},
+{d:'2026-12-22',m:'A',t:'',n:'Pasacalles pastoral',p:'',g:['musica']},
+{d:'2026-12-22',m:'A',t:'',n:'Fiesta infantil navideña',p:'Bda. Bermejo',g:['ninos']},
+{d:'2026-12-23',m:'A',t:'',n:'Fiesta infantil navideña',p:'Bda. El Puente',g:['ninos']},
+{d:'2026-12-24',m:'A',t:'',n:'Nochebuena: entrega de cartas a Papá Noel con talleres y animación infantil',p:'',g:['ninos']},
+{d:'2026-12-25',m:'A',t:'',n:'Navidad',p:'',g:[]},
+{d:'2026-12-26',m:'A',t:'',n:'Musical «Qué festín»',p:'',g:['ninos']},
+{d:'2026-12-27',m:'A',t:'',n:'Poblado navideño (gratis)',p:'',g:[]},
+{d:'2026-12-28',m:'A',t:'',n:'Premios del concurso de escaparates navideños',p:'',g:[]},
+{d:'2026-12-28',m:'A',t:'',n:'Cine Navidad',p:'',g:[]},
+{d:'2026-12-29',m:'A',t:'',n:'Cuentacuentos infantil',p:'',g:['ninos']},
+{d:'2026-12-30',m:'A',t:'',n:'Nochevieja infantil',p:'',g:['ninos']},
+{d:'2026-12-31',m:'A',t:'',n:'Nochevieja: San Silvestre',p:'',g:[]},
+{d:'2027-01-01',m:'A',t:'',n:'Año Nuevo',p:'',g:[]},
+{d:'2027-01-02',m:'A',t:'',n:'Musical «Aventura en la granja»',p:'',g:['ninos']},
+{d:'2027-01-03',m:'A',t:'',n:'Entrega de cartas a los Reyes Magos',p:'',g:['ninos','reyes']},
+{d:'2027-01-04',m:'A',t:'',n:'Carrozas de los Reyes Magos de las asociaciones vecinales',p:'Bda. Bellavista y Bda. El Puente',g:['reyes']},
+{d:'2027-01-05',m:'A',t:'',n:'Cabalgata de los Reyes Magos',p:'Álora',g:['reyes','ninos']},
+{d:'2027-01-08',m:'A',t:'',n:'Acto de bienvenida a los bebés nacidos en 2026',p:'',g:[]}
+];
+
+var CAL=[]; // datos personales retirados en la versión pública
+var BASE=E.slice(); E=BASE.concat(CAL);
+
+var TOWN={A:'Álora',H:'Alhaurín de la Torre',C:'Mi calendario'};
+var KEY='agenda-navidad-ocultos';
+var hidden={};
+try{(JSON.parse(localStorage.getItem(KEY)||'[]')).forEach(function(k){hidden[k]=1});}catch(err){}
+function saveHidden(){try{localStorage.setItem(KEY,JSON.stringify(Object.keys(hidden)));}catch(err){}}
+function keyOf(e){return e.id?('C|'+e.id):(e.m+'|'+e.d+'|'+e.t+'|'+e.n+'|'+(e.p||''))}
+var state={town:'all',tag:null,past:false,showHidden:false};
+var wd=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long'});
+var wds=new Intl.DateTimeFormat('es-ES',{weekday:'short'});
+
+function ymd(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function parse(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+var TODAY=ymd(new Date());
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function visible(){
+  return E.filter(function(e){
+    if(hidden[keyOf(e)]) return false;
+    if(!state.past && e.d<TODAY) return false;
+    if(state.town!=='all' && e.m!==state.town) return false;
+    if(state.tag && e.g.indexOf(state.tag)<0) return false;
+    return true;
+  });
+}
+function byTime(a,b){
+  var x=a.s||a.t, y=b.s||b.t;
+  if(x&&!y) return -1; if(!x&&y) return 1;
+  return x<y?-1:x>y?1:(a.m<b.m?-1:1);
+}
+
+
+// Guardar en Google Calendar (capability mcp). Solo para eventos de Álora y Alhaurín.
+var SAVEKEY='agenda-navidad-guardados', CAL_ID='';
+var saved={}, ui={}, mcpApi=null;
+try{(JSON.parse(localStorage.getItem(SAVEKEY)||'[]')).forEach(function(k){saved[k]=1});}catch(err){}
+function persistSaved(){try{localStorage.setItem(SAVEKEY,JSON.stringify(Object.keys(saved)));}catch(err){}}
+function pad(n){return String(n).padStart(2,'0')}
+function stamp(dt){return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())+'T'+pad(dt.getHours())+':'+pad(dt.getMinutes())+':00'}
+function calInput(e){
+  var m=/^(\d\d):(\d\d)(?:\s*[–-]\s*(\d\d):(\d\d))?/.exec(e.t||''), base=parse(e.d), o;
+  if(m){
+    var st=new Date(base.getFullYear(),base.getMonth(),base.getDate(),+m[1],+m[2]);
+    var en=m[3]?new Date(base.getFullYear(),base.getMonth(),base.getDate(),+m[3],+m[4]):new Date(st.getTime()+3600000);
+    o={startTime:stamp(st),endTime:stamp(en)};
+  }else{
+    var nx=new Date(base.getFullYear(),base.getMonth(),base.getDate()+1);
+    o={allDay:true,startTime:stamp(base),endTime:stamp(nx)};
+  }
+  o.calendarId=CAL_ID; o.timeZone='Europe/Madrid'; o.summary=e.n;
+  if(e.p) o.location=e.p;
+  o.description='Programa navideño de '+TOWN[e.m]+(e.t&&!m?(' ('+e.t+')'):'')+(e.x?'. '+e.x:'');
+  return o;
+}
+function errText(er){
+  var c=er&&er.code;
+  if(c==='approval_required'||c==='consent_required') return 'Falta tu aprobación para usar tu calendario. Ábrelo desde la app de Claude y acepta el permiso.';
+  if(c==='not_in_manifest') return 'No has permitido a esta página usar Google Calendar.';
+  if(c==='needs_reauth') return 'Vuelve a conectar Google Calendar en Ajustes > Conectores de Claude.';
+  if(c==='server_not_connected'||c==='selection_required') return 'Google Calendar no está conectado en este dispositivo.';
+  if(c==='server_unavailable'||c==='upstream_error') return 'No sé si se guardó. Mira tu calendario antes de volver a intentarlo.';
+  if(c==='tool_error') return 'Google Calendar rechazó el evento.';
+  return 'No se pudo guardar.';
+}
+function doSave(k){
+  var e=E.filter(function(x){return keyOf(x)===k})[0]; if(!e||!mcpApi) return;
+  ui[k]={s:'saving'}; render();
+  mcpApi.callTool('Google Calendar','create_event',calInput(e)).then(function(){
+    saved[k]=1; persistSaved(); delete ui[k]; render();
+  }).catch(function(er){ ui[k]={s:'err',m:errText(er)}; render(); });
+}
+if(window.claude&&window.claude.use){
+  window.claude.use('mcp').then(function(m){ if(m){mcpApi=m; render(); loadLive();} }).catch(function(){});
+}
+
+
+// Lectura en vivo de Google Calendar (capability mcp, tool list_events).
+var CALS=[]; // IDs de calendario retirados en la versión pública
+var calMsg='Calendario: copia del 1 de diciembre', liveBusy=false, liveAt=0;
+var tzParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function madrid(iso){
+  var o={}; tzParts.formatToParts(new Date(iso)).forEach(function(x){o[x.type]=x.value});
+  return {d:o.year+'-'+o.month+'-'+o.day, t:o.hour+':'+o.minute};
+}
+function toEvents(list){
+  var out=[];
+  (list||[]).forEach(function(ev){
+    if(!ev||ev.status==='cancelled'||!ev.start) return;
+    var base={m:'C',n:ev.summary||'(sin título)',p:ev.location||'',g:[]};
+    if(ev.start.date){
+      var a=parse(ev.start.date), z=ev.end&&ev.end.date?parse(ev.end.date):new Date(a.getTime()+86400000), i=0;
+      for(var c=new Date(a);c<z&&i<14;c=new Date(c.getFullYear(),c.getMonth(),c.getDate()+1),i++){
+        out.push({id:ev.id+'@'+ymd(c),m:'C',d:ymd(c),t:'Todo el día',s:'00:00',n:base.n,p:base.p,g:[]});
+      }
+    }else if(ev.start.dateTime){
+      var md=madrid(ev.start.dateTime);
+      out.push({id:ev.id,m:'C',d:md.d,t:md.t,n:base.n,p:base.p,g:[]});
+    }
+  });
+  return out;
+}
+function renderCalStatus(){
+  document.getElementById('cal-status').textContent=calMsg;
+  var b=document.getElementById('refresh-cal'); b.style.display=mcpApi?'':'none'; b.disabled=liveBusy;
+}
+function loadLive(){
+  if(!mcpApi||liveBusy) return;
+  liveBusy=true; calMsg='Actualizando calendario...'; renderCalStatus();
+  Promise.all(CALS.map(function(id){
+    return mcpApi.callTool('Google Calendar','list_events',{calendarId:id,startTime:'2026-11-28T00:00:00',endTime:'2027-01-10T00:00:00',orderBy:'startTime',pageSize:250},{cache:false})
+      .then(function(r){return {ok:true,r:r}},function(er){return {ok:false,er:er}});
+  })).then(function(rs){
+    var bad=rs.filter(function(x){return !x.ok});
+    liveBusy=false;
+    if(bad.length){
+      calMsg=(liveAt?'Calendario: última lectura a las '+hhmm(liveAt)+'. ':'Calendario: copia del 1 de diciembre. ')+errText(bad[0].er)+(bad.length<rs.length?' ('+bad.length+' de '+rs.length+' calendarios fallaron.)':'');
+    }else{
+      var evs=[];
+      rs.forEach(function(x){
+        var p=x.r&&x.r.payload; if(typeof p==='string'){try{p=JSON.parse(p)}catch(err){p=null}}
+        evs=evs.concat(toEvents(p&&p.events));
+      });
+      E=BASE.concat(evs); liveAt=new Date();
+      calMsg='Calendario al día: '+hhmm(liveAt);
+    }
+    render();
+  });
+}
+function hhmm(d){return d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
+
+function saveUi(e){
+  if(e.m==='C'||!mcpApi) return '';
+  var k=keyOf(e), q=esc(k), u=ui[k]||{};
+  if(saved[k]) return '<div><span class="saved">&#10003; Guardado en CristyFran</span></div>';
+  if(u.s==='saving') return '<div class="act"><button class="save" disabled>Guardando...</button></div>';
+  if(u.s==='confirm') return '<div class="act"><span class="sub" style="margin:0">'+(e.t&&/^\d/.test(e.t)?'Guardar en CristyFran':'Guardar como evento de todo el día')+'</span><button class="save yes" data-yes="'+q+'">Sí, guardar</button><button class="save" data-no="'+q+'">Cancelar</button></div>';
+  return '<div class="act"><button class="save" data-save="'+q+'">Guardar en mi calendario</button></div>'+(u.s==='err'?'<div class="err">'+esc(u.m)+'</div>':'');
+}
+function render(){
+  var ev=visible(), days={}, order=[];
+  ev.forEach(function(e){ if(!days[e.d]){days[e.d]=[];order.push(e.d);} days[e.d].push(e); });
+  order.sort();
+
+  // Tira de fechas
+  var strip=document.getElementById('strip'); strip.innerHTML='';
+  order.forEach(function(d){
+    var dt=parse(d), b=document.createElement('button');
+    b.className='day-chip'+(d===TODAY?' today':'')+(d<TODAY?' past':'');
+    var has={}; days[d].forEach(function(e){has[e.m]=1});
+    b.innerHTML='<small>'+esc(wds.format(dt).replace('.',''))+'</small><b>'+dt.getDate()+'</b><span class="dots">'+
+      (has.A?'<i class="dot A"></i>':'')+(has.H?'<i class="dot H"></i>':'')+'</span>';
+    b.setAttribute('aria-label','Ir al '+wd.format(dt));
+    b.onclick=function(){var el=document.getElementById('d-'+d); if(el) el.scrollIntoView({block:'start'});};
+    strip.appendChild(b);
+  });
+
+  // Lista
+  var list=document.getElementById('list'), html='';
+  if(!order.length){
+    html='<p class="empty">No hay eventos con estos filtros.</p>';
+  }
+  order.forEach(function(d){
+    var isT=d===TODAY;
+    html+='<section class="day'+(isT?' today':'')+'" id="d-'+d+'"><h2>'+esc(wd.format(parse(d)))+(isT?' <span class="badge">Hoy</span>':'')+'</h2><ul>';
+    days[d].sort(byTime).forEach(function(e){
+      html+='<li class="ev '+e.m+'"><div class="time'+(e.t?'':' none')+'">'+(e.t?esc(e.t):'Sin hora')+'</div><div>'+
+        '<div class="title">'+esc(e.n)+'</div>'+
+        (e.p?'<div class="place">'+esc(e.p)+'</div>':'')+
+        (e.x?'<div class="note">'+esc(e.x)+'</div>':'')+
+        '<span class="tag '+e.m+'">'+TOWN[e.m]+'</span>'+saveUi(e)+'</div>'+
+        '<button class="x" data-hide="'+esc(keyOf(e))+'" aria-label="Ocultar este evento" title="Ocultar">&#10005;</button></li>';
+    });
+    html+='</ul></section>';
+  });
+  var hk=Object.keys(hidden), hl=[];
+  E.forEach(function(e){ if(hidden[keyOf(e)]) hl.push(e); });
+  if(state.showHidden){
+    var ph='<div class="hidden-panel"><h2>Eventos ocultos ('+hl.length+')</h2>';
+    if(!hl.length) ph+='<p class="sub">No has ocultado ninguno.</p>';
+    else{
+      ph+='<ul>';
+      hl.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(e){
+        ph+='<li><span>'+esc(wd.format(parse(e.d)))+' · '+esc(e.n)+'</span><button data-show="'+esc(keyOf(e))+'">Restaurar</button></li>';
+      });
+      ph+='</ul><p><button id="show-all">Restaurar todos</button></p>';
+    }
+    html=ph+'</div>'+html;
+  }
+  list.innerHTML=html;
+  renderCalStatus();
+  var th=document.getElementById('toggle-hidden');
+  th.textContent=hl.length?('Ocultos ('+hl.length+')'):'';
+  th.style.display=hl.length?'':'none';
+
+  // Resumen
+  var nToday=E.filter(function(e){return e.d===TODAY && !hidden[keyOf(e)] && (state.town==='all'||e.m===state.town)}).length;
+  var first=E.length?E.map(function(e){return e.d}).sort()[0]:'';
+  var last=E.map(function(e){return e.d}).sort().slice(-1)[0];
+  var line;
+  if(TODAY<first) line='La Navidad empieza el '+wd.format(parse(first))+'.';
+  else if(TODAY>last) line='La programación ha terminado.';
+  else line=nToday?('Hoy: '+nToday+(nToday===1?' evento':' eventos')+'.'):'Hoy no hay eventos programados.';
+  document.getElementById('today-line').textContent=line;
+  document.getElementById('count').textContent=ev.length+(ev.length===1?' evento':' eventos');
+  document.getElementById('toggle-past').textContent=state.past?'Ocultar pasados':'Mostrar pasados';
+  document.getElementById('toggle-past').setAttribute('aria-pressed',state.past);
+}
+
+document.getElementById('f-town').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b) return;
+  state.town=b.dataset.town;
+  [].forEach.call(this.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});
+  render();
+});
+document.getElementById('f-tag').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b) return;
+  state.tag=(state.tag===b.dataset.tag)?null:b.dataset.tag;
+  [].forEach.call(this.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x.dataset.tag===state.tag)});
+  render();
+});
+document.getElementById('list').addEventListener('click',function(ev){
+  var h=ev.target.closest('[data-hide]'), r=ev.target.closest('[data-show]');
+  var sv=ev.target.closest('[data-save]'), ye=ev.target.closest('[data-yes]'), no=ev.target.closest('[data-no]');
+  if(sv){ui[sv.dataset.save]={s:'confirm'};render();return;}
+  if(no){delete ui[no.dataset.no];render();return;}
+  if(ye){doSave(ye.dataset.yes);return;}
+  if(h){hidden[h.dataset.hide]=1;saveHidden();render();}
+  else if(r){delete hidden[r.dataset.show];saveHidden();render();}
+  else if(ev.target.id==='show-all'){hidden={};saveHidden();render();}
+});
+document.getElementById('toggle-hidden').addEventListener('click',function(){state.showHidden=!state.showHidden;render();
+  if(state.showHidden) window.scrollTo({top:0});});
+document.getElementById('refresh-cal').addEventListener('click',loadLive);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&mcpApi&&(!liveAt||Date.now()-liveAt>60000)) loadLive(); });
+document.getElementById('toggle-past').addEventListener('click',function(){state.past=!state.past;render();
+  if(state.past){var el=document.getElementById('d-'+TODAY)||document.querySelector('section.day:not(.past)'); if(el) el.scrollIntoView({block:'start'});}
+});
+render();
+</script>
+</body>
+</html>
