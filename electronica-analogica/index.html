@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrónica analógica · Tecnología 4º ESO</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#EEF4F1;--card:#fff;--ink:#10231D;--ink2:#4B6158;--line:#C9DAD2;--soft:#F1F7F4;--pcb:#0B5D45;--cur:#F59E0B;--acc:#0B5D45;--ok:#047857;--bad:#B91C1C;--fs:19px}
+:root[data-theme=dark]{--bg:#08140F;--card:#10231C;--ink:#E7F5EE;--ink2:#9FBDB0;--line:#25463A;--soft:#163027;--pcb:#073B2C;--cur:#FBBF24;--ok:#34D399;--bad:#F87171}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.45}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cur);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--pcb);color:#fff;display:flex;gap:.4rem;align-items:center;padding:.5rem .8rem;flex-wrap:wrap}
+.top .ttl{font-weight:800;flex:1;min-width:10rem}
+.top button{background:#ffffff1c;border:1px solid #ffffff55;color:#fff;border-radius:.5rem;padding:.25rem .7rem;font-weight:700}
+main{max-width:76rem;margin:0 auto;padding:1rem 1rem 4rem}
+.hero{background:var(--pcb);color:#fff;border-radius:1.2rem;padding:1.4rem 1.6rem;margin-bottom:1.2rem;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:24px 24px}
+.hero h1{margin:0;font-size:2.4rem;line-height:1.05}
+.hero p{margin:.4rem 0 0;color:#CFEBDF}
+.hero svg{width:100%;max-width:34rem;height:auto;margin-top:.8rem}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.9rem}
+.menu button{text-align:left;color:#fff;border:0;border-radius:1rem;padding:1rem 1.1rem;min-height:10rem;display:flex;flex-direction:column;gap:.35rem;box-shadow:0 5px 0 #00000030;transition:transform .15s}
+.menu button:hover{transform:translateY(-4px)}
+.menu svg{width:6.5rem;height:3.2rem}
+.menu svg *{stroke:#fff}
+.menu strong{font-size:1.2rem;line-height:1.2}
+.menu small{font-size:.8rem;opacity:.95}
+.head{border-left:.6rem solid var(--acc);padding-left:.8rem;margin:.2rem 0 .8rem}
+.head h2{margin:0;font-size:1.7rem;line-height:1.15}
+.modes{display:flex;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
+.modes button{border:3px solid var(--acc);background:var(--card);border-radius:.7rem;padding:.5rem 1.3rem;font-weight:800}
+.modes button.on{background:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.chips button,.opt{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:.2rem .8rem;font-size:.85rem;font-weight:700}
+.chips button.on,.opt.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.slide{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:1.2rem;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.slide h3{margin:.1rem 0 .7rem;font-size:1.35rem}
+.slide h4{margin:1rem 0 .3rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.3rem;align-items:start}
+.slide ul,.slide ol{margin:.3rem 0;padding-left:1.2rem}
+.slide li{margin:.3rem 0}
+.f{background:var(--soft);border-left:.35rem solid var(--acc);border-radius:.4rem;padding:.5rem .9rem;margin:.7rem 0;font-family:Cambria,"Times New Roman",serif;font-size:1.25rem;overflow-x:auto}
+.key{background:#FDE68A;color:#3B2F00;border-radius:.5rem;padding:.6rem .9rem;margin:.7rem 0;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.5rem 0}
+th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:center}
+th{background:var(--soft)}
+.scroll{overflow-x:auto}
+figure{margin:0;text-align:center}
+figcaption{font-size:.8rem;color:var(--ink2)}
+svg{max-width:100%;height:auto}
+svg .w{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .box{stroke:var(--ink);stroke-width:2.5;fill:var(--card)}
+svg .fill{fill:var(--ink);stroke:var(--ink);stroke-width:2}
+svg text{fill:var(--ink);font-size:14px;font-weight:600}
+svg .flow{stroke:var(--cur);stroke-width:5;fill:none;stroke-linecap:round;stroke-dasharray:1 17;animation:flow linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.sim{background:var(--soft);border:2px dashed var(--acc);border-radius:.9rem;padding:.9rem;margin-top:.8rem}
+.sim .tag{font-weight:800;color:var(--acc);font-size:.8rem}
+:root[data-theme=dark] .sim .tag{color:var(--cur)}
+.ctl{display:flex;flex-direction:column;margin:.4rem 0;font-size:.9rem;font-weight:700}
+.ctl input[type=range]{width:100%;accent-color:var(--acc)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem;margin:.5rem 0}
+.out div{background:var(--card);border-radius:.5rem;padding:.4rem;text-align:center;border:1px solid var(--line)}
+.out b{display:block;font-size:1.3rem}
+.out span{font-size:.72rem;color:var(--ink2)}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:.6rem;padding:.45rem 1rem;font-weight:800;margin:.2rem .3rem .2rem 0}
+select{background:var(--card);border:2px solid var(--line);border-radius:.4rem;padding:.2rem}
+.ex{display:flex;gap:.8rem;background:var(--card);border:2px solid var(--line);border-radius:.9rem;padding:.9rem;margin-bottom:.7rem}
+.ex .flow{display:none}
+.ex .num{flex:0 0 2.2rem;height:2.2rem;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center}
+.ex>div:last-child{flex:1;min-width:0}
+.ex p{margin:.2rem 0 .4rem}
+.sol{background:var(--soft);border-left:.35rem solid var(--ok);border-radius:.4rem;padding:.5rem .8rem;margin-top:.4rem}
+details summary{cursor:pointer;font-weight:700;color:var(--ok)}
+.nav{display:flex;justify-content:space-between;margin-top:.8rem}
+.nav button{border:2px solid var(--line);background:var(--card);border-radius:.6rem;padding:.4rem 1rem;font-weight:700}
+.nav button:disabled{opacity:.3}
+dialog{border:3px solid var(--pcb);border-radius:1rem;background:var(--card);color:var(--ink);max-width:22rem}
+dialog input{width:100%;border:2px solid var(--line);border-radius:.5rem;padding:.4rem;background:var(--card)}
+@media (max-width:40rem){:root{--fs:16px}.hero h1{font-size:1.8rem}}
+@media (prefers-reduced-motion:reduce){svg .flow,.slide{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <button id="home">⌂ Inicio</button>
+ <span class="ttl">⚡ Electrónica analógica · 4º ESO</span>
+ <button id="lock" title="Soluciones (solo profesorado)">🔒 Profesor</button>
+ <button id="minus" aria-label="Letra más pequeña">A−</button>
+ <button id="plus" aria-label="Letra más grande">A+</button>
+ <button id="theme" aria-label="Modo oscuro">◐</button>
+ <button id="full" aria-label="Pantalla completa">⛶</button>
+</header>
+<main id="app"></main>
+<dialog id="dlg">
+ <form method="dialog">
+  <p><b>Clave del profesor</b></p>
+  <input id="pin" type="password" autocomplete="off" aria-label="Clave">
+  <p id="msg" style="color:var(--bad);min-height:1.4em;margin:.3rem 0"></p>
+  <button class="btn" id="ok" value="ok">Desbloquear</button>
+  <button class="btn" value="x" style="background:var(--ink2)">Cancelar</button>
+ </form>
+</dialog>
+<script>
+'use strict';
+const SOL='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';
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const num=(x,d=2)=>Number(x.toFixed(d)).toLocaleString('es-ES',{maximumFractionDigits:d});
+const ohm=r=>r>=1e6?num(r/1e6)+' MΩ':r>=1000?num(r/1000)+' kΩ':num(r,1)+' Ω';
+const amp=i=>i===0?'0 A':i<0.001?num(i*1e6,1)+' µA':i<1?num(i*1000,1)+' mA':num(i)+' A';
+const volt=v=>num(v)+' V';
+const secs=t=>t<1?num(t*1000,0)+' ms':num(t,1)+' s';
+
+/* ---------- Dibujo de esquemas ---------- */
+const P=(d,c='w',x='')=>`<path d="${d}" class="${c}" ${x}/>`;
+const T=(x,y,t,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${t}</text>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" class="fill"/>`;
+const flow=(d,i)=>i>1e-7?P(d,'flow',`style="animation-duration:${Math.min(3,Math.max(.12,.5/Math.sqrt(i*20))).toFixed(2)}s"`):'';
+const SVG=(w,h,b,max=w*1.4,label='Esquema')=>`<svg viewBox="-20 0 ${w+20} ${h}" style="width:100%;max-width:${max}px" role="img" aria-label="${label}">${b}</svg>`;
+const res=(x,y,label,v)=>v?`<rect x="${x-9}" y="${y-22}" width="18" height="44" class="box"/>`+T(x+15,y+5,label,'start')
+                           :`<rect x="${x-22}" y="${y-9}" width="44" height="18" class="box"/>`+T(x,y-15,label);
+const batV=(x,y,label)=>`<rect x="${x-18}" y="${y-8}" width="36" height="16" fill="var(--card)"/>`+P(`M${x-16} ${y-5}h32`)+P(`M${x-8} ${y+5}h16`)+T(x-22,y+5,label,'end')+T(x+22,y-6,'+');
+const batH=(x,y,label,plusLeft=true)=>{const s=plusLeft?-1:1;return `<rect x="${x-6}" y="${y-18}" width="12" height="36" fill="var(--card)"/>`+P(`M${x+5*s} ${y-16}v32`)+P(`M${x-5*s} ${y-8}v16`)+T(x+17*s,y-10,'+')+T(x,y+33,label)};
+const lamp=(x,y,on)=>(on?`<circle cx="${x}" cy="${y}" r="26" fill="#FACC15" opacity=".4"/>`:'')+`<circle cx="${x}" cy="${y}" r="15" class="box" style="fill:${on?'#FACC15':'var(--card)'}"/>`+P(`M${x-10} ${y-10}l20 20M${x+10} ${y-10}l-20 20`);
+/* diodo vertical (ánodo arriba) */
+const ledV=(x,y,level,color='#EF4444')=>(level>0?`<circle cx="${x}" cy="${y}" r="27" fill="${color}" opacity="${.12+.4*level}"/>`:'')+P(`M${x-13} ${y-11}h26l-13 22z`,'box',`style="fill:${level>0?color:'var(--card)'}"`)+P(`M${x-13} ${y+11}h26`)+P(`M${x+15} ${y-4}l11 8m-6 1l6-1-2-6M${x+11} ${y+7}l11 8m-6 1l6-1-2-6`);
+const diodeH=(x,y,rev)=>`<g ${rev?`transform="rotate(180 ${x} ${y})"`:''}>`+P(`M${x-12} ${y-13}v26l22-13z`,'fill')+P(`M${x+11} ${y-13}v26`)+'</g>';
+const diodeV=(x,y,up)=>`<g transform="rotate(${up?-90:90} ${x} ${y})">${diodeH(x,y)}</g>`;
+const sw=(x,y,closed)=>`<rect x="${x-18}" y="${y-5}" width="36" height="10" fill="var(--card)"/>`+dot(x-18,y)+dot(x+18,y)+P(closed?`M${x-18} ${y}h36`:`M${x-18} ${y}l32 -17`);
+const npn=(x,y)=>P(`M${x-34} ${y}h20`)+P(`M${x-14} ${y-20}v40`,'w','style="stroke-width:5"')+P(`M${x-14} ${y-9}l24 -18v-13M${x-14} ${y+9}l24 18v13`)+P(`M${x+10} ${y+27}l-11 -2 6 -8z`,'fill')+T(x-30,y-8,'B')+T(x+20,y-24,'C','start')+T(x+20,y+34,'E','start');
+
+/* Redes serie-paralelo: {r,v}  {s:[...]}  {p:[...]} */
+const R=(n,v)=>({n,v});
+const S=(...s)=>({s}), Pp=(...p)=>({p});
+const size=t=>t.s?{w:t.s.reduce((a,c)=>a+size(c).w,0),h:Math.max(...t.s.map(c=>size(c).h))}
+ :t.p?{w:Math.max(...t.p.map(c=>size(c).w))+44,h:t.p.reduce((a,c)=>a+size(c).h,0)}:{w:104,h:62};
+const req=t=>t.s?t.s.reduce((a,c)=>a+req(c),0):t.p?1/t.p.reduce((a,c)=>a+1/req(c),0):t.v;
+function solve(t,V,out={}){const I=V/req(t);
+ if(t.s)t.s.forEach(c=>solve(c,I*req(c),out));else if(t.p)t.p.forEach(c=>solve(c,V,out));else out[t.n]={V,I,P:V*I,R:t.v};return out}
+function drawNet(t,x,y,w,V,unit){const yc=y+30,I=V?V/req(t):0;
+ if(t.s){let cx=x,o='';const tw=size(t).w;t.s.forEach(c=>{const cw=size(c).w*w/tw;o+=drawNet(c,cx,y,cw,V?I*req(c):0,unit);cx+=cw});return o}
+ if(t.p){let cy=y,o='',last=yc;t.p.forEach(c=>{last=cy+30;o+=drawNet(c,x+22,cy,w-44,V,unit);
+   const a=`M${x} ${yc}H${x+10}V${cy+30}H${x+22}`,b=`M${x+w-22} ${cy+30}H${x+w-10}V${yc}H${x+w}`;
+   const ib=V?V/req(c):0;o+=P(a)+P(b)+flow(a,ib)+flow(b,ib);cy+=size(c).h});
+  return o+dot(x+10,yc)+dot(x+w-10,yc)}
+ const d=`M${x} ${yc}H${x+w}`;
+ return P(d)+flow(d,I)+res(x+w/2,yc,`${t.n} = ${t.v}${unit}`)}
+function circuit(t,V,{unit=' Ω',open=false}={}){const s=size(t),W=s.w+60,H=s.h+(open?10:55);
+ let o=drawNet(t,30,0,s.w,open?0:V,unit);
+ if(open){o+=P(`M12 30H30M${W-30} 30H${W-12}`)+`<circle cx="9" cy="30" r="4" class="box"/><circle cx="${W-9}" cy="30" r="4" class="box"/>`+T(9,52,'A')+T(W-9,52,'B')}
+ else{const yb=H-22,d=`M${W-30} 30H${W-14}V${yb}H14V30H30`;o+=P(d)+flow(d,V/req(t))+batH(W/2,yb,volt(V))}
+ return SVG(W,open?H:H+14,o,Math.min(620,W*1.5),'Circuito de resistencias')}
+
+/* ---------- Utilidades de interfaz ---------- */
+const slider=(id,label,min,max,val,step=1)=>`<label class="ctl"><span>${label}: <span id="${id}o"></span></span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+const outs=a=>`<div class="out">${a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const ul=(...a)=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const F=x=>`<div class="f">${x}</div>`;
+const K=x=>`<div class="key">💡 ${x}</div>`;
+const table=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const cols=(a,b)=>`<div class="cols"><div>${a}</div><div>${b}</div></div>`;
+const sim=inner=>`<div class="sim"><div class="tag">🎛️ PRUÉBALO</div>${inner}</div>`;
+const sym=(body,label,w=120,h=70)=>`<figure>${SVG(w,h,body,w*1.5,label)}<figcaption>${label}</figcaption></figure>`;
+let timers=[];
+const loop=fn=>{let id,prev=performance.now();const step=t=>{fn(Math.min(.1,(t-prev)/1000));prev=t;id=requestAnimationFrame(step)};id=requestAnimationFrame(step);timers.push(()=>cancelAnimationFrame(id))};
+const bind=(el,fn)=>{$$('input,select',el).forEach(i=>i.addEventListener('input',fn));fn()};
+
+/* ---------- Colores de resistencias ---------- */
+const COL=[['Negro','#111827'],['Marrón','#8B5A2B'],['Rojo','#DC2626'],['Naranja','#F97316'],['Amarillo','#FACC15'],['Verde','#16A34A'],['Azul','#2563EB'],['Violeta','#7C3AED'],['Gris','#9CA3AF'],['Blanco','#F9FAFB']];
+const TOL=[['Marrón','#8B5A2B',1],['Rojo','#DC2626',2],['Oro','#D4A017',5],['Plata','#C0C4CC',10]];
+const bands=cs=>SVG(260,80,P('M5 40H50M210 40H255')+`<rect x="50" y="18" width="160" height="44" rx="14" fill="#F3DFC1" stroke="#7C6A4C" stroke-width="2"/>`+cs.map((c,i)=>`<rect x="${[70,98,126,180][i]}" y="19" width="14" height="42" fill="${c}"/>`).join(''),360,'Resistencia con bandas de colores');
+const E12=[10,12,15,18,22,27,33,39,47,56,68,82];
+const e12up=r=>{for(let m=.1;m<1e7;m*=10)for(const v of E12)if(v*m>=r-1e-9)return v*m};
+
+/* ========== CONTENIDOS ========== */
+const SECTIONS=[];
+const sec=s=>SECTIONS.push(s);
+
+/* 1. Ohm y potencia */
+sec({id:'ohm',title:'Ley de Ohm y potencia',color:'#B45309',sub:'Voltaje, intensidad, resistencia y potencia',
+icon:P('M5 25H30M70 25H95')+'<rect x="30" y="15" width="40" height="20" fill="none" stroke-width="2.5"/>'+P('M45 5l-8 18h12l-8 20'),
+slides:[
+['Las magnitudes eléctricas',()=>table(['Magnitud','Símbolo','Unidad','¿Qué indica?','Como el agua…'],[
+ ['Voltaje, tensión o diferencia de potencial','<b>V</b>','voltio (V)','La diferencia de energía entre dos puntos del circuito','La presión o altura del depósito'],
+ ['Intensidad de corriente','<b>I</b>','amperio (A)','La carga que atraviesa el cable cada segundo','El caudal de agua'],
+ ['Resistencia','<b>R</b>','ohmio (Ω)','La oposición al paso de la corriente','Un estrechamiento de la tubería'],
+ ['Potencia','<b>P</b>','vatio (W)','La energía consumida o generada cada segundo','La fuerza con la que gira una noria']])+
+ K('Cambia de unidades antes de calcular: 1 mA = 0,001 A · 1 kΩ = 1000 Ω.')],
+['Ley de Ohm',()=>cols(`<p>La intensidad que circula por un conductor es <b>directamente proporcional</b> a la tensión entre sus extremos e <b>inversamente proporcional</b> a su resistencia. La enunció el físico alemán Georg Ohm.</p>${F('I = V / R &nbsp;·&nbsp; V = I · R &nbsp;·&nbsp; R = V / I')}`,
+ `<figure>${SVG(220,180,P('M110 15L205 160H15Z','box')+P('M62 88H158M110 88V160')+T(110,68,'V','middle','style="font-size:34px"')+T(72,135,'I','middle','style="font-size:34px"')+T(148,135,'R','middle','style="font-size:34px"'),260,'Triángulo de la ley de Ohm')}<figcaption>Tapa la magnitud que buscas y verás la operación.</figcaption></figure>`)+
+ sim(cols(`${slider('v','Voltaje de la pila',1,24,9)}${slider('r','Resistencia',10,500,100,5)}<div id="o"></div>`,'<div id="d"></div>')),
+ el=>bind(el,()=>{const v=+$('#v',el).value,r=+$('#r',el).value,i=v/r;$('#vo',el).textContent=volt(v);$('#ro',el).textContent=ohm(r);
+  $('#o',el).innerHTML=outs([[amp(i),'Intensidad I = V/R'],[num(v*i)+' W','Potencia P = V·I']]);
+  const d='M60 25H230V150H60Z';
+  $('#d',el).innerHTML=SVG(290,180,P(d)+flow(d,i)+batV(60,88,volt(v))+res(145,25,ohm(r))+`<circle cx="230" cy="88" r="${22+Math.min(30,v*i*8)}" fill="#FACC15" opacity="${Math.min(.8,.1+v*i/4)}"/>`+lamp(230,88,false),420)+'<figcaption>Los puntos van más deprisa cuanto mayor es I</figcaption>'})],
+['Potencia eléctrica',()=>cols(`<p>La <b>potencia</b> es la energía eléctrica por unidad de tiempo.</p>${F('P = E / t &nbsp;·&nbsp; P = V · I')}<p>Combinando con la ley de Ohm: ${F('P = I² · R = V² / R')}</p>`,
+ `<h4>Energía que pagas</h4><p>E = P · t. Con P en kW y t en horas, la energía sale en <b>kWh</b>, la unidad de la factura de la luz.</p>${K('Una resistencia solo aguanta cierta potencia (las pequeñas del taller suelen ser de ¼ W). Si la superas, se quema.')}`)+
+ sim(`${slider('p','Potencia del aparato',10,2500,1000,10)}${slider('h','Horas encendido',1,24,3)}<div id="o"></div>`),
+ el=>bind(el,()=>{const p=+$('#p',el).value,h=+$('#h',el).value;$('#po',el).textContent=p+' W';$('#ho',el).textContent=h+' h';
+  $('#o',el).innerHTML=outs([[num(p*h/1000)+' kWh','Energía consumida'],[amp(p/230),'Intensidad a 230 V']])})]
+]});
+
+/* 2. Serie, paralelo, mixto */
+const rules=(a)=>table(['Magnitud','Regla'],a);
+function circSim(el,make,names){const go=()=>{const V=+$('#V',el).value;$('#Vo',el).textContent=volt(V);
+  const v=names.map((n,k)=>{const x=+$('#r'+k,el).value;$('#r'+k+'o',el).textContent=x+' Ω';return x});
+  const t=make(v),s=solve(t,V),rt=req(t);
+  $('#d',el).innerHTML=circuit(t,V);
+  $('#o',el).innerHTML=outs([[ohm(rt),'R total'],[amp(V/rt),'I total'],[num(V*V/rt)+' W','P total']])+
+   table(['','R','V','I','P'],names.map(n=>[`<b>${n}</b>`,ohm(s[n].R),volt(s[n].V),amp(s[n].I),num(s[n].P)+' W']))};bind(el,go)}
+const circUI=vals=>sim(`<div id="d"></div>`+cols(slider('V','Voltaje de la pila',1,24,12)+vals.map((v,k)=>slider('r'+k,'R'+(k+1),1,100,v)).join(''),'<div id="o"></div>'));
+sec({id:'circuitos',title:'Circuitos serie, paralelo y mixto',color:'#1D4ED8',sub:'Resistencia equivalente, tensiones e intensidades',
+icon:P('M5 25H20M80 25H95M20 10H80M20 40H80M20 10V40M80 10V40')+'<rect x="35" y="3" width="30" height="14" fill="none" stroke-width="2.5"/><rect x="35" y="33" width="30" height="14" fill="none" stroke-width="2.5"/>',
+slides:[
+['Serie',()=>cols(`<p>Los componentes se conectan <b>uno a continuación del otro</b>, formando una cadena. Solo hay un camino.</p>`,rules([['Resistencia total','R<sub>t</sub> = R₁ + R₂ + R₃'],['Intensidad','<b>La misma</b> en todos'],['Tensión','Se <b>reparte</b>: V = V₁ + V₂ + V₃'],['Potencia','P = P₁ + P₂ + P₃']]))+K('Es un divisor de tensión. Si un componente se rompe, se apaga todo.')+circUI([10,20,30]),
+ el=>circSim(el,v=>S(R('R1',v[0]),R('R2',v[1]),R('R3',v[2])),['R1','R2','R3'])],
+['Paralelo',()=>cols(`<p>Todos los componentes se conectan <b>entre los mismos dos puntos</b>. Hay varios caminos (ramas).</p>`,rules([['Resistencia total','1/R<sub>t</sub> = 1/R₁ + 1/R₂ + 1/R₃'],['Tensión','<b>La misma</b> en todos'],['Intensidad','Se <b>reparte</b>: I = I₁ + I₂ + I₃'],['Potencia','P = P₁ + P₂ + P₃']]))+K('R total siempre es menor que la resistencia más pequeña. Si una rama se rompe, las demás siguen funcionando (como en casa).')+circUI([60,30,20]),
+ el=>circSim(el,v=>Pp(R('R1',v[0]),R('R2',v[1]),R('R3',v[2])),['R1','R2','R3'])],
+['Mixto',()=>cols(`<p>Unas resistencias están <b>en serie</b> y otras <b>en paralelo</b>.</p>`,ul('En un tramo en serie la <b>intensidad</b> es la misma.','En un tramo en paralelo la <b>tensión</b> es la misma.','La potencia generada es igual a la consumida.'))+circUI([4,6,3]),
+ el=>circSim(el,v=>S(R('R1',v[0]),Pp(R('R2',v[1]),R('R3',v[2]))),['R1','R2','R3'])],
+['Mixto paso a paso',()=>`<p>Se resuelve <b>reduciendo</b> el circuito y después <b>deshaciendo</b> la reducción. Pulsa para avanzar.</p><div id="d"></div><div id="t" class="f"></div><button class="btn" id="n">Siguiente paso ▶</button>`,
+ el=>{const full=()=>circuit(S(R('R1',4),Pp(R('R2',6),R('R3',3))),12);
+  const st=[[full,'Datos: V = 12 V, R1 = 4 Ω, R2 = 6 Ω, R3 = 3 Ω.'],
+  [()=>circuit(S(R('R1',4),R('R23',2)),12),'1) Paralelo: R23 = (6 · 3)/(6 + 3) = 2 Ω'],
+  [()=>circuit(R('Rt',6),12),'2) Serie: Rt = 4 + 2 = 6 Ω'],
+  [()=>circuit(R('Rt',6),12),'3) Intensidad total: I = 12 V / 6 Ω = 2 A'],
+  [()=>circuit(S(R('R1',4),R('R23',2)),12),'4) Tensiones: V1 = 2 A · 4 Ω = 8 V ; V23 = 2 A · 2 Ω = 4 V'],
+  [full,'5) Ramas: I2 = 4 V / 6 Ω = 0,67 A ; I3 = 4 V / 3 Ω = 1,33 A. Comprueba: I2 + I3 = 2 A ✔']];
+  let i=0;const show=()=>{$('#d',el).innerHTML=st[i][0]();$('#t',el).textContent=st[i][1];$('#n',el).textContent=i<st.length-1?'Siguiente paso ▶':'Volver a empezar ↺'};
+  $('#n',el).onclick=()=>{i=(i+1)%st.length;show()};show()}]
+]});
+
+/* 3. Resistencias */
+sec({id:'resist',title:'Resistencias',color:'#7C3AED',sub:'Código de colores, divisor de tensión y limitadora',
+icon:P('M5 25H20M80 25H95')+'<rect x="20" y="13" width="60" height="24" rx="8" fill="none" stroke-width="2.5"/>'+P('M32 13v24M42 13v24M52 13v24M68 13v24'),
+slides:[
+['Código de colores',()=>`<p>Una resistencia dificulta el paso de la corriente. Su valor se lee en <b>4 bandas</b>: 1ª cifra, 2ª cifra, multiplicador y tolerancia. La banda de tolerancia (oro o plata) se coloca <b>a la derecha</b>.</p>`+
+ cols(table(['Color','Cifra','Multiplicador','Tolerancia'],[...COL.map((c,i)=>[`<span style="display:inline-block;width:.9em;height:.9em;background:${c[1]};border:1px solid #888;vertical-align:-.1em"></span> ${c[0]}`,i,i<7?'× '+(10**i).toLocaleString('es-ES'):'—',i==1?'±1 %':i==2?'±2 %':'—']),['Oro','—','× 0,1','±5 %'],['Plata','—','× 0,01','±10 %'],['Sin color','—','—','±20 %']]),
+ sim(`<div id="d"></div>${['1ª cifra','2ª cifra','Multiplicador','Tolerancia'].map((n,k)=>`<label class="ctl">${n}<select id="b${k}">${(k<3?COL.slice(0,k==2?7:10):TOL).map((c,i)=>`<option value="${i}" ${i==[3,2,2,2][k]?'selected':''}>${c[0]}</option>`).join('')}</select></label>`).join('')}<div id="o"></div>`)),
+ el=>bind(el,()=>{const [a,b,m,t]=[0,1,2,3].map(k=>+$('#b'+k,el).value),r=(10*a+b)*10**m,p=TOL[t][2];
+  $('#d',el).innerHTML=bands([COL[a][1],COL[b][1],COL[m][1],TOL[t][1]]);
+  $('#o',el).innerHTML=outs([[ohm(r),'± '+p+' %'],[ohm(r*(1-p/100)),'Mínimo'],[ohm(r*(1+p/100)),'Máximo']])})],
+['Divisor de tensión',()=>cols(`<p>Dos o más resistencias <b>en serie</b> con una fuente. Cada una se queda con una parte de la tensión. Sirve para alimentar un componente con menos voltaje que el de la pila.</p>${F('V<sub>AB</sub> = V · R₁ / (R₁ + R₂)')}<p>V<sub>AB</sub> es la tensión en R₁ (la resistencia que está entre A y B).</p>`,
+ sim(`<div id="d"></div>${slider('v','Voltaje V',1,24,9)}${slider('a','R1',100,2000,470,10)}${slider('b','R2',100,2000,220,10)}<div id="o"></div>`)),
+ el=>bind(el,()=>{const v=+$('#v',el).value,a=+$('#a',el).value,b=+$('#b',el).value,i=v/(a+b);$('#vo',el).textContent=volt(v);$('#ao',el).textContent=ohm(a);$('#bo',el).textContent=ohm(b);
+  const d='M60 20H190V200H60Z';
+  $('#d',el).innerHTML=SVG(260,220,P(d)+flow(d,i)+batV(60,110,volt(v))+res(190,65,'R1',true)+res(190,155,'R2',true)+P('M190 20H230M190 110H230M190 200H230')+dot(190,20)+dot(190,110)+dot(190,200)+T(242,25,'A')+T(242,115,'B')+T(242,205,'C'),340);
+  $('#o',el).innerHTML=outs([[volt(i*a),'V_AB (en R1)'],[volt(i*b),'V_BC (en R2)']])})],
+['Limitador de corriente',()=>cols(`<p>Es una resistencia <b>en serie</b> con otro componente para reducir la intensidad que le llega. Un <b>LED siempre</b> necesita una.</p>${F('R = (V − V<sub>LED</sub>) / I')}${K('En los ejercicios usa el V_LED del enunciado. Si no lo da, toma 2 V y 20 mA.')}<p>No se fabrican todos los valores: se elige el <b>valor comercial inmediatamente superior</b>. Serie E12: 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82 (y sus múltiplos por 10).</p>`,
+ sim(`<div id="d"></div>${slider('v','Pila',3,24,4.5,.5)}${slider('l','Tensión del LED',1.6,3.2,1.6,.1)}${slider('i','Intensidad deseada',5,30,20)}<div id="o"></div>`)),
+ el=>bind(el,()=>{const v=+$('#v',el).value,l=+$('#l',el).value,i=+$('#i',el).value/1000;$('#vo',el).textContent=volt(v);$('#lo',el).textContent=volt(l);$('#io',el).textContent=amp(i);
+  const r=(v-l)/i,c=r>0?e12up(r):0,ir=r>0?(v-l)/c:0,d='M60 25H220V160H60Z';
+  $('#d',el).innerHTML=SVG(280,175,P(d)+flow(d,ir)+batV(60,92,volt(v))+res(140,25,r>0?ohm(c):'—')+ledV(220,92,ir/.03),380);
+  $('#o',el).innerHTML=r>0?outs([[ohm(r),'R calculada'],[ohm(c),'Valor E12'],[amp(ir),'I real']]):K('La pila no tiene tensión suficiente para encender el LED.')})]
+]});
+
+/* 4. Variables */
+sec({id:'variables',title:'Resistencias variables',color:'#0E7490',sub:'Potenciómetro, LDR, NTC y PTC',
+icon:P('M5 30H25M75 30H95M25 48L70 8M70 8l-12 3M70 8l-3 12')+'<rect x="25" y="21" width="50" height="18" fill="none" stroke-width="2.5"/>',
+slides:[
+['Potenciómetro',()=>cols(`<p>Resistencia que se cambia <b>a mano</b>, girando o deslizando un contacto. Tiene <b>3 terminales</b>: dos extremos fijos (1 y 3) y uno móvil (2).</p><p>Ejemplos: el volumen de un altavoz, el regulador de una lámpara.</p>${sym(P('M5 40H35M85 40H115M35 65L90 12M90 12l-12 3M90 12l-3 12')+'<rect x="35" y="31" width="50" height="18" class="box" style="fill:none"/>'+T(10,32,'1')+T(110,32,'3')+T(28,68,'2'),'Símbolo',120,74)}`,
+ sim(`${slider('g','Giro del mando',0,100,50)}<div id="d"></div><div id="o"></div>`)),
+ el=>bind(el,()=>{const g=+$('#g',el).value;$('#go',el).textContent=g+' %';const a=(-135+g*2.7);
+  $('#d',el).innerHTML=SVG(200,150,'<circle cx="100" cy="75" r="55" class="box"/>'+`<g transform="rotate(${a} 100 75)">${P('M100 75V28','w','style="stroke-width:7;stroke:var(--cur)"')}</g>`+T(40,140,'1')+T(160,140,'3'),240);
+  $('#o',el).innerHTML=outs([[ohm(g*100),'R entre 1 y 2'],[ohm((100-g)*100),'R entre 2 y 3'],['10 kΩ','Siempre suman']])})],
+['LDR (luz)',()=>cols(`<p><b>LDR</b> (<i>light dependent resistor</i>): su resistencia depende de la luz. Se usa como <b>sensor</b>.</p><div class="key">☀️ Luz ↑ → Resistencia ↓ → Corriente ↑<br>🌙 Luz ↓ → Resistencia ↑ → Corriente ↓</div>${sym(P('M5 45H35M85 45H115M35 8l16 18M51 26l-9-3M51 26l-2-9M55 6l16 18M71 24l-9-3M71 24l-2-9')+'<rect x="35" y="36" width="50" height="18" class="box"/>','Símbolo de la LDR')}`,
+ sim(`${slider('x','Cantidad de luz',0,100,50)}<div id="d"></div><div id="o"></div><small>Valores orientativos: cada LDR tiene su curva.</small>`)),
+ el=>bind(el,()=>{const x=+$('#x',el).value,r=100000*Math.pow(.005,x/100),i=9/(r+470);$('#xo',el).textContent=x+' %';
+  const d='M60 25H220V150H60Z';$('#d',el).innerHTML=SVG(300,165,P(d)+flow(d,i)+batV(60,88,'9 V')+res(140,25,'LDR')+lamp(220,88,i>.004)+`<circle cx="140" cy="68" r="${6+x/7}" fill="#FACC15" opacity="${.15+x/120}"/>`,400);
+  $('#o',el).innerHTML=outs([[ohm(r),'Resistencia LDR'],[amp(i),'Corriente']])})],
+['NTC y PTC (temperatura)',()=>cols(`<p>Los <b>termistores</b> cambian su resistencia con la temperatura. Se usan en termostatos, alarmas de incendio o protección de motores.</p>`+table(['Tipo','Significa','Al subir la temperatura'],[['<b>NTC</b>','coeficiente negativo','La resistencia <b>baja</b> ↓'],['<b>PTC</b>','coeficiente positivo','La resistencia <b>sube</b> ↑']]),
+ sim(`${slider('t','Temperatura',0,100,25)}<div id="o"></div><div id="d"></div><small>Valores orientativos.</small>`)),
+ el=>bind(el,()=>{const t=+$('#t',el).value,n=10000*Math.exp(-.035*(t-25)),p=1000*Math.exp(.03*(t-25));$('#to',el).textContent=t+' °C';
+  const bar=(y,r,max,l,c)=>T(5,y+15,l,'start')+`<rect x="50" y="${y}" width="${Math.max(3,Math.min(1,r/max)*240)}" height="20" rx="4" fill="${c}"/>`;
+  $('#d',el).innerHTML=SVG(300,80,bar(10,n,24000,'NTC','#2563EB')+bar(45,p,9500,'PTC','#DC2626'),420,'Barras de resistencia');
+  $('#o',el).innerHTML=outs([[ohm(n),'NTC'],[ohm(p),'PTC']])})]
+]});
+
+/* 5. Diodos */
+sec({id:'diodos',title:'Diodos y LED',color:'#BE123C',sub:'Polarización, rectificación y LED',
+icon:P('M5 25H35M65 25H95M65 8v34')+'<path d="M35 8v34l30-17z" fill="#fff"/>',
+slides:[
+['El diodo',()=>cols(`<p>Es un <b>semiconductor</b> que deja pasar la corriente solo en un sentido: de <b>ánodo (A)</b> a <b>cátodo (K)</b>.</p>${sym(P('M5 40H115')+diodeH(60,40)+T(15,28,'A (+)')+T(105,28,'K (−)'),'Símbolo y terminales')}${ul('<b>Polarización directa:</b> + en el ánodo → conduce.','<b>Polarización inversa:</b> + en el cátodo → no conduce.')}`,
+ sim(`<button class="btn" id="b">🔄 Girar la pila</button><div id="d"></div><div id="t" class="key"></div>`)),
+ el=>{let dir=true;const go=()=>{const d='M60 30H220V160H60Z';
+  $('#d',el).innerHTML=SVG(280,180,P(d)+(dir?flow(d,.2):'')+`<rect x="40" y="72" width="40" height="46" fill="var(--card)"/>`+P('M60 70V89M60 101V120')+P(`M${dir?44:52} 89H${dir?76:68}M${dir?52:44} 101H${dir?68:76}`)+T(84,dir?87:112,'+')+T(36,100,'9 V','end')+diodeH(140,30)+T(122,16,'A')+T(158,16,'K')+lamp(220,95,dir),390);
+  $('#t',el).textContent=dir?'Polarización DIRECTA: el diodo conduce y la bombilla luce.':'Polarización INVERSA: el diodo corta y la bombilla se apaga.'};
+  $('#b',el).onclick=()=>{dir=!dir;go()};go()}],
+['Rectificador',()=>cols(`${ul('<b>Corriente continua (CC):</b> circula siempre en el mismo sentido (pilas, baterías).','<b>Corriente alterna (CA):</b> cambia de sentido continuamente. Es la de los enchufes (50 Hz), porque es fácil cambiar su voltaje y transportarla.')}${K('Rectificar es convertir la alterna en continua. Con un solo diodo se elimina la parte negativa: rectificador de media onda.')}`,
+ `<figure>${SVG(260,170,P('M50 30H210V140H50Z')+'<circle cx="50" cy="85" r="20" class="box"/>'+P('M38 85q6-14 12 0t12 0')+T(58,128,'50 Hz','start')+diodeH(130,30)+res(210,85,'Rc',true),340,'Rectificador de media onda')}<figcaption>Rc es el receptor (altavoz, relé…)</figcaption></figure>`)+
+ sim(`<button class="btn" id="b">Quitar el diodo</button><div class="cols"><figure><div id="a"></div><figcaption>Generador (alterna)</figcaption></figure><figure><div id="c"></div><figcaption>Lo que llega al receptor</figcaption></figure></div>`),
+ el=>{let on=true,ph=0;const wave=(half,col)=>{let d='';for(let x=0;x<=260;x+=3){let y=Math.sin(x/130*2*Math.PI-ph);if(half)y=Math.max(0,y);d+=(x?'L':'M')+(30+x)+' '+(70-55*y).toFixed(1)}return SVG(310,140,P('M30 5V135M25 70H300')+T(20,18,'V')+T(300,88,'t')+`<path d="${d}" fill="none" stroke="${col}" stroke-width="4"/>`,460,'Onda')};
+  const draw=()=>{$('#a',el).innerHTML=wave(false,'#2563EB');$('#c',el).innerHTML=wave(on,'#DC2626')};
+  $('#b',el).onclick=()=>{on=!on;$('#b',el).textContent=on?'Quitar el diodo':'Poner el diodo';draw()};draw();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)loop(dt=>{ph+=dt*2;draw()})}],
+['Diodo LED',()=>cols(`<p><b>LED</b> (<i>light-emitting diode</i>): diodo que <b>emite luz</b> cuando está en directa. Consume muy poco y se usa en señalización e iluminación.</p>${ul('Pata <b>larga</b> → ánodo (+).','Pata <b>corta</b> → cátodo (−).')}${K('Nunca conectes un LED directamente a la pila: se destruye. Siempre con resistencia en serie.')}`,
+ `<figure>${SVG(220,200,'<path d="M65 100V55a45 45 0 0 1 90 0v45z" fill="#EF4444" opacity=".85" stroke="var(--ink)" stroke-width="2.5"/><rect x="55" y="100" width="110" height="12" fill="#EF4444" stroke="var(--ink)" stroke-width="2.5"/>'+P('M90 112V190M135 112V160')+T(82,186,'Ánodo +','end')+T(143,156,'Cátodo −','start'),260,'Patas de un LED')}</figure>`)],
+['Ejemplo resuelto',()=>cols(`<p>Calcula la resistencia de protección de un LED (1,6 V; máximo 20 mA) conectado a una pila de 4,5 V.</p><ol><li>La pila da 4,5 V y en el LED caen 1,6 V.</li><li>En la resistencia cae el resto: 4,5 − 1,6 = 2,9 V.</li><li>Ley de Ohm:</li></ol>${F('R = (4,5 − 1,6) / 0,02 = 145 Ω')}<p>Valor comercial E12 inmediatamente superior: <b>150 Ω</b>. También sirve 220 Ω (muy habitual): el LED lucirá algo menos.</p>`,
+ `<figure>${SVG(280,175,P('M60 25H220V160H60Z')+batV(60,92,'4,5 V')+res(140,25,'R = ?')+ledV(220,92,.7),380)}</figure>`)]
+]});
+
+/* 6. Condensadores */
+const cap=(x,y,pol)=>`<rect x="${x-18}" y="${y-7}" width="36" height="14" fill="var(--card)"/>`+P(`M${x-17} ${y-6}h34M${x-17} ${y+6}h34`,'w','style="stroke-width:4"')+(pol?T(x+26,y-8,'+'):'');
+sec({id:'cond',title:'Condensadores',color:'#4D7C0F',sub:'Carga, descarga y temporizadores',
+icon:P('M5 25H43M57 25H95M43 6v38M57 6v38'),
+slides:[
+['¿Qué es?',()=>cols(`<p>Componente que <b>almacena energía eléctrica</b> cuando se carga y la <b>devuelve</b> al circuito cuando se descarga.</p>`+table(['Tipo','Características'],[['<b>Polarizado</b> (electrolítico)','Mayor capacidad. Tiene + y −: hay que conectarlo bien.'],['<b>No polarizado</b> (cerámico, poliéster…)','Capacidad pequeña. Se conecta en cualquier sentido.']])+`<div class="cols">${sym(cap(60,35,true)+P('M60 5V29M60 41V68'),'Polarizado')}${sym(P('M60 5V29M60 41V68')+cap(60,35,false),'No polarizado')}</div>`,
+ `<p>La <b>capacidad</b> se mide en <b>faradios (F)</b>. Como es una unidad muy grande, se usan submúltiplos:</p>`+table(['Unidad','Equivale a'],[['1 µF (microfaradio)','10⁻⁶ F'],['1 nF (nanofaradio)','10⁻⁹ F'],['1 pF (picofaradio)','10⁻¹² F']])+K('Un electrolítico lleva impresas su capacidad y su tensión máxima (p. ej. 4700 µF, 10 V). En un cerámico, «104» significa 10 y cuatro ceros en pF: 100 000 pF = 100 nF.'))],
+['Carga y descarga',()=>`<p>Normalmente se cargan y descargan <b>a través de una resistencia</b>. El producto R·C es la <b>constante de tiempo τ</b>. Se considera cargado o descargado del todo al pasar <b>5τ</b>.</p>${F('τ = R · C &nbsp;·&nbsp; t<sub>carga</sub> = t<sub>descarga</sub> = 5 · R · C')}`+
+ sim(cols(`${slider('r','Resistencia',1,10,2,.5)}${slider('c','Capacidad',100,1000,500,100)}<button class="btn" id="ca">⬆ Cargar</button><button class="btn" id="de">⬇ Descargar</button><div id="o"></div>`,'<div id="d"></div><div id="g"></div>')),
+ el=>{let v=0,mode=0,t=0,pts=[[0,0]];const V=4.5;
+  const params=()=>{const r=+$('#r',el).value*1000,c=+$('#c',el).value*1e-6;$('#ro',el).textContent=ohm(r);$('#co',el).textContent=$('#c',el).value+' µF';return{tau:r*c}};
+  const draw=()=>{const{tau}=params(),span=Math.max(5*tau,t),i=mode?Math.abs((mode>0?V:0)-v)/V:0;
+   $('#d',el).innerHTML=SVG(310,170,P('M60 150V30H135V62M165 62V30H260V150H60')+P('M150 95V150')+
+     (mode>0&&i>.02?flow('M60 90V30H135V62L150 95V112',i*.1):'')+(mode<0&&i>.02?flow('M150 112V95L165 62V30H260V150H150V128',i*.1):'')+
+     batV(60,90,'4,5 V')+cap(150,120,true)+dot(150,150)+P(mode<0?'M150 95L165 62':'M150 95L135 62','w','style="stroke-width:4"')+dot(135,62)+dot(165,62)+dot(150,95)+
+     res(98,30,'R')+res(215,30,'R')+ledV(260,90,mode<0?v/V:0,'#16A34A'),430,'Carga y descarga de un condensador');
+   const X=s=>40+260*s/span,Y=u=>110-90*u/V;
+   $('#g',el).innerHTML=SVG(320,132,P('M40 10V110H305')+T(35,25,'4,5','end')+T(35,113,'0','end')+T(300,128,secs(span),'end')+T(48,12,'V del condensador','start')+
+     `<polyline fill="none" stroke="#16A34A" stroke-width="4" points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`,450,'Gráfica de tensión');
+   $('#o',el).innerHTML=outs([[secs(tau),'τ = R·C'],[secs(5*tau),'5τ'],[volt(v),'Tensión actual'],[secs(t),'Cronómetro']])};
+  const start=m=>{mode=m;t=0;pts=[[0,v]];draw()};
+  $('#ca',el).onclick=()=>start(1);$('#de',el).onclick=()=>start(-1);bind(el,draw);
+  loop(dt=>{if(!mode)return;const{tau}=params();if(t>=5*tau)return;dt=Math.min(dt,5*tau-t);t+=dt;const goal=mode>0?V:0;v=goal+(v-goal)*Math.exp(-dt/tau);pts.push([t,v]);draw()})}],
+['Temporizadores',()=>cols(`<p>Un condensador con una resistencia permite <b>activar o desactivar con retardo</b> (la luz de una escalera, la luz interior del coche).</p>${ul('<b>Conmutador a la izquierda:</b> el condensador se carga casi al instante (va directo a la pila). Una vez cargado, actúa como un circuito abierto.','<b>Conmutador a la derecha:</b> se descarga por la resistencia y el LED, que luce un tiempo.')}${F('t = 5 · R · C = 5 · 1000 Ω · 0,001 F = 5 s')}${K('Ojo: 5·R·C es el tiempo de descarga del condensador. El LED real se apaga antes, cuando la tensión baja de lo que necesita para encenderse.')}`,
+ `<figure>${SVG(300,180,P('M60 30H140V70M160 70V30H240V155H60V30')+P('M150 105V122M150 134V155')+batV(60,100,'4,5 V')+sw(100,30,true)+P('M150 105L160 70','w','style="stroke-width:4"')+dot(140,70)+dot(160,70)+dot(150,105)+cap(150,128,true)+T(125,133,'1000 µF','end')+res(240,65,'1 kΩ',true)+ledV(240,115,.6,'#16A34A'),420,'Circuito temporizador')}<figcaption>Dibujado en posición de descarga.</figcaption></figure>`)]
+]});
+
+/* 7. Relé */
+function releSVG(on){const arm=(x,l,r)=>dot(x,70)+dot(l,110)+dot(r,110)+P(`M${x} 70L${on?l:r} 110`,'w','style="stroke-width:4"');
+ const pL=(d,act)=>P(d)+(act?flow(d,.2):'');
+ const buz=(x,y,act)=>P(`M${x-16} ${y-8}h32a16 16 0 0 1-32 0z`,'box',`style="fill:${act?'#F97316':'var(--card)'}"`)+(act?T(x+45,y-13,'♪ biiip'):'');
+ return SVG(520,330,pL('M40 20H140V75M140 105V310H40V20',on)+batV(40,170,'4,5 V')+sw(90,20,on)+
+ `<rect x="118" y="75" width="44" height="30" class="box" style="fill:${on?'#FDBA74':'var(--card)'}"/>`+P('M125 105L155 75')+T(130,68,'2')+T(130,122,'1')+
+ P('M162 90H272','w','style="stroke-dasharray:5 6"')+P('M220 70V25H470V310M270 70V25')+batV(470,110,'4,5 V')+
+ arm(220,207,233)+arm(270,257,283)+T(207,64,'3')+T(257,64,'6')+T(196,128,'5')+T(222,128,'4')+T(246,128,'8')+T(272,128,'7')+
+ pL('M283 110V145H470',!on)+pL('M257 110V195H470',on)+pL('M233 110V245H470',!on)+pL('M207 110V295H470',on)+
+ lamp(370,145,!on)+buz(370,195,on)+lamp(370,245,!on)+buz(370,295,on),640,'Circuito con relé de dos contactos')}
+sec({id:'rele',title:'El relé',color:'#9333EA',sub:'Un interruptor que se acciona con un electroimán',
+icon:P('M20 3V16M20 34V47M12 34L28 16M60 3L72 36M60 47V38M80 47V38')+'<rect x="6" y="16" width="28" height="18" fill="none" stroke-width="2.5"/><path d="M34 25H66" stroke-width="2" stroke-dasharray="4 4" fill="none"/>',
+slides:[
+['Cómo funciona',()=>cols(`<p>Dispositivo <b>electromagnético</b> que actúa como interruptor, controlado por un electroimán. Tiene dos circuitos:</p>${ul('<b>Activación (control):</b> la bobina.','<b>Conmutación (potencia):</b> los contactos.')}<ol><li>Pasa corriente por la bobina y crea un campo magnético.</li><li>El núcleo se imanta y atrae una pieza que mueve los contactos.</li><li>Al cortar la corriente, los contactos vuelven al <b>reposo</b>.</li></ol>`,
+ `<h4>¿Para qué sirve?</h4>${ul('Conmutar entre circuitos.','Autorretención: se queda activado tras soltar el pulsador.','Controlar corrientes grandes con una corriente muy pequeña.')}${K('Los dos circuitos están aislados eléctricamente: con 4,5 V puedes mandar sobre un motor o una lámpara de mucha más potencia.')}<div class="cols">${sym('<rect x="20" y="25" width="30" height="20" class="box"/>'+P('M25 45L45 25M35 5V25M35 45V65M80 8V25M80 25L92 52M80 65V52M96 65V52')+dot(80,25)+dot(80,52)+dot(96,52),'1 circuito (SPDT)')}</div>`)],
+['Simulador',()=>`<p>Relé con <b>dos circuitos de conmutación</b>. Pulsa el interruptor y observa.</p><button class="btn" id="b">Cerrar interruptor</button><div id="d"></div><div id="t" class="key"></div>`,
+ el=>{let on=false;const go=()=>{$('#d',el).innerHTML=releSVG(on);$('#b',el).textContent=on?'Abrir interruptor':'Cerrar interruptor';
+  $('#t',el).textContent=on?'Bobina excitada: 3 se une con 5 y 6 con 8. Suenan los dos zumbadores y se apagan las bombillas.':'Reposo: 3 unido con 4 y 6 con 7. Lucen las dos bombillas.'};$('#b',el).onclick=()=>{on=!on;go()};go()}]
+]});
+
+/* 8. Transistor */
+function trSVG(level,closed,txt){
+ return SVG(340,265,P('M60 20H260V125M260 205V230H60V20M60 165H216')+(closed?flow('M60 165H216',.004):'')+(level>0?flow('M60 165V20H260V125L236 156V174L260 192V230H60V165',level*.3):'')+
+ batV(60,95,'5 V')+dot(60,165)+sw(100,165,closed)+res(170,165,'10 kΩ')+res(260,50,'220 Ω',true)+ledV(260,95,level)+npn(250,165)+T(160,255,txt),440,'Transistor como interruptor')}
+sec({id:'trans',title:'El transistor',color:'#C2410C',sub:'Corte, activa y saturación',
+icon:P('M10 25H40M40 8V42M40 17L65 4M40 33L65 46M65 46l-12-1M65 46l-6-10')+'<circle cx="49" cy="25" r="23" fill="none" stroke-width="2"/>',
+slides:[
+['¿Qué es?',()=>cols(`<p><b>Semiconductor</b> con tres terminales: <b>base (B)</b>, <b>colector (C)</b> y <b>emisor (E)</b>.</p><p>Dos usos principales: <b>interruptor</b> y <b>amplificador de corriente</b>.</p>${K('Una corriente pequeña en la base controla una corriente mucho mayor entre colector y emisor. Piensa en un grifo: la base es la llave.')}`,
+ `<div class="cols">${sym(npn(60,45),'Símbolo NPN',120,90)}<figure>${SVG(120,130,'<rect x="25" y="8" width="70" height="55" rx="6" fill="#1F2937"/><text x="60" y="40" text-anchor="middle" style="fill:#fff">BC547</text>'+P('M40 63V110M60 63V110M80 63V110')+T(40,126,'C')+T(60,126,'B')+T(80,126,'E'),180,'Patillas del BC547')}<figcaption>BC547 visto por la cara plana</figcaption></figure></div>`)],
+['Como interruptor',()=>cols(`${ul('<b>Corte:</b> no hay corriente en la base (I<sub>b</sub> = 0). No pasa corriente de C a E: <b>interruptor abierto</b>.','<b>Saturación:</b> la corriente de base es suficientemente grande para que I<sub>c</sub> llegue a su máximo: <b>interruptor cerrado</b>.')}<p>Pasar de corte a saturación se llama <b>conmutación</b>. Se usa en control automático y electrónica digital.</p>`,
+ sim(`<button class="btn" id="b">Cerrar interruptor</button><div id="d"></div>`)),
+ el=>{let on=false;const go=()=>{$('#d',el).innerHTML=trSVG(on?.8:0,on,on?'SATURACIÓN: LED encendido':'CORTE: LED apagado');$('#b',el).textContent=on?'Abrir interruptor':'Cerrar interruptor'};$('#b',el).onclick=()=>{on=!on;go()};go()}],
+['Tres zonas',()=>cols(`<p>En <b>activa</b> el transistor amplifica:</p>${F('I<sub>c</sub> = β · I<sub>b</sub>')}<p><b>β</b> es la <b>ganancia</b>, propia de cada transistor. En <b>saturación</b> I<sub>c</sub> ya no crece aunque aumente I<sub>b</sub> (I<sub>c</sub> &lt; β·I<sub>b</sub>).</p>${K('Para empezar a conducir, la base necesita unos 0,7 V respecto al emisor (V_be).')}<p>Ejemplo: β = 100, pila de 8 V, LED de 2 V y 470 Ω. Máximo: I<sub>c</sub> = (8 − 2)/470 = 12,8 mA.</p>`,
+ sim(`${slider('i','Corriente de base Ib',0,250,0,5)}<div id="d"></div><div id="o"></div>`)),
+ el=>bind(el,()=>{const ib=+$('#i',el).value*1e-6,max=6/470,ic=Math.min(100*ib,max),z=ib===0?'CORTE':100*ib<max?'ACTIVA':'SATURACIÓN';$('#io',el).textContent=amp(ib);
+  const X=u=>40+u/250e-6*240,Y=c=>130-c/max*100;
+  $('#d',el).innerHTML=SVG(300,160,P('M40 10V130H290')+T(45,14,'Ic','start')+T(290,148,'Ib','end')+P(`M${X(0)} ${Y(0)}L${X(max/100)} ${Y(max)}H${X(250e-6)}`,'w','style="stroke:#C2410C;stroke-width:4"')+`<circle cx="${X(ib)}" cy="${Y(ic)}" r="8" fill="var(--cur)" stroke="var(--ink)" stroke-width="2"/>`+T(65,148,'corte')+T(125,100,'activa','start')+T(235,22,'saturación'),440,'Curva Ic frente a Ib');
+  $('#o',el).innerHTML=outs([[z,'Zona'],[amp(ic),'Ic'],[ic?'💡':'⚫',ic?num(ic/max*100,0)+' % de brillo':'LED apagado']])})],
+['Con potenciómetro',()=>`<p>Al cambiar la resistencia variable de la base cambia I<sub>b</sub> y el transistor pasa de una zona a otra (pila 8 V, β = 100).</p>`+
+ table(['','Corte','Activa','Saturación'],[['Potenciómetro','400 kΩ','100 kΩ','1 kΩ'],['V<sub>be</sub>','0,5 V','0,7 V','0,712 V'],['I<sub>b</sub>','0 A','41,2 µA','3,55 mA'],['I<sub>c</sub>','0 A','4,12 mA','12,7 mA'],['LED','Apagado','Encendido','Encendido al máximo'],['Se comporta como','Interruptor abierto','Amplificador','Interruptor cerrado']])+
+ K('Menos resistencia hacia la pila → más tensión en la base → más corriente de base. Los valores son los de la simulación del libro.')],
+['Aplicación: luz automática',()=>cols(`<p>Una <b>LDR + transistor</b> enciende una luz al anochecer:</p><ol><li>Una resistencia de 100 kΩ y la LDR forman un <b>divisor de tensión</b>.</li><li>De noche la LDR tiene mucha resistencia → sube la tensión en la base.</li><li>Al superar 0,7 V el transistor conduce → LED encendido.</li></ol>`,
+ sim(`${slider('x','Luz ambiente',0,100,80)}<div id="d"></div><div id="o"></div><small>Modelo simplificado: no se tiene en cuenta la corriente de base en el divisor.</small>`)),
+ el=>bind(el,()=>{const x=+$('#x',el).value,r=100000*Math.pow(.005,x/100),vb=5*r/(r+100000),on=vb>=.7;$('#xo',el).textContent=x+' % '+(x<35?'🌙':'☀️');
+  $('#d',el).innerHTML=SVG(330,240,P('M60 20H260V120M260 200V220H60V20M140 20V220M140 125H190V160H216')+batV(60,120,'5 V')+res(140,70,'100 kΩ',true)+res(140,175,'LDR',true)+dot(140,125)+dot(140,20)+dot(140,220)+res(260,48,'220 Ω',true)+ledV(260,95,on?.8:0)+npn(250,160)+(on?flow('M60 120V20H260V120L236 151V169L260 187V220H60V130',.2):''),430,'Luz automática');
+  $('#o',el).innerHTML=outs([[ohm(r),'LDR'],[volt(Math.min(vb,.72)),'Tensión en la base'],[on?'ENCENDIDO':'APAGADO','LED']])})]
+]});
+
+/* ========== EJERCICIOS: [enunciado, dibujo] ========== */
+const EX={
+ohm:[
+ ['Copia y completa una tabla con las magnitudes voltaje, intensidad, resistencia y potencia: símbolo, unidad y definición con tus palabras.'],
+ ['Una resistencia de 330 Ω se conecta a una pila de 9 V. ¿Qué intensidad circula? Exprésala en mA.'],
+ ['Por un aparato conectado a 230 V circulan 0,5 A. ¿Cuál es su resistencia?'],
+ ['¿Qué tensión hay en los extremos de una resistencia de 470 Ω por la que pasan 20 mA?'],
+ ['Una bombilla conectada a 12 V consume 0,5 A. Calcula su potencia y su resistencia.'],
+ ['Una estufa de 2300 W funciona a 230 V. Calcula la intensidad, su resistencia y la energía (en kWh) que consume en 3 horas.'],
+ ['Razona sin usar números: ¿qué le pasa a la intensidad si duplicas el voltaje? ¿Y si duplicas la resistencia?'],
+ ['Reto: conectas una resistencia de 100 Ω y ¼ W a una pila de 9 V. ¿Aguantará?']],
+circuitos:[
+ ['Calcula R total, la intensidad, la tensión en cada resistencia y la potencia total.',()=>circuit(S(R('R1',100),R('R2',220),R('R3',680)),12)],
+ ['Calcula R total, la intensidad de cada rama, la intensidad total y la potencia total.',()=>circuit(Pp(R('R1',60),R('R2',30),R('R3',20)),12)],
+ ['Circuito mixto: calcula R total, I total y la tensión e intensidad de cada resistencia.',()=>circuit(S(R('R1',8),Pp(R('R2',20),R('R3',30))),24)],
+ ['Circuito mixto: calcula R total, I total, la intensidad de cada rama y las tensiones V1, V2 y V3.',()=>circuit(Pp(S(R('R1',4),R('R2',8)),R('R3',6)),12)],
+ ['Reto: resuelve el circuito completo (R total y V e I de cada resistencia).',()=>circuit(S(R('R1',5),Pp(R('R2',12),S(R('R3',2),R('R4',4)))),18)],
+ ['Calcula la resistencia equivalente entre los puntos A y B.',()=>circuit(S(R('R1',15),Pp(S(R('R2',5),Pp(R('R3',15),R('R4',30))),R('R5',20)),R('R6',3)),0,{unit:' kΩ',open:true})],
+ ['Tienes tres bombillas iguales. Dibuja el esquema en serie y en paralelo. Si se funde una, ¿qué ocurre en cada caso? ¿En cuál lucen más?']],
+resist:[
+ ['Calcula el valor, la tolerancia y los valores máximo y mínimo de estas dos resistencias.',()=>bands(['#8B5A2B','#111827','#DC2626','#C0C4CC'])+bands(['#FACC15','#7C3AED','#F97316','#D4A017'])],
+ ['Escribe los colores de las resistencias de 220 Ω ± 5 % y de 4,7 kΩ ± 5 %.'],
+ ['Una resistencia verde, azul, marrón y oro mide 540 Ω con el polímetro. ¿Está dentro de su tolerancia?'],
+ ['Calcula las tensiones V_AB y V_BC.',()=>SVG(250,210,P('M60 20H190V190H60Z')+batV(60,105,'9 V')+res(190,62,'470 Ω',true)+res(190,148,'220 Ω',true)+P('M190 20H225M190 105H225M190 190H225')+dot(190,20)+dot(190,105)+dot(190,190)+T(238,25,'A')+T(238,110,'B')+T(238,195,'C'),330)],
+ ['Un divisor de tensión tiene una pila de 12 V, R1 = 1 kΩ y R2 = 2 kΩ en serie. ¿Qué tensión hay en R2?'],
+ ['Calcula la resistencia necesaria para el LED (2 V, 20 mA) e indica el valor comercial E12.',()=>SVG(280,175,P('M60 25H220V150H60Z')+batV(60,88,'12 V')+res(140,25,'R = ?')+ledV(220,88,0),380)],
+ ['Pila de 9 V, LED de 2 V y 15 mA. Calcula la resistencia, elige el valor E12 y escribe sus colores (tolerancia 5 %).']],
+variables:[
+ ['Dibuja los símbolos del potenciómetro, la LDR, la NTC y la PTC. Pon un ejemplo de uso de cada una.'],
+ ['¿Qué le ocurre a la resistencia de una LDR al tapar con la mano? ¿Y a la corriente?'],
+ ['¿Qué componente elegirías para: a) una farola que se enciende sola, b) una alarma de incendio, c) el volumen de una radio?'],
+ ['Explica la diferencia entre una NTC y una PTC.'],
+ ['Una LDR en serie con 1 kΩ se conecta a 6 V. La LDR vale 500 Ω con luz y 20 kΩ a oscuras. Calcula la intensidad en cada caso.'],
+ ['Un potenciómetro de 10 kΩ se conecta por sus extremos a 9 V. Si el cursor deja 3 kΩ entre el terminal móvil y el negativo, ¿qué tensión hay entre esos dos puntos?']],
+diodos:[
+ ['Dibuja un circuito con pila, diodo y bombilla en polarización directa y otro en inversa. Indica en cuál luce.'],
+ ['¿Qué bombillas se encienden? Razona la respuesta.',()=>SVG(330,190,P('M60 30H270V170H60Z M170 30V170')+batV(60,100,'9 V')+diodeV(170,68,false)+lamp(170,128,false)+diodeV(270,68,true)+lamp(270,128,false)+dot(170,30)+dot(170,170)+T(142,133,'L1')+T(298,133,'L2')+T(145,73,'D1')+T(298,73,'D2'),440)],
+ ['Explica la diferencia entre corriente continua y alterna. Dibuja sus gráficas.'],
+ ['Dibuja la señal que llega al receptor en un rectificador de media onda durante dos ciclos. ¿Para qué sirve rectificar?'],
+ ['¿Cómo distingues el ánodo y el cátodo de un LED?'],
+ ['LED de 1,8 V y 20 mA con una pila de 6 V: calcula la resistencia y el valor E12.'],
+ ['LED de 2 V y 10 mA alimentado a 24 V: calcula la resistencia y la potencia que disipa. ¿Vale una de ¼ W?'],
+ ['Reto: dos LED en serie (2 V cada uno, 20 mA) con una pila de 9 V. ¿Qué resistencia necesitan?']],
+cond:[
+ ['Convierte a faradios: a) 4700 µF, b) 100 nF, c) 220 pF.'],
+ ['¿Qué diferencia hay entre un condensador polarizado y uno no polarizado? ¿Qué significa «104» en un cerámico?'],
+ ['R = 1 kΩ y C = 1000 µF. Calcula τ y el tiempo de carga completa.'],
+ ['R = 47 kΩ y C = 100 µF. ¿Cuánto tarda en descargarse?'],
+ ['Quieres un temporizador de 10 s con un condensador de 100 µF. ¿Qué resistencia pones?'],
+ ['Con una resistencia de 10 kΩ, ¿qué condensador necesitas para un retardo de 30 s?'],
+ ['Calcula el tiempo de descarga con R = 470 Ω y C = 22 µF. ¿Te daría tiempo a ver el LED encendido? ¿Cómo lo alargarías?']],
+rele:[
+ ['Explica con tus palabras cómo funciona un relé. Nombra sus dos circuitos.'],
+ ['Dibuja el símbolo de un relé de un contacto conmutado y numera sus terminales.'],
+ ['En el relé de dos contactos de la explicación, ¿qué terminales están unidos en reposo y cuáles al excitar la bobina?'],
+ ['¿Qué ventaja tiene encender un motor de mucha potencia mediante un relé?'],
+ ['Diseña un circuito en el que, en reposo, luzca un LED verde y, al pulsar, se apague y se encienda uno rojo. No olvides las resistencias.']],
+trans:[
+ ['Dibuja el símbolo del transistor NPN y nombra sus terminales.'],
+ ['Completa una tabla con las zonas corte, activa y saturación: corriente de base, corriente de colector y a qué se parece.'],
+ ['Un transistor con β = 100 trabaja en activa con I_b = 40 µA. Calcula I_c.'],
+ ['En activa, I_c = 15 mA y β = 300. ¿Qué corriente entra por la base?'],
+ ['β = 100 y la corriente máxima que permite el circuito es 12 mA. Indica la zona y calcula I_c para: a) I_b = 0, b) I_b = 50 µA, c) I_b = 200 µA.'],
+ ['En el circuito, con el interruptor cerrado: calcula I_b (V_be = 0,7 V), la I_c máxima (LED 2 V, V_ce ≈ 0) y di en qué zona está si β = 100.',()=>trSVG(0,true,'')],
+ ['En la luz automática, ¿qué pasaría si intercambiases la LDR y la resistencia de 100 kΩ? ¿Para qué serviría?']]
+};
+
+/* ========== NAVEGACIÓN Y SOLUCIONES ========== */
+let cur=null,mode='exp',idx=0,key=null;
+const app=$('#app');
+function decode(k){try{const kb=new TextEncoder().encode(k),b=Uint8Array.from(atob(SOL),c=>c.charCodeAt(0));
+ const t=new TextDecoder().decode(b.map((x,i)=>x^kb[i%kb.length]));return t.startsWith('{"ok"')?JSON.parse(t):null}catch(e){return null}}
+function render(){timers.forEach(f=>f());timers=[];
+ $('#lock').textContent=key?'🔓 Bloquear':'🔒 Profesor';
+ if(!cur){document.documentElement.style.setProperty('--acc','#0B5D45');
+  const d='M40 20H460V80H40Z';
+  app.innerHTML=`<div class="hero"><h1>Electrónica analógica</h1><p>Tecnología · 4º ESO. Elige un apartado.</p>${SVG(500,100,P(d,'w','style="stroke:#CFEBDF"')+flow(d,.1)+'<g style="--card:#0B5D45;--ink:#fff">'+res(150,20,'')+ledV(460,50,1,'#FACC15')+batV(40,50,'')+'</g>',680,'Circuito animado')}</div>
+  <div class="menu">${SECTIONS.map((s,i)=>`<button data-s="${i}" style="background:${s.color}"><svg viewBox="0 0 100 50" fill="none" stroke-width="2.5" aria-hidden="true">${s.icon.replace(/class="[^"]*"/g,'fill="none" stroke-width="2.5"')}</svg><strong>${i+1}. ${s.title}</strong><small>${s.sub}</small></button>`).join('')}</div>`;
+  $$('[data-s]',app).forEach(b=>b.onclick=()=>go(+b.dataset.s));return}
+ const s=SECTIONS[cur-1];document.documentElement.style.setProperty('--acc',s.color);
+ let h=`<div class="head"><h2>${cur}. ${s.title}</h2></div><div class="modes"><button data-m="exp" class="${mode=='exp'?'on':''}">📘 Explicación</button><button data-m="ex" class="${mode=='ex'?'on':''}">✏️ Ejercicios para el cuaderno</button></div>`;
+ if(mode=='exp'){const sl=s.slides[idx];
+  h+=`<div class="chips">${s.slides.map((x,k)=>`<button data-k="${k}" class="${k==idx?'on':''}">${x[0]}</button>`).join('')}</div><section class="slide"><h3>${sl[0]}</h3>${sl[1]()}</section>
+  <div class="nav"><button data-d="-1" ${idx||cur>1?'':'disabled'}>◀ Anterior</button><button data-d="1" ${idx<s.slides.length-1||cur<SECTIONS.length?'':'disabled'}>Siguiente ▶</button></div>`;
+  app.innerHTML=h;if(sl[2])sl[2]($('.slide',app));
+ }else{
+  h+=`<p>Copia el enunciado y los esquemas, y escribe los <b>datos, la fórmula, la operación y el resultado con su unidad</b>.</p>`+EX[s.id].map((e,k)=>`<article class="ex"><div class="num">${k+1}</div><div><p>${e[0]}</p>${e[1]?e[1]():''}${key?`<details><summary>Ver solución</summary><div class="sol">${key[s.id][k]}</div></details>`:''}</div></article>`).join('');
+  app.innerHTML=h}
+ $$('[data-m]',app).forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
+ $$('[data-k]',app).forEach(b=>b.onclick=()=>{idx=+b.dataset.k;render()});
+ $$('[data-d]',app).forEach(b=>b.onclick=()=>step(+b.dataset.d));
+}
+function go(i){cur=i+1;mode='exp';idx=0;render();scrollTo(0,0)}
+function step(d){if(!cur||mode!='exp')return;const n=SECTIONS[cur-1].slides.length;
+ if(idx+d>=0&&idx+d<n)idx+=d;else if(d>0&&cur<SECTIONS.length){cur++;idx=0}else if(d<0&&cur>1){cur--;idx=SECTIONS[cur-1].slides.length-1}else return;render();scrollTo(0,0)}
+$('#home').onclick=()=>{cur=null;render()};
+$('#lock').onclick=()=>{if(key){key=null;render();return}$('#pin').value='';$('#msg').textContent='';$('#dlg').showModal();$('#pin').focus()};
+$('#ok').onclick=e=>{e.preventDefault();const k=decode($('#pin').value.trim().toLowerCase());if(k){key=k;$('#dlg').close();render()}else $('#msg').textContent='Clave incorrecta.'};
+let fs=0;const zoom=d=>{fs=fs||parseFloat(getComputedStyle(document.documentElement).fontSize);fs=Math.min(30,Math.max(14,fs+d));document.documentElement.style.setProperty('--fs',fs+'px')};
+$('#plus').onclick=()=>zoom(2);$('#minus').onclick=()=>zoom(-2);
+$('#theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'':'dark'};
+$('#full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+addEventListener('keydown',e=>{if($('#dlg').open||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key=='ArrowRight')step(1);else if(e.key=='ArrowLeft')step(-1);else if(e.key=='Escape'){cur=null;render()}});
+render();
+</script>
+</body>
+</html>
