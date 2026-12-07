@@ -113,6 +113,10 @@ header{flex-wrap:wrap}
 .ef-drh{position:sticky;top:0;background:#ffd43b;padding:.6em 1em;display:flex;justify-content:space-between;align-items:center;gap:1em;font:700 1.2em var(--head)}
 .ef-drb{padding:.4em 1.2em 3em}
 #ef .ef-drb h3{font:700 1.2em var(--head);color:var(--c);border-bottom:3px solid var(--c);margin:1.1em 0 .4em}
+.ef-wide{grid-column:1/-1}
+.ef-bd{display:inline-block;color:#fff;border-radius:999px;padding:.1em .7em;font:700 .85em var(--head);margin:0 .1em .2em 0}
+.ef-parts{margin-top:.6em}
+#ef .ef-parts button{padding:.3em .8em}
 .ef-drb ol{padding-left:1.5em;margin:0}
 .ef-drb li{margin:.7em 0}
 .ef-drb summary{cursor:pointer;color:#1f5fa8;font-weight:700;font-size:.85em}
@@ -1136,6 +1140,82 @@ function shaft(x1,x2,y,r,tw,fill='#c5d4e8'){
 const keys=Object.keys(E);
 const scene=(key,i,k,t)=>`<svg viewBox="0 0 600 360" role="img" aria-label="${E[key].ex[i][0]}">${E[key].ex[i][2](k,t)}</svg>`;
 
+/* ===== Ejemplos mixtos: varias piezas, varios esfuerzos ===== */
+const tx='traccion',co='compresion',cz='cortadura',to='torsion',fl='flexion';
+const udl=(x1,x2,y,bend)=>{let s='';for(let i=0;i<=8;i++){const u=i/8,x=x1+(x2-x1)*u,yy=y+bend*4*u*(1-u);s+=A(x,yy-38,x,yy-2,INK,3);}return s;};
+/* cada pieza: nombre, esfuerzos (el primero es el principal), explicación, trazado(k), grosor, posición del número */
+const MIX=[
+ {n:'Pórtico con viga apoyada',d:'Dos pilares y una viga que simplemente descansa sobre ellos, con carga vertical.',
+  base:k=>ground(90,510,322)+udl(150,450,98,36*k)+T(300,40,'peso'),
+  parts:[
+   ['Pilar izquierdo',[co],'Recibe la mitad de la carga de la viga y la baja al terreno. Al estar la viga solo apoyada y la carga centrada, no se curva.',k=>'M150 128V320',22,[112,225]],
+   ['Pilar derecho',[co],'Igual que el izquierdo: compresión. Si fuera muy esbelto habría que comprobar el pandeo.',k=>'M450 128V320',22,[488,225]],
+   ['Viga',[fl,cz],'La carga la curva: arriba se comprime y abajo se tracciona. Junto a los apoyos, además, el cortante es máximo.',k=>`M128 112Q300 ${112+72*k} 472 112`,24,[300,170]]]},
+ {n:'Pórtico rígido con viento',d:'Pilares empotrados y unidos rígidamente a la viga. Al no poder girar los nudos por separado, los pilares también se doblan.',
+  base:k=>ground(90,510,322)+udl(160+26*k,440+26*k,98,30*k)+A(40,112,128+20*k,112,'#339af0',7)+T(60,92,'viento')+R(128,314,44,10,INK)+R(428,314,44,10,INK),
+  parts:[
+   ['Pilar izquierdo',[co,fl,cz],'Baja carga (compresión) y a la vez se curva porque el nudo rígido y el viento le transmiten momento.',k=>`M150 320C150 250 ${150+44*k} 180 ${150+26*k} 112`,20,[118,225]],
+   ['Pilar derecho',[co,fl,cz],'Es el más cargado: compresión más flexión. Compruébalo en la calculadora.',k=>`M450 320C450 250 ${450+44*k} 180 ${450+26*k} 112`,20,[505,225]],
+   ['Viga (dintel)',[fl,co,cz],'Flexión principal, con momentos en el centro y también en las esquinas. Tiene además algo de compresión y cortante.',k=>`M${150+26*k} 112Q${300+26*k} ${112+60*k} ${450+26*k} 112`,22,[300,175]]],
+  calc:true},
+ {n:'Puente atirantado',d:'El tablero cuelga de un mástil mediante cables inclinados.',
+  base:k=>ground(255,345,330)+udl(50,230,248,12*k)+udl(370,550,248,12*k)+R(40,268,20,62,'#d9cfbb')+R(540,268,20,62,'#d9cfbb'),
+  parts:[
+   ['Mástil',[co],'Los tirantes de ambos lados lo empujan hacia abajo.',k=>'M300 40V328',24,[330,310]],
+   ['Tirantes',[tx],'Cables: solo pueden trabajar a tracción.',k=>`M300 55L80 ${260+8*k}M300 95L150 ${260+14*k}M300 135L220 ${260+10*k}M300 55L520 ${260+8*k}M300 95L450 ${260+14*k}M300 135L380 ${260+10*k}`,5,[190,130]],
+   ['Tablero',[fl,co],'Se flexiona entre tirante y tirante. La parte horizontal de la fuerza de los cables lo comprime contra el mástil.',k=>`M45 260Q150 ${260+30*k} 300 260Q450 ${260+30*k} 555 260`,16,[110,300]]]},
+ {n:'Grúa torre',d:'Una sola máquina con piezas que trabajan de formas muy distintas.',
+  base:k=>ground(140,260,332)+L(80,108,214,108,INK,9)+R(75,110,60,45,'#868e96')+R(470,238+14*k,70,45,'#ffd8a8')+T(505,266+14*k,'carga')+T(105,175,'contrapeso'),
+  parts:[
+   ['Mástil',[co,fl,to],'Soporta el peso (compresión), el desequilibrio entre carga y contrapeso (flexión) y, al girar o con viento lateral, algo de torsión.',k=>`M200 330Q200 220 ${200+14*k} 108`,22,[168,250]],
+   ['Tirantes superiores',[tx],'Sujetan la pluma y la contrapluma desde la cabeza de la torre.',k=>`M105 108L${208+10*k} 30L450 ${108+12*k}`,5,[330,52]],
+   ['Pluma',[fl,co],'La carga la flexiona y el tirante inclinado la comprime contra la torre.',k=>`M${210+14*k} 108Q380 ${108+8*k} 545 ${108+22*k}`,14,[330,135]],
+   ['Cable de la carga',[tx],'El peso de la carga lo estira.',k=>`M505 ${118+14*k}V${238+14*k}`,5,[530,185]],
+   ['Bulón del tirante',[cz],'El pasador que une tirante y pluma tiende a cortarse.',k=>`M450 ${100+12*k}V${120+12*k}`,12,[450,160]]]},
+ {n:'Bicicleta',d:'¡Los cinco esfuerzos en un solo objeto!',
+  base:k=>ground(40,560,330)+C(150,250,78,'none')+C(450,250,78,'none')+P('M150 250L270 255L235 140L395 140L270 255M150 250L235 140M450 250L395 140L388 105',INK,7)+A(235,45+6*k,235,100+6*k)+T(235,35,'peso')+turn(270,255,34,34,1,E.torsion.c),
+  parts:[
+   ['Radios',[tx],'Van tensados: trabajan siempre a tracción.',k=>'M450 250L450 176M450 250L524 250M450 250L450 324M450 250L376 250M450 250L502 198M450 250L502 302M450 250L398 302M450 250L398 198',3,[530,180]],
+   ['Tija del sillín',[co,fl],'Tu peso la comprime y, como está inclinada, también la flexiona.',k=>`M235 140Q${220-10*k} 128 222 ${108+6*k}M200 ${108+6*k}H248`,11,[185,135]],
+   ['Manillar',[fl,to],'Al apoyarte en los puños se dobla como un voladizo; si tiras de un lado y empujas del otro, se retuerce.',k=>`M388 105Q415 105 440 ${98+14*k}`,11,[460,85]],
+   ['Eje del pedalier',[to,fl],'La fuerza del pie en la biela lo retuerce y lo flexiona.',k=>`M270 255L${270+40*Math.cos(1.2-k)} ${255+40*Math.sin(1.2-k)}`,14,[315,310]],
+   ['Cadena',[tx],'El tramo superior tira del piñón trasero.',k=>'M150 236L270 228',6,[195,205]],
+   ['Pasadores de la cadena',[cz],'Cada eslabón tira en sentido contrario al siguiente y el pasador trabaja a cortadura.',k=>'M175 225V240M200 223V238M225 221V236M250 220V235',6,[140,290]]]},
+ {n:'Semáforo en báculo con viento',d:'Un poste con un brazo en voladizo: otra pieza con todo a la vez.',
+  base:k=>ground(90,300,320)+A(560,40,490-20*k,95,'#339af0',7)+T(545,30,'viento')+R(430,98+30*k,50,100,'#343a40')+C(455,118+30*k,11,'#fa5252')+C(455,148+30*k,11,'#fab005')+C(455,178+30*k,11,'#40c057')+turn(170,215,46,16,1,E.torsion.c),
+  parts:[
+   ['Poste',[fl,to,co],'El peso del brazo y el viento lo flexionan; el viento sobre el semáforo, lejos del eje, lo retuerce; y el peso lo comprime.',k=>`M170 300Q170 180 ${170+18*k} 70`,20,[135,160]],
+   ['Brazo',[fl,cz],'Voladizo: la cara superior se tracciona y la inferior se comprime. En el arranque hay además cortante.',k=>`M${170+18*k} 74Q320 74 455 ${98+30*k}`,13,[310,55]],
+   ['Pernos de anclaje',[tx,cz],'Impiden el vuelco (unos quedan traccionados) y el deslizamiento de la base (cortadura).',k=>'M148 292V325M192 292V325',9,[235,295]]]}
+];
+const badge=k=>`<span class="ef-bd" style="background:${E[k].c}">${E[k].n}</span>`;
+function mixScene(k){
+  const m=MIX[st.m];let s=m.base(k),nums='';
+  m.parts.forEach((p,i)=>{
+    const sel=st.part===i,show=!st.hide||st.seen[i],col=show?E[p[1][0]].c:sel?'#e67700':'#8a99ad',d=p[3](k),w=p[4];
+    s+=`<g data-part="${i}" style="cursor:pointer" opacity="${st.part<0||sel?1:.35}">${sel?P(d,col,w+14+8*k,'none','opacity=".3"'):''}${P(d,col,w)}<path d="${d}" stroke="transparent" stroke-width="${Math.max(30,w+12)}" fill="none"/></g>`;
+    nums+=`<g data-part="${i}" style="cursor:pointer"><circle cx="${p[5][0]}" cy="${p[5][1]}" r="${sel?17:14}" fill="${col}" stroke="#fff" stroke-width="2.5"/><text x="${p[5][0]}" y="${p[5][1]+5}" text-anchor="middle" style="fill:#fff">${i+1}</text></g>`;
+  });
+  return `<svg viewBox="0 0 600 360" role="img" aria-label="${m.n}">${s}${nums}</svg>`;
+}
+function mixed(){
+  wrap.innerHTML=`<div style="--c:#e8590c"><h2 class="ef-in">Ejemplos mixtos</h2><p class="ef-lead ef-in">En una estructura real cada pieza trabaja a su manera, y a menudo a varios esfuerzos a la vez. <b>Pulsa una pieza</b> (o su número).</p>
+  <div class="ef-sub">${MIX.map((m,i)=>`<button data-mix="${i}" class="${i===st.m?'on':''}">${m.n}</button>`).join('')}</div>
+  <div class="ef-grid"><div class="ef-box ef-stage ef-in"></div><div class="ef-in"><button data-a="hide" class="${st.hide?'on':''}">${st.hide?'🙈 Modo pregunta: activado':'🙋 Activar modo pregunta'}</button><div class="ef-list ef-parts"></div><div class="ef-box ef-txt" aria-live="polite"></div></div></div></div>`;
+  mixInfo();frame();
+}
+function mixInfo(){
+  const m=MIX[st.m],p=m.parts[st.part];
+  wrap.querySelector('.ef-parts').innerHTML=m.parts.map((x,i)=>`<button data-pb="${i}" class="${i===st.part?'on':''}">${i+1}. ${x[0]}</button>`).join('');
+  const box=wrap.querySelector('.ef-txt');
+  if(!p)box.innerHTML=`<b>${m.n}.</b> ${m.d}${st.hide?'<br><br>Elige una pieza y pregunta a la clase antes de destapar la respuesta.':''}`;
+  else if(st.hide&&!st.seen[st.part])box.innerHTML=`<b>${p[0]}</b><p>¿A qué esfuerzo o esfuerzos está sometida? Razónalo.</p><button data-a="reveal">Ver respuesta</button>`;
+  else box.innerHTML=`<b>${p[0]}</b><p>${p[1].map(badge).join(' ')}</p>${p[2]}${p[1].length>1?'<p class="note">El primero es el principal.</p>':''}`;
+  if(m.calc&&(!st.hide||st.seen[st.part]))box.innerHTML+=`<p><button data-a="calc">📐 Ver este pórtico en la calculadora</button></p>`;
+  box.classList.remove('ef-in');void box.offsetWidth;box.classList.add('ef-in');
+}
+function selPart(i){st.part=st.part===i?-1:i;mixInfo();frame();}
+
 /* ===== Experimentos ===== */
 const MAT={acero:['Acero',210,81,275],alu:['Aluminio',70,26,200],mad:['Madera (pino)',11,0.7,20]};
 const flag=(r,okTxt)=>r<=.7?['',okTxt||'✔ Resiste con margen']:r<=1?['w','⚠ Cerca del límite']:['b','✖ ¡Supera la resistencia!'];
@@ -1217,6 +1297,9 @@ const EX={
   ['Un balcón en voladizo de <b>1,5 m</b> soporta <b>2 kN</b> en el borde. Calcula M en el empotramiento. ¿Qué cara está traccionada?','M = 3 kN·m. La cara superior (ahí va la armadura).'],
   ['Una tabla de <b>200 × 20 mm</b> se puede colocar plana o de canto. Calcula W en cada caso y explica cuál resiste más.','Plana: 13,3 cm³. De canto: 133 cm³: resiste 10 veces más (aunque puede volcar).']],
  mixtos:[
+  ['<b>Pórtico con viga apoyada.</b> Viga de <b>6 m</b> con <b>20 kN/m</b> sobre dos pilares. Dibuja el pórtico, indica el esfuerzo de cada pieza y calcula la compresión de cada pilar, el cortante máximo y el momento máximo de la viga.','Pilares: compresión de 60 kN cada uno. Viga: V máx = 60 kN en los apoyos; M máx = wL²/8 = 90 kN·m en el centro.'],
+  ['En el pórtico anterior los pilares son <b>HEB 200</b> (A = 78,1 cm²) y la viga <b>IPE 300</b> (W = 557 cm³). Calcula la tensión en cada uno (sin peso propio ni pandeo). ¿Qué pieza va más solicitada?','Pilar: σ = 60 000/7810 = 7,7 MPa. Viga: σ = 90·10⁶/557 000 = 162 MPa. La viga, con mucha diferencia.'],
+  ['Compara con el <b>pórtico rígido</b> de la calculadora (misma viga y carga, más 15 kN de viento). ¿Por qué baja el momento en el centro de la viga? ¿Qué les pasa a los pilares?','El momento del centro baja de 90 a unos 50 kN·m porque las uniones rígidas reparten momento a las esquinas y a los pilares, que ahora trabajan a compresión y flexión.'],
   ['En una bicicleta, indica una pieza sometida principalmente a cada uno de los cinco esfuerzos.','Ejemplos: radios (tracción), tija del sillín (compresión), pasadores de la cadena (cortadura), eje del pedalier (torsión), manillar (flexión).'],
   ['En el <b>Laboratorio de estructuras</b> carga el «Pórtico empotrado con viento» y mira los diagramas N, V y M. ¿Qué barras están comprimidas y dónde es máximo el flector?','Las tres están comprimidas: pilar izquierdo ≈ 56 kN, dintel ≈ 23 kN y pilar derecho ≈ 64 kN. El flector máximo (≈ 53 kN·m) está en el nudo superior derecho.'],
   ['Elige una estructura de tu instituto o de tu calle, dibújala y marca con colores qué esfuerzo soporta cada parte.','Respuesta abierta.']]
@@ -1227,26 +1310,26 @@ const root=document.createElement('div');root.id='ef';root.setAttribute('aria-la
 root.innerHTML=`<nav class="ef-top"></nav><div class="ef-wrap"></div><aside class="ef-dr"><div class="ef-drh"><span></span><button data-a="cls">✕ Cerrar</button></div><div class="ef-drb"></div></aside>`;
 document.body.appendChild(root);
 const nav=root.querySelector('.ef-top'),wrap=root.querySelector('.ef-wrap'),dr=root.querySelector('.ef-dr');
-const st={view:'home',key:null,tab:'ej',i:0,lab:0,vals:{},res:null,q:0,quiz:null,score:0,total:0};
+const st={view:'home',key:null,tab:'ej',i:0,lab:0,vals:{},res:null,q:0,quiz:null,score:0,total:0,m:0,part:-1,hide:false,seen:{}};
 let raf=0,last=0,t=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function drawNav(){
   nav.innerHTML=`<button data-a="exit">← Calculadora</button><button data-go="" class="${st.view==='home'?'on':''}" style="--c:#e8590c">Inicio</button>`+
     keys.map(k=>`<button data-go="${k}" style="--c:${E[k].c}" class="${st.view==='eff'&&st.key===k?'on':''}">${E[k].n}</button>`).join('')+
-    `<button data-go="reto" style="--c:#e8590c" class="${st.view==='quiz'?'on':''}">🎯 ¿Qué esfuerzo es?</button><button data-a="pause">${paused?'▶':'⏸'}</button><button class="ef-ex" data-a="ex" aria-expanded="${dr.classList.contains('open')}">✎ Ejercicios para el cuaderno</button>`;
+    `<button data-go="mixtos" style="--c:#e8590c" class="${st.view==='mix'?'on':''}">🏗 Mixtos</button><button data-go="reto" style="--c:#e8590c" class="${st.view==='quiz'?'on':''}">🎯 ¿Qué esfuerzo es?</button><button data-a="pause">${paused?'▶':'⏸'}</button><button class="ef-ex" data-a="ex" aria-expanded="${dr.classList.contains('open')}">✎ Ejercicios para el cuaderno</button>`;
 }
 function drawExercises(){
-  const one=st.view==='eff',list=one?[st.key]:keys.concat('mixtos');
+  const one=st.view==='eff',list=one?[st.key]:st.view==='mix'?['mixtos']:keys.concat('mixtos');
   dr.querySelector('.ef-drh span').textContent=one?'Ejercicios · '+E[st.key].n:'Ejercicios para el cuaderno';
   let n=0;
   dr.querySelector('.ef-drb').innerHTML=`<p>Copia el enunciado, haz un croquis con las fuerzas, anota los datos con unidades, escribe la fórmula y razona el resultado.</p>`+list.map(k=>{
     const s=n+1;n+=EX[k].length;
-    return `<section style="--c:${k==='mixtos'?'#e8590c':E[k].c}"><h3>${k==='mixtos'?'Para pensar':E[k].n}</h3><ol start="${s}">${EX[k].map(e=>`<li>${e[0]}<details><summary>Ver solución</summary><div>${e[1]}</div></details></li>`).join('')}</ol></section>`;}).join('');
+    return `<section style="--c:${k==='mixtos'?'#e8590c':E[k].c}"><h3>${k==='mixtos'?'Ejemplos mixtos':E[k].n}</h3><ol start="${s}">${EX[k].map(e=>`<li>${e[0]}<details><summary>Ver solución</summary><div>${e[1]}</div></details></li>`).join('')}</ol></section>`;}).join('');
   dr.scrollTop=0;
 }
 function home(){
   wrap.innerHTML=`<h2 class="ef-in">¿Cómo sufre una estructura?</h2><p class="ef-lead ef-in">Cada pieza responde a las cargas con uno o varios <b>esfuerzos</b>. Elige uno para ver ejemplos reales y experimentar.</p><div class="ef-home">`+
-    keys.map((k,i)=>`<button class="ef-card" data-go="${k}" style="--c:${E[k].c};--i:${i}"><strong>${E[k].n}</strong><div data-mini="${k}">${scene(k,0,.5,2)}</div><span>${E[k].short}</span></button>`).join('')+`</div>`;
+    keys.map((k,i)=>`<button class="ef-card" data-go="${k}" style="--c:${E[k].c};--i:${i}"><strong>${E[k].n}</strong><div data-mini="${k}">${scene(k,0,.5,2)}</div><span>${E[k].short}</span></button>`).join('')+`<button class="ef-card ef-wide" data-go="mixtos" style="--c:#e8590c;--i:5"><strong>🏗 Ejemplos mixtos</strong><span>Pórticos, puente atirantado, grúa torre, bicicleta y semáforo: distintos esfuerzos en una misma estructura.</span></button></div>`;
 }
 function effect(){
   const e=E[st.key];
@@ -1302,6 +1385,7 @@ function frame(){
   const k=(1-Math.cos(t*1.9))/2,stage=wrap.querySelector('.ef-stage');
   if(st.view==='home'){wrap.querySelectorAll('[data-mini]').forEach(d=>d.innerHTML=scene(d.dataset.mini,0,k,t+2));return;}
   if(!stage)return;
+  if(st.view==='mix'){stage.innerHTML=mixScene(k);return;}
   if(st.view==='quiz'){stage.innerHTML=scene(st.quiz.k,st.quiz.i,k,t).replace(/aria-label="[^"]*"/,'aria-label="Escena del reto"').replace(/<text[^>]*>[^<]*<\/text>/g,'').replace(/#1f6fd1|#d9480f|#7048e8|#0b7285/g,'#e67700').replace(/#b197fc|#ffc9a8/g,'#ced4da');return;}
   if(st.tab==='ej'){stage.innerHTML=scene(st.key,st.i,k,t);return;}
   const def=LABS[st.key][st.lab][1],pulse=.82+.18*(1-Math.cos(t*2.4))/2;
@@ -1317,10 +1401,10 @@ function route(){
   const m=location.hash.match(/^#esfuerzos(?:\/(\w+))?$/);
   if(!m){root.classList.remove('open');dr.classList.remove('open');document.body.style.overflow='';cancelAnimationFrame(raf);raf=0;return;}
   const p=m[1];
-  if(E[p]){if(st.key!==p){st.i=0;st.lab=0;st.tab='ej';}st.view='eff';st.key=p;}else st.view=p==='reto'?'quiz':'home';
+  if(E[p]){if(st.key!==p){st.i=0;st.lab=0;st.tab='ej';}st.view='eff';st.key=p;}else st.view=p==='reto'?'quiz':p==='mixtos'?'mix':'home';
   root.classList.add('open');root.scrollTop=0;document.body.style.overflow='hidden';
   drawNav();if(dr.classList.contains('open'))drawExercises();
-  st.view==='home'?home():st.view==='quiz'?newQuestion():effect();
+  st.view==='home'?home():st.view==='quiz'?newQuestion():st.view==='mix'?mixed():effect();
   if(!raf){last=performance.now();raf=requestAnimationFrame(loop);}
 }
 root.addEventListener('click',ev=>{
@@ -1331,11 +1415,18 @@ root.addEventListener('click',ev=>{
   else if(d.a==='cls'){dr.classList.remove('open');drawNav();}
   else if(d.a==='pause'){paused=!paused;drawNav();frame();}
   else if(d.a==='next')newQuestion();
+  else if(d.mix!==undefined){st.m=+d.mix;st.part=-1;st.seen={};t=0;mixed();}
+  else if(d.pb!==undefined)selPart(+d.pb);
+  else if(d.a==='hide'){st.hide=!st.hide;st.seen={};st.part=-1;mixed();}
+  else if(d.a==='reveal'){st.seen[st.part]=true;mixInfo();frame();}
+  else if(d.a==='calc'){location.hash='';loadPreset(5);document.getElementById('preset').value='5';document.querySelector('#views [data-v="M"]').click();window.scrollTo(0,0);}
   else if(d.tab){st.tab=d.tab;effect();}
   else if(d.ex!==undefined)pick(+d.ex);
   else if(d.lab!==undefined){st.lab=+d.lab;effect();}
   else if(d.ans)answer(b);
 });
+/* pointerdown: el dibujo se redibuja en cada fotograma y un clic normal podría perderse */
+root.addEventListener('pointerdown',ev=>{const g=ev.target.closest('[data-part]');if(g&&st.view==='mix')selPart(+g.getAttribute('data-part'));});
 root.addEventListener('input',ev=>{const c=ev.target.dataset.c;if(c){st.vals[c]=ev.target.value;compute();if(paused)frame();}});
 document.addEventListener('keydown',ev=>{
   if(!root.classList.contains('open'))return;
