@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistemas mecánicos · Tecnología e Ingeniería I (1º Bach)</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#EDF1F5;--card:#fff;--ink:#14213A;--ink2:#4A5875;--line:#C6D1DF;--soft:#F2F5F9;--steel:#8FA3BC;--steel2:#C3D0E0;--drive:#C2410C;--driven:#1D4ED8;--ok:#047857;--fs:20px}
+:root[data-theme=dark]{--paper:#0D1422;--card:#162036;--ink:#E8EEF8;--ink2:#A9B7D0;--line:#2D3D5F;--soft:#1D2944;--steel:#6B7F9E;--steel2:#34476A;--drive:#FB923C;--driven:#7FA8FF;--ok:#3DD9A0}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--driven);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--line);display:flex;gap:.5rem;align-items:center;padding:.5rem 1rem;flex-wrap:wrap}
+.top .ttl{font-weight:800;flex:1;min-width:12rem}
+.b{border:2px solid var(--line);background:var(--card);border-radius:.5rem;padding:.3rem .8rem;font-weight:700}
+.b.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.b:disabled{opacity:.35;cursor:default}
+main{max-width:78rem;margin:0 auto;padding:1rem 1rem 3rem}
+h1{font-size:2.1rem;margin:.6rem 0 .2rem;line-height:1.1}
+h2{font-size:1.6rem;margin:.2rem 0 .8rem;line-height:1.15}
+h3{font-size:1.1rem;margin:1rem 0 .3rem}
+.lead{color:var(--ink2);margin:0 0 1.2rem}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem}
+.menu button{text-align:left;background:var(--card);border:2px solid var(--line);border-top:.45rem solid var(--driven);border-radius:.8rem;padding:1rem;min-height:9rem;display:flex;flex-direction:column;gap:.3rem}
+.menu button:hover{border-color:var(--driven)}
+.menu .n{font-size:2rem;font-weight:800;color:var(--drive);line-height:1}
+.menu strong{font-size:1.15rem}
+.menu small{color:var(--ink2);font-size:.8rem}
+.modes{display:flex;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
+.modes .b{font-size:1.05rem;padding:.5rem 1.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.9rem}
+.chips .b{font-size:.75rem;padding:.2rem .65rem;border-radius:999px}
+.slide{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:1.3rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.4rem;align-items:start}
+.slide ul{margin:.3rem 0;padding-left:1.2rem}
+.slide li{margin:.25rem 0}
+figure{margin:0;text-align:center}
+figure svg{width:100%;height:auto;max-height:62vh}
+figcaption{font-size:.75rem;color:var(--ink2)}
+.f{background:var(--soft);border-left:.35rem solid var(--drive);border-radius:.4rem;padding:.5rem .9rem;margin:.7rem 0;font-family:Cambria,"Times New Roman",serif;font-size:1.2rem;overflow-x:auto}
+.f small{display:block;font-family:"Segoe UI",system-ui,sans-serif;font-size:.7rem;color:var(--ink2)}
+.q{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.2}
+.q>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .3em}
+.q>span:last-child{padding:0 .3em}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1.5px solid var(--line);padding:.35rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.9rem}
+.nav span{color:var(--ink2);font-size:.8rem}
+.ex{background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:.9rem 1.1rem;margin-bottom:.8rem;display:grid;grid-template-columns:2.4rem 1fr;gap:.6rem}
+.ex .num{font-weight:800;font-size:1.4rem;color:var(--drive)}
+.ex p{margin:0 0 .4rem}
+details{margin-top:.3rem}
+summary{cursor:pointer;color:var(--driven);font-weight:700;font-size:.85rem}
+details>div{background:var(--soft);border-radius:.5rem;padding:.5rem .8rem;margin-top:.4rem;color:var(--ink)}
+svg text{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:15px;fill:var(--ink);font-weight:600}
+svg .st{fill:var(--steel2);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+svg .dr{fill:color-mix(in srgb,var(--drive) 35%,var(--card));stroke:var(--drive);stroke-width:2.5;stroke-linejoin:round}
+svg .dn{fill:color-mix(in srgb,var(--driven) 30%,var(--card));stroke:var(--driven);stroke-width:2.5;stroke-linejoin:round}
+svg .ln{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg .th{fill:none;stroke:var(--steel);stroke-width:1.5}
+svg .hub{fill:var(--ink);stroke:none}
+svg .ar{fill:none;stroke:var(--drive);stroke-width:4;marker-end:url(#ah)}
+svg .ar2{fill:none;stroke:var(--driven);stroke-width:4;marker-end:url(#ah2)}
+svg .belt{fill:none;stroke:var(--ink);stroke-width:5;stroke-dasharray:14 5;stroke-linejoin:round}
+@media print{.top,.nav,.chips,.modes{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--drive)"/></marker>
+<marker id="ah2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--driven)"/></marker>
+</defs></svg>
+<div class="top">
+  <button class="b" id="home">⌂ Inicio</button>
+  <div class="ttl" id="ttl">Sistemas mecánicos</div>
+  <button class="b" id="play" title="Pausar o reanudar animaciones (tecla P)">⏸ Animación</button>
+  <button class="b" id="minus" title="Letra más pequeña">A−</button>
+  <button class="b" id="plus" title="Letra más grande">A+</button>
+  <button class="b" id="theme" title="Claro / oscuro">◐</button>
+  <button class="b" id="full" title="Pantalla completa">⛶</button>
+</div>
+<main id="app"></main>
+<script>
+const TAU=Math.PI*2;
+const f1=v=>v.toFixed(1);
+const svg=(w,h,body,label)=>`<figure><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg><figcaption>${label}</figcaption></figure>`;
+const T=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const L=(x1,y1,x2,y2,c='ln')=>`<line class="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+const C=(x,y,r,c='st')=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const R=(x,y,w,h,c='st',rx=0)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const P=(d,c='ln')=>`<path class="${c}" d="${d}"/>`;
+function gearPath(x,y,r,z,phase=0){
+  const m=2*r/z, ra=r+m, rf=r-1.25*m, s=TAU/z; let d='';
+  for(let k=0;k<z;k++){
+    const a=phase+k*s;
+    [[rf,-.34],[ra,-.17],[ra,.17],[rf,.34]].forEach(([rr,o],i)=>{
+      d+=(k===0&&i===0?'M':'L')+f1(x+rr*Math.cos(a+o*s))+' '+f1(y+rr*Math.sin(a+o*s));
+    });
+  }
+  return d+'Z';
+}
+/* rueda giratoria: v = vueltas relativas (signo = sentido) */
+const spin=(x,y,v,body)=>`<g data-spin="${v}" data-cx="${x}" data-cy="${y}">${body}</g>`;
+const gear=(x,y,r,z,c,v,phase=0)=>spin(x,y,v,P(gearPath(x,y,r,z,phase),c)+C(x,y,Math.max(5,r*.16),'hub')+L(x,y,x,y-r*.65));
+const wheel=(x,y,r,c,v)=>spin(x,y,v,C(x,y,r,c)+L(x-r+6,y,x+r-6,y,'th')+L(x,y,x,y-r+6)+C(x,y,6,'hub'));
+const D={};
+
+D.maquina=()=>svg(640,170,
+  R(10,45,160,80,'dr',12)+T(90,80,'MOTOR')+T(90,104,'aporta energía')+
+  P('M178 85H225','ar')+R(240,45,160,80,'st',12)+T(320,80,'TRANSMISOR')+T(320,104,'mecanismos')+
+  P('M408 85H455','ar')+R(470,45,160,80,'dn',12)+T(550,80,'RECEPTOR')+T(550,104,'hace el trabajo'),
+  'Partes de una máquina');
+
+D.circular=()=>svg(360,300,
+  wheel(170,155,105,'st',1)+L(170,155,275,155,'ar2')+T(225,145,'r')+
+  P('M275 155V60','ar')+T(300,80,'v')+P('M110 55A115 115 0 0 1 200 41','ar2')+T(140,28,'ω'),
+  'Velocidad angular ω y velocidad lineal v');
+
+function palanca(fx,px,rx,pdir,rdir,label){
+  const y=110;
+  return svg(420,220, R(30,y-8,360,14,'st',4)+`<path class="dr" d="M${fx} ${y+7}l-24 42h48z"/>`+T(fx,y+70,'Fulcro')+
+    P(pdir>0?`M${px} 40V${y-18}`:`M${px} 185V${y+18}`,'ar')+T(px,pdir>0?30:204,'Potencia P')+
+    P(rdir>0?`M${rx} 40V${y-18}`:`M${rx} 185V${y+18}`,'ar2')+T(rx,rdir>0?30:204,'Resistencia R'),label);
+}
+D.palancas=()=>`<div class="cols">${palanca(210,60,360,1,1,'1.er género: fulcro en medio (tijeras)')}${palanca(55,355,200,-1,1,'2.º género: R en medio (cascanueces)')}${palanca(55,210,355,-1,1,'3.er género: P en medio (pinzas)')}</div>`;
+
+const pulley=(x,y,c,v)=>wheel(x,y,28,c,v);
+const load=(x,y,t)=>R(x-30,y,60,42,'dn',5)+T(x,y+27,t);
+D.poleas=()=>svg(520,300,
+  L(20,20,500,20)+
+  L(120,20,120,70)+pulley(120,98,'st',1)+P('M92 98V220M148 98V200')+load(92,220,'R')+P('M148 200V245','ar')+T(148,268,'F = R')+T(120,292,'Polea fija')+
+  P('M332 20V180A28 28 0 0 0 388 180V70')+pulley(360,180,'dr',1)+L(360,180,360,215)+load(360,215,'R')+P('M388 70V35','ar')+T(440,52,'F = R/2')+T(360,292,'Polea móvil'),
+  'Polea fija y polea móvil');
+
+/* factorial: 2 fijas + 2 móviles, una cuerda. exponencial: 3 móviles */
+D.polipastos=()=>svg(600,360,
+  L(20,18,580,18)+
+  /* factorial: 4 ramales sostienen el bloque móvil */
+  L(110,18,110,60)+L(180,18,180,60)+
+  P('M60 18V250A20 20 0 0 0 100 250V80A20 20 0 0 1 140 80V250A20 20 0 0 0 180 250V80A20 20 0 0 1 220 80V170')+
+  C(120,80,20)+C(200,80,20)+L(110,60,120,80)+L(180,60,200,80)+
+  C(80,250,20,'dr')+C(160,250,20,'dr')+L(80,250,120,285)+L(160,250,120,285)+load(120,285,'R')+
+  P('M220 170V205','ar')+T(238,195,'F','start')+T(130,350,'Factorial (n = 2): F = R/4')+
+  /* exponencial: 3 móviles, cada una con su cuerda */
+  P('M330 18V250A22 22 0 0 0 374 250')+P('M374 250V232')+
+  P('M374 18V180A22 22 0 0 0 418 180V160')+
+  P('M418 18V110A22 22 0 0 0 462 110V60A22 22 0 0 1 506 60V130')+
+  L(484,18,484,60)+C(484,60,22)+
+  C(440,110,22,'dr')+C(396,180,22,'dr')+C(352,250,22,'dr')+
+  L(440,110,418,160)+L(396,180,374,232)+
+  L(352,250,352,285)+load(352,285,'R')+
+  P('M506 130V165','ar')+T(524,158,'F','start')+T(440,350,'Exponencial (n = 3): F = R/8'),
+  'Polipastos (en naranja, las poleas móviles)');
+
+D.friccion=()=>svg(520,300,
+  wheel(150,150,70,'dr',2)+wheel(360,150,140,'dn',-1)+
+  P('M105 80A82 82 0 0 1 185 76','ar')+T(150,250,'Conductora (1)')+T(360,215,'Conducida (2)')+T(150,272,'d₁, n₁')+T(360,238,'d₂, n₂'),
+  'Ruedas de fricción exteriores: giran en sentidos contrarios');
+
+D.acanaladas=()=>svg(420,260,
+  P('M40 20H380V80L350 80L330 130L310 80L270 80L250 130L230 80L190 80L170 130L150 80L110 80L90 130L70 80H40Z','dr')+
+  P('M40 240H380V150L350 150L330 100L310 150L270 150L250 100L230 150L190 150L170 100L150 150L110 150L90 100L70 150H40Z','dn')+
+  L(25,115,395,115,'th')+T(210,52,'Rueda conductora')+T(210,208,'Rueda conducida'),
+  'Corte de dos ruedas acanaladas: más superficie de contacto');
+
+D.conicas=()=>svg(420,300,
+  P('M60 250L330 250L195 115Z','dn')+P('M330 250L330 20L195 135Z','dr')+
+  L(195,115,195,290,'th')+L(150,135,400,135,'th')+T(150,230,'Rueda 2')+T(290,90,'Rueda 1')+T(160,112,'O')+C(195,125,5,'hub'),
+  'Ruedas cónicas: ejes que se cortan');
+
+function beltPath(x1,y,r1,x2,r2,crossed){
+  const d=x2-x1;
+  if(!crossed){
+    const a=Math.asin((r1-r2)/d), s=Math.sin(a), c=Math.cos(a);
+    return `M${f1(x1+r1*s)} ${f1(y-r1*c)}L${f1(x2+r2*s)} ${f1(y-r2*c)}A${r2} ${r2} 0 ${a<0?1:0} 1 ${f1(x2+r2*s)} ${f1(y+r2*c)}L${f1(x1+r1*s)} ${f1(y+r1*c)}A${r1} ${r1} 0 ${a>0?1:0} 1 ${f1(x1+r1*s)} ${f1(y-r1*c)}Z`;
+  }
+  const a=Math.acos((r1+r2)/d), s=Math.sin(a), c=Math.cos(a);
+  return `M${f1(x1+r1*c)} ${f1(y-r1*s)}L${f1(x2-r2*c)} ${f1(y+r2*s)}A${r2} ${r2} 0 1 0 ${f1(x2-r2*c)} ${f1(y-r2*s)}L${f1(x1+r1*c)} ${f1(y+r1*s)}A${r1} ${r1} 0 1 1 ${f1(x1+r1*c)} ${f1(y-r1*s)}Z`;
+}
+D.correa=crossed=>svg(520,230,
+  wheel(120,115,50,'dr',1.8)+wheel(390,115,90,'dn',crossed?-1:1)+
+  `<path class="belt" data-belt="1" d="${beltPath(120,115,50,390,90,crossed)}"/>`+T(120,200,'d₁')+T(255,222,'E = distancia entre ejes'),
+  crossed?'Correa cruzada: sentidos contrarios':'Correa abierta: mismo sentido');
+
+D.cadena=()=>svg(520,250,
+  gear(135,125,80,24,'dr',1)+gear(400,125,40,12,'dn',2)+
+  `<path class="belt" data-belt="1" style="stroke-dasharray:8 6;stroke-width:7" d="${beltPath(135,125,80,400,40,false)}"/>`+T(135,238,'Plato (z₁)')+T(400,200,'Piñón (z₂)'),
+  'Cadena y ruedas dentadas: sin deslizamiento');
+
+D.engranajes=()=>svg(420,260,
+  gear(110,130,60,15,'dr',2)+gear(290,130,120,30,'dn',-1,Math.PI-Math.PI/30)+T(110,235,'Piñón z = 15'),
+  'Engranaje: piñón (naranja) y corona (azul)');
+
+D.diente=()=>{
+  const p=100,y=130;let d='M20 230V175';
+  for(let k=0;k<4;k++){const x=40+k*p*1.2; d+=`H${x}Q${x+14} ${y} ${x+20} ${y-50}H${x+60}Q${x+66} ${y} ${x+80} 175`;}
+  return svg(660,260,P(d+'H520V230Z','st')+
+    L(10,80,530,80,'th')+T(590,85,'cabeza (De)')+`<line class="ar2" style="marker-end:none;stroke-dasharray:8 6;stroke-width:2" x1="10" y1="130" x2="530" y2="130"/>`+T(590,135,'primitiva (Dp)')+L(10,175,530,175,'th')+T(590,180,'pie (Di)')+
+    L(100,40,220,40,'ar')+T(160,30,'paso p')+T(280,115,'s')+T(340,160,'w')+T(24,106,'hₐ')+T(24,160,'h<tspan dy="4">d</tspan>'),
+  'Partes del diente: s = espesor, w = hueco');
+};
+
+D.trenSimple=()=>svg(520,220,
+  gear(90,110,48,16,'dr',1.5)+gear(210,110,72,24,'st',-1,Math.PI-Math.PI/24)+gear(378,110,96,32,'dn',.75,Math.PI-Math.PI/32)+T(90,200,'1')+T(210,212,'loca')+T(300,212,'salida'),
+  'Tren simple: la rueda loca solo cambia el sentido');
+
+D.trenCompuesto=()=>svg(520,250,
+  gear(80,125,40,10,'dr',3)+gear(200,125,80,20,'st',-1.5,Math.PI-Math.PI/20)+gear(200,125,32,8,'st',-1.5)+
+  gear(312,125,80,20,'dn',.6,Math.PI-Math.PI/20)+T(80,195,'z₁')+T(180,30,'z₂')+T(200,222,'z₃ (pequeña)')+T(420,125,'z₄'),
+  'Tren compuesto: z₂ y z₃ comparten eje');
+
+D.helicoidal=()=>{
+  const body=(x,v)=>{let s=R(x,40,130,170,'st',6);for(let i=0;i<6;i++){const yy=45+i*28; s+=v?P(`M${x} ${yy+25}L${x+65} ${yy}L${x+130} ${yy+25}`):L(x,yy+30,x+130,yy);}return s;};
+  return svg(520,250,body(70,false)+body(310,true)+T(135,240,'Helicoidal')+T(375,240,'En V (doble helicoidal)'),'Dientes inclinados: más suaves y silenciosos');
+};
+
+D.planetario=()=>{
+  let s=C(180,180,160,'st')+`<circle cx="180" cy="180" r="145" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>`;
+  [0,1,2].forEach(i=>{const a=-Math.PI/2+i*TAU/3,x=180+92*Math.cos(a),y=180+92*Math.sin(a);s+=gear(x,y,44,11,'dn',-12/11,a+Math.PI-Math.PI/11);});
+  return svg(520,360,s+gear(180,180,48,12,'dr',1,-Math.PI/2)+
+    L(180,40,370,40,'th')+T(378,45,'Corona (fija)','start')+L(200,88,370,100,'th')+T(378,105,'Satélite','start')+L(200,180,370,180,'th')+T(378,185,'Planetario','start'),
+    'Tren epicicloidal (esquema)');
+};
+
+D.sinfin=()=>{
+  let t=R(70,50,260,54,'dr',8)+L(20,77,70,77)+L(330,77,380,77);
+  for(let i=0;i<9;i++)t+=L(80+i*28,50,98+i*28,104);
+  return svg(420,360,t+gear(200,215,100,30,'dn',.15)+T(370,40,'Sinfín (e)')+T(200,350,'Corona (z)'),'Tornillo sinfín y corona: ejes a 90°');
+};
+
+D.cremallera=()=>{
+  const p=TAU*60/20; let d=`M-100 200`;
+  for(let k=-4;k<22;k++){const x=k*p+p*.3;d+=`L${f1(x)} 200L${f1(x+p*.18)} 189L${f1(x+p*.5)} 189L${f1(x+p*.68)} 200`;}
+  return svg(420,260,gear(210,129,60,20,'dr',1,Math.PI/2)+`<g data-rack="${f1(p)}" data-r="60">${P(d+'L520 200V240H-100Z','dn')}</g>`+T(210,40,'Piñón')+T(380,256,'Cremallera'),'Piñón y cremallera');
+};
+
+D.husillo=()=>{
+  let s=R(20,105,380,40,'st',4); for(let x=30;x<390;x+=14)s+=L(x,105,x+10,145,'th');
+  return svg(420,230,s+`<g data-slide="60">${R(170,80,80,90,'dn',8)}${T(210,130,'Tuerca')}</g>`+P('M40 70A40 55 0 0 0 40 180','ar')+T(120,200,'Husillo')+P('M250 55H340','ar2')+T(300,40,'avance'),'Tornillo y tuerca');
+};
+
+D.torno=()=>svg(510,330,
+  C(170,150,55)+spin(170,150,.5,L(170,150,300,150)+C(300,150,13,'dr'))+C(170,150,8,'hub')+
+  `<circle class="th" cx="170" cy="150" r="130" style="stroke-dasharray:6 6"/>`+
+  P('M115 150V235')+load(115,235,'R')+
+  T(350,60,'B_F = 130','start').replace('B_F = 130','manivela: B<tspan dy="4">F</tspan>')+T(350,250,'tambor: radio B<tspan dy="4">R</tspan>','start')+L(210,190,345,245,'th')+L(262,50,345,56,'th'),
+  'Manivela y torno');
+
+D.biela=()=>svg(520,230,
+  P('M225 68H430V162H225','ln')+C(110,115,62,'th')+
+  `<g data-crank="110,115,55,170">
+    <line class="ln" data-p="m" style="stroke:var(--drive);stroke-width:9"/>
+    <line class="ln" data-p="b" style="stroke-width:7"/>
+    <rect class="dn" data-p="p" width="62" height="84" rx="6" y="73"/>
+    <circle class="hub" data-p="j" r="8"/></g>`+C(110,115,9,'hub')+T(100,210,'Manivela')+T(190,55,'Biela')+T(330,195,'Émbolo (carrera = 2·r)'),
+  'Biela-manivela');
+
+D.ciguenal=()=>svg(520,220,
+  P('M20 120H70V60H130V120H170V180H230V120H270V180H330V120H370V60H430V120H500','ln')+
+  [100,200,300,400].map((x,i)=>R(x-9,i===0||i===3?45:165,18,30,'dr',4)).join('')+
+  [45,150,250,350,465].map(x=>R(x-10,105,20,30,'dn',3)).join('')+T(260,212,'naranja: muñequillas · azul: apoyos'),
+  'Cigüeñal de 4 cilindros con 5 apoyos');
+
+D.leva=()=>svg(360,330,
+  `<g data-cam="180,230">${P('M180 140C225 140 240 190 240 230A60 60 0 1 1 120 230C120 190 135 140 180 140Z','dr')}</g>`+C(180,230,9,'hub')+
+  `<g data-follower="1">${R(172,12,16,70,'dn')}${C(180,84,12,'dn')}</g>`+
+  R(160,40,8,40,'st')+R(192,40,8,40,'st')+T(270,60,'Seguidor','start')+T(260,270,'Leva','start'),
+  'Leva y seguidor');
+
+D.excentrica=()=>svg(360,330,
+  `<g data-ecc="180,230,32,60">
+   <circle class="dr" data-p="d" r="60"/><rect class="dn" data-p="f" x="130" width="100" height="14" rx="3"/><rect class="dn" data-p="v" x="172" width="16" height="70"/></g>`+C(180,230,9,'hub')+T(285,235,'Eje de giro','start')+L(190,230,280,230,'th'),
+  'Excéntrica: el eje no pasa por el centro del disco');
+
+D.malta=()=>{
+  let s=C(300,150,100,'dn');
+  [0,90,180,270].forEach(a=>s+=`<rect x="335" y="139" width="67" height="22" transform="rotate(${a} 300 150)" style="fill:var(--card);stroke:none"/><path class="ln" style="stroke:var(--driven)" transform="rotate(${a} 300 150)" d="M399 139H335V161H399"/>`);
+  return svg(440,290,`<g data-malta="300,150">${s}${C(300,150,8,'hub')}</g>`+
+    `<g data-maltad="159,150">${C(159,150,32,'dr')}${L(159,150,259,150)}${C(259,150,9,'hub')}</g>${C(159,150,8,'hub')}`+
+    T(110,280,'Disco motor')+T(320,280,'Cruz de Malta'),'Cada vuelta del disco, la cruz avanza 90° (4 ranuras)');
+};
+
+D.cunaRampa=()=>svg(520,230,
+  P('M80 40H180L130 160Z','dr')+P('M130 5V32','ar')+P('M100 100L45 80','ar2')+P('M160 100L215 80','ar2')+R(30,160,200,40,'st')+T(130,222,'Cuña')+
+  P('M280 200H500V90Z','st')+R(360,122,45,32,'dn')+P('M355 160L430 123','ar')+T(450,218,'Rampa')+T(512,150,'h')+T(370,105,'L'),
+  'Cuña y plano inclinado');
+
+D.trinquete=()=>{
+  let d='';for(let k=0;k<14;k++){const a=k*TAU/14,b=a+TAU/14;d+=(k?'L':'M')+f1(180+75*Math.cos(a))+' '+f1(170+75*Math.sin(a))+'L'+f1(180+100*Math.cos(b-.02))+' '+f1(170+100*Math.sin(b-.02));}
+  return svg(380,300,P(d+'Z','st')+C(180,170,10,'hub')+P('M300 40L245 90L238 115L262 100L312 50Z','dr')+C(305,45,8,'hub')+P('M120 55A130 130 0 0 0 55 130','ar')+T(325,90,'Gatillo'),'Trinquete: solo gira en un sentido');
+};
+
+D.soportes=()=>{
+  let balls='';for(let k=0;k<10;k++){const a=k*TAU/10;balls+=C(f1(400+62*Math.cos(a)),f1(110+62*Math.sin(a)),15,'dr');}
+  return svg(520,230,C(130,110,85,'st')+C(130,110,52,'dn')+C(130,110,30,'st')+T(130,220,'Cojinete (deslizamiento)')+C(400,110,85,'st')+C(400,110,40,'st')+balls+C(400,110,26,'ln')+T(400,220,'Rodamiento (rodadura)'),'Dos formas de apoyar un eje');
+};
+
+D.cardan=()=>svg(520,250,
+  R(20,100,150,20,'dr',4)+P('M170 70H250M170 150H250M170 70V150','ln')+
+  `<g transform="rotate(25 250 110)">${P('M330 80H250M330 140H250M330 80V140','ln')}${R(330,100,150,20,'dn',4)}</g>`+
+  L(250,70,250,150)+L(222,110,278,110)+C(250,70,7,'hub')+C(250,150,7,'hub')+C(250,110,9,'hub')+
+  T(90,88,'Eje motor')+T(430,150,'Eje conducido')+T(250,50,'Cruceta y horquillas'),
+  'Junta cardán: transmite entre ejes en ángulo (esquema)');
+
+D.energia=()=>{
+  let sp='M60 40';for(let i=0;i<8;i++)sp+=`L${i%2?40:80} ${55+i*15}`;
+  return svg(520,230,P(sp+'L60 185')+L(30,38,90,38)+L(30,187,90,187)+T(60,218,'Muelle')+
+    P('M150 90Q250 190 350 90')+P('M175 111Q250 178 325 111')+P('M200 129Q250 168 300 129')+C(150,90,8,'hub')+C(350,90,8,'hub')+T(250,218,'Ballesta')+
+    wheel(440,105,70,'dr',.8)+T(440,218,'Volante de inercia'),'Acumuladores de energía');
+};
+
+D.frenos=()=>svg(560,250,
+  C(140,115,100,'st')+`<circle cx="140" cy="115" r="86" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>`+
+  `<path d="M118 42A76 76 0 0 0 118 188" style="fill:none;stroke:var(--drive);stroke-width:14"/><path d="M162 42A76 76 0 0 1 162 188" style="fill:none;stroke:var(--drive);stroke-width:14"/>`+
+  R(118,36,44,18,'dn',3)+C(140,190,8,'hub')+P('M110 115H78','ar2')+P('M170 115H202','ar2')+T(140,240,'Tambor: zapatas hacia fuera')+
+  C(420,115,100,'st')+C(420,115,28,'hub')+P('M478 55Q522 115 478 175L452 153Q480 115 452 77Z','dr')+T(420,240,'Disco: pastillas que lo aprietan'),
+  'Freno de tambor y freno de disco');
+
+const FASES=[['1 · Admisión','Abre la válvula de admisión. El pistón baja y aspira la mezcla.'],['2 · Compresión','Válvulas cerradas. El pistón sube y comprime. Salta la chispa.'],['3 · Combustión (expansión)','Los gases empujan el pistón hacia abajo: única carrera que da trabajo.'],['4 · Escape','Abre la válvula de escape. El pistón sube y expulsa los gases.']];
+D.motor=()=>`<figure><figcaption data-fase="1" style="font-size:1rem;color:var(--ink);min-height:4.5em"></figcaption><svg viewBox="0 50 320 310" style="max-height:48vh" role="img" aria-label="Motor de cuatro tiempos" data-motor="1">
+  <rect data-p="gas" x="102" y="114" width="116" height="40"/>
+  <path class="ln" d="M100 264V112H220V264"/>
+  <g transform="translate(0 44)"><g data-p="va"><rect class="dn" x="118" y="62" width="34" height="9"/><rect class="dn" x="132" y="25" width="7" height="38"/></g>
+  <g data-p="ve"><rect class="dr" x="168" y="62" width="34" height="9"/><rect class="dr" x="181" y="25" width="7" height="38"/></g>
+  </g><text x="95" y="74" text-anchor="end">Admisión</text><text x="225" y="74">Escape</text>
+  <path data-p="chispa" d="M160 112l-8 18h9l-5 18 16-24h-9l6-12z" style="fill:#FACC15;stroke:#A16207"/>
+  <line class="ln" data-p="biela" style="stroke-width:8"/><line class="ln" data-p="man" style="stroke-width:11;stroke:var(--drive)"/>
+  <rect class="st" data-p="pis" x="103" width="114" height="44" rx="4"/>
+  <circle class="th" cx="160" cy="305" r="45"/><circle class="hub" cx="160" cy="305" r="9"/>
+  </svg></figure>`;
+
+D.cambios=()=>svg(560,300,
+  L(20,100,170,100)+L(205,100,520,100)+L(90,220,490,220)+
+  gear(130,100,40,12,'dr',1)+gear(130,220,76,23,'st',-12/23,-Math.PI/2+Math.PI/23)+
+  [[260,70,48],[350,55,63],[440,40,78]].map(([x,a,b])=>R(x-14,100-a,28,2*a,'dn',3)+R(x-14,220-b,28,2*b,'st',3)).join('')+
+  T(45,85,'Primario')+T(555,85,'Secundario','end')+T(555,245,'Intermedio','end'),
+  'Caja de cambios: tres árboles (esquema)');
+
+D.diferencial=()=>svg(480,300,
+  L(20,170,150,170)+L(330,170,460,170)+
+  R(220,20,40,60,'dr',4)+R(120,80,240,28,'st',4)+
+  R(150,135,28,70,'dn',4)+R(302,135,28,70,'dn',4)+R(205,112,70,24,'dr',4)+R(205,204,70,24,'dr',4)+
+  P('M135 108V240H345V108','th')+T(300,40,'Piñón de ataque','start')+T(368,98,'Corona','start')+T(240,258,'Satélites (naranja) y planetarios (azul)')+T(40,155,'Rueda izq.','start')+T(440,155,'Rueda dcha.','end'),
+  'Diferencial (esquema)');
+
+const q=(a,b)=>`<span class="q"><span>${a}</span><span>${b}</span></span>`;
+const F=(eq,note='')=>`<div class="f">${eq}${note?`<small>${note}</small>`:''}</div>`;
+const ul=(...i)=>`<ul>${i.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const two=(a,b)=>`<div class="cols"><div>${a}</div><div>${b}</div></div>`;
+const tab=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+const S=[
+{t:'Máquinas y sistemas',d:'Motor, transmisor y receptor. Mapa de mecanismos.',slides:[
+ ['¿Qué es una máquina?',()=>`<p>Conjunto de elementos que <b>aprovecha energía para realizar un trabajo</b> y reducir nuestro esfuerzo. Unas tijeras ya son una máquina.</p>${D.maquina()}${ul('<b>Elemento motor:</b> aporta la energía.','<b>Transmisor o transformador:</b> mecanismos que llevan o cambian el movimiento.','<b>Elemento receptor (conducido):</b> recibe la fuerza y hace el trabajo útil.')}`],
+ ['Elementos motores',()=>two(tab(['Energía','Ejemplos'],[['Muscular','Pedalear, girar una manivela'],['Térmica','Motor de gasolina o diésel'],['Eléctrica','Motores de electrodomésticos (electromagnetismo)']]),'<p>Los motores suelen entregar un <b>movimiento circular</b>. Los <b>mecanismos</b> lo transmiten o lo transforman hasta convertirlo en el que necesita el receptor.</p>')],
+ ['Mapa de mecanismos',()=>tab(['Función','Tipo de movimiento','Mecanismos'],[['Transmisión','Lineal','Palanca, polea, polipasto'],['Transmisión','Circular','Ruedas de fricción, poleas y correa, engranajes, tornillo sinfín, cadena y piñones'],['Transformación','Circular → rectilíneo','Piñón-cremallera, tornillo-tuerca, manivela-torno'],['Transformación','Circular → rectilíneo alternativo','Biela-manivela, cigüeñal, leva, excéntrica']])+'<p>Los engranajes de un reloj <b>transmiten</b>; una barra de labios <b>transforma</b> un giro en un avance.</p>']
+],ex:[
+ ['Identifica el elemento motor, los mecanismos y el receptor en: <b>una bicicleta, una batidora y un taladro</b>. Haz una tabla.','Bicicleta: piernas / platos, cadena y piñones / rueda trasera. Batidora: motor eléctrico / eje (y reductora, si la tiene) / cuchillas. Taladro: motor eléctrico / engranajes y portabrocas / broca.'],
+ ['Clasifica como transmisión o transformación: polea fija, leva, cadena de bicicleta, tornillo de banco, tren de engranajes y biela-manivela.','Transmisión: polea fija, cadena, tren de engranajes. Transformación: leva, tornillo de banco, biela-manivela.'],
+ ['Busca en casa tres objetos con mecanismos. Dibuja uno e indica qué movimiento entra y cuál sale.','Respuesta abierta.'],
+ ['Explica por qué unas tijeras son una máquina aunque no tengan motor eléctrico.','El motor es la fuerza muscular. Las tijeras (palancas de 1.er género) transmiten esa fuerza hasta las cuchillas (cuñas), que hacen el trabajo.']
+]},
+
+{t:'Conceptos previos',d:'Velocidad, par, potencia y energía.',slides:[
+ ['Velocidad lineal y angular',()=>two(F(`v = ${q('s','t')}`,'Velocidad lineal (m/s)')+F(`ω (rad/s) = n (rpm) · ${q('2π','60')}`,'1 rpm = 2π/60 rad/s')+F('v = ω · r','Velocidad de un punto situado a una distancia r del eje'),D.circular())],
+ ['Par, potencia y energía',()=>two(F('M = F · r','Momento o par motor (N·m)')+F(`P = ${q('W','t')} = ${q('F · s','t')} = F · v`,'Potencia en movimiento lineal (W)'),F('P = F · ω · r = M · ω','Potencia en movimiento circular (W)')+F('E = P · t','La energía es potencia por tiempo (J = W·s). 1 kWh = 3,6 MJ'))]
+],ex:[
+ ['Una rueda de bicicleta de <b>700 mm de diámetro</b> gira a <b>150 rpm</b>. Calcula ω en rad/s y la velocidad de la bicicleta en m/s y km/h.','ω = 150·2π/60 = 15,71 rad/s. v = ω·r = 15,71·0,35 = 5,50 m/s = 19,8 km/h.'],
+ ['Aprietas una tuerca con una llave aplicando <b>200 N a 25 cm</b> del eje. ¿Qué par ejerces? ¿Qué fuerza necesitarías con una llave de 40 cm?','M = 200·0,25 = 50 N·m. F = 50/0,40 = 125 N.'],
+ ['Un motor de <b>1,5 kW</b> gira a <b>1450 rpm</b>. Calcula el par que entrega.','ω = 151,8 rad/s. M = P/ω = 1500/151,8 = 9,88 N·m.'],
+ ['Un montacargas sube <b>80 kg a 6 m en 12 s</b> a velocidad constante (g = 9,81 m/s²). Calcula fuerza, trabajo y potencia útil.','F = 784,8 N. W = 784,8·6 = 4709 J. P = 4709/12 = 392 W.'],
+ ['Un radiador de <b>2 kW</b> funciona <b>3 horas</b>. Expresa la energía en kWh y en MJ.','E = 6 kWh = 21,6 MJ.']
+]},
+
+{t:'Transmisión del movimiento',d:'Palancas, poleas, fricción, correas, cadenas, engranajes y sinfín.',slides:[
+ ['Palanca',()=>`<p>Barra rígida que oscila sobre un punto de apoyo (<b>fulcro</b>). Con una <b>potencia</b> P se vence una <b>resistencia</b> R.</p>${F('P · b<sub>P</sub> = R · b<sub>R</sub>','Ley de la palanca. b = distancia de cada fuerza al fulcro')}${D.palancas()}`],
+ ['Poleas',()=>two('<p>Rueda acanalada por la que pasa una cuerda.</p>'+ul('<b>Fija:</b> no reduce la fuerza, solo cambia su dirección (pozo, gimnasio).','<b>Móvil:</b> se desplaza con la carga y reduce el esfuerzo a la mitad.')+F(`Σ F<sub>y</sub> = 0 → 2·T = R → T = ${q('R','2')}`,'Carga de 100 N → tiras con 50 N')+F('T · 2H = R · H','Mismo trabajo: tiras la mitad de fuerza, pero el doble de cuerda'),D.poleas())],
+ ['Polipastos',()=>two(ul('<b>Factorial (aparejo):</b> igual número de poleas fijas y móviles, una sola cuerda.','<b>Exponencial:</b> una polea fija y varias móviles, cada una con su cuerda.')+F(`Factorial: F = ${q('R','2·n')}`,'n = número de poleas móviles')+F(`Exponencial: F = ${q('R','2<sup>n</sup>')}`)+'<p>Con R = 800 N: factorial (n = 2) → 200 N; exponencial (n = 3) → 100 N.</p>',D.polipastos())],
+ ['Ruedas de fricción',()=>two(`<p>Dos ruedas en contacto: el giro se transmite por rozamiento. Una es la <b>conductora</b> (1) y otra la <b>conducida</b> (2).</p>${F(`v<sub>1</sub> = v<sub>2</sub> → i = ${q('ω<sub>1</sub>','ω<sub>2</sub>')} = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('d<sub>2</sub>','d<sub>1</sub>')}`,'Relación de transmisión: entrada / salida')}${F(`i = ${q('M<sub>2</sub>','M<sub>1</sub>')}`,'Sin pérdidas: M₁·ω₁ = M₂·ω₂')}<p><b>i &gt; 1</b> reductor · <b>i &lt; 1</b> multiplicador</p>`,D.friccion())],
+ ['Fricción: ventajas y tipos',()=>two(tab(['Ventajas','Inconvenientes'],[['Baratas y compactas','Solo potencias pequeñas; pueden patinar; se desgastan']])+F('F<sub>t</sub> ≤ μ · N','Condición de no deslizamiento: N = fuerza que aprieta las ruedas'),ul('<b>Exteriores:</b> giran en sentidos contrarios.','<b>Interiores:</b> giran en el mismo sentido.','<b>Troncocónicas:</b> ejes que se cortan.')+'<p>Usos: norias, tocadiscos, equipos electrónicos.</p>')],
+ ['Ruedas acanaladas',()=>two('<p>Las ranuras aumentan la superficie de contacto y el rozamiento: transmiten más fuerza. El radio se toma en el punto medio de la zona de contacto. Como se desgastan mucho, se hacen muchas ranuras pequeñas.</p>'+F(`F<sub>t</sub> ≤ μ · ${q('Q','sen α')}`,'Q = fuerza que aprieta los ejes · α = semiángulo de la ranura'),D.acanaladas())],
+ ['Ruedas cónicas',()=>two('<p>Para ejes que se cortan, normalmente a 90°.</p>'+F('α = α<sub>1</sub> + α<sub>2</sub>')+F('r<sub>1</sub> = OM · sen α<sub>1</sub> &nbsp; r<sub>2</sub> = OM · sen α<sub>2</sub>')+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('r<sub>2</sub>','r<sub>1</sub>')} = ${q('sen α<sub>2</sub>','sen α<sub>1</sub>')}`),D.conicas())],
+ ['Poleas y correa',()=>two('<p>Unen ejes <b>separados</b> con potencias moderadas (electrodomésticos, ventilador y bomba de agua de un motor). Correas de caucho o cuero: planas, redondas, trapezoidales o dentadas.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('d<sub>2</sub>','d<sub>1</sub>')}`)+F(`P<sub>2</sub> = η · P<sub>1</sub> → M<sub>2</sub> = η · i · M<sub>1</sub>`,'η = rendimiento')+'<p>Ejes no paralelos: correa torcida o poleas guía. Velocidad variable: conos de poleas escalonadas montados en sentidos opuestos.</p>',D.correa(false))],
+ ['Correa abierta y cruzada',()=>`<div class="cols">${D.correa(false)}${D.correa(true)}</div>${F(`Abierta: L = 2E + ${q('π','2')}(D + d) + ${q('(D − d)²','4E')}`,'Fórmula aproximada')}${F(`Cruzada: L = 2E + ${q('π','2')}(D + d) + ${q('(D + d)²','4E')}`)}`],
+ ['Cadena y correa dentada',()=>two(ul('Cadena cerrada que engrana en ruedas dentadas (placa lateral, rodillo, pasador).','Mucha potencia, sin deslizamiento y relación exacta.','Necesita lubricación y es ruidosa. Bicicletas, motos, escaleras mecánicas.')+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z<sub>2</sub>','z<sub>1</sub>')}`,'z = número de dientes')+'<p><b>Correa dentada</b> (neopreno): no se lubrica, es silenciosa y admite altas velocidades, pero hay que sustituirla periódicamente.</p>',D.cadena())],
+ ['Engranajes',()=>two('<p>Dos ruedas dentadas que engranan: la grande es la <b>corona</b> y la pequeña el <b>piñón</b>. Dentado exterior o interior; ejes paralelos o perpendiculares.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z<sub>2</sub>','z<sub>1</sub>')} &nbsp;→&nbsp; n<sub>1</sub>·z<sub>1</sub> = n<sub>2</sub>·z<sub>2</sub>`)+ul('No patinan: relación exacta.','El rozamiento genera calor: hay que lubricar (bien lubricados pierden muy poco, del orden del 1-2 %).','Reductoras, cajas de cambio, electrodomésticos.')+'<p><b>Dientes rectos:</b> los más sencillos, pero ruidosos; el esfuerzo recae en pocos dientes.</p>',D.engranajes())],
+ ['El diente: módulo y paso',()=>two(F(`m = ${q('D<sub>p</sub>','z')}`,'Módulo: debe ser igual en dos ruedas que engranan')+F('p = π · m','Paso')+F('h<sub>a</sub> = m &nbsp; h<sub>d</sub> = 1,25 m &nbsp; h = 2,25 m','Cabeza, pie y altura total')+F('D<sub>e</sub> = D<sub>p</sub> + 2m &nbsp; D<sub>i</sub> = D<sub>p</sub> − 2,5m'),D.diente()+F('p = s + w &nbsp; j = w − s','s = 19p/40 (espesor) · w = 21p/40 (hueco) · j = juego · longitud del diente B = 10m'))],
+ ['Tren simple',()=>two('<p>Una sola rueda por eje. Las intermedias (<b>locas</b>) no cambian la relación total: solo el sentido de giro y la distancia entre ejes.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>final</sub>')} = ${q('z<sub>final</sub>','z<sub>1</sub>')}`),D.trenSimple())],
+ ['Tren compuesto',()=>two('<p>Hay ejes con varias ruedas que giran solidarias (n₂ = n₃). Permite grandes reducciones en poco espacio.</p>'+F(`i = ${q('n<sub>entrada</sub>','n<sub>salida</sub>')} = ${q('z<sub>2</sub> · z<sub>4</sub> · z<sub>6</sub>','z<sub>1</sub> · z<sub>3</sub> · z<sub>5</sub>')}`,'Producto de dientes conducidos / producto de dientes conductores'),D.trenCompuesto())],
+ ['Helicoidales y epicicloidales',()=>two(D.helicoidal()+ul('<b>Helicoidales:</b> varios dientes en contacto; más resistentes y silenciosos, pero empujan axialmente los apoyos.','<b>En V:</b> anulan esa fuerza axial.'),D.planetario()+'<p><b>Planetario:</b> rueda central, satélites sobre un portasatélites y corona exterior.</p><p><b>Ejes perpendiculares:</b> engranajes cónicos, hipoides y sinfín.</p>')],
+ ['Tornillo sinfín y corona',()=>two('<p>El tornillo es <b>siempre el conductor</b>. Cada vuelta hace avanzar la corona tantos dientes como entradas (e) tenga.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z','e')}`,'e = número de entradas o filetes · z = dientes de la corona')+ul('Enormes reducciones en muy poco espacio.','<b>Irreversible</b> (con ángulo de hélice pequeño): la corona no puede mover el tornillo.','Mucho rozamiento: rendimiento bajo.','Clavijas de guitarra, caja de dirección, gatos, reductoras.'),D.sinfin())]
+],ex:[
+ ['<b>Palancas.</b> Quieres levantar una piedra de <b>600 N</b> con una barra. Brazo de la resistencia: 20 cm; brazo de la potencia: 1 m. ¿Qué fuerza haces? ¿De qué género es?','P = 600·0,2/1 = 120 N. 1.er género.'],
+ ['<b>Palancas.</b> Clasifica por género: carretilla, balancín, caña de pescar, abrebotellas, pinzas de depilar y alicates.','1.º: balancín, alicates. 2.º: carretilla, abrebotellas. 3.º: caña de pescar, pinzas.'],
+ ['<b>Poleas.</b> Para una carga de <b>960 N</b>, calcula la fuerza con: a) polea fija; b) una móvil; c) polipasto factorial con n = 3; d) exponencial con n = 3. En el caso c, ¿cuánta cuerda recoges para subir la carga 1 m?','a) 960 N; b) 480 N; c) 160 N; d) 120 N. En c se recogen 6 m.'],
+ ['<b>Fricción.</b> d₁ = 60 mm, d₂ = 180 mm, n₁ = 900 rpm, M₁ = 4 N·m. Calcula i, n₂ y M₂ (sin pérdidas). ¿Es reductor?','i = 3; n₂ = 300 rpm; M₂ = 12 N·m. Reductor (i > 1).'],
+ ['<b>Correa.</b> d = 100 mm, D = 300 mm, E = 500 mm. Calcula la longitud de la correa abierta y de la cruzada.','Abierta: 1000 + 628,3 + 20 = 1648 mm. Cruzada: 1000 + 628,3 + 80 = 1708 mm.'],
+ ['<b>Cadena.</b> Plato de 48 dientes, piñón de 16, pedaleo a <b>70 rpm</b> y rueda de 0,67 m de diámetro. Calcula i, las rpm de la rueda y la velocidad en km/h.','i = 16/48 = 0,33 (multiplicador); n = 210 rpm; v = 7,37 m/s = 26,5 km/h.'],
+ ['<b>Diente.</b> Engranaje recto con m = 3 mm y z = 24. Calcula Dp, De, Di, paso y altura del diente.','Dp = 72 mm; De = 78 mm; Di = 64,5 mm; p = 9,42 mm; h = 6,75 mm.'],
+ ['<b>Tren simple.</b> z₁ = 20, loca de 35 y salida de 50 dientes; n₁ = 1000 rpm. Calcula i, la velocidad de salida y su sentido.','i = 50/20 = 2,5; n = 400 rpm; mismo sentido que la entrada.'],
+ ['<b>Tren compuesto.</b> z₁ = 15, z₂ = 45, z₃ = 20, z₄ = 60; motor a 1800 rpm. Dibuja el esquema y calcula i y la velocidad de salida.','i = (45·60)/(15·20) = 9; n = 200 rpm.'],
+ ['<b>Sinfín.</b> Un motor a <b>1200 rpm</b> mueve un sinfín de una entrada con corona de <b>30 dientes</b>, unida a un tambor de <b>2 cm de radio</b> que sube una carga. Calcula rpm del tambor y velocidad de la carga.','n = 1200/30 = 40 rpm; v = (40·2π/60)·0,02 = 0,084 m/s.'],
+ ['<b>Ampliación.</b> En el sinfín anterior el motor da M₁ = 2 N·m y el rendimiento es del 60 %. Calcula el par en el tambor y la carga máxima que puede subir.','M₂ = η·i·M₁ = 0,6·30·2 = 36 N·m; F = M₂/r = 36/0,02 = 1800 N.']
+]},
+
+{t:'Transformación del movimiento',d:'Cremallera, husillo, torno, biela, cigüeñal, leva, excéntrica y cruz de Malta.',slides:[
+ ['Piñón y cremallera',()=>two('<p>Un piñón engrana con una barra dentada del mismo paso. Es <b>reversible</b>, preciso y admite mucha potencia.</p>'+F('Avance por vuelta = p · z = π · D<sub>p</sub>')+F('v<sub>a</sub> = p · z · n','p en mm y n en rpm → v en mm/min')+'<p>Taladro de columna, puertas de garaje, microscopios, trípodes, sacacorchos.</p>',D.cremallera())],
+ ['Tornillo y tuerca',()=>two('<p>Al girar el tornillo (o la tuerca), el otro elemento avanza en línea recta. Gran empuje y poca velocidad; normalmente <b>irreversible</b>.</p>'+F('Avance por vuelta = e · p','e = entradas · p = paso')+F('v<sub>a</sub> = p · e · n','mm/min')+F('F · 2πL = Q · p','Ideal (sin rozamiento): F en un brazo L, Q = fuerza de avance')+'<p>Tornillo de banco, gato, barra de labios.</p>',D.husillo())],
+ ['Manivela y torno',()=>two('<p>Un tambor enrolla una cuerda al girarlo con una manivela. Equivale a una palanca que puede dar vueltas completas.</p>'+F('F · B<sub>F</sub> = R · B<sub>R</sub>','B<sub>F</sub> = brazo de la manivela · B<sub>R</sub> = radio del tambor')+'<p>Grúas, pozos, elevalunas manuales.</p>',D.torno())],
+ ['Biela-manivela',()=>two('<p>Convierte giro continuo en vaivén y viceversa (<b>reversible</b>): máquina de coser y motor de coche. La <b>biela</b> es la barra rígida que une manivela y émbolo.</p>'+F('Carrera del émbolo = 2 · r','r = longitud de la manivela. Una carrera cada 180° de giro'),D.biela())],
+ ['Cigüeñal',()=>two('<p>Eje con varios codos que acciona varias bielas, con contrapesos para equilibrarlo.</p>'+ul('La <b>cabeza</b> de biela abraza la muñequilla del cigüeñal.','El <b>pie</b> de biela se une al émbolo por el bulón.','Aleaciones resistentes con conductos para el aceite.','En motores de 4 cilindros en línea lo habitual son 5 apoyos.'),D.ciguenal())],
+ ['Leva y seguidor',()=>two('<p>Disco de contorno especial que, al girar, empuja un <b>seguidor</b> (con muelle y a veces rodillo) en un movimiento alternativo.</p>'+ul('<b>Alzada:</b> desplazamiento máximo del seguidor.','El perfil decide cómo se mueve.','<b>Árbol de levas:</b> abre las válvulas del motor.')+'<p>Programadores de lavadora, carretes de pesca.</p>',D.leva())],
+ ['Excéntrica',()=>two('<p>Disco circular que gira alrededor de un eje desplazado de su centro. Convierte giro en vaivén; no se considera reversible. Máquinas de coser de pedal.</p>'+F('Carrera = 2 · R','R = excentricidad (distancia entre el centro del disco y el eje de giro)'),D.excentrica())],
+ ['Cruz de Malta',()=>two('<p>Convierte un giro <b>continuo</b> en un giro <b>intermitente</b>. Un pivote del disco motor entra en una ranura y arrastra la cruz; el resto del tiempo queda bloqueada. Proyectores de cine.</p>'+F(`Avance por vuelta = ${q('360°','n.º de ranuras')}`),D.malta())]
+],ex:[
+ ['<b>Cremallera.</b> Piñón de m = 2 mm y z = 20 a <b>30 rpm</b>. Calcula el avance por vuelta y la velocidad de la cremallera.','p = 6,28 mm; avance = 125,7 mm/vuelta; v = 3770 mm/min = 6,28 cm/s.'],
+ ['<b>Husillo.</b> Tornillo de paso 5 mm y 2 entradas a 60 rpm. Calcula la velocidad de avance y el tiempo para recorrer 30 cm.','v = 5·2·60 = 600 mm/min; t = 0,5 min = 30 s.'],
+ ['<b>Gato.</b> Husillo de paso 4 mm (una entrada), brazo de 20 cm y fuerza de 50 N. ¿Qué carga levanta sin rozamiento? ¿Por qué en la realidad es mucho menos?','Q = 50·2π·200/4 = 15 708 N. El rozamiento de la rosca consume gran parte del trabajo.'],
+ ['<b>Torno.</b> Manivela de 40 cm, tambor de 10 cm de radio y carga de 300 N. Calcula la fuerza necesaria.','F = 300·10/40 = 75 N.'],
+ ['<b>Biela-manivela.</b> Manivela de <b>45 mm</b> a <b>3000 rpm</b>. Calcula la carrera y la velocidad media del émbolo.','Carrera = 90 mm; v media = 2·0,09·3000/60 = 9 m/s.'],
+ ['<b>Leva.</b> Dibuja una leva que mantenga el seguidor abajo media vuelta, lo suba y lo baje. Marca la alzada y representa desplazamiento frente a ángulo (0-360°).','Respuesta abierta: perfil con media circunferencia (reposo) y media con saliente.'],
+ ['<b>Cruz de Malta.</b> Cruz de 6 ranuras y disco a 30 rpm. ¿Cuánto avanza por vuelta y cuánto tarda en dar una vuelta completa?','60° por vuelta del disco; 6 vueltas a 2 s cada una = 12 s.'],
+ ['Compara leva, excéntrica y biela-manivela: movimiento de entrada, de salida, reversibilidad y un ejemplo.','Las tres: giro → vaivén. Solo biela-manivela es claramente reversible. Leva: válvulas; excéntrica: máquina de pedal; biela: motor de coche.']
+]},
+
+{t:'Otros mecanismos',d:'Cuña, rampa, rueda loca y trinquete.',slides:[
+ ['Cuña y rampa',()=>two(ul('<b>Cuña:</b> prisma triangular; la fuerza aplicada se reparte en dos fuerzas perpendiculares a las caras. Cuchillos, tijeras, calzos.','<b>Rampa:</b> plano inclinado; menos fuerza a cambio de más recorrido. Pirámides de Egipto, accesos para sillas de ruedas.')+F(`F · L = R · h → F = ${q('R · h','L')}`,'Rampa ideal, sin rozamiento'),D.cunaRampa())],
+ ['Rueda loca y trinquete',()=>two(D.trenSimple()+'<p><b>Rueda (piñón) loca:</b> consigue que la salida gire en el mismo sentido que la entrada sin cambiar la velocidad.</p>',D.trinquete()+'<p><b>Trinquete:</b> rueda con dientes de sierra y un gatillo que impide el giro en un sentido. Relojes mecánicos.</p>')]
+],ex:[
+ ['<b>Rampa.</b> Subes <b>500 N</b> a 1 m de altura con una rampa de <b>5 m</b> (sin rozamiento). Calcula la fuerza y compara el trabajo con el de levantarlo directamente.','F = 100 N. Trabajo 500 J en ambos casos.'],
+ ['¿Qué ocurre con la fuerza necesaria si la rampa del ejercicio anterior mide 10 m? ¿Qué inconveniente tiene?','F = 50 N, pero se recorre el doble de distancia y ocupa más espacio.'],
+ ['Explica por qué un cuchillo afilado (cuña de ángulo pequeño) corta mejor.','Con un ángulo menor, la misma fuerza produce fuerzas laterales mayores.'],
+ ['Cita dos aparatos con trinquete y explica qué pasaría si faltara el gatillo.','Por ejemplo, llave de carraca y torno de un velero. Sin gatillo la carga haría girar el eje hacia atrás.']
+]},
+
+{t:'Soportes y uniones',d:'Guías, cojinetes, rodamientos, uniones y acoplamientos.',slides:[
+ ['Soportes',()=>two(ul('<b>Guías:</b> conducen movimientos lineales a baja velocidad; se desgastan y hay que lubricarlas.','<b>Cojinetes:</b> casquillos (p. ej. de bronce) con poco rozamiento y buena conducción del calor.','<b>Rodamientos:</b> dos anillos con bolas o rodillos; sustituyen deslizamiento por rodadura, con mucho menos rozamiento.'),D.soportes())],
+ ['Uniones y acoplamientos',()=>tab(['Tipo','Elementos','Característica'],[['Uniones fijas','Adhesivos, soldadura, remaches','No se separan sin dañar algo. Remaches: chapas finas'],['Uniones desmontables','Tornillos, pernos, pasadores','Se montan y desmontan'],['Acoplamientos rígidos','Bridas y platos atornillados','Unen dos ejes alineados'],['Acoplamientos móviles','Junta elástica, Oldham, cardán','Admiten desalineaciones o ángulos'],['Embragues','De fricción, de dientes, hidráulicos','Conectan y desconectan ejes (accionados o automáticos)']])],
+ ['Juntas móviles',()=>two(ul('<b>Junta elástica:</b> pieza de caucho que absorbe golpes y pequeñas desalineaciones.','<b>Oldham:</b> ejes paralelos pero no coincidentes.','<b>Cardán:</b> ejes que forman ángulo; cruceta y dos horquillas.'),D.cardan())]
+],ex:[
+ ['Elige soporte y justifica: a) cajón de un mueble; b) rueda de un monopatín; c) eje lento y barato de un juguete.','a) Guía; b) rodamiento; c) cojinete (casquillo).'],
+ ['Elige unión: a) chasis de acero que no se desmontará; b) tapa de las pilas de un mando que se abre para cambiarlas; c) rueda de un coche; d) chapas finas de aluminio.','a) Soldadura; b) desmontable (tornillo o clip); c) tornillos o tuercas; d) remaches.'],
+ ['¿Qué acoplamiento usarías entre la caja de cambios y el diferencial de un camión, que están a distinta altura?','Árbol de transmisión con juntas cardán.'],
+ ['Explica con un dibujo la diferencia entre rozamiento por deslizamiento y por rodadura.','Respuesta abierta: en la rodadura los elementos rodantes reducen mucho la resistencia.']
+]},
+
+{t:'Acumulación y disipación de energía',d:'Volante, muelles, ballestas, flejes y frenos.',slides:[
+ ['Acumuladores',()=>D.energia()+ul('<b>Volante de inercia:</b> guarda energía cinética y suaviza el giro (bicicleta estática, motor de coche junto al embrague).','<b>Muelles</b> (compresión, tracción, torsión): pinzas de la ropa, puertas de garaje.','<b>Ballestas:</b> láminas de acero apiladas; suspensión de vehículos pesados.','<b>Flejes:</b> lámina enrollada en espiral; juguetes de cuerda.')],
+ ['Frenos',()=>two('<p>Transforman energía cinética en <b>calor</b> mediante rozamiento.</p>'+ul('<b>Tambor:</b> las zapatas (con ferodo) se abren contra el tambor. Duraderos, pero pierden eficacia al calentarse.','<b>Disco:</b> las pastillas aprietan las dos caras del disco. Evacuan mejor el calor.','<b>ABS:</b> sensores que regulan la presión para evitar que la rueda se bloquee.')+'<p>Muchos coches económicos llevan disco delante y tambor detrás.</p>',D.frenos())]
+],ex:[
+ ['Indica qué elemento acumula energía en: pinza de la ropa, coche de juguete de fricción, reloj de cuerda y suspensión de un camión.','Muelle de torsión; volante de inercia; fleje; ballesta.'],
+ ['¿Por qué un motor de un solo cilindro necesita un volante de inercia más grande que uno de cuatro?','Solo hay una carrera motriz cada dos vueltas; el volante debe mantener el giro el resto del tiempo.'],
+ ['Un coche de <b>1200 kg</b> frena desde <b>72 km/h</b> hasta parar. ¿Cuánta energía deben disipar los frenos (sin otras resistencias)? ¿En qué se convierte?','v = 20 m/s; E = ½·1200·20² = 240 000 J = 240 kJ, convertidos en calor.'],
+ ['Compara freno de disco y de tambor en una tabla (refrigeración, uso habitual, mantenimiento).','Disco: mejor refrigeración, ruedas delanteras, pastillas fáciles de revisar. Tambor: peor refrigeración, ruedas traseras económicas, zapatas encerradas y duraderas.']
+]},
+
+{t:'Aplicación: el automóvil',d:'Motor de 4 tiempos, embrague, caja de cambios y diferencial.',slides:[
+ ['Motor de cuatro tiempos',()=>two('<p>El motor de gasolina convierte la <b>energía química</b> del combustible en movimiento. El ciclo completo tiene 4 carreras: el pistón baja dos veces y sube dos veces, y el cigüeñal da <b>2 vueltas</b>.</p>'+tab(['Tiempo','Pistón','Válvulas'],[['Admisión','Baja','Abierta la de admisión'],['Compresión','Sube','Cerradas'],['Combustión','Baja','Cerradas'],['Escape','Sube','Abierta la de escape']]),D.motor())],
+ ['Del pistón al embrague',()=>two(ul('<b>Pistones y bielas:</b> reciben el empuje de los gases.','<b>Cigüeñal:</b> convierte el vaivén en giro.','<b>Árbol de levas y válvulas:</b> controlan entrada y salida de gases.','<b>Volante de inercia:</b> regulariza el giro.','<b>Embrague:</b> discos entre el volante y el eje primario de la caja; permite desconectar el motor para cambiar de marcha.'),D.ciguenal()+D.biela())],
+ ['Caja de cambios',()=>two('<p>Adapta par y velocidad. Tiene árbol <b>primario</b> (viene del embrague), <b>intermedio</b> y <b>secundario</b> (sale hacia el diferencial). La palanca selecciona qué piñón del secundario trabaja. La marcha atrás añade una rueda que invierte el giro.</p>'+F(`i = ${q('product. dientes conducidos','product. dientes conductores')}`),D.cambios())],
+ ['Diferencial',()=>two('<p>Piñón de ataque y corona llevan el giro a las ruedas (en ángulo recto en la disposición clásica de motor longitudinal). Dos <b>satélites</b> y dos <b>planetarios</b> permiten que en las curvas la rueda exterior gire más deprisa que la interior.</p>'+F(`n<sub>corona</sub> = ${q('n<sub>izq</sub> + n<sub>dcha</sub>','2')}`),D.diferencial())]
+],ex:[
+ ['Dibuja los cuatro tiempos indicando posición de válvulas, sentido del pistón y cuál produce trabajo.','Solo la combustión produce trabajo (ver tabla de la explicación).'],
+ ['Un motor de 4 cilindros y 4 tiempos gira a <b>3000 rpm</b>. ¿Cuántas combustiones hay por minuto y por segundo?','Cada cilindro: 1500/min. Total: 6000/min = 100 por segundo.'],
+ ['<b>Transmisión completa.</b> Motor a 3000 rpm. Caja: 20→30 dientes (primario-intermedio) y 25→25 (intermedio-secundario). Diferencial: piñón 10, corona 40. Rueda de 0,60 m. Calcula las rpm de las ruedas y la velocidad (recta).','i caja = 1,5; secundario = 2000 rpm; ruedas = 500 rpm; v = 15,7 m/s = 56,5 km/h.'],
+ ['En una curva la corona gira a 500 rpm y la rueda interior a 450 rpm. ¿A qué velocidad gira la exterior?','550 rpm.'],
+ ['Explica para qué sirve el embrague y qué ocurriría si no existiera al detenerte en un semáforo.','Desconecta motor y transmisión. Sin él, al parar las ruedas con una marcha metida, el motor se calaría.']
+]}
+];
+
+const app=document.getElementById('app'), ttl=document.getElementById('ttl'), $=id=>document.getElementById(id);
+let route={s:-1,mode:'t',i:0};
+function parse(){
+  const m=location.hash.match(/^#(\d+)(?:\/(\d+|ej))?$/);
+  if(!m||!S[m[1]-1]) return {s:-1,mode:'t',i:0};
+  const s=m[1]-1, ex=m[2]==='ej';
+  return {s,mode:ex?'e':'t',i:ex?0:Math.min(Math.max((+m[2]||1)-1,0),S[s].slides.length-1)};
+}
+const go=h=>{location.hash=h;};
+function render(){
+  route=parse(); const {s,mode,i}=route;
+  if(s<0){
+    ttl.textContent='Sistemas mecánicos';
+    app.innerHTML=`<h1>Sistemas mecánicos</h1><p class="lead">Tecnología e Ingeniería I · 1º de Bachillerato. Elige un apartado.</p><div class="menu">${S.map((x,k)=>`<button data-go="${k+1}/1"><span class="n">${k+1}</span><strong>${x.t}</strong><small>${x.d}</small></button>`).join('')}</div>`;
+  }else{
+    const x=S[s], n=s+1;
+    ttl.textContent=`${n}. ${x.t}`;
+    let h=`<div class="modes"><button class="b ${mode==='t'?'on':''}" data-go="${n}/1">Explicación</button><button class="b ${mode==='e'?'on':''}" data-go="${n}/ej">✎ Ejercicios para el cuaderno</button></div>`;
+    if(mode==='t'){
+      const [name,body]=x.slides[i];
+      h+=`<div class="chips">${x.slides.map((sl,k)=>`<button class="b ${k===i?'on':''}" data-go="${n}/${k+1}">${sl[0]}</button>`).join('')}</div>
+      <section class="slide"><h2>${name}</h2>${body()}</section>
+      <div class="nav"><button class="b" data-go="${n}/${i}" ${i===0?'disabled':''}>← Anterior</button><span>${i+1} / ${x.slides.length} · teclas ← →</span>
+      ${i<x.slides.length-1?`<button class="b" data-go="${n}/${i+2}">Siguiente →</button>`:`<button class="b on" data-go="${n}/ej">Ir a los ejercicios →</button>`}</div>`;
+    }else{
+      h+=`<h2>Ejercicios para el cuaderno</h2><p class="lead">Copia el enunciado, anota los datos con sus unidades, escribe la fórmula, sustituye y razona el resultado. Usa g = 9,81 m/s² cuando haga falta.</p>`+
+      x.ex.map((e,k)=>`<div class="ex"><div class="num">${k+1}</div><div><p>${e[0]}</p><details><summary>Ver solución</summary><div>${e[1]}</div></details></div></div>`).join('')+
+      (n<S.length?`<div class="nav"><span></span><button class="b" data-go="${n+1}/1">Siguiente apartado →</button></div>`:'');
+    }
+    app.innerHTML=h;
+  }
+  window.scrollTo(0,0); animate();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b&&!b.disabled) go(b.dataset.go);});
+$('home').onclick=()=>go('');
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, t=0, last=null;
+const playLabel=()=>$('play').textContent=playing?'⏸ Animación':'▶ Animación';
+$('play').onclick=()=>{playing=!playing;playLabel();};
+let fs=20; const setFs=v=>{fs=Math.min(30,Math.max(14,v));document.documentElement.style.setProperty('--fs',fs+'px');};
+$('plus').onclick=()=>setFs(fs+2); $('minus').onclick=()=>setFs(fs-2);
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark';};
+$('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();};
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='p'||e.key==='P') return $('play').click();
+  if(e.key==='Escape'&&!document.fullscreenElement) return go('');
+  const {s,mode,i}=route; if(s<0||mode!=='t') return;
+  if((e.key==='ArrowRight'||e.key==='PageDown')&&i<S[s].slides.length-1){e.preventDefault();go(`${s+1}/${i+2}`);}
+  if((e.key==='ArrowLeft'||e.key==='PageUp')&&i>0){e.preventDefault();go(`${s+1}/${i}`);}
+});
+const set=(el,o)=>{for(const k in o)el.setAttribute(k,o[k]);};
+const nums=s=>s.split(',').map(Number);
+function animate(){
+  const a=t, deg=a*180/Math.PI;
+  app.querySelectorAll('[data-spin]').forEach(g=>set(g,{transform:`rotate(${(deg*g.dataset.spin)%360} ${g.dataset.cx} ${g.dataset.cy})`}));
+  app.querySelectorAll('[data-belt]').forEach(p=>p.style.strokeDashoffset=-(a*90)%190);
+  app.querySelectorAll('[data-rack]').forEach(g=>{const p=+g.dataset.rack;set(g,{transform:`translate(${-((a*g.dataset.r)%p)} 0)`});});
+  app.querySelectorAll('[data-slide]').forEach(g=>set(g,{transform:`translate(${Math.sin(a/2)*g.dataset.slide} 0)`}));
+  app.querySelectorAll('[data-crank]').forEach(g=>{
+    const [cx,cy,r,l]=nums(g.dataset.crank), jx=cx+r*Math.cos(a), jy=cy+r*Math.sin(a), px=jx+Math.sqrt(l*l-(jy-cy)**2), q=n=>g.querySelector(`[data-p=${n}]`);
+    set(q('m'),{x1:cx,y1:cy,x2:jx,y2:jy}); set(q('b'),{x1:jx,y1:jy,x2:px+10,y2:cy}); set(q('p'),{x:px}); set(q('j'),{cx:jx,cy:jy});
+  });
+  /* leva: altura del punto más alto del perfil girado (aprox. por muestreo) */
+  app.querySelectorAll('[data-cam]').forEach(g=>{
+    const [cx,cy]=nums(g.dataset.cam), path=g.querySelector('path');
+    set(g,{transform:`rotate(${deg%360} ${cx} ${cy})`});
+    if(!path._pts){const L=path.getTotalLength();path._pts=Array.from({length:180},(_,k)=>path.getPointAtLength(k*L/180));}
+    let top=0; /* seguidor de rodillo radio 12 */
+    for(const p of path._pts){const dx=(p.x-cx)*Math.cos(a)-(p.y-cy)*Math.sin(a), up=-((p.x-cx)*Math.sin(a)+(p.y-cy)*Math.cos(a)); if(Math.abs(dx)<12) top=Math.max(top,up+Math.sqrt(144-dx*dx));}
+    const f=g.parentNode.querySelector('[data-follower]'); set(f,{transform:`translate(0 ${cy-top-84})`});
+  });
+  app.querySelectorAll('[data-ecc]').forEach(g=>{
+    const [cx,cy,e,r]=nums(g.dataset.ecc), x=cx+e*Math.cos(a), y=cy+e*Math.sin(a), top=y-Math.sqrt((r)**2), q=n=>g.querySelector(`[data-p=${n}]`);
+    set(q('d'),{cx:x,cy:y}); set(q('f'),{y:top-14}); set(q('v'),{y:top-84});
+  });
+  /* cruz de Malta: disco en (159,150), pivote a 100 px, centros separados 141 px */
+  const md=app.querySelector('[data-maltad]');
+  if(md){
+    const turn=Math.floor((a+Math.PI)/TAU), th=((a+Math.PI)%TAU+TAU)%TAU-Math.PI; /* th=0: pivote hacia la cruz */
+    let rot;
+    if(th<-Math.PI/4) rot=-45; else if(th>Math.PI/4) rot=45;
+    else rot=Math.atan2(100*Math.sin(th),141-100*Math.cos(th))*180/Math.PI;
+    set(md,{transform:`rotate(${th*180/Math.PI} 159 150)`});
+    /* la ranura apunta al disco a 180°-rot; la cruz tiene brazos cada 90° */
+    set(app.querySelector('[data-malta]'),{transform:`rotate(${-rot - turn*90} 300 150)`});
+  }
+  const m=app.querySelector('[data-motor]');
+  if(m){
+    const q=n=>m.querySelector(`[data-p=${n}]`), ang=((a%(2*TAU))+2*TAU)%(2*TAU), fase=Math.floor(ang/Math.PI);
+    const jx=160+45*Math.sin(ang), jy=305-45*Math.cos(ang), py=jy-Math.sqrt(110*110-(jx-160)**2);
+    set(q('man'),{x1:160,y1:305,x2:jx,y2:jy}); set(q('biela'),{x1:jx,y1:jy,x2:160,y2:py}); set(q('pis'),{y:py-22});
+    set(q('gas'),{height:Math.max(0,py-22-114)}); q('gas').style.fill=['#93C5FD55','#60A5FAAA','#F97316BB','#94A3B888'][fase];
+    set(q('va'),{transform:`translate(0 ${fase===0?14:0})`}); set(q('ve'),{transform:`translate(0 ${fase===3?14:0})`});
+    q('chispa').style.display=(ang>TAU-.25&&ang<TAU+.3)?'':'none';
+    const c=app.querySelector('[data-fase]'); if(c.dataset.n!=fase){c.dataset.n=fase;c.innerHTML=`<b>${FASES[fase][0]}</b><br>${FASES[fase][1]}`;}
+  }
+}
+function loop(now){
+  if(last!==null&&playing){t+=Math.min(now-last,50)/1000*1.1; animate();}
+  last=now; requestAnimationFrame(loop);
+}
+addEventListener('hashchange',render);
+playLabel(); render(); requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
