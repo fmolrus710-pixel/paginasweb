@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protoboard por dentro</title>
+<style>
+:root{
+  --mat:#1c4741;--mat2:#163a35;--panel:#12312c;--panel2:#1a423b;--line:#2f6a60;
+  --txt:#e9f4f0;--muted:#a3c6bd;--amber:#ffb627;--cu:#d8913a;--ok:#3ddc84;--ko:#ff6b6b;
+  --red:#d63a3a;--blue:#2f6fd6;--r:14px;
+  --head:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow","Segoe UI",sans-serif;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--mat);
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:24px 24px;color:var(--txt);font-family:var(--font);line-height:1.5;padding:14px}
+.app{max-width:1180px;margin:0 auto;position:relative}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+h1{font-family:var(--head);font-weight:600;font-size:clamp(1.5rem,3.6vw,2.3rem);margin:0;letter-spacing:.01em;line-height:1.1}
+h1 small{display:block;font-family:var(--font);font-weight:400;font-size:.95rem;color:var(--muted);margin-top:4px;letter-spacing:0}
+h2,h3{font-family:var(--head);font-weight:600;letter-spacing:.01em}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.9rem;white-space:nowrap}
+.chip b{color:var(--amber);font-family:var(--head)}
+.ico{font:inherit;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;min-width:40px;min-height:36px;cursor:pointer}
+.bar{height:6px;background:var(--panel);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.bar>i{display:block;height:100%;width:0;background:var(--amber);transition:width .4s}
+[role=tablist]{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;border-bottom:2px solid var(--line)}
+[role=tab]{font:600 1rem var(--head);color:var(--muted);background:transparent;border:0;border-bottom:3px solid transparent;
+  margin-bottom:-2px;padding:10px 16px;min-height:44px;cursor:pointer}
+[role=tab]:hover{color:var(--txt)}
+[role=tab][aria-selected=true]{color:var(--txt);border-bottom-color:var(--amber)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:clamp(12px,2.4vw,20px)}
+.card h2{margin:0 0 6px;font-size:1.35rem}
+.card h3{margin:0 0 6px;font-size:1.1rem}
+section[hidden]{display:none}
+p{margin:.4em 0}
+.muted{color:var(--muted)}
+.btn{font:600 .95rem var(--font);color:#1d1a10;background:var(--amber);border:0;border-radius:10px;padding:9px 16px;min-height:42px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn.sec:hover{border-color:var(--amber)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select{font:inherit;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}
+.placa{background:#0e2824;border:1px solid var(--line);border-radius:var(--r);padding:6px}
+.placa svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:none}
+/* Disposición */
+.ex{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:900px){.ex{grid-template-columns:1.65fr 1fr}}
+.zonas{display:grid;gap:8px;margin:10px 0}
+.zona{font:inherit;text-align:left;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;cursor:pointer}
+.zona[aria-pressed=true]{border-left-color:var(--amber);background:#21524a}
+.info{background:#0e2824;border-radius:10px;padding:10px 12px;min-height:3.2em;font-size:.95rem}
+.switch{display:flex;align-items:center;gap:10px;font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;min-height:42px;cursor:pointer}
+.switch i{width:38px;height:22px;border-radius:99px;background:#0b211e;border:1px solid var(--line);position:relative;flex:none}
+.switch i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:left .2s}
+.switch[aria-pressed=true] i{background:var(--cu)}
+.switch[aria-pressed=true] i::after{left:18px;background:#fff}
+.mision{margin-top:12px}
+.fb{min-height:1.5em;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+/* Laboratorio */
+.reto{display:grid;gap:8px;margin-bottom:10px}
+.reto-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.dots{display:flex;gap:6px}
+.dot{font:600 .85rem var(--head);width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
+.dot.cur{border-color:var(--amber);color:var(--txt)}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#0b2b1c}
+.pista{background:#3a3110;border:1px solid #6b5716;border-radius:10px;padding:8px 12px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 .8rem var(--font);color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:74px;min-height:56px;cursor:pointer}
+.tool svg{width:30px;height:22px}
+.tool[aria-pressed=true]{background:#3a3110;border-color:var(--amber)}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+.opc{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid #0008;cursor:pointer}
+.sw[aria-pressed=true]{outline:3px solid var(--amber);outline-offset:1px}
+.st{font-size:.92rem;padding:7px 12px;border-radius:10px;background:#0e2824;margin-bottom:8px;min-height:2.3em}
+.st.err{background:#4a1a1a;color:#ffd4d4}
+.lab2{display:grid;gap:12px;grid-template-columns:1fr;margin-top:10px}
+@media(min-width:800px){.lab2{grid-template-columns:1.3fr 1fr}}
+.diag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.diag li{display:flex;gap:8px;padding:7px 10px;border-radius:9px;background:#0e2824;font-size:.93rem}
+.diag li b{flex:none;width:1.3em;text-align:center}
+.diag .ok b{color:var(--ok)}.diag .warn b{color:var(--amber)}.diag .err b{color:var(--ko)}.diag .info b{color:#8fd3ff}
+.diag .err{background:#3a1515}
+.props{display:grid;gap:8px}
+/* SVG placa */
+.body{fill:#eef0ec;stroke:#c3c8c0;stroke-width:2}
+.xray .body{fill:rgba(238,240,236,.16);stroke:#eef0ec;stroke-dasharray:7 5}
+.canal{fill:#d5d9d1}.xray .canal{fill:rgba(213,217,209,.12)}
+.canal.on{fill:#ffb627}
+.metal{display:none}.xray .metal{display:inline}
+.mt{fill:#d8913a;stroke:#8a5418;stroke-width:1}
+.rl{stroke-width:2.5}.rl.p{stroke:#d63a3a}.rl.n{stroke:#2f6fd6}
+.lbl{font:600 9px var(--head);fill:#7a817a}
+.xray .lbl{fill:#cfe3dd}
+.sym{font:700 13px var(--head)}
+.h{fill:#3b3e3b;stroke:transparent;stroke-width:7;stroke-linejoin:round;cursor:pointer}
+.xray .h{fill:#1b1d1b}
+.h.hl{fill:#14b8a6;stroke:rgba(20,184,166,.4)}
+.h.hl2{fill:#f59e0b;stroke:rgba(245,158,11,.4)}
+.h.okn{fill:#22c55e;stroke:rgba(34,197,94,.45)}
+.h.tg{fill:#ff2d55;stroke:rgba(255,45,85,.5);animation:tg 1s infinite}
+@keyframes tg{50%{stroke:rgba(255,45,85,.05);fill:#8a1830}}
+.h.hv{fill:#00d9f5;stroke:rgba(0,217,245,.5)}
+.h.first{fill:#ffb627;stroke:rgba(255,182,39,.7)}
+.clip{stroke-width:3}.clip.pos{fill:#d63a3a;stroke:#6d1717}.clip.neg{fill:#2a2a2a;stroke:#000}
+.clip.hv{fill:#00d9f5}
+.batb{fill:#22313a;stroke:#0b1418;stroke-width:2}
+.bat.short .batb{fill:#8a1f1f;animation:tg .5s infinite}
+.battx{font:700 18px var(--head);fill:#fff}
+.batsg{font:700 15px var(--head);fill:#cfd8dc}
+.w{fill:none;stroke-width:5;stroke-linecap:round}
+.wsh{fill:none;stroke:rgba(0,0,0,.3);stroke-width:7;stroke-linecap:round}
+.leg{stroke:#9ba2a7;stroke-width:2.4;stroke-linecap:round}
+.flow{fill:none;stroke:#fff3a8;stroke-width:2.2;stroke-dasharray:3 9;stroke-linecap:round;animation:fl .55s linear infinite;pointer-events:none}
+@keyframes fl{to{stroke-dashoffset:-12}}
+.cp{cursor:pointer}
+.selr{fill:none;stroke:#ffb627;stroke-width:2;stroke-dasharray:4 4;pointer-events:none}
+.rb{fill:#e3c799;stroke:#8a6a3a;stroke-width:1}
+.hot .rb{fill:#ff8a5c;stroke:#b33}
+.bb{fill:#2b2f33;stroke:#0d0f10;stroke-width:1.2}
+.cap{fill:#e53935;stroke:#7f1d1d;stroke-width:1.5;cursor:pointer}
+.cap.on{fill:#ff9d94}
+.vtx{font:700 9.5px var(--head);fill:#14231f;paint-order:stroke;stroke:#fff;stroke-width:3;pointer-events:none}
+.ptx{font:800 12px var(--head);fill:#d61f1f;paint-order:stroke;stroke:#fff;stroke-width:3;pointer-events:none}
+.prev{stroke:#ffb627;stroke-width:2.5;stroke-dasharray:5 5;pointer-events:none}
+.smoke{fill:#8d9699;animation:sm 1.8s ease-out infinite;pointer-events:none}
+@keyframes sm{from{opacity:.7;transform:translateY(0)}to{opacity:0;transform:translateY(-14px)}}
+svg.colocando{cursor:crosshair}
+/* Quiz */
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{font:inherit;text-align:left;color:var(--txt);background:var(--panel2);border:2px solid transparent;border-radius:10px;padding:11px 14px;min-height:44px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--amber)}
+.opt.ok{border-color:var(--ok);background:#0f3a2e}
+.opt.ko{border-color:var(--ko);background:#4a1626}
+/* Logros */
+.badges{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.badge{padding:10px 12px;border-radius:10px;background:var(--panel2);opacity:.45;border:1px solid transparent}
+.badge.on{opacity:1;border-color:var(--amber)}
+.badge small{display:block;color:var(--muted)}
+/* Modal y confeti */
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.modal .box{background:var(--panel);border-radius:var(--r);padding:22px;max-width:440px;width:100%;border:2px solid var(--amber)}
+.modal h3{margin:0 0 8px;font-size:1.3rem}
+#conf{position:absolute;left:0;right:0;top:0;height:640px;pointer-events:none;overflow:hidden;z-index:9}
+#conf span{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:cf 1.6s ease-in forwards}
+@keyframes cf{to{transform:translateY(640px) rotate(540deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="conf" aria-hidden="true"></div>
+  <header>
+    <h1>Protoboard por dentro<small>Descubre cómo conecta y monta tus primeros circuitos antes de pasar a Tinkercad.</small></h1>
+    <div class="hud" aria-live="polite">
+      <span class="chip">Puntos <b id="pts">0</b></span>
+      <span class="chip">Racha <b id="racha">0</b></span>
+      <span class="chip">Retos <b id="nretos">0/5</b></span>
+      <button class="ico" id="snd" aria-label="Activar o desactivar el sonido" aria-pressed="true">🔊</button>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div role="tablist" id="tabs" aria-label="Secciones"></div>
+
+  <!-- ===== POR DENTRO ===== -->
+  <section id="s-dentro" role="tabpanel">
+    <div class="ex">
+      <div class="placa"><svg id="svgE" viewBox="140 12 700 404" aria-label="Protoboard para explorar sus conexiones"></svg></div>
+      <div class="card">
+        <h2>¿Qué hay debajo de los agujeros?</h2>
+        <p class="muted">Pasa el ratón por cualquier agujero: se iluminan todos los que están unidos a él.</p>
+        <button class="switch" id="xrE" aria-pressed="false"><i></i>Ver por dentro</button>
+        <div class="zonas" id="zonas"></div>
+        <div class="info" id="hinfo" aria-live="polite">Elige una zona o pasa el ratón por la placa.</div>
+      </div>
+    </div>
+    <div class="card mision">
+      <div class="reto-top"><h3>Encuentra la conexión</h3><span class="chip" id="mronda">Ronda 1 de 6</span></div>
+      <p id="mtxt">Un agujero parpadea en rojo. Haz clic en <b>otro</b> agujero que esté conectado con él.</p>
+      <div class="fb" id="mfb" aria-live="polite"></div>
+      <div class="row"><button class="btn" id="msig" hidden>Siguiente ronda</button></div>
+    </div>
+  </section>
+
+  <!-- ===== LABORATORIO ===== -->
+  <section id="s-lab" role="tabpanel" hidden>
+    <div class="card reto">
+      <div class="reto-top">
+        <h3 id="rtit">Reto</h3>
+        <div class="dots" id="dots" aria-label="Elegir reto"></div>
+      </div>
+      <p id="rdesc"></p>
+      <div class="pista" id="rpista" hidden></div>
+      <div class="row"><button class="btn sec" id="bpista">Ver pista</button><button class="btn sec" id="bsalta">Saltar reto</button></div>
+    </div>
+
+    <div class="tools" id="tools" role="toolbar" aria-label="Herramientas"></div>
+    <div class="tools">
+      <div class="opc" id="opc"></div>
+      <span class="sep"></span>
+      <label class="opc">Pila <select id="volt" aria-label="Tensión de la pila"></select></label>
+      <button class="switch" id="xrL" aria-pressed="false"><i></i>Ver por dentro</button>
+      <button class="btn sec" id="bundo">Deshacer</button>
+      <button class="btn sec" id="bvacia">Vaciar placa</button>
+    </div>
+    <div class="st" id="st" aria-live="polite"></div>
+    <div class="placa"><svg id="svgL" viewBox="24 12 816 404" aria-label="Protoboard con pila para montar circuitos"></svg></div>
+
+    <div class="lab2">
+      <div class="card"><h3>Qué está pasando</h3><ul class="diag" id="diag"></ul></div>
+      <div class="card"><h3>Componente seleccionado</h3><div class="props" id="props"></div></div>
+    </div>
+    <p class="muted" style="font-size:.85rem">Simulación simplificada con fines didácticos: tensiones de LED aproximadas (rojo ≈ 2 V, azul ≈ 3 V) y pulsador de 2 patas (en Tinkercad tiene 4).</p>
+  </section>
+
+  <!-- ===== TEST ===== -->
+  <section id="s-test" class="card" role="tabpanel" hidden>
+    <h2>Comprueba lo que sabes</h2>
+    <div id="quiz"></div>
+  </section>
+
+  <!-- ===== LOGROS ===== -->
+  <section id="s-logros" class="card" role="tabpanel" hidden>
+    <h2>Tus logros</h2>
+    <p id="resumen"></p>
+    <div class="badges" id="badges"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="reinicio">Empezar de nuevo</button></div>
+    <p class="muted" style="font-size:.85rem">El progreso se borra al recargar la página.</p>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box"><h3 id="mt"></h3><p id="mp"></p><div class="row" style="margin-top:12px"><button class="btn" id="mc">Continuar</button></div></div>
+</div>
+
+<script>
+"use strict";
+/* =================== DATOS EDITABLES =================== */
+const LED_COLORES={
+  rojo:{n:"rojo",vf:2.0,c:"#ff3b30",d:"#8a2a24"},
+  verde:{n:"verde",vf:2.1,c:"#39e46f",d:"#1f5a33"},
+  amarillo:{n:"amarillo",vf:2.1,c:"#ffd60a",d:"#76651a"},
+  azul:{n:"azul",vf:3.0,c:"#3aa0ff",d:"#1d3f66"}
+};
+const RESISTENCIAS=[100,220,330,470,1000,10000];
+const VOLTAJES=[[3,"3 V (2 pilas AA)"],[4.5,"4,5 V (petaca)"],[9,"9 V"]];
+const CABLES=[["rojo","#e53935"],["negro","#2a2a2a"],["amarillo","#f2c200"],["verde","#2e9d4f"],["azul","#2f6fd6"]];
+const I_MAX=0.020, I_QUEMA=0.050; // 20 mA recomendado, 50 mA se quema
+
+const ZONAS=[
+  ["sup","Tiras de 5 (filas a–e)","Cada columna de 5 agujeros (a, b, c, d, e) es una lámina metálica. Todo lo que pinches en la misma columna queda unido. Columnas distintas no se tocan."],
+  ["inf","Tiras de 5 (filas f–j)","Igual que arriba: cada columna f–j es una lámina independiente. Fíjate en que la columna 10 de arriba y la 10 de abajo NO están unidas."],
+  ["canal","Canal central","Separa la placa en dos mitades: a–e no conecta con f–j. Por eso los chips se colocan encima del canal: cada pata queda en una tira diferente y no se cortocircuitan."],
+  ["rail","Raíles de alimentación","Las filas largas de los bordes conducen en horizontal. Aquí se conecta la pila: el raíl rojo (+) y el azul (−) quedan disponibles en toda la placa. El de arriba y el de abajo no están unidos entre sí: si quieres usar los dos, únelos con cables. En algunas protoboards grandes, además, el raíl está partido por la mitad."]
+];
+
+const RETOS=[
+  {t:"Alimenta los raíles",
+   d:"Conecta la pila a la protoboard con dos cables: del borne + (rojo) al raíl rojo y del borne − (negro) al raíl azul. Así toda esa fila tendrá corriente disponible.",
+   p:"Elige la herramienta Cable, haz clic en el círculo rojo junto a la pila y después en cualquier agujero de la fila marcada con la línea roja. Repite con el círculo negro y la fila azul.",
+   ok:()=>alimentado()},
+  {t:"Enciende un LED",
+   d:"Monta el circuito básico: raíl rojo → resistencia → LED → raíl azul. El LED debe encenderse sin pasar de 20 mA.",
+   p:"Ejemplo: resistencia desde el raíl rojo hasta a5. LED con la pata larga (+) en e5 (misma tira que la resistencia) y la corta en e7. Cierra con un cable desde a7 hasta el raíl azul. Lo que va seguido comparte tira; cada componente ocupa dos tiras distintas.",
+   ok:s=>ledsEn(s,1,0.001,I_MAX)},
+  {t:"Ajusta la corriente",
+   d:"Cambia la pila a 9 V y consigue que un LED rojo funcione entre 5 y 15 mA eligiendo la resistencia adecuada. Calcula antes: I = (V − 2 V) / R.",
+   p:"Con 220 Ω: (9 − 2) / 220 ≈ 32 mA, demasiado. Prueba valores mayores, por ejemplo (9 − 2) / 470 ≈ 15 mA. Para cambiar la resistencia, haz clic en ella con la herramienta Usar.",
+   ok:s=>L.V===9&&ledsEn(s,1,0.005,0.015,"rojo")},
+  {t:"Controla el LED con un pulsador",
+   d:"Añade un pulsador en serie para que el LED solo se encienda mientras lo mantienes pulsado.",
+   p:"Coloca el pulsador cruzando el canal central (por ejemplo, de e12 a f12) e intercálalo en el camino de la corriente: lo que antes iba unido directamente, ahora tiene que atravesar el pulsador. Después, mantén pulsado su botón rojo con la herramienta Usar.",
+   ok:()=>pulsadorOk()},
+  {t:"Dos LED a la vez",
+   d:"Haz que dos LED luzcan a la vez, cada uno entre 1 y 20 mA. Puedes ponerlos en serie (uno detrás de otro) o en paralelo (cada uno con su propia resistencia).",
+   p:"En serie, con 9 V y dos LED rojos: (9 − 2 − 2) / 330 ≈ 15 mA. En paralelo, monta dos ramas iguales entre los raíles: resistencia + LED en cada una.",
+   ok:s=>ledsEn(s,2,0.001,I_MAX)}
+];
+
+const PREGUNTAS=[
+  {q:"¿Cómo están conectados los agujeros a, b, c, d y e de una misma columna?",o:["Todos unidos entre sí","Solo a con b","Cada uno con toda su fila horizontal","No están conectados"],c:0,e:"Debajo de cada columna de 5 agujeros hay una lámina metálica que los une."},
+  {q:"¿Para qué sirve el canal central de la protoboard?",o:["Separa las dos mitades para poder colocar chips sin cortocircuitar sus patas","Es el raíl de alimentación principal","Une las filas a–e con las f–j","Solo es decorativo"],c:0,e:"Las tiras a–e y f–j no se tocan: un chip encima del canal tiene cada pata en una tira distinta."},
+  {q:"¿En qué dirección conducen los raíles de alimentación (+ y −)?",o:["En horizontal, a lo largo de toda la fila","En vertical, de 5 en 5","No conducen","Solo en los extremos"],c:0,e:"Los raíles recorren la placa a lo largo para llevar el + y el − a cualquier zona."},
+  {q:"Si colocas las dos patas de una resistencia en la misma tira vertical, ¿qué ocurre?",o:["Queda puenteada: la corriente va por la lámina y no la atraviesa","Funciona mejor","Su valor se duplica","Se quema al momento"],c:0,e:"Las dos patas quedan unidas por el metal de la tira, así que la resistencia no hace nada."},
+  {q:"¿Qué pata del LED debe ir hacia el positivo (+)?",o:["La pata larga (ánodo)","La pata corta (cátodo)","Cualquiera, da igual","Las dos al positivo"],c:0,e:"El LED solo deja pasar la corriente en un sentido: del ánodo (pata larga) al cátodo."},
+  {q:"¿Por qué se pone una resistencia en serie con el LED?",o:["Para limitar la corriente y que no se queme","Para que brille con otro color","Para almacenar energía","Para cambiar el sentido de la corriente"],c:0,e:"Sin resistencia la corriente sería muy alta y el LED se destruiría."},
+  {q:"Pila de 9 V, LED rojo (≈ 2 V) y resistencia de 470 Ω. ¿Qué corriente pasa, aproximadamente?",o:["≈ 15 mA","≈ 150 mA","≈ 1,5 mA","≈ 19 mA"],c:0,e:"I = (9 − 2) / 470 ≈ 0,0149 A ≈ 15 mA. Un valor seguro para el LED."},
+  {q:"¿Qué hace un pulsador en un circuito?",o:["Cierra el circuito solo mientras lo mantienes pulsado","Lo deja cerrado para siempre al pulsarlo una vez","Aumenta la tensión","Limita la corriente como una resistencia"],c:0,e:"Es un interruptor momentáneo: al soltarlo, el circuito vuelve a quedar abierto."},
+  {q:"Pones un cable directamente del raíl + al raíl −. ¿Qué ocurre?",o:["Un cortocircuito: pasa muchísima corriente y la pila se calienta","Nada, es lo normal","Se encienden todos los LED","La pila se recarga"],c:0,e:"No hay ningún componente que limite la corriente: es un cortocircuito y puede ser peligroso."},
+  {q:"¿Está conectado el raíl rojo de arriba con el raíl rojo de abajo?",o:["No, hay que unirlos con un cable","Sí, siempre","Solo si la pila es de 9 V","Solo en Tinkercad"],c:0,e:"Son raíles independientes. Si quieres + en los dos bordes, tienes que unirlos tú."}
+];
+
+const INSIGNIAS=[
+  ["detective","Detective de tiras","Completa las 6 rondas de «Encuentra la conexión»"],
+  ["r1","Primer LED encendido","Supera el reto 2"],
+  ["ohm","Domina la corriente","Supera el reto 3"],
+  ["pul","Circuito con pulsador","Supera el reto 4"],
+  ["todo","Todos los retos","Supera los 5 retos del laboratorio"],
+  ["test","Test sin fallos","Acierta todas las preguntas del test"],
+  ["humo","Primer LED quemado","También se aprende quemando… en la simulación"]
+];
+
+/* =================== GEOMETRÍA DE LA PLACA =================== */
+const S=22,X0=170,COLS=30;
+const ROWY={a:100,b:122,c:144,d:166,e:188,f:234,g:256,h:278,i:300,j:322};
+const RAILY={Tp:40,Tn:62,Bp:364,Bn:386};
+const RAILN={Tp:"raíl rojo (+) de arriba",Tn:"raíl azul (−) de arriba",Bp:"raíl rojo (+) de abajo",Bn:"raíl azul (−) de abajo"};
+const X=c=>X0+(c-1)*S;
+const H={},NETS={};
+function addH(id,x,y,net,kind){H[id]={id,x,y,net,kind};(NETS[net]=NETS[net]||[]).push(id)}
+for(let c=1;c<=COLS;c++){
+  "abcde".split("").forEach(r=>addH(r+c,X(c),ROWY[r],"T"+c,"tira"));
+  "fghij".split("").forEach(r=>addH(r+c,X(c),ROWY[r],"B"+c,"tira"));
+}
+for(let c=1;c<=COLS;c++){ if((c-1)%6) for(const k in RAILY) addH(k+c,X(c),RAILY[k],k,"rail"); }
+addH("P+",118,130,"BATP","bat"); addH("P-",118,292,"BATN","bat");
+
+function descNet(net){
+  if(net==="BATP")return "el borne + de la pila";
+  if(net==="BATN")return "el borne − de la pila";
+  if(RAILN[net])return "todo el "+RAILN[net]+" (25 agujeros en horizontal)";
+  const c=net.slice(1),r=net[0]==="T"?"abcde":"fghij";
+  return r[0]+c+", "+r[1]+c+", "+r[2]+c+", "+r[3]+c+" y "+r[4]+c;
+}
+function nomH(id){const h=H[id];if(h.kind==="tira")return id;if(h.kind==="bat")return id==="P+"?"el borne +":"el borne −";return "el "+RAILN[h.net]}
+
+/* =================== UTILIDADES =================== */
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+function el(tag,at,par){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e}
+function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
+const mA=I=>(Math.abs(I)*1000).toLocaleString("es-ES",{maximumFractionDigits:1})+" mA";
+const fV=v=>v.toLocaleString("es-ES",{maximumFractionDigits:2})+" V";
+const fR=r=>r>=1000?(r/1000).toLocaleString("es-ES")+" kΩ":r+" Ω";
+function barajar(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+
+/* Sonido (Web Audio, solo tras una acción del usuario) */
+let AC=null,sonOn=true;
+function snd(k){
+  if(!sonOn)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const seq={ok:[[660,0,.09],[880,.09,.13]],ko:[[200,0,.2]],win:[[523,0,.1],[659,.1,.1],[784,.2,.1],[1046,.3,.25]],humo:[[160,0,.3],[110,.22,.35]],clic:[[1400,0,.025]]}[k];
+    const t0=AC.currentTime;
+    seq.forEach(([f,t,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=k==="humo"?"sawtooth":"triangle";o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(.18,t0+t+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+t+d);
+      o.connect(g);g.connect(AC.destination);o.start(t0+t);o.stop(t0+t+d+.02)});
+  }catch(e){}
+}
+$("snd").onclick=function(){sonOn=!sonOn;this.textContent=sonOn?"🔊":"🔇";this.setAttribute("aria-pressed",sonOn)};
+
+function confeti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const box=$("conf"),cols=["#ffb627","#3ddc84","#ff3b30","#3aa0ff","#fff"];
+  for(let i=0;i<46;i++){const s=document.createElement("span");s.style.left=Math.random()*100+"%";s.style.background=cols[i%5];
+    s.style.animationDelay=(Math.random()*.4)+"s";box.appendChild(s);setTimeout(()=>s.remove(),2200)}
+}
+
+/* Modal */
+let modalCb=null;
+function aviso(t,p,boton,cb){$("mt").textContent=t;$("mp").innerHTML=p;$("mc").textContent=boton||"Continuar";modalCb=cb||null;$("modal").hidden=false;$("mc").focus()}
+$("mc").onclick=()=>{$("modal").hidden=true;if(modalCb){const f=modalCb;modalCb=null;f()}};
+
+/* =================== ESTADO GLOBAL =================== */
+const TABS=[["dentro","Por dentro"],["lab","Laboratorio"],["test","Test"],["logros","Logros"]];
+let S0=()=>({tab:"dentro",pts:0,racha:0,mejor:0,qi:0,acierto:0,resp:false,badges:{}});
+let G=S0();
+function puntos(n){G.pts+=n;hud()}
+function insignia(k){if(!G.badges[k]){G.badges[k]=1}}
+function hud(){
+  $("pts").textContent=G.pts;$("racha").textContent=G.racha;
+  const nr=Object.keys(L.ok).length;$("nretos").textContent=nr+"/"+RETOS.length;
+  const tot=M.total+RETOS.length+PREGUNTAS.length,hecho=M.hechas+nr+G.qi;
+  $("prog").style.width=Math.round(100*hecho/tot)+"%";
+}
+
+/* =================== DIBUJO DE LA PLACA =================== */
+function crearPlaca(svg,conPila){
+  svg.innerHTML="";
+  const defs=el("defs",{},svg);
+  const f=el("filter",{id:svg.id+"g",x:"-100%",y:"-100%",width:"300%",height:"300%"},defs);
+  el("feGaussianBlur",{stdDeviation:"5"},f);
+  const P={svg,h:{},glow:"url(#"+svg.id+"g)"};
+  const gb=el("g",{},svg);
+  el("rect",{x:148,y:18,width:682,height:390,rx:10,class:"body"},gb);
+  P.canal=el("rect",{x:148,y:203,width:682,height:16,class:"canal"},gb);
+  const x1=X(2)-10,x2=X(30)+10;
+  [["Tp",29,"p"],["Tn",73,"n"],["Bp",352,"p"],["Bn",397,"n"]].forEach(([k,y,t])=>{
+    el("line",{x1,y1:y,x2,y2:y,class:"rl "+t},gb);
+    [157,821].forEach(x=>{const s=el("text",{x,y:RAILY[k]+4.5,"text-anchor":"middle",class:"sym",fill:t==="p"?"#d63a3a":"#2f6fd6"},gb);s.textContent=t==="p"?"+":"−"});
+  });
+  for(let c=1;c<=COLS;c++){ if(c===1||c%5===0){[88,342].forEach(y=>{const t=el("text",{x:X(c),y,"text-anchor":"middle",class:"lbl"},gb);t.textContent=c})} }
+  Object.keys(ROWY).forEach(r=>{[157,821].forEach(x=>{const t=el("text",{x,y:ROWY[r]+3,"text-anchor":"middle",class:"lbl"},gb);t.textContent=r})});
+  P.metal=el("g",{class:"metal"},svg);
+  for(let c=1;c<=COLS;c++){
+    el("rect",{x:X(c)-6,y:91,width:12,height:106,rx:3,class:"mt"},P.metal);
+    el("rect",{x:X(c)-6,y:225,width:12,height:106,rx:3,class:"mt"},P.metal);
+  }
+  for(const k in RAILY) el("rect",{x:X(2)-8,y:RAILY[k]-6,width:X(30)-X(2)+16,height:12,rx:4,class:"mt"},P.metal);
+  const gh=el("g",{},svg);
+  for(const id in H){const h=H[id];if(h.kind==="bat")continue;
+    P.h[id]=el("rect",{x:h.x-4,y:h.y-4,width:8,height:8,rx:1.6,class:"h","data-h":id},gh)}
+  P.gBat=el("g",{},svg);P.gComp=el("g",{},svg);P.gTop=el("g",{},svg);P.gPrev=el("g",{},svg);
+  if(conPila){
+    P.h["P+"]=el("circle",{cx:118,cy:130,r:9,class:"h clip pos","data-h":"P+"},P.gTop);
+    P.h["P-"]=el("circle",{cx:118,cy:292,r:9,class:"h clip neg","data-h":"P-"},P.gTop);
+  }
+  return P;
+}
+function marcar(P,nets,cls){
+  P.svg.querySelectorAll(".h."+cls).forEach(e=>e.classList.remove(cls));
+  nets.forEach(n=>(NETS[n]||[]).forEach(id=>{if(P.h[id])P.h[id].classList.add(cls)}));
+}
+
+/* =================== PESTAÑA «POR DENTRO» =================== */
+const PE=crearPlaca($("svgE"),false);
+let zonaSel=null;
+$("zonas").innerHTML=ZONAS.map(z=>'<button class="zona" data-z="'+z[0]+'" aria-pressed="false"><b>'+esc(z[1])+'</b></button>').join("");
+$("zonas").addEventListener("click",e=>{
+  const b=e.target.closest("[data-z]");if(!b)return;
+  zonaSel=zonaSel===b.dataset.z?null:b.dataset.z;pintaZona();
+});
+function pintaZona(){
+  document.querySelectorAll(".zona").forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===zonaSel));
+  const a=[],b=[];PE.canal.classList.remove("on");
+  if(zonaSel==="sup")for(let c=1;c<=COLS;c++)(c%2?a:b).push("T"+c);
+  if(zonaSel==="inf")for(let c=1;c<=COLS;c++)(c%2?a:b).push("B"+c);
+  if(zonaSel==="canal"){PE.canal.classList.add("on");for(let c=1;c<=COLS;c++){a.push("T"+c);b.push("B"+c)}}
+  if(zonaSel==="rail"){a.push("Tp","Bp");b.push("Tn","Bn")}
+  marcar(PE,a,"hl");marcar(PE,b,"hl2");
+  const z=ZONAS.find(z=>z[0]===zonaSel);
+  $("hinfo").innerHTML=z?"<b>"+esc(z[1])+".</b> "+esc(z[2])+(zonaSel==="sup"||zonaSel==="inf"?" Los colores alternos muestran tiras distintas.":""):"Elige una zona o pasa el ratón por la placa.";
+}
+function infoHole(id){const h=H[id];
+  if(h.kind==="rail")return "<b>"+nomH(id)[3].toUpperCase()+nomH(id).slice(4)+".</b> Conecta en horizontal con los 25 agujeros de su fila.";
+  return "<b>"+id+"</b> está unido con "+descNet(h.net)+" (una tira vertical de 5).";
+}
+PE.svg.addEventListener("pointerover",e=>{const id=e.target.dataset&&e.target.dataset.h;if(!id)return;marcar(PE,[H[id].net],"hv");$("hinfo").innerHTML=infoHole(id)});
+PE.svg.addEventListener("pointerleave",()=>{marcar(PE,[],"hv");pintaZona()});
+PE.svg.addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.h;if(id)misionClick(id)});
+$("xrE").onclick=function(){const on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);PE.svg.classList.toggle("xray",on)};
+
+/* Misión: encuentra la conexión */
+const CAT=["tira-sup","rail","tira-inf","tira-sup","rail","tira-inf"];
+let M={ronda:0,total:CAT.length,hechas:0,target:null,intentos:0,resuelta:false,primera:0};
+function nuevaRonda(){
+  if(M.target)PE.h[M.target].classList.remove("tg");
+  marcar(PE,[],"okn");
+  if(M.ronda>=M.total){
+    M.target=null;$("mronda").textContent="Completado";
+    $("mtxt").innerHTML="Has terminado las "+M.total+" rondas ("+M.primera+" a la primera). Ya sabes leer una protoboard: ve al <b>Laboratorio</b>.";
+    $("mfb").textContent="";$("msig").hidden=true;return;
+  }
+  const cat=CAT[M.ronda];
+  const ids=Object.keys(H).filter(id=>{const h=H[id];
+    if(cat==="rail")return h.kind==="rail";
+    if(cat==="tira-sup")return h.kind==="tira"&&h.net[0]==="T";
+    return h.kind==="tira"&&h.net[0]==="B"});
+  M.target=ids[Math.floor(Math.random()*ids.length)];M.intentos=0;M.resuelta=false;
+  PE.h[M.target].classList.add("tg");
+  $("mronda").textContent="Ronda "+(M.ronda+1)+" de "+M.total;
+  $("mtxt").innerHTML="Parpadea <b>"+(H[M.target].kind==="rail"?"un agujero del "+RAILN[H[M.target].net]:M.target)+"</b>. Haz clic en <b>otro</b> agujero que esté conectado con él.";
+  $("mfb").textContent="";$("mfb").className="fb";$("msig").hidden=true;
+}
+function razon(t,c){const a=H[t],b=H[c];
+  if(a.kind==="tira"&&b.kind==="tira"){
+    if(a.net.slice(1)===b.net.slice(1))return "Están en la misma columna, pero el canal central separa la mitad a–e de la mitad f–j.";
+    if(t[0]===c[0])return "Están en la misma fila, pero las tiras van en vertical: "+t+" solo conecta con "+descNet(a.net)+".";
+    return t+" solo conecta con los agujeros de su columna: "+descNet(a.net)+".";
+  }
+  if(a.kind==="rail"&&b.kind==="rail")return "Son raíles distintos: cada fila larga del borde es independiente de las demás.";
+  if(a.kind==="rail")return "Un raíl solo conecta a lo largo de su propia fila horizontal; no toca las tiras del centro.";
+  return "Las tiras del centro no tocan los raíles: para unirlos hace falta un cable.";
+}
+function misionClick(id){
+  if(!M.target||M.resuelta)return;
+  const f=$("mfb");
+  if(id===M.target){f.className="fb ko";f.textContent="Ese es el mismo agujero que parpadea: elige otro de su grupo.";return}
+  M.intentos++;
+  if(H[id].net===H[M.target].net){
+    M.resuelta=true;M.hechas++;const p=M.intentos===1?10:5;if(M.intentos===1)M.primera++;
+    G.racha++;G.mejor=Math.max(G.mejor,G.racha);puntos(p+Math.min(G.racha-1,5)*2);snd("ok");
+    marcar(PE,[H[id].net],"okn");
+    f.className="fb ok";f.textContent="✔ Correcto (+"+p+"). "+(H[id].kind==="rail"?"Los raíles conectan toda la fila en horizontal.":"Están en la misma tira vertical: "+descNet(H[id].net)+".");
+    M.ronda++;
+    if(M.ronda>=M.total){insignia("detective")}
+    $("msig").hidden=false;$("msig").textContent=M.ronda>=M.total?"Terminar":"Siguiente ronda";
+  }else{
+    G.racha=0;hud();snd("ko");f.className="fb ko";f.textContent="✘ No están conectados. "+razon(M.target,id)+" Prueba otra vez.";
+  }
+}
+$("msig").onclick=nuevaRonda;
+
+/* =================== LABORATORIO =================== */
+const PL=crearPlaca($("svgL"),true);
+let L={tool:"usar",first:null,comps:[],nid:1,sel:null,V:4.5,res:220,led:"rojo",wire:0,sim:null,reto:0,ok:{},pista:false,pulsado:false};
+const byId=id=>L.comps.find(c=>c.id===id);
+
+const TOOLS=[
+  ["usar","Usar",'<path d="M9 13V5a2 2 0 0 1 4 0v6m0-2a2 2 0 0 1 4 0v3m0-1a2 2 0 0 1 4 0v4c0 4-3 6-6 6h-1c-3 0-4-1-6-4l-2-3a2 2 0 0 1 3-2l1 1" fill="none" stroke="currentColor" stroke-width="1.8" transform="translate(2 -2) scale(.95)"/>'],
+  ["cable","Cable",'<path d="M3 17C9 3 21 21 27 6" fill="none" stroke="#e53935" stroke-width="3.5" stroke-linecap="round"/>'],
+  ["res","Resistencia",'<line x1="1" y1="11" x2="29" y2="11" stroke="#9ba2a7" stroke-width="2"/><rect x="8" y="6" width="14" height="10" rx="5" fill="#e3c799"/><rect x="11" y="6" width="2" height="10" fill="#e00"/><rect x="15" y="6" width="2" height="10" fill="#e00"/><rect x="19" y="6" width="1.6" height="10" fill="#7a4a24"/>'],
+  ["led","LED",'<line x1="12" y1="14" x2="12" y2="22" stroke="#9ba2a7" stroke-width="2"/><line x1="18" y1="14" x2="18" y2="19" stroke="#9ba2a7" stroke-width="2"/><path d="M9 14V8a6 6 0 0 1 12 0v6z" fill="#ff3b30"/>'],
+  ["btn","Pulsador",'<rect x="8" y="3" width="15" height="15" rx="2" fill="#2b2f33" stroke="#999"/><circle cx="15.5" cy="10.5" r="4.5" fill="#e53935"/>'],
+  ["borrar","Borrar",'<path d="M9 6h12M13 6V4h4v2M10 6l1 14h8l1-14" fill="none" stroke="currentColor" stroke-width="1.8"/>']
+];
+const TOOLTXT={
+  usar:"Usar: haz clic en un componente para ver sus datos y cambiarlo. Mantén pulsado el botón rojo de un pulsador para cerrarlo.",
+  cable:"Cable: haz clic en un extremo y luego en el otro. Los bornes de la pila (círculos junto a ella) solo admiten cables.",
+  res:"Resistencia: haz clic en el agujero de una pata y luego en el de la otra.",
+  led:"LED: el primer clic es la pata larga (+, ánodo); el segundo, la pata corta (−, cátodo).",
+  btn:"Pulsador: haz clic en sus dos patas. Truco: colócalo cruzando el canal central.",
+  borrar:"Borrar: haz clic en el componente que quieras quitar."
+};
+const LIM={cable:[0.9,40,""],res:[1.6,8.3,"La resistencia necesita sus patas separadas entre 2 y 8 agujeros."],led:[0.9,3.3,"Las patas del LED son cortas: sepáralas entre 1 y 3 agujeros."],btn:[1.9,4.3,"El pulsador ocupa entre 2 y 4 agujeros de separación."]};
+const NOMBRE={cable:"cable",res:"resistencia",led:"LED",btn:"pulsador"};
+
+$("tools").innerHTML=TOOLS.map(t=>'<button class="tool" data-tool="'+t[0]+'" aria-pressed="'+(t[0]==="usar")+'"><svg viewBox="0 0 30 22" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>').join("");
+$("tools").addEventListener("click",e=>{const b=e.target.closest("[data-tool]");if(!b)return;setTool(b.dataset.tool)});
+function setTool(t){
+  L.tool=t;cancelar();
+  document.querySelectorAll(".tool").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tool===t));
+  PL.svg.classList.toggle("colocando",!!LIM[t]);
+  pintaOpc();estado(TOOLTXT[t]);
+}
+function pintaOpc(){
+  const o=$("opc");
+  if(L.tool==="res")o.innerHTML='<label>Valor <select id="ores">'+RESISTENCIAS.map(r=>'<option value="'+r+'"'+(r===L.res?" selected":"")+'>'+fR(r)+'</option>').join("")+'</select></label>';
+  else if(L.tool==="led")o.innerHTML='<label>Color <select id="oled">'+Object.keys(LED_COLORES).map(k=>'<option value="'+k+'"'+(k===L.led?" selected":"")+'>'+k+'</option>').join("")+'</select></label>';
+  else if(L.tool==="cable")o.innerHTML='Color '+CABLES.map((c,i)=>'<button class="sw" data-sw="'+i+'" style="background:'+c[1]+'" aria-label="Cable '+c[0]+'" aria-pressed="'+(i===L.wire)+'"></button>').join("");
+  else o.innerHTML='<span class="muted">Elige un componente para ver sus opciones</span>';
+}
+$("opc").addEventListener("change",e=>{if(e.target.id==="ores")L.res=+e.target.value;if(e.target.id==="oled")L.led=e.target.value});
+$("opc").addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(!b)return;L.wire=+b.dataset.sw;pintaOpc()});
+$("volt").innerHTML=VOLTAJES.map(v=>'<option value="'+v[0]+'"'+(v[0]===L.V?" selected":"")+'>'+v[1]+'</option>').join("");
+$("volt").onchange=function(){L.V=+this.value;simular()};
+$("xrL").onclick=function(){const on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);PL.svg.classList.toggle("xray",on)};
+$("bundo").onclick=()=>{if(!L.comps.length)return;const c=L.comps.pop();if(L.sel===c.id)L.sel=null;estado("Deshecho: se ha quitado el último "+NOMBRE[c.type]+".");simular()};
+let vaciarT=null;
+$("bvacia").onclick=function(){
+  if(!vaciarT){this.textContent="¿Seguro? Pulsa otra vez";vaciarT=setTimeout(()=>{vaciarT=null;this.textContent="Vaciar placa"},3000);return}
+  clearTimeout(vaciarT);vaciarT=null;this.textContent="Vaciar placa";L.comps=[];L.sel=null;cancelar();simular();estado("Placa vacía.");
+};
+function estado(t,err){const s=$("st");s.textContent=t;s.className="st"+(err?" err":"")}
+
+/* Colocación */
+function ocupado(id){return H[id].kind!=="bat"&&L.comps.some(c=>c.a===id||c.b===id)}
+function puedeUsar(id){
+  if(H[id].kind==="bat"&&L.tool!=="cable"){estado("A los bornes de la pila solo se conectan cables.",1);snd("ko");return false}
+  if(ocupado(id)){estado("Ese agujero ya está ocupado: en cada agujero va una sola pata.",1);snd("ko");return false}
+  return true;
+}
+function cancelar(){if(L.first&&PL.h[L.first])PL.h[L.first].classList.remove("first");L.first=null;PL.gPrev.innerHTML=""}
+function clickHoleLab(id){
+  if(!LIM[L.tool]){if(L.sel){L.sel=null;pintaLab()}return}
+  if(!L.first){
+    if(!puedeUsar(id))return;
+    L.first=id;PL.h[id].classList.add("first");snd("clic");
+    estado((L.tool==="led"?"Pata larga (+) en "+nomH(id)+". Ahora haz clic donde va la pata corta (−).":"Primer extremo en "+nomH(id)+". Ahora haz clic en el segundo agujero.")+" (Esc o clic en el mismo agujero para cancelar)");
+    return;
+  }
+  if(id===L.first){cancelar();estado(TOOLTXT[L.tool]);return}
+  if(!puedeUsar(id))return;
+  const a=H[L.first],b=H[id],d=Math.hypot(b.x-a.x,b.y-a.y)/S,lim=LIM[L.tool];
+  if(d<lim[0]||d>lim[1]){estado(lim[2]||"Distancia no válida.",1);snd("ko");return}
+  if(L.tool==="cable"&&a.kind==="bat"&&b.kind==="bat"){estado("Unir los dos bornes de la pila con un cable sería un cortocircuito directo. No lo hagas ni en la realidad.",1);snd("ko");return}
+  const c={id:L.nid++,type:L.tool,a:L.first,b:id};
+  if(c.type==="res")c.val=L.res;
+  if(c.type==="led"){c.color=L.led;c.burnt=false}
+  if(c.type==="cable")c.color=CABLES[L.wire][1];
+  if(c.type==="btn")c.pressed=false;
+  L.comps.push(c);cancelar();snd("clic");
+  estado(NOMBRE[c.type][0].toUpperCase()+NOMBRE[c.type].slice(1)+" colocado entre "+nomH(c.a)+" y "+nomH(c.b)+".");
+  simular();
+}
+function clickComp(id){
+  const c=byId(id);if(!c)return;
+  if(L.tool==="borrar"){L.comps=L.comps.filter(x=>x.id!==id);if(L.sel===id)L.sel=null;snd("clic");estado("Componente quitado.");simular();return}
+  if(L.tool==="usar"){L.sel=id;pintaLab()}
+}
+let recienPulsado=false;
+PL.svg.addEventListener("click",e=>{
+  if(recienPulsado){recienPulsado=false;return}
+  const hid=e.target.dataset&&e.target.dataset.h;if(hid){clickHoleLab(hid);return}
+  const cp=e.target.closest(".cp");if(cp){clickComp(+cp.dataset.c);return}
+  if(L.first){cancelar();estado(TOOLTXT[L.tool])}else if(L.sel){L.sel=null;pintaLab()}
+});
+PL.svg.addEventListener("pointerdown",e=>{
+  const b=e.target.closest("[data-btn]");if(!b||L.tool==="borrar")return;
+  const c=byId(+b.dataset.btn);if(!c)return;
+  e.preventDefault();c.pressed=true;L.pulsado=true;recienPulsado=true;if(L.tool==="usar")L.sel=c.id;snd("clic");simular();
+});
+function soltar(){if(!L.pulsado)return;L.pulsado=false;L.comps.forEach(c=>{if(c.type==="btn")c.pressed=false});simular()}
+document.addEventListener("pointerup",soltar);document.addEventListener("pointercancel",soltar);
+PL.svg.addEventListener("pointermove",e=>{
+  if(!L.first)return;const p=svgPt(PL.svg,e),a=H[L.first];PL.gPrev.innerHTML="";
+  el("line",{x1:a.x,y1:a.y,x2:p.x,y2:p.y,class:"prev"},PL.gPrev);
+});
+PL.svg.addEventListener("pointerover",e=>{
+  const id=e.target.dataset&&e.target.dataset.h;if(!id)return;marcar(PL,[H[id].net],"hv");
+  if(!L.first&&H[id].kind!=="bat")$("st").innerHTML=infoHole(id);
+});
+PL.svg.addEventListener("pointerleave",()=>{marcar(PL,[],"hv")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&L.first){cancelar();estado(TOOLTXT[L.tool])}});
+
+/* =================== SIMULACIÓN ELÉCTRICA =================== */
+/* Análisis nodal: cada tira/raíl/borne es un nodo; pila y LED encendido = fuente con resistencia interna. */
+const GBAT=1/1, GW=1000, GLED=1/5;
+function gauss(A,b){
+  const n=b.length;
+  for(let k=0;k<n;k++){
+    let p=k;for(let i=k+1;i<n;i++)if(Math.abs(A[i][k])>Math.abs(A[p][k]))p=i;
+    [A[k],A[p]]=[A[p],A[k]];[b[k],b[p]]=[b[p],b[k]];
+    const d=A[k][k];if(Math.abs(d)<1e-15)continue;
+    for(let i=k+1;i<n;i++){const f=A[i][k]/d;if(!f)continue;for(let j=k;j<n;j++)A[i][j]-=f*A[k][j];b[i]-=f*b[k]}
+  }
+  const x=new Float64Array(n);
+  for(let i=n-1;i>=0;i--){let s=b[i];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=Math.abs(A[i][i])<1e-15?0:s/A[i][i]}
+  return x;
+}
+function resolver(comps,V,ov){
+  ov=ov||{};
+  const nets=new Set(["BATP","BATN"]);comps.forEach(c=>{nets.add(H[c.a].net);nets.add(H[c.b].net)});
+  const idx={};let n=0;nets.forEach(k=>{if(k!=="BATN")idx[k]=n++});
+  const ii=k=>k==="BATN"?-1:idx[k];
+  const leds=comps.filter(c=>c.type==="led"&&!c.burnt);
+  const ends=c=>{let A=H[c.a].net,K=H[c.b].net;if(ov.flip===c.id)[A,K]=[K,A];return [A,K]};
+  const prs=c=>ov.btn!==undefined?ov.btn:c.pressed;
+  const on={};leds.forEach(c=>on[c.id]=false);
+  let x=new Float64Array(n);
+  const v=k=>k==="BATN"?0:x[idx[k]];
+  for(let it=0;it<40;it++){
+    const A=Array.from({length:n},()=>new Float64Array(n)),J=new Float64Array(n);
+    const cond=(p,q,g)=>{const a=ii(p),b=ii(q);if(a>=0)A[a][a]+=g;if(b>=0)A[b][b]+=g;if(a>=0&&b>=0){A[a][b]-=g;A[b][a]-=g}};
+    const src=(p,q,g,e)=>{cond(p,q,g);const a=ii(p),b=ii(q);if(a>=0)J[a]+=g*e;if(b>=0)J[b]-=g*e};
+    for(let k=0;k<n;k++)A[k][k]+=1e-9;
+    src("BATP","BATN",GBAT,V);
+    comps.forEach(c=>{const p=H[c.a].net,q=H[c.b].net;if(p===q)return;
+      if(c.type==="cable")cond(p,q,GW);
+      else if(c.type==="btn"){if(prs(c))cond(p,q,GW)}
+      else if(c.type==="res")cond(p,q,1/c.val);
+      else if(c.type==="led"&&!c.burnt){const [a,k]=ends(c);if(on[c.id])src(a,k,GLED,LED_COLORES[c.color].vf);else cond(a,k,1e-9)}
+    });
+    x=gauss(A,J);
+    let cambio=false;
+    leds.forEach(c=>{const [a,k]=ends(c);if(a===k)return;const vd=v(a)-v(k),vf=LED_COLORES[c.color].vf;
+      if(on[c.id]&&vd<vf){on[c.id]=false;cambio=true}else if(!on[c.id]&&vd>vf+1e-6){on[c.id]=true;cambio=true}});
+    if(!cambio)break;
+  }
+  const I={},led={};
+  comps.forEach(c=>{const p=H[c.a].net,q=H[c.b].net,d=v(p)-v(q);
+    if(p===q){I[c.id]=0;if(c.type==="led")led[c.id]={I:0,on:false};return}
+    if(c.type==="cable")I[c.id]=GW*d;
+    else if(c.type==="btn")I[c.id]=prs(c)?GW*d:0;
+    else if(c.type==="res")I[c.id]=d/c.val;
+    else if(c.type==="led"){
+      if(c.burnt){I[c.id]=0;led[c.id]={I:0,on:false};return}
+      const [a,k]=ends(c),il=on[c.id]?Math.max(0,GLED*(v(a)-v(k)-LED_COLORES[c.color].vf)):0;
+      I[c.id]=ov.flip===c.id?-il:il;led[c.id]={I:il,on:il>3e-4};
+    }
+  });
+  return {I,led,Ibat:GBAT*(V-(v("BATP")-v("BATN"))),v};
+}
+function simular(){
+  let r,humo=false;
+  for(let k=0;k<12;k++){
+    r=resolver(L.comps,L.V);let q=false;
+    L.comps.forEach(c=>{if(c.type==="led"&&!c.burnt&&r.led[c.id]&&r.led[c.id].I>I_QUEMA){c.burnt=true;c.Iq=r.led[c.id].I;q=true;humo=true}});
+    if(!q)break;
+  }
+  r.short=r.Ibat>1;L.sim=r;
+  if(humo){snd("humo");insignia("humo")}
+  pintaLab();
+  comprobarReto();
+}
+
+/* Comprobaciones de los retos */
+function cableEntre(h,nets){return L.comps.some(c=>c.type==="cable"&&((c.a===h&&nets.includes(H[c.b].net))||(c.b===h&&nets.includes(H[c.a].net))))}
+function alimentado(){return cableEntre("P+",["Tp","Bp"])&&cableEntre("P-",["Tn","Bn"])}
+function ledsEn(s,n,min,max,color){
+  if(!s||s.short)return false;
+  return L.comps.filter(c=>c.type==="led"&&!c.burnt&&(!color||c.color===color)&&s.led[c.id]&&s.led[c.id].I>=min&&s.led[c.id].I<=max).length>=n;
+}
+function pulsadorOk(){
+  if(!L.comps.some(c=>c.type==="btn"&&H[c.a].net!==H[c.b].net))return false;
+  const r0=resolver(L.comps,L.V,{btn:false}),r1=resolver(L.comps,L.V,{btn:true});
+  const leds=L.comps.filter(c=>c.type==="led"&&!c.burnt);
+  if(!leds.length||r1.Ibat>1)return false;
+  return leds.every(c=>r0.led[c.id].I<3e-4)&&leds.some(c=>r1.led[c.id].I>=0.001&&r1.led[c.id].I<=I_MAX);
+}
+function comprobarReto(){
+  if(L.reto>=RETOS.length||L.ok[L.reto])return;
+  if(!RETOS[L.reto].ok(L.sim))return;
+  const n=L.reto;L.ok[n]=1;puntos(30);snd("win");confeti();
+  if(n===1)insignia("r1");if(n===2)insignia("ohm");if(n===3)insignia("pul");
+  if(Object.keys(L.ok).length===RETOS.length)insignia("todo");
+  const sig=RETOS.findIndex((r,i)=>!L.ok[i]);
+  pintaReto();
+  aviso("¡Reto superado! +30","<b>"+esc(RETOS[n].t)+"</b>. "+(sig<0?"Has completado todos los retos. Ahora intenta montar el mismo circuito en <b>Tinkercad Circuits</b>: verás que la protoboard funciona igual.":"Siguiente: <b>"+esc(RETOS[sig].t)+"</b>. Puedes mantener lo que tienes montado y seguir a partir de ahí."),sig<0?"Genial":"Siguiente reto",()=>{if(sig>=0){L.reto=sig;L.pista=false;pintaReto();comprobarReto()}});
+}
+
+/* Diagnóstico para el alumnado */
+function nombreC(c,num){
+  if(c.type==="res")return "la resistencia de "+fR(c.val);
+  if(c.type==="led")return "el LED "+num[c.id];
+  if(c.type==="btn")return "el pulsador";
+  return "un cable";
+}
+const May=t=>t[0].toUpperCase()+t.slice(1);
+function diagnostico(){
+  const D=[],cs=L.comps,s=L.sim,num={};let k=1;
+  cs.forEach(c=>{if(c.type==="led")num[c.id]="L"+(k++)});
+  if(!cs.length){D.push(["info","La placa está vacía. Elige un componente en la barra y haz clic en dos agujeros."]);return D}
+  const uP=cs.some(c=>c.type==="cable"&&(c.a==="P+"||c.b==="P+")),uN=cs.some(c=>c.type==="cable"&&(c.a==="P-"||c.b==="P-"));
+  if(!uP&&!uN)D.push(["info","La pila no está conectada: lleva un cable de cada borne a los raíles."]);
+  else if(!uP)D.push(["info","Falta conectar el borne + de la pila: sin él no sale corriente."]);
+  else if(!uN)D.push(["info","Falta conectar el borne − de la pila: la corriente necesita un camino de vuelta."]);
+  if(cableEntre("P+",["Tn","Bn"])||cableEntre("P-",["Tp","Bp"]))D.push(["warn","Has cruzado los colores: el + va al raíl rojo y el − al azul. Eléctricamente da igual, pero te confundirá al montar."]);
+  if(s.short)D.push(["err","¡Cortocircuito! La corriente va de + a − sin atravesar nada que la limite (unos "+s.Ibat.toLocaleString("es-ES",{maximumFractionDigits:1})+" A). La pila se calienta y se agota. Busca el cable o el pulsador que une directamente el lado + con el lado −."]);
+  cs.forEach(c=>{if(H[c.a].net===H[c.b].net){
+    if(c.type==="cable")D.push(["info","Hay un cable con los dos extremos en la misma tira: no hace nada."]);
+    else D.push(["warn",May(nombreC(c,num))+" tiene las dos patas en la misma tira, así que está puenteado: la corriente pasa por la lámina metálica y no por él. Pon cada pata en una tira distinta."]);
+  }});
+  cs.filter(c=>c.type==="led").forEach(c=>{
+    const n=num[c.id];
+    if(c.burnt){D.push(["err","El LED "+n+" se ha quemado: le llegaron unos "+mA(c.Iq)+" (aguanta unos 20). Pon una resistencia en serie y cámbialo: herramienta Usar → clic en el LED → «Cambiar por uno nuevo»."]);return}
+    if(H[c.a].net===H[c.b].net)return;
+    const I=s.led[c.id].I;
+    if(I>I_MAX){D.push(["warn","El LED "+n+" luce, pero con demasiada corriente ("+mA(I)+"). Se estropearía pronto: usa una resistencia mayor."]);return}
+    if(I>3e-4){D.push(["ok","El LED "+n+" ("+LED_COLORES[c.color].n+") está encendido: "+mA(I)+"."]);return}
+    const rf=resolver(cs,L.V,{flip:c.id});
+    if(rf.led[c.id].I>3e-4){D.push(["err","El LED "+n+" está al revés: la pata larga (+, ánodo) debe ir hacia el positivo de la pila. Selecciónalo con Usar y pulsa «Girar LED»."]);return}
+    if(cs.some(b=>b.type==="btn"&&!b.pressed)){const rb=resolver(cs,L.V,{btn:true});
+      if(rb.led[c.id].I>3e-4){D.push(["info","El LED "+n+" está apagado porque el pulsador abre el circuito. Mantén pulsado su botón rojo."]);return}}
+    if(LED_COLORES[c.color].vf>=L.V-0.2&&uP&&uN){D.push(["warn","El LED "+n+" ("+LED_COLORES[c.color].n+") necesita unos "+fV(LED_COLORES[c.color].vf)+" para encenderse y no le llega suficiente tensión. Sube la tensión de la pila."]);return}
+    D.push(["info","El LED "+n+" no recibe corriente: el circuito está abierto. Sigue el camino con el dedo: borne + → raíl rojo → … → pata larga del LED → pata corta → … → raíl azul → borne −."]);
+  });
+  cs.filter(c=>c.type==="res").forEach(c=>{const P=s.I[c.id]*s.I[c.id]*c.val;
+    if(P>0.25)D.push(["warn","La resistencia de "+fR(c.val)+" disipa "+P.toLocaleString("es-ES",{maximumFractionDigits:2})+" W y se calentaría mucho (las habituales aguantan 0,25 W)."])});
+  if(uP&&uN&&!cs.some(c=>c.type==="led"))D.push(["info","La pila ya alimenta los raíles. Añade una resistencia y un LED."]);
+  return D;
+}
+
+/* Pintado del laboratorio */
+const BANDA=["#111","#7a4a24","#e00","#ff8c00","#ffd400","#1a9e2f","#1f5bd6","#7b2fbe","#888","#fff"];
+const BANDN=["negro","marrón","rojo","naranja","amarillo","verde","azul","violeta","gris","blanco"];
+function bandas(R){const s=String(R);return [+s[0],+s[1],s.length-2]}
+function pintaBat(){
+  const g=PL.gBat;g.innerHTML="";g.setAttribute("class","bat"+(L.sim&&L.sim.short?" short":""));
+  el("path",{d:"M70 142 C70 120 96 130 110 130",fill:"none",stroke:"#d63a3a","stroke-width":4,"stroke-linecap":"round"},g);
+  el("path",{d:"M70 276 C70 300 96 292 110 292",fill:"none",stroke:"#2a2a2a","stroke-width":4,"stroke-linecap":"round"},g);
+  el("rect",{x:60,y:140,width:20,height:10,rx:2,fill:"#9aa4a8"},g);
+  el("rect",{x:38,y:148,width:64,height:130,rx:10,class:"batb"},g);
+  el("rect",{x:38,y:148,width:64,height:28,rx:10,fill:"#d8913a"},g);
+  const t=el("text",{x:70,y:220,"text-anchor":"middle",class:"battx"},g);t.textContent=String(L.V).replace(".",",")+" V";
+  const a=el("text",{x:70,y:168,"text-anchor":"middle",class:"batsg",fill:"#3a2508"},g);a.textContent="+";a.setAttribute("style","fill:#3a2508");
+  const b=el("text",{x:70,y:268,"text-anchor":"middle",class:"batsg"},g);b.textContent="−";
+  const l1=el("text",{x:118,y:113,"text-anchor":"middle",class:"vtx"},g);l1.textContent="+";l1.setAttribute("style","fill:#d63a3a");
+  const l2=el("text",{x:118,y:316,"text-anchor":"middle",class:"vtx"},g);l2.textContent="−";
+}
+function dibuja(c,num){
+  const a=H[c.a],b=H[c.b],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,nx=-uy,ny=ux;
+  const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ang=Math.atan2(dy,dx)*180/Math.PI;
+  const I=L.sim?L.sim.I[c.id]||0:0,fluye=Math.abs(I)>3e-4;
+  const g=el("g",{class:"cp","data-c":c.id},PL.gComp);
+  const tit=el("title",{},g);
+  const recta=`M${I>=0?a.x:b.x} ${I>=0?a.y:b.y} L${I>=0?b.x:a.x} ${I>=0?b.y:a.y}`;
+  if(c.type==="cable"){
+    const off=Math.min(18,d*0.16),cx=mx+nx*off,cy=my+ny*off;
+    const p=`M${a.x} ${a.y} Q${cx} ${cy} ${b.x} ${b.y}`,pr=`M${b.x} ${b.y} Q${cx} ${cy} ${a.x} ${a.y}`;
+    el("path",{d:p,class:"wsh",transform:"translate(1 1.5)"},g);
+    el("path",{d:p,class:"w",stroke:c.color},g);
+    [a,b].forEach(h=>el("circle",{cx:h.x,cy:h.y,r:3.2,fill:"#8d9396"},g));
+    if(fluye)el("path",{d:I>0?p:pr,class:"flow"},g);
+    tit.textContent="Cable de "+nomH(c.a)+" a "+nomH(c.b);
+  }else{
+    el("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:"leg"},g);
+    if(fluye)el("path",{d:recta,class:"flow"},g);
+  }
+  if(c.type==="res"){
+    const hot=L.sim&&I*I*c.val>0.25;
+    const bg=el("g",{transform:`translate(${mx} ${my}) rotate(${ang})`,class:hot?"hot":""},g);
+    el("rect",{x:-17,y:-6.5,width:34,height:13,rx:6.5,class:"rb"},bg);
+    const bd=bandas(c.val);[-10,-5,0].forEach((x,i)=>el("rect",{x,y:-6.5,width:3,height:13,fill:BANDA[bd[i]]},bg));
+    el("rect",{x:9,y:-6.5,width:2.4,height:13,fill:"#c9a227"},bg);
+    const t=el("text",{x:mx+nx*14,y:my+ny*14+3,"text-anchor":"middle",class:"vtx"},g);t.textContent=fR(c.val);
+    tit.textContent="Resistencia de "+fR(c.val);
+  }
+  if(c.type==="led"){
+    const col=LED_COLORES[c.color],info=L.sim&&L.sim.led[c.id],on=info&&info.on&&!c.burnt;
+    const br=on?Math.min(1,0.35+info.I/0.015*0.65):0;
+    if(on)el("circle",{cx:mx,cy:my,r:22,fill:col.c,opacity:(0.3+0.55*br).toFixed(2),filter:PL.glow},g);
+    el("circle",{cx:mx,cy:my,r:10.5,fill:c.burnt?"#3a3a3a":(on?col.c:col.d),stroke:c.burnt?"#111":"#0006","stroke-width":1.5},g);
+    const fx=mx+ux*8.2,fy=my+uy*8.2;
+    el("line",{x1:fx+nx*6.5,y1:fy+ny*6.5,x2:fx-nx*6.5,y2:fy-ny*6.5,stroke:c.burnt?"#111":"#0008","stroke-width":2},g);
+    if(!c.burnt)el("circle",{cx:mx-3,cy:my-3.5,r:2.6,fill:"#fff",opacity:on?.9:.4},g);
+    else{el("circle",{cx:mx-3,cy:my-12,r:4,class:"smoke"},g);el("circle",{cx:mx+4,cy:my-16,r:3,class:"smoke",style:"animation-delay:.6s"},g)}
+    const pt=el("text",{x:a.x+nx*10-ux*2,y:a.y+ny*10-uy*2+4,"text-anchor":"middle",class:"ptx"},g);pt.textContent="+";
+    const lt=el("text",{x:mx-nx*19,y:my-ny*19+3,"text-anchor":"middle",class:"vtx"},g);lt.textContent=num[c.id];
+    tit.textContent="LED "+num[c.id]+" "+col.n+(c.burnt?" (quemado)":"")+". Pata larga (+) en "+nomH(c.a);
+  }
+  if(c.type==="btn"){
+    const bg=el("g",{transform:`translate(${mx} ${my}) rotate(${ang})`},g);
+    el("rect",{x:-12,y:-12,width:24,height:24,rx:3,class:"bb"},bg);
+    [[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([x,y])=>el("circle",{cx:x,cy:y,r:1.6,fill:"#555"},bg));
+    el("circle",{r:c.pressed?6.3:7.8,class:"cap"+(c.pressed?" on":""),"data-btn":c.id},bg);
+    tit.textContent="Pulsador: mantén pulsado el botón rojo";
+  }
+  if(L.sel===c.id)el("circle",{cx:mx,cy:my,r:Math.max(16,d/2+8),class:"selr"},g);
+}
+function pintaLab(){
+  pintaBat();PL.gComp.innerHTML="";
+  const num={};let k=1;L.comps.forEach(c=>{if(c.type==="led")num[c.id]="L"+(k++)});
+  L.comps.filter(c=>c.type==="cable").forEach(c=>dibuja(c,num));
+  L.comps.filter(c=>c.type!=="cable").forEach(c=>dibuja(c,num));
+  const ic={ok:"✔",warn:"⚠",err:"✖",info:"ℹ"};
+  const D=L.sim?diagnostico():[["info","La placa está vacía."]];
+  let cab="";
+  if(L.sim&&L.comps.length&&!L.sim.short)cab='<li class="info"><b>⚡</b><span>Pila de '+fV(L.V)+': entrega '+mA(Math.max(0,L.sim.Ibat))+'.</span></li>';
+  $("diag").innerHTML=cab+D.map(x=>'<li class="'+x[0]+'"><b aria-hidden="true">'+ic[x[0]]+'</b><span>'+esc(x[1])+'</span></li>').join("");
+  pintaProps(num);pintaReto();hud();
+}
+function pintaProps(num){
+  const c=byId(L.sel),p=$("props");
+  if(!c){p.innerHTML='<p class="muted">Con la herramienta <b>Usar</b>, haz clic en un componente para ver su corriente y cambiarlo.</p>';return}
+  const I=L.sim?L.sim.I[c.id]||0:0,dv=L.sim?Math.abs(L.sim.v(H[c.a].net)-L.sim.v(H[c.b].net)):0;
+  let h="";
+  if(c.type==="res"){const bd=bandas(c.val);
+    h='<p><b>Resistencia de '+fR(c.val)+'</b><br><span class="muted">Bandas: '+BANDN[bd[0]]+', '+BANDN[bd[1]]+', '+BANDN[bd[2]]+' y dorada (tolerancia 5 %).</span></p>'+
+      '<label>Valor <select id="pres">'+RESISTENCIAS.map(r=>'<option value="'+r+'"'+(r===c.val?" selected":"")+'>'+fR(r)+'</option>').join("")+'</select></label>'+
+      '<p>Corriente: <b>'+mA(I)+'</b> · Tensión entre sus patas: <b>'+fV(dv)+'</b></p>';}
+  if(c.type==="led"){const col=LED_COLORES[c.color];
+    h='<p><b>LED '+num[c.id]+'</b> · tensión de encendido ≈ '+fV(col.vf)+'<br><span class="muted">Pata larga (+) en '+nomH(c.a)+'; pata corta (−) en '+nomH(c.b)+'.</span></p>'+
+      '<label>Color <select id="pled">'+Object.keys(LED_COLORES).map(k=>'<option value="'+k+'"'+(k===c.color?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'+
+      '<p>Corriente: <b>'+mA(c.burnt?0:I)+'</b>'+(c.burnt?' · <span style="color:var(--ko)">quemado</span>':'')+'</p>'+
+      '<div class="row"><button class="btn sec" id="pgira">Girar LED</button>'+(c.burnt?'<button class="btn" id="pnuevo">Cambiar por uno nuevo</button>':'')+'</div>';}
+  if(c.type==="cable")h='<p><b>Cable</b> de '+nomH(c.a)+' a '+nomH(c.b)+'.</p><div class="opc">Color '+CABLES.map((x,i)=>'<button class="sw" data-pc="'+i+'" style="background:'+x[1]+'" aria-label="Cable '+x[0]+'" aria-pressed="'+(x[1]===c.color)+'"></button>').join("")+'</div><p>Corriente: <b>'+mA(I)+'</b></p>';
+  if(c.type==="btn")h='<p><b>Pulsador</b> '+(c.pressed?'<span style="color:var(--ok)">pulsado (circuito cerrado)</span>':'suelto (circuito abierto)')+'.</p><p class="muted">Mantén pulsado su botón rojo sobre la placa. En Tinkercad el pulsador tiene 4 patas, unidas de dos en dos.</p>';
+  p.innerHTML=h+'<div class="row"><button class="btn sec" id="pdel">Eliminar</button></div>';
+}
+$("props").addEventListener("change",e=>{const c=byId(L.sel);if(!c)return;
+  if(e.target.id==="pres"){c.val=+e.target.value;simular()}
+  if(e.target.id==="pled"){c.color=e.target.value;simular()}});
+$("props").addEventListener("click",e=>{const c=byId(L.sel);if(!c)return;
+  if(e.target.id==="pdel"){L.comps=L.comps.filter(x=>x.id!==c.id);L.sel=null;simular()}
+  if(e.target.id==="pgira"){[c.a,c.b]=[c.b,c.a];simular()}
+  if(e.target.id==="pnuevo"){c.burnt=false;simular()}
+  const sw=e.target.closest("[data-pc]");if(sw){c.color=CABLES[+sw.dataset.pc][1];pintaLab()}});
+
+/* Panel de retos */
+function pintaReto(){
+  $("dots").innerHTML=RETOS.map((r,i)=>'<button class="dot'+(L.ok[i]?" done":"")+(i===L.reto?" cur":"")+'" data-r="'+i+'" aria-label="Reto '+(i+1)+': '+esc(r.t)+(L.ok[i]?" (superado)":"")+'">'+(L.ok[i]?"✓":i+1)+'</button>').join("");
+  const r=RETOS[L.reto];
+  $("rtit").textContent="Reto "+(L.reto+1)+" de "+RETOS.length+": "+r.t+(L.ok[L.reto]?" ✓":"");
+  $("rdesc").textContent=r.d;
+  $("rpista").hidden=!L.pista;$("rpista").textContent="Pista: "+r.p;
+  $("bpista").textContent=L.pista?"Ocultar pista":"Ver pista";
+}
+$("dots").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;L.reto=+b.dataset.r;L.pista=false;pintaReto();comprobarReto()});
+$("bpista").onclick=()=>{L.pista=!L.pista;pintaReto()};
+$("bsalta").onclick=()=>{L.reto=(L.reto+1)%RETOS.length;L.pista=false;pintaReto();comprobarReto()};
+
+/* =================== TEST =================== */
+let ordenQ=PREGUNTAS.map((_,i)=>i);
+function pintaQuiz(){
+  if(G.qi>=PREGUNTAS.length){
+    $("quiz").innerHTML='<p><b>¡Test terminado!</b> '+G.acierto+' aciertos de '+PREGUNTAS.length+'.</p><div class="row"><button class="btn" id="ver">Ver logros</button></div>';return;
+  }
+  const p=PREGUNTAS[ordenQ[G.qi]],idx=barajar(p.o.map((_,k)=>k));
+  $("quiz").innerHTML='<p class="muted">Pregunta '+(G.qi+1)+' de '+PREGUNTAS.length+'</p><h3>'+esc(p.q)+'</h3><div class="opts">'+
+    idx.map(k=>'<button class="opt" data-k="'+k+'">'+esc(p.o[k])+'</button>').join("")+'</div><div class="fb" id="fb" aria-live="polite"></div><button class="btn" id="sig" hidden>Siguiente</button>';
+  G.resp=false;
+}
+$("quiz").addEventListener("click",e=>{
+  if(e.target.id==="ver"){G.tab="logros";pintaTabs();pintaLogros();return}
+  if(e.target.id==="sig"){G.qi++;hud();pintaQuiz();return}
+  const b=e.target.closest(".opt");if(!b||G.resp)return;G.resp=true;
+  const p=PREGUNTAS[ordenQ[G.qi]],ok=+b.dataset.k===p.c;
+  $("quiz").querySelectorAll(".opt").forEach(o=>{o.disabled=true;if(+o.dataset.k===p.c)o.classList.add("ok")});
+  if(ok){G.racha++;G.mejor=Math.max(G.mejor,G.racha);G.acierto++;puntos(10+Math.min(G.racha-1,5)*2);snd("ok")}
+  else{b.classList.add("ko");G.racha=0;snd("ko")}
+  const f=$("fb");f.className="fb "+(ok?"ok":"ko");f.textContent=(ok?"✔ Correcto. ":"✘ No es esa. ")+p.e;
+  if(G.qi===PREGUNTAS.length-1&&G.acierto===PREGUNTAS.length)insignia("test");
+  const s=$("sig");s.hidden=false;s.textContent=G.qi===PREGUNTAS.length-1?"Terminar":"Siguiente";s.focus();hud();
+});
+
+/* =================== LOGROS =================== */
+function pintaLogros(){
+  $("resumen").textContent="Puntos: "+G.pts+". Rondas de conexiones: "+M.hechas+" de "+M.total+". Retos: "+Object.keys(L.ok).length+" de "+RETOS.length+". Test: "+G.acierto+" de "+PREGUNTAS.length+" aciertos. Mejor racha: "+G.mejor+".";
+  $("badges").innerHTML=INSIGNIAS.map(b=>'<div class="badge'+(G.badges[b[0]]?" on":"")+'">'+(G.badges[b[0]]?"🏅 ":"🔒 ")+'<b>'+esc(b[1])+'</b><small>'+esc(b[2])+'</small></div>').join("");
+}
+$("reinicio").onclick=()=>{
+  G=S0();M={ronda:0,total:CAT.length,hechas:0,target:null,intentos:0,resuelta:false,primera:0};
+  L.comps=[];L.sel=null;L.ok={};L.reto=0;L.pista=false;L.V=4.5;$("volt").value="4.5";cancelar();
+  ordenQ=barajar(PREGUNTAS.map((_,i)=>i));
+  PE.svg.querySelectorAll(".tg").forEach(e=>e.classList.remove("tg"));
+  pintaTabs();nuevaRonda();pintaQuiz();simular();setTool("usar");hud();
+  aviso("Reiniciado","Puedes volver a empezar desde cero.");
+};
+
+/* =================== PESTAÑAS =================== */
+function pintaTabs(){
+  $("tabs").innerHTML=TABS.map(t=>'<button role="tab" data-t="'+t[0]+'" aria-selected="'+(G.tab===t[0])+'" tabindex="'+(G.tab===t[0]?0:-1)+'">'+esc(t[1])+'</button>').join("");
+  TABS.forEach(t=>{$("s-"+t[0]).hidden=G.tab!==t[0]});
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;G.tab=b.dataset.t;pintaTabs();if(G.tab==="logros")pintaLogros()});
+$("tabs").addEventListener("keydown",e=>{
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  const ids=TABS.map(t=>t[0]),n=(ids.indexOf(G.tab)+(e.key==="ArrowRight"?1:-1)+ids.length)%ids.length;
+  G.tab=ids[n];pintaTabs();if(G.tab==="logros")pintaLogros();$("tabs").children[n].focus();
+});
+
+/* =================== ARRANQUE =================== */
+ordenQ=barajar(ordenQ);
+pintaTabs();nuevaRonda();pintaQuiz();setTool("usar");simular();hud();
+</script>
+</body>
+</html>
