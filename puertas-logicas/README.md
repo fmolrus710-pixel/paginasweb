@@ -2,6 +2,7 @@
 
 Página interactiva para proyectar en clase. Un único archivo (`index.html`), sin instalación.
 
-- Pestañas: qué es el álgebra de Boole, 0 y 1, puertas NOT, AND, OR, NAND, NOR y XOR, resumen y reto.
+- Pestañas: qué es el álgebra de Boole, 0 y 1, obtención de la función desde la tabla de verdad, puertas lógicas (NOT, AND, OR, NAND, NOR, XOR, resumen y reto) y mapas de Karnaugh.
+- Ejercicios para hacer en folio en cada apartado, con soluciones ocultas.
 - Teclas **A** y **B**: cambian las entradas. Flechas: cambian de pestaña.
 - Botón de símbolos: ANSI o IEC.

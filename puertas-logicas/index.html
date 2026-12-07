@@ -30,6 +30,7 @@ main{padding:1em}
 <header><h1>Álgebra de Boole y puertas lógicas</h1><div>
 <button id="sym">Símbolos: ANSI</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <nav id="nav" role="tablist"></nav>
+<nav id="sub" role="tablist"></nav>
 <main id="main"></main>
 <style>
 .title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
@@ -54,6 +55,33 @@ text{fill:var(--ink);font:800 22px ui-monospace,monospace}
 .big{font-size:1.3em}
 .all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
 .all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
 .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
 .ops .card{border-top:8px solid var(--c);padding:.6em .8em}
 .ops h3{color:var(--c)}
@@ -93,7 +121,9 @@ const EX=[
 {i:'⏰',n:'El despertador',t:'«El despertador suena si es de lunes a viernes <b>y no</b> es festivo».',a:'¿Lunes a viernes?',b:'¿Es festivo?',s:'¿Suena?',f:(a,b)=>a&(1-b)},
 {i:'🛗',n:'El ascensor',t:'«El ascensor se mueve si pulso un piso <b>y no</b> está la puerta abierta».',a:'¿Piso pulsado?',b:'¿Puerta abierta?',s:'¿Se mueve?',f:(a,b)=>a&(1-b)}];
 let ex=0,seen=new Set();
-const TABS=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca']];
+const GATES=[...KEYS,'res','reto'];
+const TABS=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c']];
+const MAIN=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c']];
 let tab='boole',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
 const rows=k=>G[k].k==1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
@@ -136,7 +166,98 @@ function table(k,hideAll){
   return `<table><tr><th>A</th>${two?'<th>B</th>':''}<th>S</th></tr>${rows(k).map(r=>{const now=r[0]==A&&(!two||r[1]==B);return `<tr class="${now?'now':''}">${r.map(v=>`<td>${v}</td>`).join('')}<td>${G[k].f(...r)}</td></tr>`}).join('')}</table>`;
 }
 
+const BOOK=[1,0,0,1,1,0,0,1];
+let S3=[...BOOK],step=1,exo=false,sol=false,nv=3,ones=new Set([0,3,4,7]),grp=-1;
+const PRE={libro:[3,[0,3,4,7]],bordes:[3,[0,2,4,6]],cuatro:[4,[0,2,8,10,5,7,13,15]],vacio:[3,[]]};
+const VN='abcd';
+const bits=(m,n)=>m.toString(2).padStart(n,'0');
+const neg=v=>`<span class="ov">${v}</span>`;
+const F=t=>t.replace(/(?:~?\b[a-d]\b)(?: · ~?[a-d]\b)+/g,'<span class="nw">$&</span>').replace(/~(\w)/g,(_,v)=>neg(v));
+const minterm=(m,n)=>[...bits(m,n)].map((b,i)=>+b?VN[i]:neg(VN[i])).join(' · ');
+const cube=(c,n)=>[...VN.slice(0,n)].map((v,i)=>{const bit=1<<(n-1-i);return c.mask&bit?(c.val&bit?v:neg(v)):null}).filter(Boolean).join(' · ')||'1';
+
+// Simplificación mínima: implicantes primos y menor recubrimiento
+function simplify(set,n){
+  const imp=[],N=1<<n;
+  for(let mask=0;mask<N;mask++)for(let val=0;val<N;val++){
+    if((val&mask)!=val)continue;
+    const cells=[...Array(N).keys()].filter(m=>(m&mask)==val);
+    if(cells.every(m=>set.has(m)))imp.push({mask,val,cells,lit:bits(mask,n).split('1').length-1});
+  }
+  const primes=imp.filter(p=>!imp.some(q=>q!==p&&q.cells.length>p.cells.length&&p.cells.every(m=>q.cells.includes(m))));
+  let best=null,score=1e9;
+  (function rec(left,chosen,sc){
+    if(sc>=score)return;
+    if(!left.length){best=chosen;score=sc;return}
+    for(const p of primes)if(p.cells.includes(left[0]))rec(left.filter(m=>!p.cells.includes(m)),[...chosen,p],sc+100+p.lit);
+  })([...set].sort((x,y)=>x-y),[],0);
+  return best;
+}
+
+function viewTabla(){
+  const on1=[...S3.keys()].filter(i=>S3[i]);
+  const steps=['Marca las filas en las que la salida <b>S vale 1</b>.','Escribe cada fila marcada como un <b>producto</b>: la variable tal cual si hay un 1 y <b>negada</b> si hay un 0.','<b>Suma</b> los productos de todas las filas marcadas. Esa es la función lógica.'];
+  return `<div class="title"><h2>De la tabla de verdad a la función</h2><span class="big">Con 3 variables hay 2³ = <b>8 filas</b>: se cuenta en binario de 000 a 111.</span></div>
+<div class="split"><div class="card"><table class="tv"><tr><th>Término</th><th>a</th><th>b</th><th>c</th><th>S</th></tr>${S3.map((v,m)=>`<tr class="${v?'hit':''}"><td class="term">${v&&step>1?minterm(m,3):''}</td>${[...bits(m,3)].map(x=>`<td>${x}</td>`).join('')}<td><button class="cellb" data-row="${m}" aria-label="Cambiar salida de la fila ${bits(m,3)}">${v}</button></td></tr>`).join('')}</table></div>
+<div class="stack">${steps.map((t,i)=>`<button class="stepb" data-step="${i+1}" aria-pressed="${step==i+1}" style="opacity:${i<step?1:.45}"><b>Paso ${i+1}.</b> ${t}</button>`).join('')}
+${step>2?`<div class="card eqbig">S = ${on1.length?on1.map(m=>`<span class="nw">${minterm(m,3)}</span>`).join(' <b>+</b> '):'0'}</div>`:''}
+<div>Pulsa un valor de la columna S para cambiarlo. <button data-act="reset">Volver al ejemplo</button></div></div></div>`;
+}
+
+const COL=['#2563eb','#16a34a','#d97706','#9333ea','#db2777','#0d9488','#dc2626','#475569'];
+function viewKar(){
+  const nr=nv==4?2:1,nc=nv-nr,gray=k=>k==1?[0,1]:[0,1,3,2];
+  const gs=simplify(ones,nv)||[];
+  const cell=(r,c)=>{const m=(r<<nc)|c,v=ones.has(m)?1:0,mine=gs.map((g,i)=>g.cells.includes(m)?i:-1).filter(i=>i>=0);
+    const hl=grp>=0&&gs[grp]&&gs[grp].cells.includes(m);
+    return `<td><button class="kc" data-cell="${m}" style="${hl?`background:${COL[grp%8]};color:#fff`:v?'background:rgba(245,158,11,.25)':''}">${v}<span>${mine.map(i=>`<i style="background:${COL[i%8]}"></i>`).join('')}</span></button></td>`};
+  return `<div class="title"><h2>Mapas de Karnaugh</h2><span class="big">Un método gráfico para escribir la misma función <b>con menos puertas</b>.</span></div>
+<div class="split"><div class="card"><div class="pick">${[2,3,4].map(n=>`<button data-nv="${n}" aria-pressed="${nv==n}">${n} variables</button>`).join('')}<button data-preset="libro">Ejemplo del libro</button><button data-preset="bordes">Bordes</button><button data-preset="cuatro">Reto 4 variables</button></div>
+<table class="kmap"><tr><th>${VN.slice(0,nr)} \\ ${VN.slice(nr,nv)}</th>${gray(nc).map(c=>`<th>${bits(c,nc)}</th>`).join('')}</tr>${gray(nr).map(r=>`<tr><th>${bits(r,nr)}</th>${gray(nc).map(c=>cell(r,c)).join('')}</tr>`).join('')}</table>
+<div class="eqbig">S = ${!ones.size?'0':gs.map((g,i)=>`<button class="gterm" data-grp="${i}" style="border-color:${COL[i%8]}">${cube(g,nv)}</button>`).join(' + ')}</div>
+<div>Pulsa una casilla para poner 0 o 1. Pulsa un término para ver su grupo.</div></div>
+<div class="stack"><div class="card"><b>Pasos</b><ol><li>Dibuja el mapa. El orden es <b>00, 01, 11, 10</b>: entre casillas vecinas solo cambia un bit.</li><li>Pon un 1 en cada casilla donde S vale 1.</li><li>Agrupa los 1.</li><li>De cada grupo, quédate con las variables que <b>no cambian</b> (1 → normal, 0 → negada).</li><li>Suma los términos de todos los grupos.</li></ol></div>
+<div class="card rule"><b>Reglas para agrupar:</b> grupos de 1, 2, 4, 8 o 16 casillas, en rectángulo y sin diagonales. Lo más grandes y los menos posibles. Se pueden solapar y los bordes opuestos se tocan.</div></div></div>`;
+}
+
+function tt(vars,list){const n=vars.length;return `<table class="exT"><tr>${[...vars,'S'].map(v=>`<th>${v}</th>`).join('')}</tr>${[...Array(1<<n).keys()].map(m=>`<tr>${[...bits(m,n)].map(x=>`<td>${x}</td>`).join('')}<td>${list.includes(m)?1:0}</td></tr>`).join('')}</table>`}
+const SEQ='Copia y completa la salida S para estas entradas:<br><code>A = 1 1 0 1</code><br><code>B = 1 0 0 1</code>';
+const EJ={
+boole:[['¿Sirven como variable lógica? a) «La puerta está abierta» b) «¿Qué temperatura hace?» c) «Tengo batería» d) «Mi color favorito»','a) Sí b) No c) Sí d) No'],
+['«La calefacción se enciende si hace frío y hay alguien en casa». Nombra las variables y haz la tabla.','A = hace frío, B = hay alguien. S = 1 solo con A = 1 y B = 1.'],
+['«El coche pita si la puerta está abierta o las luces están encendidas». Haz la tabla.','S (filas 00, 01, 10, 11) = 0, 1, 1, 1'],
+['«Riego si la tierra está seca y no llueve» (A = tierra seca, B = llueve). Haz la tabla.','S (filas 00, 01, 10, 11) = 0, 0, 1, 0'],
+['Inventa una situación de tu vida con dos preguntas de sí o no y haz su tabla.','Respuesta abierta.']],
+ini:[['¿Analógico o digital? a) Termómetro de mercurio b) Interruptor de la luz c) Rueda de volumen d) Piloto encendido o apagado','a) Analógico b) Digital c) Analógico d) Digital'],
+['¿Cuántas combinaciones hay con 1, 2, 3 y 4 variables?','2, 4, 8 y 16 (2 elevado al número de variables).'],
+['Escribe en orden todas las combinaciones de a, b y c.','000, 001, 010, 011, 100, 101, 110, 111'],
+['Escribe en binario, con 3 cifras, los números 5 y 6.','101 y 110'],
+['Dibuja un circuito con pila, interruptor y lámpara y haz su tabla de verdad.','Si A = 0, S = 0. Si A = 1, S = 1.']],
+tabla:[['Obtén la función de esta tabla.'+tt(['a','b'],[1,2]),'S = ~a · b + a · ~b'],
+['Obtén la función de esta tabla.'+tt(['a','b','c'],[1,2,7]),'S = ~a · ~b · c + ~a · b · ~c + a · b · c'],
+['Obtén la función de esta tabla.'+tt(['a','b','c'],[0,5,6]),'S = ~a · ~b · ~c + a · ~b · c + a · b · ~c'],
+['Una alarma con tres sensores suena si al menos dos se activan. Haz la tabla y obtén la función.','S = ~a · b · c + a · ~b · c + a · b · ~c + a · b · c'],
+['Al revés: haz la tabla de S = a · ~b · c + ~a · b · c','S = 1 solo en las filas 011 y 101.']],
+not:[['Dibuja el símbolo de la puerta NOT y su tabla de verdad.','Triángulo con círculo. A = 0 → S = 1; A = 1 → S = 0.'],['Completa la salida para A = 1 0 1 1 0','0 1 0 0 1'],['¿Qué sale al conectar tres puertas NOT seguidas?','La entrada negada: equivale a una sola NOT.']],
+and:[[SEQ,'S = 1 0 0 1'],['Haz la tabla de una AND de 3 entradas.','8 filas; S = 1 solo en 111.'],['Un microondas funciona si la puerta está cerrada y se pulsa inicio. Escribe la función y dibuja la puerta.','S = A · B (una puerta AND).']],
+or:[[SEQ,'S = 1 1 0 1'],['Haz la tabla de una OR de 3 entradas.','8 filas; S = 0 solo en 000.'],['La luz del coche se enciende si se abre la puerta izquierda o la derecha. Escribe la función y dibuja la puerta.','S = A + B (una puerta OR).']],
+nand:[[SEQ,'S = 0 1 1 0'],['Haz la tabla de una NAND de 3 entradas.','8 filas; S = 0 solo en 111.'],['Consigue una puerta NOT usando una NAND.','Se unen las dos entradas.']],
+nor:[[SEQ,'S = 0 0 1 0'],['¿Cuándo vale 1 la salida de una NOR de 3 entradas?','Solo en 000.'],['Consigue una puerta NOT usando una NOR.','Se unen las dos entradas.']],
+xor:[[SEQ,'S = 0 1 0 0'],['¿Qué sale en una XOR si conectas la misma señal A a las dos entradas?','Siempre 0.'],['Escribe la XOR solo con NOT, AND y OR y dibuja el circuito.','S = ~a · b + a · ~b']],
+res:[['Dibuja el circuito de S = a · b + c','Una AND (a, b) y su salida con c en una OR.'],['Dibuja el circuito de S = ~a · b','NOT en a; después AND con b.'],['Dibuja el circuito de S = (a + b) · ~c','OR (a, b), NOT en c y una AND con ambas.'],['Haz la tabla de S = (a + b) · ~c','S = 1 en las filas 010, 100 y 110.'],['Dibuja el circuito de S = ~a · ~b + a · b','Dos NOT, dos AND y una OR.']],
+kar:[['Simplifica con Karnaugh.'+tt(['a','b'],[1,2,3]),'S = a + b'],
+['Simplifica con Karnaugh.'+tt(['a','b','c'],[0,2,4,6]),'S = ~c'],
+['Simplifica con Karnaugh.'+tt(['a','b','c'],[1,3,4,5]),'S = ~a · c + a · ~b'],
+['Simplifica con Karnaugh.'+tt(['a','b','c'],[0,1,2,3,6]),'S = ~a + b · ~c'],
+['Con 4 variables (a, b, c, d), S vale 1 en 0000, 0010, 1000 y 1010. Simplifica.','S = ~b · ~d (las cuatro esquinas).']]};
+function exercises(){
+  const name=TABS.find(x=>x[0]==tab)[1];
+  return `<div class="title"><h2>Ejercicios: ${name}</h2><span class="big">Hazlos en tu folio.</span><button data-act="sol">${sol?'Ocultar soluciones':'Ver soluciones'}</button></div><ol class="exl">${EJ[tab].map(([q,a])=>`<li class="card"><b></b>${F(q)}${sol?`<div class="ans">${F(a)}</div>`:''}</li>`).join('')}</ol>`;
+}
+
 function view(){
+  if(tab=='tabla')return viewTabla();
+  if(tab=='kar')return viewKar();
   if(tab=='boole'){const e=EX[ex],r=e.f(A,B),yn=v=>v?'SÍ = 1':'NO = 0';
     return `<div class="title"><h2>¿Qué es el álgebra de Boole?</h2><span class="big">Las matemáticas de lo que solo puede ser <b>verdadero (1)</b> o <b>falso (0)</b>.</span></div>
 <div class="ops"><div class="card"><h3>1. Frases de sí o no</h3>Trabaja con frases que solo admiten dos respuestas. «Está lloviendo» sirve. «¿Qué hora es?» no, porque tiene muchas respuestas.</div><div class="card"><h3>2. Letras que valen 0 o 1</h3>Cada pregunta se representa con una letra (A, B) y el resultado con otra (S). En mates, <i>x</i> puede ser cualquier número; aquí solo 0 o 1.</div><div class="card"><h3>3. Reglas para decidir</h3>El resultado depende de una regla que combina las respuestas. Con las mismas respuestas, la misma regla da siempre el mismo resultado.</div></div>
@@ -156,19 +277,28 @@ function render(){
   if(tab=='boole')seen.add(''+A+B);
   const t=TABS.find(x=>x[0]==tab);
   document.documentElement.style.setProperty('--c',t[2]);
-  $('#nav').innerHTML=TABS.map(([id,n,c])=>`<button role="tab" data-tab="${id}" aria-selected="${id==tab}" style="--t:${c}">${n}</button>`).join('');
-  $('#main').innerHTML=view();
+  const inG=GATES.includes(tab);
+  const btn=([id,n,c],sel)=>`<button role="tab" data-tab="${id}" aria-selected="${sel}" style="--t:${c}">${n}</button>`;
+  $('#nav').innerHTML=MAIN.map(x=>btn(x,x[0]=='not'?inG:x[0]==tab)).join('')+(EJ[tab]?`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`:'');
+  $('#sub').innerHTML=inG?TABS.filter(x=>GATES.includes(x[0])).map(x=>btn(x,x[0]==tab)).join(''):'';
+  $('#main').innerHTML=exo?exercises():view();
 }
-function go(t){seen.clear();tab=t;A=B=0;openAns=false;shown=false;if(t=='reto')pick();render()}
+function go(t){exo=false;sol=false;seen.clear();tab=t;A=B=0;openAns=false;shown=false;if(t=='reto')pick();render()}
 function pick(){const o=KEYS.filter(k=>k!='not'&&k!=mystery);mystery=o[Math.random()*o.length|0];shown=false}
 function toggle(x){if(x=='A')A^=1;else B^=1;render()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.tab)go(d.tab);
+  else if(d.step){step=+d.step;render()}
+  else if(d.row){S3[+d.row]^=1;render()}
+  else if(d.cell){const m=+d.cell;ones.has(m)?ones.delete(m):ones.add(m);grp=-1;render()}
+  else if(d.nv){nv=+d.nv;ones=new Set();grp=-1;render()}
+  else if(d.preset){const [n,l]=PRE[d.preset];nv=n;ones=new Set(l);grp=-1;render()}
+  else if(d.grp){grp=grp==+d.grp?-1:+d.grp;render()}
   else if(d.ex){ex=+d.ex;A=B=0;seen.clear();render()}
   else if(d.in){toggle(d.in);$(`[data-in="${d.in}"]`).focus()}
-  else if(d.act){if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
+  else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}if(d.act=='sol')sol=!sol;if(d.act=='reset'){S3=[...BOOK];step=1}if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
   else if(b.id=='sym'){iec=!iec;b.textContent='Símbolos: '+(iec?'IEC':'ANSI');render()}
   else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark'}
   else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
