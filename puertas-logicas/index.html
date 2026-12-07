@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puertas lógicas · 4º ESO</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<header><h1>Álgebra de Boole y puertas lógicas</h1><div>
+<button id="sym">Símbolos: ANSI</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<nav id="nav" role="tablist"></nav>
+<main id="main"></main>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<script>
+const G={
+not:{n:'NOT',c:'#dc2626',k:1,f:a=>1-a,eq:'S = <span class="ov">A</span>',name:'Negación (inversor)',rule:'La salida es lo CONTRARIO de la entrada.',circ:'Pulsador normalmente cerrado (NC): al pulsarlo, la lámpara se apaga.',ex:'La luz del frigorífico: puerta cerrada pulsa el interruptor (1) y la luz se apaga.',q:'Si niego dos veces una señal, ¿qué obtengo?',a:'La señal original: doble negación de A = A.'},
+and:{n:'AND',c:'#2563eb',k:2,f:(a,b)=>a&b,eq:'S = A · B',name:'Producto lógico (Y)',rule:'Solo hay 1 si A Y B valen 1.',circ:'Dos pulsadores en SERIE.',ex:'Una prensa que solo baja si pulsas los dos botones a la vez (seguridad para las manos).',q:'Con 3 entradas, ¿cuántas filas tiene la tabla y en cuántas sale 1?',a:'2³ = 8 filas y solo en 1 sale un 1.'},
+or:{n:'OR',c:'#16a34a',k:2,f:(a,b)=>a|b,eq:'S = A + B',name:'Suma lógica (O)',rule:'Hay 1 si A O B (o los dos) valen 1.',circ:'Dos pulsadores en PARALELO.',ex:'El timbre de un autobús: suena con cualquiera de los pulsadores.',q:'En álgebra de Boole, ¿cuánto es 1 + 1?',a:'1. El + no es una suma aritmética: significa «o».'},
+nand:{n:'NAND',c:'#9333ea',k:2,f:(a,b)=>1-(a&b),eq:'S = <span class="ov">A · B</span>',name:'AND negada',rule:'Solo hay 0 si A y B valen 1.',circ:'Dos pulsadores NC en PARALELO.',ex:'Aviso encendido mientras NO estén abrochados los dos cinturones.',q:'¿Qué pasa si uno las dos entradas de una NAND?',a:'Se comporta como una NOT. Solo con NAND se puede construir cualquier circuito lógico.'},
+nor:{n:'NOR',c:'#db2777',k:2,f:(a,b)=>1-(a|b),eq:'S = <span class="ov">A + B</span>',name:'OR negada',rule:'Solo hay 1 si A y B valen 0.',circ:'Dos pulsadores NC en SERIE.',ex:'Piloto «todo cerrado»: se enciende si no hay ninguna puerta abierta (abierta = 1).',q:'Compara su tabla con la de la OR. ¿Qué observas?',a:'Es exactamente la contraria, fila a fila.'},
+xor:{n:'XOR',c:'#0d9488',k:2,f:(a,b)=>a^b,eq:'S = A ⊕ B',name:'OR exclusiva',rule:'Hay 1 si las entradas son DIFERENTES.',circ:'Dos conmutadores con los cables cruzados.',ex:'La luz de un pasillo con dos conmutadores: al cambiar cualquiera, cambia la luz.',q:'Escribe la XOR usando solo NOT, AND y OR.',a:'S = Ā·B + A·B̄'}};
+const KEYS=Object.keys(G);
+const EX=[
+{i:'🚲',n:'La bici',t:'«Salgo con la bici si he hecho los deberes <b>y no</b> está lloviendo».',a:'¿Deberes hechos?',b:'¿Está lloviendo?',s:'¿Salgo con la bici?',f:(a,b)=>a&(1-b)},
+{i:'🧥',n:'El abrigo',t:'«Me pongo el abrigo si hace frío <b>o</b> está lloviendo».',a:'¿Hace frío?',b:'¿Está lloviendo?',s:'¿Me pongo el abrigo?',f:(a,b)=>a|b},
+{i:'🎮',n:'El videojuego',t:'«Paso de nivel si tengo la llave <b>y</b> he vencido al jefe».',a:'¿Tengo la llave?',b:'¿Jefe vencido?',s:'¿Paso de nivel?',f:(a,b)=>a&b},
+{i:'🎬',n:'El cine',t:'«Entro al cine si tengo entrada <b>o</b> invitación».',a:'¿Tengo entrada?',b:'¿Tengo invitación?',s:'¿Entro?',f:(a,b)=>a|b},
+{i:'⏰',n:'El despertador',t:'«El despertador suena si es de lunes a viernes <b>y no</b> es festivo».',a:'¿Lunes a viernes?',b:'¿Es festivo?',s:'¿Suena?',f:(a,b)=>a&(1-b)},
+{i:'🛗',n:'El ascensor',t:'«El ascensor se mueve si pulso un piso <b>y no</b> está la puerta abierta».',a:'¿Piso pulsado?',b:'¿Puerta abierta?',s:'¿Se mueve?',f:(a,b)=>a&(1-b)}];
+let ex=0,seen=new Set();
+const TABS=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca']];
+let tab='boole',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
+const $=s=>document.querySelector(s);
+const rows=k=>G[k].k==1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+const on=v=>v?'w on':'w';
+const lamp=(x,y,v)=>`${v?`<circle cx="${x}" cy="${y}" r="38" fill="#f59e0b" opacity=".3"/>`:''}<circle cx="${x}" cy="${y}" r="24" fill="${v?'#fbbf24':'var(--card)'}" stroke="${v?'#f59e0b':'var(--off)'}" stroke-width="5"/>`;
+
+function gate(k,hide){
+  const g=G[k],s=g.f(A,B),neg=['not','nand','nor'].includes(k),two=hide||g.k==2;
+  let body,tip=260,back=140;
+  if(hide){body='<rect class="body" x="140" y="40" width="120" height="120" rx="14"/><text x="200" y="122" text-anchor="middle" style="font-size:64px">?</text>'}
+  else if(iec){body=`<rect class="body" x="140" y="40" width="120" height="120"/><text x="200" y="85" text-anchor="middle" style="font-size:32px">${{not:'1',and:'&amp;',nand:'&amp;',or:'≥1',nor:'≥1',xor:'=1'}[k]}</text>`}
+  else if(k=='not'){tip=240;body='<path class="body" d="M140 50 L240 100 L140 150Z"/>'}
+  else if(k=='and'||k=='nand'){body='<path class="body" d="M140 40 H200 A60 60 0 0 1 200 160 H140Z"/>'}
+  else{back=146;tip=265;body='<path class="body" d="M130 40 Q220 40 265 100 Q220 160 130 160 Q165 100 130 40Z"/>'+(k=='xor'?'<path class="body" style="fill:none" d="M112 40 Q147 100 112 160"/>':'')}
+  if(k=='xor'&&!iec&&!hide)back=128;
+  const ins=two?[[70,A,'A'],[130,B,'B']]:[[100,A,'A']];
+  const bubble=neg&&!hide;
+  return `<svg viewBox="0 0 420 200" role="img" aria-label="Puerta, salida ${s}">${ins.map(([y,v,n])=>`<path class="${on(v)}" d="M45 ${y} H${back}"/><text x="2" y="${y+8}">${n}=${v}</text>`).join('')}<path class="${on(s)}" d="M${tip+(bubble?22:0)} 100 H345"/>${body}${bubble?`<circle class="body" cx="${tip+11}" cy="100" r="11"/>`:''}${lamp(370,100,s)}<text x="370" y="170" text-anchor="middle">S=${s}</text></svg>`;
+}
+
+function circuit(k){
+  const s=G[k].f(A,B);
+  const w=(d,v)=>`<path class="${on(v)}" d="${d}"/>`;
+  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="var(--ink)"/>`;
+  const lbl=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+  // contacto: NA cierra con 1, NC abre con 1
+  const sw=(x,y,v,nc,n)=>{const closed=nc?!v:!!v;return dot(x,y)+dot(x+60,y)+`<path class="${on(closed&&s)}" d="M${x} ${y} L${x+60} ${closed?y:y-30}"/>`+lbl(x+30,y-36,n+(nc?' (NC)':''))};
+  let p='';
+  if(k=='not')p=w('M60 90 H180',s)+sw(180,90,A,1,'A')+w('M240 90 H400',s);
+  else if(k=='and'||k=='nor'){const nc=k=='nor';p=w('M60 90 H110',s)+sw(110,90,A,nc,'A')+w('M170 90 H260',s)+sw(260,90,B,nc,'B')+w('M320 90 H400',s)}
+  else if(k=='or'||k=='nand'){const nc=k=='nand',va=nc?1-A:A,vb=nc?1-B:B;p=w('M60 90 H130 V55 H190',va)+sw(190,55,A,nc,'A')+w('M250 55 H320 V90',va)+w('M130 90 V140 H190',vb)+sw(190,140,B,nc,'B')+w('M250 140 H320 V90',vb)+w('M320 90 H400',s)}
+  else{ // conmutada cruzada: luce si A≠B
+    p=w('M60 90 H110',s)+w(`M110 90 L160 ${A?120:60}`,s)+w('M160 60 L290 120',!A&&s)+w('M160 120 L290 60',A&&s)+w(`M340 90 L290 ${B?120:60}`,s)+w('M340 90 H400',s)+[[110,90],[160,60],[160,120],[290,60],[290,120],[340,90]].map(q=>dot(...q)).join('')+lbl(135,40,'A')+lbl(315,40,'B')}
+  return `<svg viewBox="0 0 480 240" role="img" aria-label="Circuito eléctrico equivalente">${w('M60 90 V195 H215',s)}${w('M235 195 H430 V114',s)}${w('M400 90 H406',s)}<path d="M215 170 V220 M235 182 V208" stroke="var(--ink)" stroke-width="6"/>${p}${lamp(430,90,s)}</svg>`;
+}
+
+const switches=n=>`<div class="sw">${['A','B'].slice(0,n).map(x=>{const v=x=='A'?A:B;return `<button data-in="${x}" aria-pressed="${!!v}">${x} = ${v}</button>`}).join('')}</div>`;
+function table(k,hideAll){
+  const two=G[k].k==2;
+  return `<table><tr><th>A</th>${two?'<th>B</th>':''}<th>S</th></tr>${rows(k).map(r=>{const now=r[0]==A&&(!two||r[1]==B);return `<tr class="${now?'now':''}">${r.map(v=>`<td>${v}</td>`).join('')}<td>${G[k].f(...r)}</td></tr>`}).join('')}</table>`;
+}
+
+function view(){
+  if(tab=='boole'){const e=EX[ex],r=e.f(A,B),yn=v=>v?'SÍ = 1':'NO = 0';
+    return `<div class="title"><h2>¿Qué es el álgebra de Boole?</h2><span class="big">Las matemáticas de lo que solo puede ser <b>verdadero (1)</b> o <b>falso (0)</b>.</span></div>
+<div class="ops"><div class="card"><h3>1. Frases de sí o no</h3>Trabaja con frases que solo admiten dos respuestas. «Está lloviendo» sirve. «¿Qué hora es?» no, porque tiene muchas respuestas.</div><div class="card"><h3>2. Letras que valen 0 o 1</h3>Cada pregunta se representa con una letra (A, B) y el resultado con otra (S). En mates, <i>x</i> puede ser cualquier número; aquí solo 0 o 1.</div><div class="card"><h3>3. Reglas para decidir</h3>El resultado depende de una regla que combina las respuestas. Con las mismas respuestas, la misma regla da siempre el mismo resultado.</div></div>
+<div class="pick">${EX.map((x,i)=>`<button data-ex="${i}" aria-pressed="${i==ex}">${x.i} ${x.n}</button>`).join('')}</div>
+<div class="card rule big">${e.t}</div>
+<div class="play"><div class="decide"><button data-in="A" aria-pressed="${!!A}">A · ${e.a}<b>${yn(A)}</b></button><button data-in="B" aria-pressed="${!!B}">B · ${e.b}<b>${yn(B)}</b></button><div class="card out ${r?'yes':''}">S · ${e.s}<b>${yn(r)}</b></div></div>
+<div class="card"><table class="mini"><tr><th>A</th><th>B</th><th>S</th></tr>${[[0,0],[0,1],[1,0],[1,1]].map(([x,y])=>`<tr class="${x==A&&y==B?'now':''}"><td>${x}</td><td>${y}</td><td>${seen.has(''+x+y)?e.f(x,y):'?'}</td></tr>`).join('')}</table></div></div>
+<div class="two"><div class="card"><b>¿Quién lo inventó?</b> George Boole, matemático inglés, la desarrolló a mediados del siglo XIX para estudiar el razonamiento. En los años 30 del siglo XX, Claude Shannon la aplicó a los circuitos eléctricos.</div><div class="card"><b>¿Para qué sirve hoy?</b> Es la base de móviles, ordenadores, consolas, semáforos y alarmas: todos toman decisiones combinando ceros y unos.</div></div>`}
+  if(tab=='ini')return `<div class="title"><h2>Solo dos valores: 0 y 1</h2></div><div class="grid"><div><div class="card"><svg viewBox="0 0 480 240" role="img" aria-label="Interruptor y lámpara"><path class="${on(A)}" d="M60 90 V195 H215 M235 195 H430 V114 M60 90 H180 M240 90 H406"/><path d="M215 170 V220 M235 182 V208" stroke="var(--ink)" stroke-width="6"/><path class="${on(A)}" d="M180 90 L240 ${A?90:55}"/><circle cx="180" cy="90" r="7" fill="var(--ink)"/><circle cx="240" cy="90" r="7" fill="var(--ink)"/><text x="210" y="40" text-anchor="middle">A = ${A}</text>${lamp(430,90,A)}</svg></div>${switches(1)}</div><div><div class="card rule">Interruptor: abierto = 0, cerrado = 1.<br>Lámpara: apagada = 0, encendida = 1.</div><div class="card big"><b>Señal analógica:</b> puede tomar infinitos valores (temperatura).<br><b>Señal digital:</b> solo valores concretos, aquí 0 y 1.</div></div></div>`;
+  if(tab=='res')return `<div class="title"><h2>Las seis puertas</h2></div>${switches(2)}<div class="all" style="margin-top:1em">${KEYS.map(k=>`<div class="card" style="--c:${G[k].c}"><h3>${G[k].n} &nbsp;<span>${G[k].eq}</span></h3>${gate(k)}${table(k)}</div>`).join('')}</div>`;
+  if(tab=='reto'){const g=G[mystery];return `<div class="title"><h2>¿Qué puerta es?</h2><span class="big">Probad las cuatro combinaciones antes de contestar.</span></div><div class="grid"><div><div class="card">${gate(mystery,!shown)}</div>${switches(2)}</div><div><div class="sw"><button data-act="show">${shown?'Ocultar':'Descubrir la puerta'}</button><button data-act="new">Otra puerta</button></div>${shown?`<div class="card rule">${g.n}: ${g.rule}</div><div class="card">${table(mystery)}</div>`:''}</div></div>`}
+  const g=G[tab];
+  return `<div class="title"><h2>${g.n}</h2><span class="big">${g.name}</span><span class="eq">${g.eq}</span></div><div class="top">${switches(g.k)}<div class="card rule">${g.rule}</div></div><div class="three"><div class="card"><b>Puerta lógica</b>${gate(tab)}</div><div class="card"><b>Circuito equivalente</b>${circuit(tab)}<div>${g.circ}</div></div><div class="card">${table(tab)}</div></div><div class="two"><div class="card"><b>En la vida real:</b> ${g.ex}</div><div class="card"><b>Pregunta para la clase:</b> ${g.q} <button data-act="ans">${openAns?'Ocultar respuesta':'Ver respuesta'}</button>${openAns?`<div class="ans">${g.a}</div>`:''}</div></div>`;
+}
+
+function render(){
+  if(tab=='boole')seen.add(''+A+B);
+  const t=TABS.find(x=>x[0]==tab);
+  document.documentElement.style.setProperty('--c',t[2]);
+  $('#nav').innerHTML=TABS.map(([id,n,c])=>`<button role="tab" data-tab="${id}" aria-selected="${id==tab}" style="--t:${c}">${n}</button>`).join('');
+  $('#main').innerHTML=view();
+}
+function go(t){seen.clear();tab=t;A=B=0;openAns=false;shown=false;if(t=='reto')pick();render()}
+function pick(){const o=KEYS.filter(k=>k!='not'&&k!=mystery);mystery=o[Math.random()*o.length|0];shown=false}
+function toggle(x){if(x=='A')A^=1;else B^=1;render()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.tab)go(d.tab);
+  else if(d.ex){ex=+d.ex;A=B=0;seen.clear();render()}
+  else if(d.in){toggle(d.in);$(`[data-in="${d.in}"]`).focus()}
+  else if(d.act){if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
+  else if(b.id=='sym'){iec=!iec;b.textContent='Símbolos: '+(iec?'IEC':'ANSI');render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark'}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase(),i=TABS.findIndex(x=>x[0]==tab);
+  if(k=='a'||k=='b')toggle(k.toUpperCase());
+  else if(k=='arrowright'&&i<TABS.length-1)go(TABS[i+1][0]);
+  else if(k=='arrowleft'&&i>0)go(TABS[i-1][0]);
+});
+render();
+</script>
+</body>
+</html>
