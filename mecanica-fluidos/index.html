@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mecánica de fluidos y energía · TECI I</title>
+<style>
+:root{--ink:#10243a;--mut:#53687f;--bg:#eef4f9;--card:#fff;--line:#d3dfea;--c:#1668b8}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 14px 40px}
+header{background:linear-gradient(120deg,#0b2c4d,#1668b8);color:#fff;border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:1.45rem;line-height:1.2}
+header p{margin:2px 0 0;opacity:.85;font-size:.85rem}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:7px 13px;font-weight:600}
+button:hover{border-color:var(--c)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59f00;outline-offset:2px}
+button.on{background:var(--c);border-color:var(--c);color:#fff}
+header button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.blocks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.blk{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:8px}
+.blk h2{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--c)}
+.blk button{display:block;width:100%;text-align:left;margin-top:5px;font-size:.9rem;padding:6px 9px}
+@media(max-width:900px){.blocks{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.blocks{grid-template-columns:1fr}}
+.title{display:flex;align-items:center;gap:10px;margin:18px 0 8px;flex-wrap:wrap}
+.title h2{margin:0;color:var(--c);font-size:1.55rem;flex:1}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font-size:1.02rem;padding:10px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.card h3{margin:0 0 8px;color:var(--c)}
+.card p{margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.grid2>.card{margin:0}
+.grid2{margin-bottom:12px}
+.f{display:block;text-align:center;font:700 1.3rem/1.8 "Cambria Math",Cambria,Georgia,serif;background:#f1f7fd;border:2px solid var(--c);border-radius:10px;padding:6px 10px;margin:8px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f1f7fd}
+ul,ol{margin:0 0 10px;padding-left:22px}
+.simlay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+@media(max-width:900px){.simlay{grid-template-columns:1fr}}
+canvas{width:100%;display:block;background:#fbfdff;border:1px solid var(--line);border-radius:12px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;font-weight:600;margin-top:10px}
+.ctl input[type=range]{width:100%;accent-color:var(--c)}
+.ctl select{width:100%;font:inherit;padding:6px;border-radius:8px;border:2px solid var(--line)}
+.ctl button{width:100%;margin-top:10px}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.rd{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:6px 10px}
+.rd span{display:block;font-size:.8rem;color:var(--mut)}
+.rd b{font-size:1.12rem;font-variant-numeric:tabular-nums}
+.note{margin-top:10px;padding:10px 14px;background:#fff8e6;border:1px solid #f0c36d;border-radius:10px}
+.ex{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.ex .tag{font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--mut)}
+.ex p{margin:4px 0 8px}
+.sol{display:none;background:#ebf8ee;border:1px solid #8ccf9b;border-radius:8px;padding:8px 12px;margin-top:8px;font-weight:600}
+.sol.on,.step.on{display:block}
+.step{display:none;margin-top:8px;padding:8px 12px;background:#f1f7fd;border-radius:8px}
+.opt{display:block;width:100%;text-align:left;margin-top:6px}
+.opt.good{background:#2b8a3e;border-color:#2b8a3e;color:#fff}
+.opt.bad{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+[hidden]{display:none!important}
+@media print{header,.blocks,.tabs,.nav{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>Mecánica de fluidos y energía</h1><p>Tecnología e Ingeniería I · 1º Bachillerato</p></div>
+ <div><button id="menuBtn">☰ Apartados</button> <button id="aMinus" aria-label="Letra más pequeña">A−</button> <button id="aPlus" aria-label="Letra más grande">A+</button> <button id="full">⛶ Pantalla completa</button></div>
+</header>
+<nav class="blocks" id="blocks"></nav>
+<main id="main"></main>
+</div>
+<script>
+"use strict";
+const g=9.8, PI=Math.PI, R=8.31;
+const nf=(x,d=2)=>Number(Math.abs(x)<1e-9?0:x).toLocaleString('es-ES',{maximumFractionDigits:d});
+const area=d=>PI*d*d/4, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+/* ---- dibujo ---- */
+let C=null;
+function line(x1,y1,x2,y2,col='#10243a',w=2,dash){C.strokeStyle=col;C.lineWidth=w;C.setLineDash(dash||[]);C.beginPath();C.moveTo(x1,y1);C.lineTo(x2,y2);C.stroke();C.setLineDash([]);}
+function rect(x,y,w,h,fill,stroke,lw=2){if(fill){C.fillStyle=fill;C.fillRect(x,y,w,h);}if(stroke){C.strokeStyle=stroke;C.lineWidth=lw;C.strokeRect(x,y,w,h);}}
+function circle(x,y,r,fill,stroke){C.beginPath();C.arc(x,y,r,0,7);if(fill){C.fillStyle=fill;C.fill();}if(stroke){C.strokeStyle=stroke;C.lineWidth=2;C.stroke();}}
+function poly(pts,fill,stroke,lw=2){C.beginPath();pts.forEach((p,i)=>i?C.lineTo(p[0],p[1]):C.moveTo(p[0],p[1]));C.closePath();if(fill){C.fillStyle=fill;C.fill();}if(stroke){C.strokeStyle=stroke;C.lineWidth=lw;C.stroke();}}
+function text(s,x,y,col='#10243a',size=16,al='center',bold){C.fillStyle=col;C.font=(bold?'700 ':'')+size+'px "Segoe UI",system-ui,sans-serif';C.textAlign=al;C.textBaseline='middle';C.fillText(s,x,y);}
+function arrow(x1,y1,x2,y2,col,w=4){const a=Math.atan2(y2-y1,x2-x1),h=7+w;if(Math.hypot(x2-x1,y2-y1)<3)return;line(x1,y1,x2-Math.cos(a)*h*.7,y2-Math.sin(a)*h*.7,col,w);poly([[x2,y2],[x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45)],[x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45)]],col);}
+const BLOCKS=[['Fluidos en reposo','#1668b8'],['Fluidos en movimiento','#0b7285'],['Termodinámica','#c2410c'],['Energías renovables','#2b7a3e']];
+const SECS=[];
+/* ============ 1. PRESIÓN ============ */
+SECS.push({block:0,title:'Presión hidrostática',
+theory:`<div class="grid2"><div class="card"><h3>Presión</h3><p>Es la fuerza aplicada por unidad de superficie.</p><span class="f">p = F / S</span><p>Se mide en pascales: 1 Pa = 1 N/m². También: 1 atm = 101 325 Pa y 1 bar = 100 000 Pa.</p></div>
+<div class="card"><h3>Presión en el interior de un líquido</h3><p>Se debe al peso del líquido que hay encima.</p><span class="f">p = ρ · g · h</span><p>Depende de la <b>densidad</b> ρ y de la <b>profundidad</b> h. No depende de la forma del recipiente. Actúa en todas direcciones y perpendicular a las superficies.</p></div></div>
+<div class="card"><h3>Densidad y viscosidad</h3><p><b>Densidad:</b> masa por unidad de volumen (kg/m³). <b>Viscosidad:</b> resistencia del fluido a fluir (la miel es más viscosa que el agua).</p><p><b>Presión absoluta</b> = presión atmosférica + presión manométrica (la que marca un manómetro).</p></div>`,
+example:{q:'Un depósito tiene queroseno (800 kg/m³) hasta 40 cm de altura. En el fondo hay un tapón de 4 cm de diámetro. ¿Qué fuerza hay que hacer para levantarlo?',steps:['Presión en el fondo: p = ρ·g·h = 800 · 9,8 · 0,4 = <b>3136 Pa</b>','Superficie del tapón: S = π·r² = π · 0,02² = <b>1,26·10⁻³ m²</b>','Fuerza: F = p · S = 3136 · 1,26·10⁻³ = <b>3,94 N</b>']},
+quiz:{q:'Dos depósitos con agua hasta la misma altura: uno estrecho y otro muy ancho. ¿Dónde hay más presión en el fondo?',o:['En el ancho, porque tiene más agua','En el estrecho','La misma en los dos'],ok:2,why:'p = ρ·g·h: solo importan la densidad y la profundidad.'},
+sim:{ctl:[{k:'liq',l:'Líquido',type:'sel',v:'1000',o:[['800','Queroseno (800)'],['900','Aceite (900)'],['1000','Agua (1000)'],['1030','Agua de mar (1030)'],['13600','Mercurio (13 600)']]},{k:'h',l:'Profundidad del sensor',min:0,max:10,step:.1,v:4,u:'m'},{k:'S',l:'Superficie del sensor',min:0.01,max:1,step:.01,v:.2,u:'m²'}],
+draw(p){const rho=+p.liq,col=rho>5000?'#adb5bd':rho<950?'#ffe8a3':'#a5d8ff';rect(120,60,420,340,'#fff');rect(120,70,420,330,col);line(120,40,120,400,'#10243a',5);line(540,40,540,400,'#10243a',5);line(118,400,542,400,'#10243a',5);
+ const y=70+p.h*32,x=330,pr=rho*g*p.h,len=12+Math.min(70,Math.sqrt(pr)/6);if(p.h>0){[[0,-1],[0,1],[-1,0],[1,0]].forEach(([a,b])=>arrow(x+a*(26+len),y+b*(18+len),x+a*26,y+b*18,'#c2410c',4));}
+ rect(x-24,y-14,48,28,'#10243a');text('sensor',x,y,'#fff',13);
+ for(let m=0;m<=10;m+=2){line(540,70+m*32,555,70+m*32);text(m+' m',562,70+m*32,'#53687f',14,'left');}
+ text('Presión según la profundidad',745,45,'#10243a',15,'center',1);line(640,70,640,390);line(640,390,860,390);const pmax=13600*g*10;
+ line(640,70,640+210*rho*g*10/pmax,390,'#1668b8',4);circle(640+210*pr/pmax,y,7,'#c2410c');text('p',862,404,'#53687f');text('h',626,380,'#53687f');},
+read(p){const pr=+p.liq*g*p.h;return[['Presión hidrostática',nf(pr,0)+' Pa'],['En atmósferas',nf(pr/101325,3)+' atm'],['Presión absoluta',nf(pr+101325,0)+' Pa'],['Fuerza sobre el sensor',nf(pr*p.S,0)+' N']];},
+note:()=>'Cambia de agua a mercurio sin mover el sensor. ¿Cuántas veces crece la presión?'},
+ex:[['N','En el fondo de un depósito con aceite (900 kg/m³) hasta 60 cm hay un tapón de 5 cm de diámetro. Calcula la presión en el fondo y la fuerza sobre el tapón.','p = 5292 Pa · F = 10,39 N'],
+['T','Una persona de 80 kg apoya su peso sobre 0,5 m². Calcula la presión en pascales y en atmósferas.','p = 1568 Pa = 0,0155 atm'],
+['N','Un buceador está a 15 m en el mar (1030 kg/m³). Calcula la presión hidrostática y la absoluta.','p = 151 410 Pa · p abs = 252 735 Pa'],
+['N','¿Qué altura de mercurio (13 600 kg/m³) produce una presión de 1 atm?','h = 0,760 m'],
+['N','Una piscina tiene 8 m de agua. Calcula la presión en el fondo y la fuerza sobre una rejilla de 60 × 40 cm.','p = 78 400 Pa · F = 18 816 N'],
+['T','Explica la diferencia entre densidad y viscosidad y pon un ejemplo de cada una.','Densidad: masa por volumen. Viscosidad: resistencia a fluir.']]});
+/* ============ 2. PASCAL ============ */
+SECS.push({block:0,title:'Principio de Pascal',
+theory:`<div class="card"><h3>Enunciado</h3><p>La presión aplicada a un fluido encerrado se transmite <b>íntegramente y en todas direcciones</b>.</p><span class="f">F₁ / S₁ = F₂ / S₂</span><p>Con un pistón grande y otro pequeño, el sistema <b>multiplica la fuerza</b> en la misma proporción que las superficies.</p></div>
+<div class="grid2"><div class="card"><h3>No se regala energía</h3><p>El volumen desplazado es el mismo en los dos pistones:</p><span class="f">S₁ · d₁ = S₂ · d₂</span><p>Se gana fuerza, pero se pierde recorrido: F₁·d₁ = F₂·d₂.</p></div><div class="card"><h3>Aplicaciones</h3><ul><li>Frenos hidráulicos del coche</li><li>Elevadores de taller y gatos hidráulicos</li><li>Prensas y brazos de excavadora</li></ul></div></div>`,
+example:{q:'Dos pistones de 10 dm² y 50 dm². Sobre el grande hay un objeto de 70 N. ¿Qué fuerza hay que hacer en el pequeño?',steps:['La presión es la misma: F₁/S₁ = F₂/S₂','Despejamos: F₁ = F₂ · S₁ / S₂ = 70 · 10 / 50','<b>F₁ = 14 N</b>: cinco veces menos que el peso, porque la superficie es cinco veces menor.']},
+quiz:{q:'Si el pistón grande tiene 20 veces la superficie del pequeño y bajas el pequeño 20 cm, ¿cuánto sube el grande?',o:['20 cm','1 cm','400 cm'],ok:1,why:'S₁·d₁ = S₂·d₂: con 20 veces más superficie recorre 20 veces menos.'},
+sim:{ctl:[{k:'m',l:'Masa a levantar',min:100,max:3000,step:50,v:1200,u:'kg'},{k:'S1',l:'Superficie pistón pequeño',min:10,max:100,step:5,v:25,u:'cm²'},{k:'S2',l:'Superficie pistón grande',min:200,max:2000,step:50,v:900,u:'cm²'},{k:'pump',l:'▶ Bombear (bajar 30 cm)',type:'btn',fn:s=>{s.go=!s.go;}}],
+draw(p,s,t,dt){s.d=clamp((s.d||0)+(s.go?1:-1)*dt*.8,0,1);const d=s.d,d1=d*110,d2=d1*p.S1/p.S2,w1=36+p.S1*.6,w2=140+p.S2*.12,x1=190,x2=610;
+ const y1=150+d1,y2=230-d2,col='#ffd8a8';rect(x1-w1/2,y1,w1,360-y1,col);rect(x2-w2/2,y2,w2,360-y2,col);rect(x1-w1/2,360,x2+w2/2-x1+w1/2,50,col);
+ line(x1-w1/2,80,x1-w1/2,410,'#10243a',4);line(x1+w1/2,80,x1+w1/2,360);line(x1+w1/2,360,x2-w2/2,360);line(x2-w2/2,360,x2-w2/2,80);line(x2+w2/2,80,x2+w2/2,410,'#10243a',4);line(x1-w1/2,410,x2+w2/2,410,'#10243a',4);
+ rect(x1-w1/2,y1-14,w1,14,'#495057');rect(x2-w2/2,y2-14,w2,14,'#495057');const F1=p.m*g*p.S1/p.S2;
+ arrow(x1,y1-95,x1,y1-16,'#c2410c',7);text('F₁ = '+nf(F1,0)+' N',x1,y1-112,'#c2410c',20,'center',1);
+ rect(x2-70,y2-84,140,70,'#868e96','#343a40');text(nf(p.m,0)+' kg',x2,y2-49,'#fff',20,'center',1);arrow(x2+88,y2-14,x2+88,y2-90,'#1668b8',7);text('F₂ = '+nf(p.m*g,0)+' N',x2,y2-108,'#1668b8',18,'center',1);
+ text('S₁',x1,385,'#10243a',18);text('S₂',x2,385,'#10243a',18);text('d₁ = '+nf(d*30,1)+' cm',x1,432);text('d₂ = '+nf(d*30*p.S1/p.S2,2)+' cm',x2,432);},
+read(p){const F2=p.m*g,F1=F2*p.S1/p.S2;return[['Fuerza necesaria F₁',nf(F1,1)+' N'],['Multiplica la fuerza ×',nf(p.S2/p.S1,1)],['Presión del aceite',nf(F2/(p.S2*1e-4),0)+' Pa'],['Subida con d₁ = 30 cm',nf(30*p.S1/p.S2,2)+' cm']];},
+note:()=>'Busca la combinación con la que una fuerza de unos 100 N levante 1000 kg.'},
+ex:[['N','Dos pistones tienen 8 dm² y 60 dm². Sobre el mayor hay un objeto de 450 N. Calcula la fuerza en el pequeño.','F₁ = 60 N'],
+['T','Un objeto de 30 N está en un pistón de 30 mm², unido a otro de 10 mm². ¿Qué fuerza lo levanta?','F = 10 N'],
+['N','Un elevador tiene pistones de 25 cm² y 900 cm². Calcula la fuerza para levantar un coche de 1200 kg.','F₁ = 326,7 N'],
+['N','En el elevador anterior, ¿cuánto hay que desplazar el pistón pequeño para subir el coche 10 cm? ¿Qué trabajo se hace?','d₁ = 3,6 m · W = 1176 J'],
+['N','Con 120 N sobre un émbolo de 4 cm de diámetro se quiere levantar 1500 kg. ¿Qué diámetro debe tener el émbolo grande?','D₂ ≈ 44,3 cm']]});
+/* ============ 3. CAUDAL Y CONTINUIDAD ============ */
+SECS.push({block:1,title:'Caudal y ley de continuidad',
+theory:`<div class="grid2"><div class="card"><h3>Caudal</h3><p>Volumen que atraviesa una sección por unidad de tiempo.</p><span class="f">Q = V / t = S · v</span><p>Unidades: m³/s (SI) o l/s. Recuerda: 1 l = 1 dm³ y 1 m³/s = 1000 l/s.</p></div>
+<div class="card"><h3>Ley de continuidad</h3><p>En un fluido incompresible, sin fugas ni aportes, el caudal es el mismo en toda la tubería.</p><span class="f">S₁ · v₁ = S₂ · v₂</span><p>Si la sección disminuye, la velocidad aumenta. Al apretar la manguera, el agua llega más lejos.</p></div></div>
+<div class="card"><h3>Efecto Venturi</h3><p>En el estrechamiento el fluido va más rápido y su <b>presión disminuye</b>. Se usa en pulverizadores, carburadores y medidores de caudal.</p></div>`,
+example:{q:'Por una tubería de 20 cm de radio circulan 24 l de aire en 8 s. Calcula el caudal y la velocidad.',steps:['Q = V/t = 24 / 8 = <b>3 l/s = 3 dm³/s</b>','S = π·r² = π · 2² = 12,57 dm²','v = Q/S = 3 / 12,57 = <b>0,239 dm/s</b>']},
+quiz:{q:'Si el diámetro de una tubería se reduce a la mitad, la velocidad…',o:['se duplica','se multiplica por 4','se reduce a la mitad'],ok:1,why:'La sección depende del diámetro al cuadrado.'},
+sim:{ctl:[{k:'Q',l:'Caudal',min:1,max:20,step:.5,v:8,u:'l/s'},{k:'D1',l:'Diámetro ancho D₁',min:8,max:15,step:.5,v:12,u:'cm'},{k:'D2',l:'Diámetro estrecho D₂',min:4,max:15,step:.5,v:6,u:'cm'}],
+draw(p,s,t,dt){const h1=p.D1*9,h2=p.D2*9,mid=300,half=x=>{const k=x<300?0:x<380?(x-300)/80:x<540?1:x<620?1-(x-540)/80:0;return(h1+(h2-h1)*(.5-.5*Math.cos(PI*k)))/2;};
+ const top=[],bot=[];for(let x=40;x<=860;x+=10){top.push([x,mid-half(x)]);bot.unshift([x,mid+half(x)]);}poly(top.concat(bot),'#a5d8ff','#10243a',4);
+ const key=p.D1+'/'+p.D2;if(s.key!==key){s.key=key;s.pt=[];const hm=Math.max(h1,h2)/2;while(s.pt.length<150){const x=40+Math.random()*820;if(Math.random()<Math.pow(half(x)/hm,2))s.pt.push([x,Math.random()*1.7-.85]);}}
+ const v1=p.Q/1000/area(p.D1/100),v2=p.Q/1000/area(p.D2/100);
+ for(const q of s.pt){const v=v1*Math.pow(h1/(2*half(q[0])),2);q[0]+=v*dt*70;if(q[0]>860)q[0]=40+(q[0]-860)%820;circle(q[0],mid+q[1]*half(q[0]),3.5,'#1668b8');}
+ const dp=500*(v2*v2-v1*v1);const c1=110,c2=clamp(c1-dp/250,4,170);
+ [[170,half(170),c1],[460,half(460),c2]].forEach(([x,hh,c],i)=>{rect(x-11,40,22,mid-hh-40,'#fff','#495057');rect(x-10,mid-hh-c*(mid-hh-40)/180,20,c*(mid-hh-40)/180,'#4dabf7');text(i?'p₂':'p₁',x+28,60,'#10243a',18);});
+ arrow(110,mid,110+Math.min(90,12+v1*18),mid,'#c2410c',6);arrow(430,mid,430+Math.min(120,12+v2*18),mid,'#c2410c',6);
+ text('v₁ = '+nf(v1)+' m/s',170,400,'#10243a',19,'center',1);text('v₂ = '+nf(v2)+' m/s',460,400,'#10243a',19,'center',1);text('Las columnas indican la presión (efecto Venturi). Esquema cualitativo.',450,20,'#53687f',14);},
+read(p){const S1=area(p.D1/100),S2=area(p.D2/100),Q=p.Q/1000,v1=Q/S1,v2=Q/S2;return[['S₁',nf(S1*1e4,1)+' cm²'],['S₂',nf(S2*1e4,1)+' cm²'],['v₁ · v₂',nf(v1)+' · '+nf(v2)+' m/s'],['p₁ − p₂ (agua, ideal)',nf(500*(v2*v2-v1*v1),0)+' Pa']];},
+note:p=>p.D2>p.D1?'Ahora el tramo central es más ancho: el fluido frena y la presión sube.':p.D2===p.D1?'Sin estrechamiento no cambian ni la velocidad ni la presión.':'S₁·v₁ y S₂·v₂ valen lo mismo: es el caudal.'},
+ex:[['N','Por una tubería de 10 cm de radio pasan 45 l de aire en 15 s. Calcula el caudal y la velocidad.','Q = 3 l/s · v = 0,955 dm/s'],
+['T','Pasan 100 l de aire en 10 s por una tubería de 5 dm de radio. Calcula Q y v. ¿Y si el radio fuera de 0,5 cm?','Q = 10 l/s · v₁ = 0,127 dm/s · v₂ = 1273 dm/s'],
+['N','Una tubería pasa de 4 cm a 2 cm de diámetro. En la parte ancha v = 2 m/s. Calcula la velocidad en la estrecha y el caudal.','v₂ = 8 m/s · Q = 2,51 l/s'],
+['T','Un tubo pasa de 37,5 cm² a 12,5 cm². En la parte ancha la velocidad es 54 m/min. Calcula la velocidad en la estrecha en m/s.','v₂ = 2,7 m/s'],
+['N','Circulan 12 l/s por una tubería de 10 cm de diámetro. Calcula v y el diámetro necesario para que v = 3 m/s.','v = 1,53 m/s · D = 7,14 cm'],
+['N','Un grifo de 0,5 cm² de sección deja salir agua a 1 m/s. ¿Cuánto tarda en llenar un cubo de 20 l?','t = 400 s']]});
+/* ============ 4. BERNOULLI ============ */
+function bern(p){const z1=p.H,zA=p.H/3,L=p.L,j=p.mode==='ideal'?0:p.j/1000,HrE=j*L,HrA=j*L*.1,head=z1-HrE;
+ if(head<=0)return{flow:false,z1,zA,HrE,HrA:0,vE:0,vA:0,pA:z1-zA};const vE=Math.sqrt(2*g*head),vA=vE*Math.pow(p.DE/p.DA,2);return{flow:true,z1,zA,HrE,HrA,vE,vA,pA:z1-zA-vA*vA/(2*g)-HrA};}
+SECS.push({block:1,title:'Bernoulli y pérdidas de carga',
+theory:`<div class="card"><h3>Las tres energías de un líquido en una tubería</h3><table><tr><th>Energía</th><th>Expresión</th><th>Como altura</th></tr><tr><td>Cinética</td><td>½·m·v²</td><td>v² / 2g</td></tr><tr><td>De presión</td><td>p·V</td><td>p / ρg</td></tr><tr><td>Potencial</td><td>m·g·h</td><td>h</td></tr></table></div>
+<div class="grid2"><div class="card"><h3>Líquido ideal</h3><p>En régimen estacionario, la suma de las tres es constante:</p><span class="f">v₁²/2g + p₁/ρg + h₁ = v₂²/2g + p₂/ρg + h₂</span></div>
+<div class="card"><h3>Líquido real: pérdidas de carga</h3><p>El rozamiento y la viscosidad disipan energía. Se añade el término H<sub>r</sub> (en metros):</p><span class="f">v₁²/2g + p₁/ρg + h₁ = v₂²/2g + p₂/ρg + h₂ + H<sub>r</sub></span><p>Si se dan por metro de tubería: H<sub>r</sub> = pérdida por metro × longitud.</p></div></div>
+<div class="card"><h3>Truco para resolver</h3><ol><li>En la superficie libre de un depósito grande: v ≈ 0 y p = p<sub>atm</sub>.</li><li>En una salida al aire: p = p<sub>atm</sub>.</li><li>Si faltan velocidades, usa continuidad.</li></ol></div>`,
+example:{q:'Un depósito descarga agua por 250 m de tubería. La salida E está 60 m por debajo de la superficie y las pérdidas son 20 mm de agua por metro. Calcula la velocidad de salida.',steps:['Pérdidas: H<sub>r</sub> = 0,020 · 250 = <b>5 m</b>','Entre la superficie (v≈0, p<sub>atm</sub>, h = 60) y la salida (p<sub>atm</sub>, h = 0): 60 = v²/2g + 5','v = √(2 · 9,8 · 55) = <b>32,83 m/s</b>']},
+quiz:{q:'En un tubo horizontal de sección constante con rozamiento, a lo largo del tubo disminuye…',o:['la velocidad','la presión','el caudal'],ok:1,why:'Por continuidad v y Q no cambian; la pérdida de carga se paga con presión.'},
+sim:{ctl:[{k:'mode',l:'Fluido',type:'sel',v:'real',o:[['real','Real (con pérdidas)'],['ideal','Ideal (sin pérdidas)']]},{k:'H',l:'Altura del depósito',min:10,max:80,step:1,v:60,u:'m'},{k:'L',l:'Longitud de tubería',min:50,max:800,step:10,v:250,u:'m'},{k:'j',l:'Pérdida por metro',min:0,max:80,step:5,v:20,u:'mm/m'},{k:'DA',l:'Diámetro en A',min:20,max:60,step:1,v:40,u:'mm'},{k:'DE',l:'Diámetro de salida E',min:10,max:20,step:1,v:15,u:'mm'}],
+draw(p,s,t){const b=bern(p),sc=3.6,y=z=>390-z*sc,x1=70,xA=190,xE=350;
+ rect(30,y(b.z1)-6,80,36,'#a5d8ff','#10243a');const path=[[70,y(b.z1)+30],[xA,y(b.zA)],[250,y(0)],[xE,y(0)]];
+ C.lineJoin='round';for(let i=1;i<path.length;i++)line(path[i-1][0],path[i-1][1],path[i][0],path[i][1],'#495057',i===3?7:13);for(let i=1;i<path.length;i++)line(path[i-1][0],path[i-1][1],path[i][0],path[i][1],'#74c0fc',i===3?3:8);
+ if(b.flow){for(let k=0;k<16;k++){const a=xE+((t*b.vE*3+k*5)%80),f=(a-xE)/80;circle(xE+f*60,y(0)+f*f*18+((k%3)-1)*2,2.5,'#1668b8');}}
+ line(20,y(0),420,y(0),'#868e96',1,[5,5]);[['1',x1,y(b.z1)-20],['A',xA+18,y(b.zA)-8],['E',xE,y(0)-18]].forEach(q=>{circle(q[1],q[2],12,'#10243a');text(q[0],q[1],q[2],'#fff',14,'center',1);});
+ text('h = '+nf(b.z1,0)+' m',150,y(b.z1),'#53687f',14,'left');text('h = '+nf(b.zA,0)+' m',xA+36,y(b.zA)-8,'#53687f',14,'left');
+ const cols=['#868e96','#1668b8','#c2410c','#e03131'],names=['Altura h','Presión p/ρg','Velocidad v²/2g','Pérdidas Hr'];
+ const pts=[['1',b.z1,0,0,0],['A',b.zA,b.pA,b.vA*b.vA/(2*g),b.HrA],['E',0,0,b.flow?b.vE*b.vE/(2*g):0,b.flow?b.HrE:b.z1]];
+ text('Reparto de la energía (metros)',665,22,'#10243a',16,'center',1);
+ pts.forEach((q,i)=>{const x=500+i*130;let base=390;for(let k=0;k<4;k++){const v=Math.max(0,q[k+1]),h=v*sc;if(h>0){rect(x,base-h,70,h,cols[k]);if(h>17)text(nf(v,1),x+35,base-h/2,'#fff',14,'center',1);base-=h;}}text(q[0],x+35,408,'#10243a',17,'center',1);});
+ line(480,y(b.z1),850,y(b.z1),'#10243a',2,[6,4]);names.forEach((n,i)=>{rect(30+i*210,428,14,14,cols[i]);text(n,52+i*210,436,'#10243a',14,'left');});},
+read(p){const b=bern(p),pA=101325+1000*g*b.pA;return[['Pérdida total Hr',nf(p.mode==='ideal'?0:p.j/1000*p.L)+' m'],['Velocidad de salida',nf(b.vE)+' m/s'],['Velocidad en A',nf(b.vA)+' m/s'],['Presión absoluta en A',b.flow?nf(pA/1000,1)+' kPa':'—'],['Caudal',nf(b.vE*area(p.DE/1000)*1000)+' l/s']];},
+note:p=>{const b=bern(p);if(!b.flow)return'Las pérdidas igualan o superan el desnivel: el agua no llega a salir.';if(b.pA<-10)return'Esa presión en A no es físicamente posible (absoluta negativa): revisa los diámetros.';return'Las tres barras miden lo mismo: la energía se transforma, y con rozamiento una parte aparece como pérdidas. Tramo hasta A: 10 % de la longitud.';}},
+ex:[['T','Tubo horizontal de 37,5 cm² que se estrecha a 12,5 cm². Lleva un líquido de 1066 kg/m³ a 54 m/min en la parte ancha, donde la presión manométrica es 0,8 kp/cm². Calcula la presión manométrica en el estrechamiento.','p₂ man ≈ 75 000 Pa = 0,765 kp/cm²'],
+['N','Un depósito tiene un orificio 5 m por debajo de la superficie, de 2 cm de diámetro. Sin pérdidas, calcula la velocidad de salida y el caudal.','v = 9,90 m/s · Q = 3,11 l/s'],
+['N','Un depósito está 12 m por encima de la salida de una tubería de 5 cm de diámetro. Las pérdidas totales son 3 m. Calcula velocidad y caudal.','v = 13,28 m/s · Q = 26,1 l/s'],
+['N','Depósito con salida E 45 m por debajo de la superficie. Tubería de 300 m con pérdidas de 15 mm/m. Un punto A está 15 m por encima de E, tras 60 m de tubería, y tiene 50 mm de diámetro; la salida es de 20 mm. Calcula v en E, v en A y la presión absoluta en A.','v E = 28,17 m/s · v A = 4,51 m/s · p A ≈ 376 kPa (3,71 atm)'],
+['N','Agua por un tubo horizontal ideal: v₁ = 1,5 m/s, p₁ = 250 kPa. El diámetro se reduce a la mitad. Calcula v₂ y p₂.','v₂ = 6 m/s · p₂ = 233,1 kPa'],
+['N','En una tubería de sección constante la presión pasa de 300 kPa a 150 kPa mientras sube 8 m. Calcula la pérdida de carga.','Hr = 7,31 m']]});
+/* ============ 5. TRANSFORMACIONES ============ */
+const T0=300,V0=10,N=1,GAM=1.4,CV=2.5*R,P0=N*R*T0/V0; /* V en litros, p en kPa */
+function trans(kind,r){const V=kind==='isoc'?V0:V0*r;let p,T;if(kind==='isob'){p=P0;T=T0*r;}else if(kind==='isoc'){T=T0*r;p=P0*r;}else if(kind==='isot'){T=T0;p=P0/r;}else{p=P0*Math.pow(r,-GAM);T=p*V/(N*R);}
+ const dU=N*CV*(T-T0),W=kind==='isob'?P0*(V-V0):kind==='isoc'?0:kind==='isot'?N*R*T0*Math.log(r):-dU;return{V,p,T,W,dU,Q:dU+W};}
+SECS.push({block:2,title:'Gases y transformaciones',
+theory:`<div class="grid2"><div class="card"><h3>Gas ideal</h3><span class="f">p · V = n · R · T</span><p>R = 8,31 J/(K·mol). Temperatura en kelvin: K = °C + 273. Calor para calentar: Q = m·c·ΔT.</p></div>
+<div class="card"><h3>Primer principio</h3><span class="f">Q = ΔU + W</span><p><b>Convenio de esta app:</b> Q &gt; 0 si el gas <b>recibe</b> calor; W &gt; 0 si el gas <b>realiza</b> trabajo (se expande).</p></div></div>
+<div class="card"><h3>Las cuatro transformaciones</h3><table><tr><th>Transformación</th><th>Constante</th><th>Trabajo W</th><th>Calor Q</th></tr><tr><td>Isóbara</td><td>presión</td><td>p·ΔV</td><td>n·c<sub>p</sub>·ΔT</td></tr><tr><td>Isócora</td><td>volumen</td><td>0</td><td>n·c<sub>v</sub>·ΔT = ΔU</td></tr><tr><td>Isoterma</td><td>temperatura</td><td>n·R·T·ln(V₂/V₁)</td><td>Q = W (ΔU = 0)</td></tr><tr><td>Adiabática</td><td>sin calor</td><td>−ΔU = −n·c<sub>v</sub>·ΔT</td><td>0</td></tr></table><p>c<sub>p</sub> = c<sub>v</sub> + R · En la adiabática: p·V<sup>γ</sup> = cte, con γ = c<sub>p</sub>/c<sub>v</sub>.</p></div>
+<div class="card"><h3>Segundo principio</h3><p>El calor no pasa por sí solo de un cuerpo frío a otro más caliente. No toda la energía térmica puede convertirse en trabajo.</p></div>`,
+example:{q:'A 8 bar constantes, un gas se comprime de 5 dm³ a 2 dm³. ¿Qué trabajo realiza?',steps:['Isóbara: W = p·(V₂ − V₁)','p = 8 bar = 8·10⁵ Pa; ΔV = (2 − 5)·10⁻³ m³','<b>W = −2400 J</b>. Negativo: el trabajo se hace sobre el gas.']},
+quiz:{q:'¿En qué transformación el gas no realiza trabajo?',o:['Isoterma','Isócora','Adiabática'],ok:1,why:'Si el volumen no cambia no hay desplazamiento: W = 0.'},
+sim:{ctl:[{k:'kind',l:'Transformación',type:'sel',v:'isot',o:[['isob','Isóbara (p cte)'],['isoc','Isócora (V cte)'],['isot','Isoterma (T cte)'],['adia','Adiabática (Q = 0)']]},{k:'r',l:'Cambio (final / inicial)',min:.5,max:2,step:.05,v:1.8,u:'×'},{k:'go',l:'▶ Repetir animación',type:'btn',fn:s=>{s.a=0;}}],
+draw(p,s,t,dt){const key=p.kind+p.r;if(s.key!==key){s.key=key;s.a=0;}s.a=Math.min(1,(s.a||0)+dt*.55);const rr=1+(p.r-1)*s.a,st=trans(p.kind,rr);
+ const X=V=>80+V*20,Y=pr=>390-pr*.5;line(80,390,520,390);line(80,390,80,25);text('V (l)',515,410,'#53687f');text('p (kPa)',80,12,'#53687f');
+ for(let v=5;v<=20;v+=5){line(X(v),390,X(v),396);text(v,X(v),408,'#53687f',13);}for(let q=100;q<=600;q+=100){line(74,Y(q),80,Y(q));text(q,68,Y(q),'#53687f',13,'right');}
+ const pts=[];for(let i=0;i<=60;i++){const q=trans(p.kind,1+(rr-1)*i/60);pts.push([X(q.V),Y(q.p)]);}
+ if(p.kind!=='isoc')poly([[pts[0][0],390]].concat(pts,[[pts[60][0],390]]),'rgba(194,65,12,.18)');
+ for(let i=1;i<=60;i++)line(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],'#c2410c',4);circle(X(V0),Y(P0),7,'#10243a');text('1',X(V0)-14,Y(P0)-12);circle(pts[60][0],pts[60][1],7,'#c2410c');text('2',pts[60][0]+14,pts[60][1]-12);
+ const h=st.V*13,hot=clamp((st.T-150)/450,0,1);rect(630,400-h,180,h,`rgba(${Math.round(80+170*hot)},120,${Math.round(240-180*hot)},.3)`);line(630,100,630,400,'#10243a',5);line(810,100,810,400,'#10243a',5);line(628,400,812,400,'#10243a',5);
+ rect(632,400-h-16,176,16,'#495057');line(720,400-h-16,720,400-h-70,'#495057',10);
+ if(!s.mol){s.mol=[];for(let i=0;i<40;i++)s.mol.push([Math.random(),Math.random(),Math.random()*6.28]);}
+ for(const m of s.mol){const v=Math.sqrt(st.T)*.025;m[0]+=Math.cos(m[2])*v*dt;m[1]+=Math.sin(m[2])*v*dt;if(m[0]<0||m[0]>1){m[2]=PI-m[2];m[0]=clamp(m[0],0,1);}if(m[1]<0||m[1]>1){m[2]=-m[2];m[1]=clamp(m[1],0,1);}circle(640+m[0]*160,400-6-m[1]*(h-12),4,'#10243a');}
+ text('T = '+nf(st.T,0)+' K',720,425,'#10243a',19,'center',1);},
+read(p){const s=trans(p.kind,p.r);return[['p₂ · V₂',nf(s.p,0)+' kPa · '+nf(s.V,1)+' l'],['T₂',nf(s.T,0)+' K'],['Trabajo W',nf(s.W,0)+' J'],['Calor Q',nf(s.Q,0)+' J'],['ΔU',nf(s.dU,0)+' J']];},
+note:()=>'Estado inicial: 1 mol, 10 l, 300 K (gas diatómico). El área sombreada bajo la curva es el trabajo.'},
+ex:[['T','A 8 bar constantes se comprime un gas de 5 dm³ a 2 dm³. Calcula el trabajo realizado por el gas.','W = −2400 J'],
+['T','Un gas ocupa 5 l a 2 atm y 250 K. Se calienta a volumen constante hasta 4 atm y después a presión constante hasta 650 K. Calcula Q y W en cada tramo. Datos: cv = 21 J/(mol·K); R = 0,082 atm·l/(mol·K) = 8,31 J/(mol·K).','n ≈ 0,49 mol · A→B: W = 0, Q ≈ 2560 J · B→C: W ≈ 608 J, Q ≈ 2145 J'],
+['N','2 mol de gas se expanden a 300 K constantes hasta triplicar su volumen. Calcula W, Q y ΔU.','W = Q ≈ 5478 J · ΔU = 0'],
+['N','Un gas recibe 500 J de calor y realiza 200 J de trabajo. ¿Cuánto varía su energía interna?','ΔU = +300 J'],
+['N','3 mol se calientan 80 K a presión constante (cv = 20,8 J/(mol·K)). Calcula ΔU, W y Q.','ΔU = 4992 J · W = 1994 J · Q = 6986 J']]});
+/* ============ 6. CARNOT ============ */
+const FASES=[['1→2 Expansión isoterma','CALDERA','Absorbe Q₁ del foco caliente sin cambiar de temperatura.'],['2→3 Expansión adiabática','TURBINA','Sin intercambio de calor; produce trabajo y se enfría.'],['3→4 Compresión isoterma','CONDENSADOR','Cede Q₂ al foco frío a temperatura constante.'],['4→1 Compresión adiabática','BOMBA','Sin calor; sube la presión y la temperatura.']];
+SECS.push({block:2,title:'Ciclo de Carnot',
+theory:`<div class="card"><h3>Máquina térmica (motor)</h3><p>Toma calor Q₁ de un foco caliente, transforma una parte en trabajo W y cede el resto Q₂ a un foco frío.</p><span class="f">W = Q₁ − Q₂ &nbsp;&nbsp; η = W / Q₁ = 1 − Q₂ / Q₁</span></div>
+<div class="card"><h3>Ciclo de Carnot</h3><p>Ciclo ideal y reversible: dos isotermas y dos adiabáticas. En él Q₂/Q₁ = T₂/T₁:</p><span class="f">η<sub>Carnot</sub> = 1 − T<sub>f</sub> / T<sub>c</sub></span><p>Temperaturas <b>en kelvin</b>.</p></div>
+<div class="card"><h3>Teorema de Carnot</h3><p>Ninguna máquina térmica que trabaje entre los mismos dos focos puede rendir más que la de Carnot.</p></div>
+<div class="card"><table><tr><th>Proceso</th><th>Elemento</th><th>Qué ocurre</th></tr>${FASES.map(f=>`<tr><td>${f[0]}</td><td><b>${f[1]}</b></td><td>${f[2]}</td></tr>`).join('')}</table></div>`,
+example:{q:'Un motor de Carnot absorbe 600 J por ciclo de un foco a 600 K, con rendimiento del 40 %. Calcula Tf, Q₂ y la potencia a 100 ciclos por segundo.',steps:['0,40 = 1 − T<sub>f</sub>/600 → <b>T<sub>f</sub> = 360 K</b>','Q₂ = Q₁·(1 − η) = <b>360 J</b>; W = <b>240 J</b> por ciclo','P = 240 J · 100 s⁻¹ = <b>24 000 W</b>']},
+quiz:{q:'¿Puede un motor térmico real entre 600 K y 300 K rendir un 60 %?',o:['Sí, con buen aceite','No, el máximo es 50 %','Sí, con mucho calor'],ok:1,why:'η máx = 1 − 300/600 = 0,5.'},
+sim:{ctl:[{k:'Tc',l:'Foco caliente Tc',min:400,max:1200,step:10,v:600,u:'K'},{k:'Tf',l:'Foco frío Tf',min:200,max:390,step:5,v:300,u:'K'},{k:'Q1',l:'Calor absorbido Q₁',min:100,max:2000,step:50,v:600,u:'J'},{k:'play',l:'⏯ Pausar / continuar',type:'btn',fn:s=>{s.stop=!s.stop;}},{k:'next',l:'⏭ Siguiente proceso',type:'btn',fn:s=>{s.stop=true;s.u=(Math.floor((s.u||0)+1e-6)+1)%4+.5;s.u=s.u%4;}}],
+draw(p,s,t,dt){if(!s.stop)s.u=((s.u||0)+dt*.45)%4;const u=s.u||0,ph=Math.floor(u)%4,f=u-Math.floor(u);
+ const iso=(a,b,k)=>{const o=[];for(let i=0;i<=30;i++){const V=a+(b-a)*i/30;o.push([V,k(V)]);}return o;};
+ const A=1000,B=640,gm=1.67,K=(V1,p1)=>V=>p1*Math.pow(V1/V,gm);const V1=1,V2=1.8,p2=A/V2,ad23=K(V2,p2),V3=Math.pow(p2*Math.pow(V2,gm)/B,1/(gm-1)),ad41=K(V1,A),V4=Math.pow(A/B,1/(gm-1));
+ const seg=[iso(V1,V2,V=>A/V),iso(V2,V3,ad23),iso(V3,V4,V=>B/V),iso(V4,V1,ad41)];const X=V=>60+(V-.7)*400/(V3-.5),Y=q=>380-(q-120)*.36;
+ const S=seg.map(a=>a.map(([V,q])=>[X(V),Y(q)]));poly([].concat(...S),'rgba(194,65,12,.12)');line(50,390,470,390);line(50,390,50,30);text('V',465,406,'#53687f');text('p',36,38,'#53687f');
+ const cols=['#e03131','#f08c00','#1668b8','#7048e8'];S.forEach((a,i)=>{for(let k=1;k<a.length;k++)line(a[k-1][0],a[k-1][1],a[k][0],a[k][1],cols[i],i===ph?7:3);text(String(i+1),a[0][0]+(i<2?10:-12),a[0][1]+(i<2?-12:12),'#10243a',17,'center',1);});
+ const q=S[ph][Math.min(30,Math.floor(f*30))];circle(q[0],q[1],9,'#10243a');text('W (área)',(S[0][15][0]+S[2][15][0])/2,(S[0][15][1]+S[2][15][1])/2,'#c2410c',15);
+ const W=p.Q1*(1-p.Tf/p.Tc),Q2=p.Q1-W;rect(560,20,260,52,'#ffe3e3','#e03131');text('Foco caliente '+p.Tc+' K',690,46,'#10243a',17,'center',1);rect(560,360,260,52,'#d0ebff','#1668b8');text('Foco frío '+p.Tf+' K',690,386,'#10243a',17,'center',1);
+ const w=q=>6+34*q/p.Q1;arrow(660,72,660,180,'#e03131',w(p.Q1));arrow(660,252,660,358,'#1668b8',w(Q2));circle(660,216,36,'#ffd8a8','#10243a');text('Motor',660,216,'#10243a',15,'center',1);arrow(698,216,790,216,'#2b8a3e',w(W));
+ text('Q₁ = '+nf(p.Q1,0)+' J',700,120,'#10243a',17,'left');text('Q₂ = '+nf(Q2,0)+' J',700,310,'#10243a',17,'left');text('W = '+nf(W,0)+' J',800,185,'#2b8a3e',17,'center',1);
+ text(FASES[ph][0]+' · '+FASES[ph][1],260,432,cols[ph],18,'center',1);},
+read(p){const e=1-p.Tf/p.Tc;return[['Rendimiento η',nf(e*100,1)+' %'],['Trabajo W',nf(p.Q1*e,0)+' J'],['Calor cedido Q₂',nf(p.Q1*(1-e),0)+' J'],['Potencia a 50 ciclos/s',nf(p.Q1*e*50/1000)+' kW']];},
+note:()=>'¿Qué mejora más el rendimiento: subir 50 K el foco caliente o bajar 50 K el frío? (Diagrama p-V no a escala).'},
+ex:[['N','Un motor de Carnot absorbe 900 J/ciclo de un foco a 750 K y rinde el 45 %. Calcula el calor cedido, la temperatura del foco frío y la potencia a 50 ciclos/s.','Q₂ = 495 J · Tf = 412,5 K · P = 20,25 kW'],
+['N','Calcula el rendimiento máximo entre focos a 800 K y 300 K.','η = 62,5 %'],
+['N','Una máquina de Carnot trabaja entre 500 °C y 20 °C y absorbe 1000 J. Calcula η, W y Q₂.','η = 62,1 % · W = 621 J · Q₂ = 379 J'],
+['N','Se quiere un rendimiento del 35 % con el foco frío a 300 K. ¿Qué temperatura mínima debe tener el caliente?','Tc = 461,5 K (188,5 °C)'],
+['N','Un motor real entre 700 K y 300 K rinde el 45 %. ¿Qué fracción del máximo de Carnot alcanza?','78,75 %']]});
+/* ============ 7. FRIGORÍFICO Y BOMBA DE CALOR ============ */
+function hp(p){const win=p.mode==='inv',Th=(win?p.Ti:p.Te)+273,Tl=(win?p.Te:p.Ti)+273;if(Th-Tl<1)return null;const eF=Tl/(Th-Tl)*p.pc/100,eB=eF+1;return{win,eF,eB,Qf:eF*p.P,Qc:eB*p.P,ec:Tl/(Th-Tl)};}
+SECS.push({block:2,title:'Frigorífico y bomba de calor',
+theory:`<div class="card"><h3>Máquina térmica al revés</h3><p>Aportando trabajo W, extrae calor Q<sub>f</sub> del foco frío y cede Q<sub>c</sub> al caliente.</p><span class="f">Q<sub>c</sub> = Q<sub>f</sub> + W</span></div>
+<div class="grid2"><div class="card"><h3>Frigorífico</h3><p>Interesa el calor que se <b>saca</b> del foco frío.</p><span class="f">ε = Q<sub>f</sub> / W</span><p>Ciclo de Carnot: ε = T<sub>f</sub> / (T<sub>c</sub> − T<sub>f</sub>)</p></div>
+<div class="card"><h3>Bomba de calor</h3><p>Interesa el calor que se <b>entrega</b> al foco caliente.</p><span class="f">ε' = Q<sub>c</sub> / W = ε + 1</span><p>Ciclo de Carnot: ε' = T<sub>c</sub> / (T<sub>c</sub> − T<sub>f</sub>)</p></div></div>
+<div class="card"><p>La eficiencia suele ser <b>mayor que 1</b>: no se crea energía, se transporta. En verano la bomba de calor refrigera la casa; en invierno la calienta.</p></div>`,
+example:{q:'Un frigorífico rinde el 50 % del de Carnot entre −73 °C y 77 °C y absorbe 1200 J/min del foco frío. Calcula Qc y la potencia.',steps:['Carnot: ε = 200/(350 − 200) = 1,33 → real ε = <b>0,667</b>','W = Q<sub>f</sub>/ε = 1800 J/min; Q<sub>c</sub> = 1200 + 1800 = <b>3000 J/min</b>','P = 1800 J / 60 s = <b>30 W</b>']},
+quiz:{q:'Una bomba de calor con ε\' = 4 consume 1 kWh. ¿Cuánto calor mete en casa?',o:['1 kWh','4 kWh','0,25 kWh'],ok:1,why:'Qc = ε\'·W: 3 kWh salen del exterior y 1 kWh de la red.'},
+sim:{ctl:[{k:'mode',l:'Modo',type:'sel',v:'inv',o:[['inv','Invierno: calefacción'],['ver','Verano: refrigeración']]},{k:'Te',l:'Temperatura exterior',min:-10,max:45,step:1,v:7,u:'°C'},{k:'Ti',l:'Temperatura interior',min:16,max:28,step:1,v:22,u:'°C'},{k:'pc',l:'% de la eficiencia de Carnot',min:10,max:60,step:5,v:30,u:'%'},{k:'P',l:'Potencia eléctrica',min:.5,max:3,step:.1,v:1,u:'kW'}],
+draw(p,s,t){const h=hp(p);poly([[380,150],[620,40],[860,150],[860,390],[380,390]],h&&h.win?'#ffe8cc':'#d0ebff','#10243a',3);rect(0,390,900,60,'#dee2e6');
+ text('Interior '+p.Ti+' °C',660,110,'#10243a',21,'center',1);text('Exterior '+p.Te+' °C',160,60,'#10243a',21,'center',1);
+ const box=(x,t1,t2)=>{rect(x,190,110,150,'#fff','#10243a');for(let i=0;i<5;i++)line(x+15,210+i*28,x+95,210+i*28,'#1668b8',5);text(t1,x+55,172,'#10243a',15,'center',1);text(t2,x+55,356,'#53687f',13);};
+ if(!h){text('Con estas temperaturas no hace falta bombear calor.',450,420,'#c92a2a',17,'center',1);box(180,'Unidad exterior','');box(560,'Unidad interior','');return;}
+ box(180,'Unidad exterior',h.win?'Evaporador':'Condensador');box(560,'Unidad interior',h.win?'Condensador':'Evaporador');circle(420,254,24,'#adb5bd','#10243a');text('Compresor',420,293,'#10243a',14);
+ line(290,220,560,220,'#10243a',4);line(290,310,560,310,'#10243a',4);const dir=h.win?1:-1;for(let i=0;i<6;i++){const f=((t*.25*dir+i/6)%1+1)%1;circle(290+270*f,220,6,'#e03131');circle(560-270*f,310,6,'#1668b8');}
+ const o=(t*40)%20;if(h.win){arrow(40+o,265,170+o*.3,265,'#1668b8',12);arrow(680,265,810+o,265,'#e03131',18);}else{arrow(170-o,265,40-o*.3,265,'#e03131',18);arrow(820-o,265,690,265,'#1668b8',12);}
+ text(h.win?'Q frío '+nf(h.Qf)+' kW':'Q caliente '+nf(h.Qc)+' kW',100,300,'#10243a',15);text(h.win?'Q caliente '+nf(h.Qc)+' kW':'Q frío '+nf(h.Qf)+' kW',770,300,'#10243a',15);arrow(420,420,420,350,'#2b8a3e',8);text('W = '+nf(p.P,1)+' kW',480,418,'#2b8a3e',17,'left',1);},
+read(p){const h=hp(p);if(!h)return[['Eficiencia','—']];return[['Eficiencia de Carnot (frío)',nf(h.ec)],['ε frigorífico (real)',nf(h.eF)],['ε\' bomba de calor (real)',nf(h.eB)],[h.win?'Calor a la casa':'Calor que saca de casa',nf(h.win?h.Qc:h.Qf)+' kW'],['Calefacción eléctrica equivaldría a',h.win?nf(h.Qc)+' kW':'—']];},
+note:()=>'En invierno baja la temperatura exterior: ¿qué le pasa a la eficiencia?'},
+ex:[['N','Un frigorífico con el 40 % de la eficiencia de Carnot trabaja entre −13 °C y 47 °C y absorbe 5200 J/min del foco frío. Calcula Qc y la potencia.','Qc = 8200 J/min · P = 50 W'],
+['T','Bomba de calor reversible entre 5 °C y 23 °C a la que se aportan 2,6 kW·h. Calcula ε\', Qc, Qf y ε como frigorífica.','ε\' = 16,44 · Qc ≈ 153,9 MJ · Qf ≈ 144,6 MJ · ε = 15,44'],
+['T','Una máquina frigorífica absorbe 15 000 J/min a −23 °C y cede a 27 °C, con la mitad de la eficiencia de Carnot. Calcula Qc, la potencia y ε\' como bomba de calor.','Qc = 21 000 J/min · P = 100 W · ε\' = 3,5'],
+['T','Con 7 °C fuera, una vivienda necesita 550 MJ al día para estar a 22 °C. Calcula: a) trabajo mínimo en una hora; b) COP y potencia si se alcanza el 30 % de Carnot; c) calor tomado del exterior cada hora en ese caso.','a) 1,17 MJ · b) COP = 5,9; P = 1,08 kW · c) 19,0 MJ'],
+['N','Un frigorífico trabaja entre 4 °C y 25 °C con el 25 % de la eficiencia de Carnot. Calcula su eficiencia real.','ε ≈ 3,30']]});
+/* ============ 8. HIDRÁULICA ============ */
+SECS.push({block:3,title:'Energía hidráulica',
+theory:`<div class="card"><h3>Central hidroeléctrica</h3><p>Aprovecha la energía <b>potencial</b> del agua embalsada.</p><p style="text-align:center;font-weight:700">Embalse (potencial) → Tubería forzada (cinética) → Turbina (rotación) → Alternador (eléctrica)</p></div>
+<div class="grid2"><div class="card"><h3>Potencia</h3><span class="f">P = ρ · Q · g · h</span><p>ρ = 1000 kg/m³, Q en m³/s, h en m. Potencia útil: P<sub>u</sub> = η·P. Energía: E = P<sub>u</sub>·t. 1 CV = 735 W.</p></div>
+<div class="card"><h3>Presas</h3><p><b>De gravedad:</b> recta o algo curva; resiste con su propio peso. <b>De bóveda:</b> convexa; transmite el empuje a las laderas.</p></div></div>
+<div class="card"><table><tr><th>Turbina</th><th>Forma</th><th>Salto</th><th>Caudal</th><th>Rendimiento</th></tr><tr><td><b>Kaplan</b></td><td>Hélice de eje vertical con 5 o 6 aspas</td><td>Pequeño</td><td>Grande</td><td>93–95 %</td></tr><tr><td><b>Pelton</b></td><td>Rueda con cucharas</td><td>Muy grande</td><td>Pequeño</td><td>≈ 90 %</td></tr></table></div>`,
+example:{q:'Salto de 15 m, caudal de 19 m³/s y turbina Kaplan con rendimiento del 94 %. Calcula la potencia útil.',steps:['P = 1000 · 19 · 9,8 · 15 = <b>2 793 000 W</b>','P<sub>u</sub> = 0,94 · P = <b>2625 kW</b>','En caballos: 2 625 420 / 735 = <b>3572 CV</b>']},
+quiz:{q:'Para un salto de 400 m con poco caudal, ¿qué turbina eliges?',o:['Kaplan','Pelton'],ok:1,why:'Pelton: saltos grandes y caudales pequeños.'},
+sim:{ctl:[{k:'h',l:'Salto de agua h',min:5,max:300,step:5,v:100,u:'m'},{k:'Q',l:'Caudal Q',min:.5,max:50,step:.5,v:5,u:'m³/s'},{k:'eta',l:'Rendimiento η',min:50,max:95,step:1,v:90,u:'%'},{k:'hd',l:'Horas de funcionamiento al día',min:1,max:24,step:1,v:24,u:'h'}],
+draw(p,s,t,dt){const top=260-p.h*.7;rect(0,top,230,400-top,'#a5d8ff');poly([[230,top-15],[260,top-15],[330,400],[230,400]],'#adb5bd','#495057');line(230,top+25,520,355,'#495057',22);line(230,top+25,520,355,'#74c0fc',14);rect(0,400,900,50,'#ced4da');rect(570,372,330,28,'#a5d8ff');
+ const v=Math.sqrt(2*g*p.h);for(let i=0;i<9;i++){const f=((t*v/90+i/9)%1);circle(230+290*f,top+25+(330-top)*f,4,'#1668b8');}
+ s.a=(s.a||0)+dt*clamp(v/12,1,7);C.save();C.translate(545,355);C.rotate(s.a);for(let i=0;i<8;i++){C.rotate(PI/4);line(0,0,0,-34,'#10243a',6);circle(4,-34,8,'#c2410c');}C.restore();circle(545,355,9,'#10243a');
+ line(545,320,545,250,'#10243a',6);rect(505,200,80,60,'#ffd8a8','#10243a');text('Generador',545,230,'#10243a',14);
+ const Pu=1000*p.Q*g*p.h*p.eta/100;arrow(585,230,660,230,'#f08c00',7);const lit=clamp(Math.round(Math.sqrt(Pu/1000)/12),1,36);for(let i=0;i<36;i++)circle(690+(i%6)*32,80+Math.floor(i/6)*38,12,i<lit?'#ffd43b':'#e9ecef','#868e96');
+ text(nf(Pu/50,0)+' bombillas de 50 W',770,45,'#10243a',16,'center',1);line(245,top,245,372,'#c92a2a',2,[5,5]);text('h = '+p.h+' m',345,(top+300)/2-30,'#c92a2a',18,'left',1);text('Embalse',90,top+25,'#10243a',16);text('Turbina',545,418,'#10243a',15);},
+read(p){const P=1000*p.Q*g*p.h,Pu=P*p.eta/100;return[['Potencia teórica',nf(P/1000,0)+' kW'],['Potencia útil',nf(Pu/1000,0)+' kW'],['En caballos',nf(Pu/735,0)+' CV'],['Energía en 30 días',nf(Pu*p.hd*30/1e6,1)+' MWh']];},
+note:p=>p.h<=25?'Salto pequeño: según el tema, turbina Kaplan (con caudal grande).':p.h>=150&&p.Q<=15?'Salto grande y caudal pequeño: turbina Pelton.':'Duplica h y luego duplica Q: la potencia crece igual en los dos casos.'},
+ex:[['T','Una central con turbina Pelton (η = 90 %) tiene un caudal de 5 m³/s y 50 m de salto. Calcula la potencia útil y la energía producida en 30 días.','Pu = 2205 kW · E = 1587,6 MWh'],
+['T','Bajan 1000 l/s por 100 m de desnivel. Calcula la energía del agua cada segundo y cuántas bombillas de 50 W podría encender sin pérdidas.','E = 9,8·10⁵ J cada segundo · 19 600 bombillas'],
+['N','Salto de 20 m, caudal 25 m³/s, turbina Kaplan (93 %). Calcula la potencia real en kW y CV.','Pu = 4557 kW = 6200 CV'],
+['T','Turbina Pelton (90 %), salto 120 m, caudal 2,75 m³/s. Calcula la energía producida en marzo.','E ≈ 2165 MWh'],
+['T','Una central con 240 m de salto da 200 MW útiles con seis turbinas y funciona 9 h al día. Calcula: a) potencia de cada turbina; b) su caudal sin pérdidas; c) energía anual; d) caudal con η = 90 %.','a) 33,3 MW · b) 14,17 m³/s · c) 657 000 MWh · d) 15,75 m³/s'],
+['T','Desnivel de 60 m, caudal 30 m³/s, turbina Kaplan con η = 0,90. Calcula la potencia real.','P = 15 876 kW']]});
+/* ============ 9. EÓLICA ============ */
+const wind=(p,v)=>.5*p.d*PI*p.r*p.r*v*v*v;
+SECS.push({block:3,title:'Energía eólica',
+theory:`<div class="grid2"><div class="card"><h3>Potencia del viento</h3><span class="f">P = ½ · ρ · S · v³</span><p>S = π·r² (r = longitud de la pala). P<sub>u</sub> = η·P. La potencia crece con el <b>cubo</b> de la velocidad.</p><p>Límite teórico (Betz): no se puede aprovechar más del 59,3 %.</p></div>
+<div class="card"><h3>Partes de un aerogenerador</h3><ul><li><b>Palas y rotor:</b> captan el viento (suelen ser tres).</li><li><b>Multiplicador:</b> engranajes que elevan la velocidad (de 20–50 rpm a 1500 rpm).</li><li><b>Generador:</b> produce electricidad.</li><li><b>Torre y góndola:</b> sostienen y protegen.</li><li><b>Controlador:</b> orienta y protege el equipo.</li></ul></div></div>
+<div class="card"><table><tr><th>Eje horizontal</th><th>Eje vertical</th></tr><tr><td>Mayor eficiencia; torre alta con más viento; necesita orientarse.</td><td>No necesita orientación; generador a ras de suelo; menor eficiencia.</td></tr></table><p>Arrancan hacia 3 m/s y se detienen hacia 25 m/s para evitar daños.</p></div>`,
+example:{q:'Palas de 40 m, η = 11 %, viento de 10 m/s y aire de 1,2 kg/m³. Calcula la potencia útil.',steps:['S = π · 40² = <b>5027 m²</b>','P = ½ · 1,2 · 5027 · 10³ = <b>3016 kW</b>','P<sub>u</sub> = 0,11 · 3016 = <b>331,8 kW</b>; en un día: ≈ 7,96 MWh']},
+quiz:{q:'Si la velocidad del viento se duplica, la potencia se multiplica por…',o:['2','4','8'],ok:2,why:'P ∝ v³ y 2³ = 8.'},
+sim:{ctl:[{k:'v',l:'Velocidad del viento',min:0,max:30,step:.5,v:10,u:'m/s'},{k:'r',l:'Longitud de pala r',min:5,max:80,step:1,v:40,u:'m'},{k:'eta',l:'Rendimiento η',min:5,max:59,step:1,v:40,u:'%'},{k:'d',l:'Densidad del aire',min:1,max:1.3,step:.005,v:1.225,u:'kg/m³'}],
+draw(p,s,t,dt){const on=p.v>=3&&p.v<=25;rect(0,400,900,50,'#d8f5a2');poly([[212,400],[238,400],[230,180],[220,180]],'#ced4da','#495057');s.a=(s.a||0)+(on?dt*p.v*.22:0);const len=70+p.r*1.2;
+ C.save();C.translate(225,180);C.rotate(s.a);for(let i=0;i<3;i++){C.rotate(2*PI/3);poly([[-7,0],[9,-18],[3,-len],[-3,-len]],'#fff','#10243a');}C.restore();circle(225,180,11,'#495057');
+ for(let i=0;i<9;i++){const x=((t*p.v*14+i*97)%420),y=60+i*37;if(p.v>0)line(x,y,x+8+p.v*2,y,'#74c0fc',3);}
+ const X=v=>480+v*13,Pmax=p.eta/100*wind(p,25),Y=P=>360-300*P/Pmax;line(480,360,880,360);line(480,360,480,40);for(let v=0;v<=30;v+=5){text(v,X(v),376,'#53687f',13);}text('v (m/s)',860,395,'#53687f',13);text('Potencia útil (máx. '+nf(Pmax/1000,0)+' kW)',490,22,'#10243a',15,'left',1);
+ rect(X(0),60,X(3)-X(0),300,'rgba(134,142,150,.2)');rect(X(25),60,X(30)-X(25),300,'rgba(224,49,49,.15)');let a=null;for(let v=3;v<=25;v+=.5){const q=[X(v),Y(p.eta/100*wind(p,v))];if(a)line(a[0],a[1],q[0],q[1],'#2b8a3e',4);a=q;}
+ circle(X(p.v),on?Y(p.eta/100*wind(p,p.v)):360,8,'#c2410c');text('parado',X(27.5),80,'#c92a2a',13);
+ text(on?'Produciendo':p.v<3?'Sin viento suficiente (< 3 m/s)':'Parada de seguridad (> 25 m/s)',225,428,on?'#2b8a3e':'#c92a2a',18,'center',1);},
+read(p){const on=p.v>=3&&p.v<=25,P=wind(p,p.v),Pu=on?P*p.eta/100:0;return[['Área barrida',nf(PI*p.r*p.r,0)+' m²'],['Potencia del viento',nf(P/1000,1)+' kW'],['Potencia útil',nf(Pu/1000,1)+' kW'],['Energía en 24 h',nf(Pu*24/1e6,2)+' MWh']];},
+note:()=>'Compara la potencia con 5 m/s y con 10 m/s. La curva real de una máquina además se limita a su potencia nominal, que aquí no se representa.'},
+ex:[['T','Palas de 40 m y viento de 54 km/h (aire 1,293 kg/m³). Calcula la potencia del viento. Si se aprovecha el 40 %, halla la potencia real y la energía en 30 días.','P = 10,97 MW · Pu = 4,39 MW · E ≈ 3159 MWh'],
+['N','Palas de 30 m, η = 20 %, viento de 9 m/s, aire 1,2 kg/m³. Calcula la potencia útil y la energía diaria.','Pu ≈ 247,3 kW · E ≈ 5,94 MWh'],
+['T','¿Qué radio deben tener las palas para dar 30 kW útiles con viento de 12 m/s y η = 15 %? (aire 1,2 kg/m³)','r ≈ 7,84 m'],
+['T','Aerogenerador de 3 palas de 1,25 m² cada una (área útil total 3,75 m²), viento de 60 km/h, aire 1,225 kg/m³. Calcula la potencia, la útil con η = 55 % y la energía en 8 h.','P = 10 634 W · Pu = 5849 W · E = 46,8 kW·h = 1,68·10⁸ J'],
+['T','Molino de 2 m² con η = 30 % y viento de 15 km/h (aire 1,225 kg/m³). Calcula la potencia útil, la energía en 1 h y la masa de agua que podría subir 10 m.','Pu = 26,6 W · E = 95 703 J · m ≈ 977 kg'],
+['N','El viento pasa de 5 a 10 m/s. ¿Por cuánto se multiplica la potencia? Justifícalo.','× 8']]});
+/* ============ 10. SOLAR ============ */
+const KW=697; /* 1 cal/(min·cm²) ≈ 697 W/m² */
+SECS.push({block:3,title:'Energía solar',
+theory:`<div class="card"><h3>Radiación que llega a una superficie</h3><span class="f">E = K · t · S</span><p>K: coeficiente de radiación; t: tiempo; S: superficie. K puede venir en W/m² o en cal/(min·cm²): 1 cal/(min·cm²) ≈ 697 W/m². Ojo con las unidades. 1 cal = 4,18 J.</p></div>
+<div class="grid2"><div class="card"><h3>Térmica de baja temperatura</h3><p>Colectores que calientan agua: captación → intercambio → acumulación → apoyo.</p><span class="f">η·K·t·S = m · c<sub>e</sub> · (T<sub>f</sub> − T<sub>i</sub>)</span></div>
+<div class="card"><h3>Térmica de alta temperatura</h3><p>Heliostatos o espejos cilíndrico-parabólicos concentran la radiación, se genera vapor y este mueve una turbina.</p></div></div>
+<div class="grid2"><div class="card"><h3>Fotovoltaica</h3><p>Las células convierten la luz directamente en corriente continua (efecto fotoeléctrico).</p><ul><li><b>Seguidor:</b> orienta los paneles.</li><li><b>Regulador:</b> controla la carga de la batería.</li><li><b>Batería:</b> almacena.</li><li><b>Inversor:</b> pasa a corriente alterna de 230 V.</li></ul><span class="f">E<sub>eléctrica</sub> = η · K · t · S</span></div>
+<div class="card"><h3>Ventajas e inconvenientes</h3><p><b>A favor:</b> sin emisiones durante el funcionamiento; sirve para autoconsumo y lugares aislados.</p><p><b>En contra:</b> impacto visual, depende del sol y genera residuos al final de su vida útil.</p></div></div>`,
+example:{q:'Colector de 3 m² por el que pasan 30 l de agua a la hora, a 15 °C. K = 0,85 cal/(min·cm²) y se aprovecha todo. Temperatura final.',steps:['E = K·t·S = 0,85 · 60 min · 30 000 cm² = <b>1 530 000 cal</b>','1 530 000 = 30 000 g · 1 cal/(g·°C) · (T<sub>f</sub> − 15)','<b>T<sub>f</sub> = 66 °C</b>']},
+quiz:{q:'¿Qué aparato convierte la corriente continua de los paneles en alterna?',o:['Regulador','Inversor','Transformador'],ok:1,why:'El inversor. El transformador solo funciona con alterna.'},
+sim:{ctl:[{k:'mode',l:'Instalación',type:'sel',v:'ter',o:[['ter','Térmica (calentar agua)'],['fv','Fotovoltaica (electricidad)']]},{k:'K',l:'Radiación K',min:100,max:1000,step:10,v:600,u:'W/m²'},{k:'S',l:'Superficie',min:1,max:20,step:.5,v:3,u:'m²'},{k:'eta',l:'Rendimiento η',min:5,max:100,step:1,v:70,u:'%'},{k:'h',l:'Horas de sol',min:1,max:12,step:.5,v:8,u:'h'},{k:'q',l:'Consumo de agua (térmica)',min:.5,max:10,step:.5,v:1,u:'l/min'},{k:'Ti',l:'Agua de entrada (térmica)',min:5,max:25,step:1,v:15,u:'°C'}],
+draw(p,s,t){const ter=p.mode==='ter';rect(0,400,900,50,'#e9ecef');const r=28+p.K/40;circle(110,90,r,'#ffd43b');for(let i=0;i<12;i++){const a=i*PI/6+t*.2;line(110+Math.cos(a)*(r+8),90+Math.sin(a)*(r+8),110+Math.cos(a)*(r+24),90+Math.sin(a)*(r+24),'#f59f00',4);}
+ for(let i=0;i<5;i++){const f=(t*.7+i/5)%1;arrow(180+i*22+f*120,110+f*130,200+i*22+f*120,132+f*130,'#f59f00',3);}
+ poly([[240,380],[310,250],[480,250],[410,380]],ter?'#343a40':'#1c3d7a','#10243a',3);for(let i=1;i<5;i++){line(240+i*34,380,310+i*34,250,ter?'#868e96':'#74a0e0',2);}for(let i=1;i<3;i++)line(240+i*23.3,380-i*43.3,410+i*23.3,380-i*43.3,ter?'#868e96':'#74a0e0',2);
+ if(ter){const Tf=p.Ti+p.eta/100*p.K*p.S/(p.q/60*4180),hot=clamp((Tf-15)/80,0,1),col=`rgb(${Math.round(100+150*hot)},120,${Math.round(240-190*hot)})`;
+  line(480,260,640,200,col,10);line(640,330,410,375,'#4dabf7',10);rect(640,150,120,210,col,'#10243a',3);text('Acumulador',700,135,'#10243a',15,'center',1);text(nf(Tf,0)+' °C',700,255,'#fff',28,'center',1);
+  for(let i=0;i<4;i++){const f=(t*.4+i/4)%1;circle(480+160*f,260-60*f,5,'#fff');circle(640-230*f,330+45*f,5,'#fff');}
+  if(Tf>100)text('Superaría 100 °C: aumenta el consumo de agua.',450,428,'#c92a2a',17,'center',1);}
+ else{const P=p.eta/100*p.K*p.S;line(440,320,560,320,'#10243a',4);rect(560,285,90,70,'#ffd8a8','#10243a');text('Inversor',605,320,'#10243a',15);line(650,320,720,320,'#10243a',4);poly([[720,290],[790,240],[860,290],[860,380],[720,380]],'#fff','#10243a');rect(770,310,40,40,P>0?'#ffd43b':'#e9ecef','#10243a');
+  for(let i=0;i<5;i++){const f=(t*.5+i/5)%1;circle(440+120*f,320,5,'#f08c00');circle(650+70*f,320,5,'#2b8a3e');}text('CC',500,298,'#53687f');text('CA 230 V',686,298,'#53687f',13);text(nf(P,0)+' W eléctricos',605,200,'#10243a',24,'center',1);}},
+read(p){const Pu=p.eta/100*p.K*p.S,E=Pu*p.h;const a=[['K en cal/(min·cm²)',nf(p.K/KW,2)],['Radiación recibida',nf(p.K*p.S*p.h/1000,2)+' kWh'],['Potencia útil',nf(Pu,0)+' W'],['Energía útil del día',nf(E/1000,2)+' kWh']];if(p.mode==='ter')a.push(['Salto térmico',nf(Pu/(p.q/60*4180),1)+' °C']);return a;},
+note:p=>p.mode==='fv'&&p.eta>25?'Un panel comercial ronda el 15–23 %: baja el rendimiento a un valor realista.':p.mode==='ter'?'Duplica el consumo de agua: ¿qué le pasa al salto de temperatura?':'¿Cuántos m² harían falta para generar 2 kW?'},
+ex:[['T','Panel de 150 × 100 cm funcionando 8 h con K = 0,85 cal/(min·cm²). Calcula la energía en Wh si se aprovechara toda y si η = 15 %.','Total: 7106 Wh · Con 15 %: 1066 Wh'],
+['N','Por un colector de 4 m² circulan 60 l/h de agua que entran a 12 °C. K = 0,9 cal/(min·cm²), aprovechamiento total. Temperatura final.','Tf = 48 °C'],
+['T','Panel fotovoltaico de 5000 W útiles, η = 15 %, K = 500 W/m². Calcula su superficie.','S ≈ 66,7 m²'],
+['T','Placa de 100 × 100 cm (η = 15 %), 10 h de sol con K = 0,85 cal/(min·cm²). Energía eléctrica diaria en kWh.','E ≈ 0,89 kWh'],
+['T','Placa fotovoltaica de 60 × 30 cm, η = 20 %, 8 h con K = 0,9 cal/(min·cm²). Energía eléctrica en Wh.','E ≈ 180,6 Wh'],
+['T','Se quieren calentar 30 l/h de agua de 16 a 70 °C con K = 0,85 cal/(min·cm²) y sin pérdidas. ¿Qué superficie de colector hace falta?','S ≈ 3,18 m²']]});
+/* ============ Interfaz ============ */
+const $=id=>document.getElementById(id);
+let cur=-1,tab='teoria',P={},ST={},last=0,time=0,font=17;
+const saved=SECS.map(()=>({}));
+$('blocks').innerHTML=BLOCKS.map((b,i)=>`<div class="blk" style="--c:${b[1]}"><h2>${b[0]}</h2>${SECS.map((s,k)=>s.block===i?`<button data-sec="${k}">${k+1}. ${s.title}</button>`:'').join('')}</div>`).join('');
+function open(k,t){cur=k;tab=t||'teoria';render();window.scrollTo(0,0);}
+function render(){
+ document.querySelectorAll('[data-sec]').forEach(b=>b.classList.toggle('on',+b.dataset.sec===cur));
+ const m=$('main');C=null;
+ if(cur<0){$('blocks').hidden=false;m.innerHTML=`<div class="card" style="margin-top:14px"><h3>Cómo se usa</h3><p>Elige un apartado. En cada uno hay tres botones: <b>Teoría</b>, <b>Simulador</b> y <b>Ejercicios para el cuaderno</b>.</p><p>En el cuaderno escribe siempre: datos, unidades en el SI, fórmula, sustitución y resultado.</p></div>`;return;}
+ $('blocks').hidden=true;const s=SECS[cur];document.documentElement.style.setProperty('--c',BLOCKS[s.block][1]);
+ let h=`<div class="title"><h2>${cur+1}. ${s.title}</h2></div><div class="tabs">${[['teoria','📘 Teoría'],['sim','🎛️ Simulador'],['ejer','✏️ Ejercicios para el cuaderno']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`;
+ if(tab==='teoria'){h+=s.theory+`<div class="card"><h3>Ejemplo resuelto</h3><p>${s.example.q}</p>${s.example.steps.map(x=>`<div class="step">${x}</div>`).join('')}<p style="margin-top:10px"><button id="nextStep">Mostrar paso 1</button></p></div>
+  <div class="card"><h3>¿Lo has pillado?</h3><p>${s.quiz.q}</p>${s.quiz.o.map((o,i)=>`<button class="opt" data-opt="${i}">${o}</button>`).join('')}<p id="why" style="margin-top:8px"></p></div>`;}
+ else if(tab==='sim'){const v=saved[cur];s.sim.ctl.forEach(c=>{if(c.type!=='btn'&&v[c.k]===undefined)v[c.k]=c.v;});
+  h+=`<div class="simlay"><div><canvas id="cv" role="img" aria-label="Simulación de ${s.title}"></canvas></div><div class="card ctl" style="margin:0">${s.sim.ctl.map(c=>c.type==='btn'?`<button data-btn="${c.k}">${c.l}</button>`:c.type==='sel'?`<label for="c_${c.k}">${c.l}</label><select id="c_${c.k}" data-k="${c.k}">${c.o.map(o=>`<option value="${o[0]}"${o[0]===v[c.k]?' selected':''}>${o[1]}</option>`).join('')}</select>`:`<label for="c_${c.k}">${c.l}<output id="o_${c.k}"></output></label><input type="range" id="c_${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${v[c.k]}">`).join('')}<button id="reset">↺ Valores iniciales</button></div></div><div class="reads" id="reads"></div><div class="note" id="note"></div>`;}
+ else{h+=`<div class="card"><p>Resuélvelos en el cuaderno con todos los pasos. Usa <b>g = 9,8 m/s²</b>. Después comprueba solo el resultado. Pequeñas diferencias de redondeo son normales.</p></div>`+s.ex.map((e,i)=>`<div class="ex"><span class="tag">Ejercicio ${cur+1}.${i+1} · ${e[0]==='T'?'del tema':'nuevo'}</span><p>${e[1]}</p><button data-sol="${i}">Ver resultado</button><div class="sol" id="sol${i}">${e[2]}</div></div>`).join('');}
+ h+=`<div class="nav"><button data-go="${cur-1}">◀ ${cur>0?SECS[cur-1].title:'Inicio'}</button>${cur<SECS.length-1?`<button data-go="${cur+1}">${SECS[cur+1].title} ▶</button>`:'<button data-go="-1">Inicio ▶</button>'}</div>`;
+ m.innerHTML=h;
+ if(tab==='sim'){P=saved[cur];ST={};const cv=$('cv'),d=window.devicePixelRatio||1;cv.width=900*d;cv.height=450*d;C=cv.getContext('2d');C.setTransform(d,0,0,d,0,0);update();paint(0);}
+}
+function update(){const s=SECS[cur].sim;s.ctl.forEach(c=>{const o=$('o_'+c.k);if(o)o.textContent=nf(P[c.k],3)+' '+c.u;});$('reads').innerHTML=s.read(P,ST).map(r=>`<div class="rd"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');$('note').textContent=s.note(P,ST);}
+function paint(dt){C.clearRect(0,0,900,450);C.lineCap='butt';SECS[cur].sim.draw(P,ST,time,dt);}
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;time+=dt;if(C&&cur>=0&&tab==='sim')paint(dt);requestAnimationFrame(loop);}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.sec!==undefined)open(+d.sec);else if(d.go!==undefined)open(+d.go);else if(d.tab){tab=d.tab;render();}
+ else if(d.btn){SECS[cur].sim.ctl.find(c=>c.k===d.btn).fn(ST);}
+ else if(d.sol!==undefined){const on=$('sol'+d.sol).classList.toggle('on');b.textContent=on?'Ocultar resultado':'Ver resultado';}
+ else if(d.opt!==undefined){const q=SECS[cur].quiz,ok=+d.opt===q.ok;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('good','bad'));b.classList.add(ok?'good':'bad');$('why').textContent=ok?'✓ Correcto. '+q.why:'✗ No es esa. Inténtalo otra vez.';}
+ else if(b.id==='nextStep'){const st=[...document.querySelectorAll('.step')];const n=st.filter(x=>x.classList.contains('on')).length;if(n<st.length){st[n].classList.add('on');b.textContent=n+1<st.length?'Mostrar paso '+(n+2):'Ocultar pasos';}else{st.forEach(x=>x.classList.remove('on'));b.textContent='Mostrar paso 1';}}
+ else if(b.id==='reset'){saved[cur]={};render();}
+ else if(b.id==='menuBtn'){if(cur<0)return;$('blocks').hidden=!$('blocks').hidden;}
+ else if(b.id==='aPlus'||b.id==='aMinus'){font=clamp(font+(b.id==='aPlus'?2:-2),13,25);document.documentElement.style.fontSize=font+'px';}
+ else if(b.id==='full'){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P[k]=e.target.tagName==='SELECT'?e.target.value:+e.target.value;update();});
+render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
