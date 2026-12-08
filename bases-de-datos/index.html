@@ -239,7 +239,7 @@ function simRel(){
     ALU.map((x,i)=>celda(20,40+i*34,60,x[0],x==a)+celda(80,40+i*34,100,x[1],x==a)+celda(180,40+i*34,70,x[2],x==a)).join('')+
     g.map((n,i)=>celda(390,40+i*34,70,n,i==k)+celda(460,40+i*34,100,GRU[n][0],i==k)+celda(560,40+i*34,60,GRU[n][1],i==k)).join('')+
     arrow(252,ya+16,388,yg+16,'#dc2626',4),'Relación entre alumnos y grupos');
-  return choice('al',ALU.map(x=>[x[0],x[1]]),'1')+dib+card('',`<b>${a[1]}</b> está en <b>${a[2]}</b>. Gracias a la relación sabemos que su clase es <b>${GRU[a[2]][0]}</b> y que son <b>${GRU[a[2]][1]}</b> alumnos, sin repetirlo en la tabla ALUMNOS.`,'rule');
+  return choice('al',ALU.map(x=>[x[0],x[1]]),'1')+`<div style="max-width:760px;margin:auto">${dib}</div>`+card('',`<b>${a[1]}</b> está en <b>${a[2]}</b>. Gracias a la relación sabemos que su clase es <b>${GRU[a[2]][0]}</b> y que son <b>${GRU[a[2]][1]}</b> alumnos, sin repetirlo en la tabla ALUMNOS.`,'rule');
 }
 const cumple=(z,c)=>{const p=c.cp=='no'||z[5]<+c.cp,col=c.cc=='no'||z[3]==c.cc,num=c.cn=='no'||z[4]<+c.cn;
   const act=[[c.cp,p],[c.cc,col],[c.cn,num]].filter(x=>x[0]!='no').map(x=>x[1]);
@@ -315,7 +315,7 @@ const CH=[
   ['Para qué',()=>title('Sin repetir datos')+card('Si todo va en una sola tabla…',filas(['alumno','grupo','aula del grupo','nº alumnos'],[['Lucía','4ºA','Aula 12','28'],['Martina','4ºA','Aula 12','28'],['Hugo','4ºB','Aula 14','27']],(f)=>f[1]=='4ºA'))+
     card('','El aula y el número de alumnos se repiten. Si 4ºA cambia de aula hay que corregirlo muchas veces. Solución: dos tablas, <b>ALUMNOS</b> y <b>GRUPOS</b>, unidas por un campo común.','rule')],
   ['Cómo funciona',()=>title('Elige un alumno')+simRel()],
-  ['Claves y 1 a varios',()=>title('Clave principal y clave foránea')+svg(640,170,caja(40,20,200,'MARCAS',['marca','logotipo','web'])+caja(400,10,200,'ZAPATOS',['idzapato','marca','modelo','precio'],[0],1)+ln(242,70,398,98,'var(--ink)',3)+tx(260,62,'1')+tx(382,84,'n'),'Relación uno a varios')+
+  ['Claves y 1 a varios',()=>title('Clave principal y clave foránea')+'<div style="max-width:760px;margin:auto">'+svg(640,170,caja(40,20,200,'MARCAS',['marca','logotipo','web'])+caja(400,10,200,'ZAPATOS',['idzapato','marca','modelo','precio'],[0],1)+ln(242,70,398,98,'var(--ink)',3)+tx(260,62,'1')+tx(382,84,'n'),'Relación uno a varios')+'</div>'+
     cols(card('🔑 Clave principal','<b>marca</b> en MARCAS: no se repite.'),card('Clave foránea','<b>marca</b> en ZAPATOS: apunta a MARCAS y puede repetirse. Debe tener el <b>mismo tipo de dato</b>.'),card('1 a n','Una marca tiene muchos zapatos; cada zapato, una sola marca.'))],
   ['En Base',()=>title('Relacionar en LibreOffice Base')+pasos(['<b>Herramientas → Relaciones</b>.','Si no aparecen las tablas, pulsa <b>Añadir tablas</b>, añádelas y cierra el cuadro.','Separa las ventanas para verlas bien.','Arrastra el campo común de una tabla hasta el de la otra: aparecerá una línea.','Guarda y cierra la ventana de relaciones.'])]
  ]],
