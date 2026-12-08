@@ -131,12 +131,15 @@ table.mini td,table.mini th{padding:0}
 #blab{background:#c2410c}#bej{background:#1d4ed8}
 #bej[aria-pressed=true]{outline:5px solid #f59e0b}
 @media (max-width:600px){.bigbar button{font-size:1.05em}}
+#nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}
+#nav label{font-weight:800}
+#cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;margin:1em 0}
 .card h3{color:var(--c);margin-bottom:.35em}
 .sl{display:grid;gap:.1em;margin-bottom:.4em}.sl input{width:100%;accent-color:var(--c);height:2em}
 .split svg{max-height:55vh}
 #live svg{max-height:40vh}
-@media (max-width:600px){body.ej #nav{display:none}#nav,#sub{flex-wrap:nowrap;overflow-x:auto}#nav button,#sub button{flex:0 0 auto}}
+@media (max-width:600px){#sub{flex-wrap:nowrap;overflow-x:auto}#sub button{flex:0 0 auto}}
 .cols svg{max-height:15em}
 .pos{border-top:8px solid #16a34a}.neg{border-top:8px solid #dc2626}.azul{border-top:8px solid #2563eb}
 summary{cursor:pointer;font-weight:800;color:var(--c)}
@@ -423,11 +426,11 @@ function render(){
   document.body.classList.toggle('ej',ej);
   document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
   const btn=(attr,n,c,sel)=>`<button role="tab" ${attr} aria-selected="${sel}" style="--t:${c}">${n}</button>`;
-  $('#nav').innerHTML=CH.map(c=>btn(`data-tab="${c[0]}"`,c[1],c[2],!ej&&c[0]==tab)).join('');
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CH.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
   $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>btn(`data-sec="${i}"`,s[0],ch[2],i==sec)).join(''):'';
   $('#bej').setAttribute('aria-pressed',ej);
   LIVE=null;
-  for(const n of ['#nav','#sub']){const e=$(n),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40}
+  for(const n of ['#sub']){const e=$(n),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40}
   $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
   const h=$('#efhost');if(h)EF.show(h,h.dataset.v);
   board();
@@ -437,6 +440,7 @@ function openCalc(){const f=$('#lab iframe'),run=()=>{f.onload=null;const w=f.co
 function go(t,s=0){mode='tema';tab=t;sec=s;step=0;sol=false;render();scrollTo(0,0)}
 function lab(h){const f=$('#lab iframe'),u='../laboratorio-estructuras/index.html'+h;if(f.getAttribute('src')!=u)f.src=u;$('#lab').hidden=false}
 document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
+document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
 document.addEventListener('toggle',()=>board(),true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
