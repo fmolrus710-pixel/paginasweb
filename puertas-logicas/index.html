@@ -120,6 +120,21 @@ form.card{margin:0}
 .paso{border-left:10px solid var(--c)}
 .paso .exT{margin-left:0;display:block;overflow-x:auto}
 @media (max-width:850px){.numg{grid-template-columns:minmax(0,1fr)}.calc{position:static}}
+.dibujo{max-width:32em;margin:.5em auto;width:100%}
+.ops .dibujo{max-width:18em}
+.flujo{display:flex;align-items:center;justify-content:center;gap:.35em;font-weight:700;margin-top:.4em}
+.flujo div{display:grid;gap:.3em}
+.flujo span,.ruta span{border:2px solid var(--line);border-radius:.6em;padding:.2em .5em;text-align:center}
+.flujo i,.ruta i{font-style:normal;color:var(--c)}
+.flujo .reglab{border:3px dashed var(--c)}
+.flujo .salb{border:3px solid var(--c)}
+.flujo .si,.ruta .si{background:var(--on);border-color:var(--on);color:#1a1200}
+.ruta{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;font-weight:800;margin-bottom:.8em}
+.sec{margin:1em 0 .5em}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em}
+.pasos .ancho{grid-column:1/-1}
+.centro{text-align:center}
+@media (max-width:850px){.pasos{grid-template-columns:minmax(0,1fr)}}
 .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
 .ops .card{border-top:8px solid var(--c);padding:.6em .8em}
 .ops h3{color:var(--c)}
@@ -376,18 +391,51 @@ function viewNum(){
 <div class="numg" style="margin-top:1em"><div class="card"><table class="mini"><tr><th>Decimal</th><th>Binario</th><th>Hexadecimal</th></tr>${[...Array(16).keys()].map(i=>`<tr><td>${i}</td><td>${bits(i,4)}</td><td>${hx(i)}</td></tr>`).join('')}</table></div>${calcHTML()}</div>`;
 }
 
-const CADENA=[['La situación','En un invernadero, la bomba de riego debe funcionar cuando <b>la tierra está seca</b> y <b>no está lloviendo</b>.'],
-['Variables: preguntas de sí o no','Entradas (sensores): <b>a</b> = ¿tierra seca?, <b>b</b> = ¿llueve?<br>Salida: <b>S</b> = ¿funciona la bomba? &nbsp; Sí = 1, No = 0.'],
-['Tabla de verdad: todos los casos','<table class="exT"><tr><th>a</th><th>b</th><th>S</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr class="hit"><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table>Así comprobamos que no se nos escapa ninguna situación.'],
-['Función de Boole: la regla en una línea','<div class="eqbig">S = a · <span class="ov">b</span></div>Se lee: «a <b>y no</b> b».'],
-['Circuito: la regla construida','Una puerta <b>NOT</b> para negar <i>b</i> y una puerta <b>AND</b> que la une con <i>a</i>. Ese circuito decide solo, sin que nadie esté mirando.']];
+const dib=(vb,label,body)=>`<svg viewBox="0 0 ${vb}" role="img" aria-label="${label}">${body}</svg>`;
+const ln='stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const rotulo=(x,y,t,s=22)=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-size:${s}px">${t}</text>`;
+const flujo=(ent,sal)=>`<div class="flujo"><div>${ent.map(e=>`<span>${e}</span>`).join('')}</div><i>➜</i><span class="reglab">Regla</span><i>➜</i><span class="salb">${sal}</span></div>`;
+const APARATOS=[
+['El microondas',dib('240 150','Microondas con la puerta cerrada',`<rect x="15" y="20" width="210" height="115" rx="12" fill="var(--card)" ${ln}/><rect x="30" y="35" width="130" height="85" rx="6" fill="#fbbf24" fill-opacity=".35" ${ln}/><ellipse cx="95" cy="105" rx="38" ry="8" fill="none" ${ln}/><path d="M75 75 q10 -12 0 -24 M95 80 q10 -12 0 -24 M115 75 q10 -12 0 -24" fill="none" stroke="#f59e0b" stroke-width="5"/><circle cx="192" cy="55" r="13" fill="#16a34a"/><circle cx="192" cy="100" r="13" fill="none" ${ln}/>`),['🚪 Puerta cerrada','👆 Botón pulsado'],'♨️ Calienta'],
+['El cinturón',dib('240 150','Aviso del cinturón en el salpicadero de un coche',`<circle cx="85" cy="35" r="20" fill="var(--card)" ${ln}/><path d="M55 140 V90 Q55 62 85 62 Q115 62 115 90 V140" fill="var(--card)" ${ln}/><path d="M64 70 L112 135" stroke="#dc2626" stroke-width="9" stroke-dasharray="14 9"/><path d="M155 45 h60 q10 0 10 10 v45 q0 10 -10 10 h-60 q-10 0 -10 -10 v-45 q0 -10 10 -10 z" fill="#fbbf24" fill-opacity=".35" ${ln}/>${rotulo(185,92,'🔔',38)}`),['🔑 Motor encendido','🚫 Sin cinturón'],'🔔 Pita'],
+['La farola',dib('240 150','Farola encendida de noche',`<rect x="0" y="0" width="240" height="140" rx="12" fill="#1e293b"/><path d="M60 20 a22 22 0 1 0 22 30 a18 18 0 0 1 -22 -30z" fill="#fde68a"/><path d="M165 45 L125 140 H215 Z" fill="#fbbf24" opacity=".35"/><path d="M200 140 V35 Q200 22 170 25" fill="none" stroke="#cbd5e1" stroke-width="7"/><circle cx="165" cy="38" r="14" fill="#fbbf24"/><path d="M0 140 H240" stroke="#cbd5e1" stroke-width="5"/>`),['🌙 Es de noche','🔧 No averiada'],'💡 Se enciende']];
+
+function escena(){
+  const S=A&(1-B);
+  return dib('520 260','Invernadero con sensor de humedad, nube y bomba de riego',`
+<path d="M20 230 V110 L150 45 L280 110 V230" fill="#38bdf8" fill-opacity=".12" ${ln}/>
+<rect x="45" y="190" width="210" height="40" fill="${A?'#d6a86c':'#6b4423'}"/>
+${A?'<path d="M70 192 l12 16 l-8 20 M150 192 l-10 18 l12 18 M215 192 l10 14 l-12 22" fill="none" stroke="#7c5a2e" stroke-width="3"/>':''}
+${[85,150,215].map(x=>`<path d="M${x} 190 v-35 q-25 -2 -28 -22 q24 0 28 18 q4 -22 28 -22 q-2 24 -28 26" fill="#22c55e" stroke="#15803d" stroke-width="3"/>`).join('')}
+${S?[85,150,215].map(x=>`<path d="M${x-14} 105 l-5 16 M${x} 108 v18 M${x+14} 105 l5 16" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>`).join(''):''}
+<path d="M360 190 H300 V95 H70" fill="none" stroke="${S?'#38bdf8':'var(--off)'}" stroke-width="8"/>
+<circle cx="390" cy="190" r="32" fill="${S?'#fbbf24':'var(--card)'}" ${ln}/><path d="M378 174 L412 190 L378 206 Z" fill="var(--ink)"/>
+<g opacity="${B?1:.2}"><path d="M390 70 q-34 0 -30 -26 q4 -18 26 -14 q8 -26 40 -18 q26 6 24 26 q26 0 22 20 q-4 14 -24 12 z" fill="#94a3b8"/>${B?'<path d="M390 85 l-7 20 M420 85 l-7 20 M450 85 l-7 20" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>':''}</g>
+${rotulo(150,254,A?'Tierra seca':'Tierra húmeda')}${rotulo(420,130,B?'Llueve':'No llueve')}${rotulo(390,250,S?'Bomba ON':'Bomba OFF')}`);
+}
+function circuitoRiego(){
+  const nb=1-B,S=A&nb,caja=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="body"/>${rotulo(x+w/2,y+28,t)}`;
+  const no=iec?caja(150,130,60,60,'1'):'<path d="M150 130 L205 160 L150 190 Z" class="body"/>';
+  const y_=iec?caja(300,40,80,140,'&amp;'):'<path d="M300 40 H340 A70 70 0 0 1 340 180 H300 Z" class="body"/>';
+  return dib('520 220','Circuito: b pasa por una puerta NOT y se une con a en una puerta AND',`
+<path class="${on(A)}" d="M50 70 H300"/><path class="${on(B)}" d="M50 160 H150"/><path class="${on(nb)}" d="M${iec?220:217} 160 H300"/><path class="${on(S)}" d="M${iec?380:410} 110 H455"/>
+${no}<circle cx="${iec?218:213}" cy="160" r="8" class="body"/>${y_}${lamp(480,110,S)}
+${rotulo(25,77,'a='+A)}${rotulo(25,167,'b='+B)}${rotulo(180,212,'NOT')}${rotulo(340,212,'AND')}${rotulo(480,167,'S='+S)}`);
+}
 function viewCtx(){
-  return `<div class="title"><h2>¿Para qué sirve el álgebra de Boole?</h2><span class="big">Para que una máquina pueda <b>tomar decisiones</b>.</span></div>
-<div class="card rule">Un microondas no arranca con la puerta abierta. Un coche pita si no te abrochas el cinturón. Una farola se enciende sola al anochecer. Ninguno «piensa»: todos aplican una <b>regla de sí o no</b> que alguien diseñó antes. El álgebra de Boole es la forma de <b>escribir esa regla</b> con precisión y convertirla en un circuito.</div>
-<div class="ops" style="margin-top:1em">${card('Álgebra de Boole','Escribe la regla con variables que solo valen 0 o 1 y tres operaciones: <b>Y</b> (·), <b>O</b> (+) y <b>NO</b> (barra encima).')}${card('Tabla de verdad','Es la lista de <b>todos los casos posibles</b> de las entradas y qué debe hacer la salida en cada uno.')}${card('Puertas lógicas','Son los componentes electrónicos que hacen cada operación. Combinándolas se construyen desde una alarma hasta un procesador.')}</div>
-<h3 style="margin:1em 0 .5em">Del problema al circuito, paso a paso</h3>
-<div class="stack">${CADENA.map(([h,t],i)=>i<pasoC?`<div class="card paso"><b>${i+1}. ${h}</b><div>${t}</div></div>`:'').join('')}</div>
-<div class="pick">${pasoC<CADENA.length?'<button data-act="sigc">Siguiente paso ▶</button>':''}${pasoC>1?'<button data-act="reic">Empezar de nuevo</button>':''}</div>`;
+  const S=A&(1-B),ov='<span class="ov">b</span>';
+  const pasos=[
+  ['La situación','Riega si la tierra está <b>seca</b> y <b>no</b> llueve. Pulsa y prueba:',`<div class="dibujo">${escena()}</div><div class="sw"><button data-in="A" aria-pressed="${!!A}">a: seca = ${A}</button><button data-in="B" aria-pressed="${!!B}">b: llueve = ${B}</button></div>`],
+  ['Entradas y salida','Sí = 1, No = 0',`<div class="flujo"><div><span class="${A?'si':''}">🌱 a = ${A}</span><span class="${B?'si':''}">🌧️ b = ${B}</span></div><i>➜</i><span class="reglab">Regla</span><i>➜</i><span class="salb ${S?'si':''}">🚿 S = ${S}</span></div>`],
+  ['Tabla de verdad','Todos los casos posibles',`<table class="exT"><tr><th>a</th><th>b</th><th>S</th></tr>${[0,1,2,3].map(m=>`<tr class="${m==A*2+B?'now':''}"><td>${m>>1}</td><td>${m&1}</td><td>${m==2?1:0}</td></tr>`).join('')}</table>`],
+  ['Función de Boole','La regla en una línea',`<div class="eqbig centro">S = a · ${ov}</div><div class="eqbig centro">${S} = ${A} · <span class="ov">${B}</span></div>`],
+  ['Circuito','La máquina decide sola',`<div class="dibujo">${circuitoRiego()}</div>`]];
+  return `<div class="title"><h2>¿Para qué sirve el álgebra de Boole?</h2><span class="big">Para que una máquina <b>tome decisiones</b>.</span></div>
+<div class="ops">${APARATOS.map(([n,d,ent,sal])=>`<div class="card"><h3>${n}</h3><div class="dibujo">${d}</div>${flujo(ent,sal)}</div>`).join('')}</div>
+<h3 class="sec">Del problema al circuito</h3>
+<div class="ruta">${['🌱 Situación','🔢 0 y 1','📋 Tabla','✏️ Función','🔌 Circuito'].map((t,i)=>`<span class="${i<pasoC?'si':''}">${t}</span>`).join('<i>➜</i>')}</div>
+<div class="pasos">${pasos.slice(0,pasoC).map(([h,t,d],i)=>`<div class="card paso${i==0||i==4?' ancho':''}"><b>${i+1}. ${h}</b><div>${t}</div>${d}</div>`).join('')}</div>
+<div class="pick">${pasoC<pasos.length?'<button data-act="sigc">Siguiente paso ▶</button><button data-act="todo">Ver todo</button>':''}${pasoC>1?'<button data-act="reic">Empezar de nuevo</button>':''}</div>`;
 }
 function viewTVQ(){
   const rows=1<<nt;
@@ -548,7 +596,7 @@ document.addEventListener('click',e=>{
   const d=b.dataset;
   if(d.k){calcKey(d.k);document.querySelector('.calc').outerHTML=calcHTML();$(`[data-k="${d.k}"]`).focus({preventScroll:true});return}
   if(d.nt){nt=+d.nt;render();return}
-  if(['sig','rei','sigc','reic'].includes(d.act)){if(d.act=='sig')pasoN++;if(d.act=='rei')pasoN=1;if(d.act=='sigc')pasoC++;if(d.act=='reic')pasoC=1;render();return}
+  if(['sig','rei','sigc','reic','todo'].includes(d.act)){if(d.act=='sig')pasoN++;if(d.act=='rei')pasoN=1;if(d.act=='sigc')pasoC++;if(d.act=='reic')pasoC=1;if(d.act=='todo')pasoC=5;render();return}
   if(b.closest('[data-form]'))return;
   if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
   else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
