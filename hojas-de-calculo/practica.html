@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoja de prácticas</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#cfd6e6;--c:#15803d}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#39456a}
+*{box-sizing:border-box}body{margin:0;padding:.8em;background:var(--bg);color:var(--ink);font:clamp(15px,1.2vw,21px)/1.4 system-ui,sans-serif}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.5em;padding:.35em .7em}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:.35em;margin-bottom:.5em;align-items:center}
+.fx{flex-wrap:nowrap}.fx b{min-width:2.6em;text-align:center}.fx input{flex:1;min-width:0;font-family:ui-monospace,monospace;font-weight:700;border-color:var(--c)}
+.chips button{font-family:ui-monospace,monospace;font-size:.85em;padding:.2em .5em}
+.wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1em;align-items:start}
+@media (max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.sc{overflow-x:auto}table{border-collapse:collapse;background:var(--card);width:100%}
+th,td{border:1px solid var(--line);height:2em;padding:0 .3em;min-width:4.6em;white-space:nowrap}
+th{background:var(--bg);color:var(--soft)}th:first-child{min-width:2.2em}td{cursor:cell}
+td.n{text-align:right}td.sel{outline:3px solid var(--c);outline-offset:-2px}td.err{color:#dc2626;font-weight:700}
+.card{background:var(--card);border:2px solid var(--line);border-radius:.8em;padding:.8em}
+ol{margin:.3em 0;padding-left:1.3em}li{margin-bottom:.5em}li.ok{color:var(--c);font-weight:700}li.ok::marker{content:"✔ "}
+</style></head><body>
+<div class="bar" id="sets"></div>
+<div class="bar fx"><b id="ref">A1</b><input id="in" aria-label="Barra de fórmulas" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe un dato o una fórmula y pulsa Intro"><button id="ok">✔</button></div>
+<div class="bar chips" id="chips"></div>
+<div class="wrap"><div class="sc"><table id="t"></table></div><div class="card"><b>Retos</b> <span id="cnt"></span><ol id="retos"></ol><small>Pulsa una celda, escribe en la barra de fórmulas y pulsa Intro. Si estás escribiendo una fórmula, al pulsar otra celda se añade su nombre.</small></div></div>
+<script>
+/* Motor de fórmulas en español (separador ; y coma decimal) */
+class ErrH{constructor(c){this.c=c}toString(){return this.c}}
+const colN=s=>[...s].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
+const colS=n=>String.fromCharCode(64+n);
+function leerNum(s){return /^-?\d+([.,]\d+)?$/.test(s.trim())?+s.trim().replace(',','.'):null}
+function tokens(src){const T=[];let i=0;const re=[['num',/^\d+(,\d+)?/],['str',/^"[^"]*"/],['fun',/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ.]*(?=\s*\()/i],['ref',/^\$?[A-Z]\$?\d+/i],['bool',/^(VERDADERO|FALSO)/i],['op',/^(<>|<=|>=|[-+*/^&=<>();:])/]];
+  while(i<src.length){if(/\s/.test(src[i])){i++;continue}const rest=src.slice(i);const m=re.map(([t,r])=>[t,r.exec(rest)]).find(x=>x[1]);if(!m)throw new ErrH('#¿NOMBRE?');T.push({t:m[0],v:m[1][0]});i+=m[1][0].length}return T}
+function evaluar(formula,celdas){
+  const memo={},pila=new Set();
+  function valor(ref){ref=ref.replace(/\$/g,'').toUpperCase();if(ref in memo)return memo[ref];if(pila.has(ref))throw new ErrH('#¡REF!');
+    const raw=celdas[ref];let v;
+    if(raw===undefined||raw==='')v=null;else if(typeof raw!='string')v=raw;
+    else if(raw[0]=='='){pila.add(ref);try{v=calc(raw.slice(1))}finally{pila.delete(ref)}}
+    else if(/^(VERDADERO|FALSO)$/i.test(raw))v=raw.toUpperCase()=='VERDADERO';
+    else{const n=leerNum(raw);v=n===null?raw:n}
+    return memo[ref]=v}
+  function calc(src){const T=tokens(src);let p=0;
+    const ve=v=>T[p]&&T[p].t=='op'&&T[p].v==v;
+    const come=v=>{if(!ve(v))throw new ErrH('#¿NOMBRE?');p++};
+    const num=v=>{if(v&&v.rango)throw new ErrH('#¡VALOR!');if(v===null)return 0;if(typeof v=='boolean')return +v;if(typeof v=='number')return v;const n=leerNum(v);if(n===null)throw new ErrH('#¡VALOR!');return n};
+    const uno=v=>{if(v&&v.rango)throw new ErrH('#¡VALOR!');return v};
+    function cmp(){let a=conc();while(T[p]&&['=','<>','<','>','<=','>='].includes(T[p].v)&&T[p].t=='op'){const o=T[p++].v;a=comparar(uno(a),o,uno(conc()))}return a}
+    function conc(){let a=suma();while(ve('&')){p++;a=String(uno(a)??'')+String(uno(suma())??'')}return a}
+    function suma(){let a=prod();while(ve('+')||ve('-')){const o=T[p++].v,b=num(prod());a=o=='+'?num(a)+b:num(a)-b}return a}
+    function prod(){let a=pot();while(ve('*')||ve('/')){const o=T[p++].v,b=num(pot());if(o=='/'){if(b===0)throw new ErrH('#¡DIV/0!');a=num(a)/b}else a=num(a)*b}return a}
+    function pot(){let a=signo();while(ve('^')){p++;a=num(a)**num(signo())}return a}
+    function signo(){if(ve('-')){p++;return -num(signo())}if(ve('+')){p++;return signo()}return prim()}
+    function prim(){const k=T[p++];if(!k)throw new ErrH('#¿NOMBRE?');
+      if(k.t=='num')return +k.v.replace(',','.');
+      if(k.t=='str')return k.v.slice(1,-1);
+      if(k.t=='bool')return k.v.toUpperCase()=='VERDADERO';
+      if(k.t=='ref'){if(ve(':')){p++;const b=T[p++];if(!b||b.t!='ref')throw new ErrH('#¡REF!');return rango(k.v,b.v)}return valor(k.v)}
+      if(k.t=='fun')return funcion(k.v.toUpperCase());
+      if(k.v=='('){const a=cmp();come(')');return a}
+      throw new ErrH('#¿NOMBRE?')}
+    function funcion(f){come('(');const A=[];
+      if(f=='SI'){const c=cmp();const cond=!!num(uno(c));const saltar=()=>{let n=0;while(p<T.length){const v=T[p].v;if(T[p].t=='op'){if(v=='(')n++;else if(v==')'){if(!n)return;n--}else if(v==';'&&!n)return}p++}};
+        come(';');let r;if(cond){r=cmp();if(ve(';')){p++;saltar()}}else{saltar();if(ve(';')){p++;r=cmp()}else r=false}come(')');return r}
+      if(!ve(')')){A.push(cmp());while(ve(';')){p++;A.push(cmp())}}come(')');
+      const planos=()=>A.flatMap(a=>a&&a.rango?a.rango:[a]);
+      const nums=()=>A.flatMap(a=>a&&a.rango?a.rango.filter(x=>typeof x=='number'):[num(a)]);
+      const r=i=>{if(!A[i]||!A[i].rango)throw new ErrH('#¡VALOR!');return A[i].rango};
+      switch(f){
+        case 'SUMA':return nums().reduce((a,b)=>a+b,0);
+        case 'PRODUCTO':return nums().reduce((a,b)=>a*b,1);
+        case 'PROMEDIO':{const n=nums();if(!n.length)throw new ErrH('#¡DIV/0!');return n.reduce((a,b)=>a+b,0)/n.length}
+        case 'MAX':{const n=nums();return n.length?Math.max(...n):0}
+        case 'MIN':{const n=nums();return n.length?Math.min(...n):0}
+        case 'CONTAR':return planos().filter(x=>typeof x=='number').length;
+        case 'CONTARA':return planos().filter(x=>x!==null).length;
+        case 'CONTAR.SI':return r(0).filter(x=>cumple(x,A[1])).length;
+        case 'SUMAR.SI':{const a=r(0),s=A[2]?r(2):a;return a.reduce((t,x,i)=>t+(cumple(x,A[1])&&typeof s[i]=='number'?s[i]:0),0)}
+        case 'BUSCARX':{const a=r(1),b=r(2),i=a.findIndex(x=>String(x??'').toLowerCase()==String(A[0]??'').toLowerCase());if(i<0){if(A.length>3)return A[3];throw new ErrH('#N/A')}return b[i]}
+        case 'REDONDEAR':{const m=10**num(A[1]);return Math.round(num(A[0])*m)/m}
+      }
+      throw new ErrH('#¿NOMBRE?')}
+    function rango(a,b){const m=x=>/^\$?([A-Z])\$?(\d+)$/i.exec(x),x=m(a),y=m(b),out=[];
+      const c1=colN(x[1].toUpperCase()),c2=colN(y[1].toUpperCase()),f1=+x[2],f2=+y[2];
+      for(let f=Math.min(f1,f2);f<=Math.max(f1,f2);f++)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)out.push(valor(colS(c)+f));
+      return {rango:out}}
+    const res=cmp();if(p<T.length)throw new ErrH('#¿NOMBRE?');return uno(res)}
+  try{return calc(formula.replace(/^=/,''))}catch(e){return e instanceof ErrH?e:new ErrH('#¡VALOR!')}
+}
+function comparar(a,o,b){if(a===null)a=typeof b=='string'?'':0;if(b===null)b=typeof a=='string'?'':0;
+  if(typeof a=='string')a=a.toLowerCase();if(typeof b=='string')b=b.toLowerCase();
+  const mismo=typeof a==typeof b;
+  if(o=='=')return mismo&&a===b;if(o=='<>')return !(mismo&&a===b);if(!mismo)return false;
+  return o=='<'?a<b:o=='>'?a>b:o=='<='?a<=b:a>=b}
+function cumple(x,crit){if(typeof crit!='string')return comparar(x,'=',crit)&&x!==null;
+  const m=/^(<>|<=|>=|<|>|=)?(.*)$/.exec(crit),o=m[1]||'=',n=leerNum(m[2]);
+  if(x===null)return o=='<>'&&m[2]!=='';
+  return comparar(x,o,n===null?m[2]:n)}
+const verValor=v=>v===null?'':v instanceof ErrH?v.c:typeof v=='boolean'?(v?'VERDADERO':'FALSO'):typeof v=='number'?(Math.round(v*1e4)/1e4).toLocaleString('es-ES',{maximumFractionDigits:4}):v;
+
+
+const fila=(f,vals)=>Object.fromEntries(vals.map((v,i)=>['ABCDEF'[i]+f,v]));
+const hoja=filas=>Object.assign({},...filas.map((v,i)=>fila(i+1,v)));
+const SETS={
+ 'Notas':{s:'B7',d:{...hoja([['Alumno','Nota','Estado'],['Lucía','8,5'],['Javier','4,2'],['Sofía','9,1'],['Mateo','6,7'],['Alba','3,9']]),A7:'Media',A8:'Máxima',A9:'Mínima',A10:'Aprobados'},
+  r:[{t:'En <b>B7</b> calcula la nota media.',c:'B7',f:'PROMEDIO',v:6.48},{t:'En <b>B8</b>, la nota más alta.',c:'B8',f:'MAX',v:9.1},{t:'En <b>B9</b>, la más baja.',c:'B9',f:'MIN',v:3.9},{t:'En <b>B10</b>, cuenta los aprobados (5 o más).',c:'B10',f:'CONTAR.SI',v:3},{t:'En <b>C2</b> escribe «Aprobado» o «Suspenso» según la nota de B2.',c:'C2',f:'SI',v:'Aprobado'}]},
+ 'Gastos':{s:'C9',d:{...hoja([['Concepto','Categoría','Euros'],['Bocadillo','Comida','3,5'],['Bus','Transporte','1,4'],['Cine','Ocio','7'],['Pizza','Comida','9,5'],['Metro','Transporte','1,8'],['Videojuego','Ocio','20'],['Fruta','Comida','2,2']]),A9:'Total',A10:'En comida'},
+  r:[{t:'En <b>C9</b>, suma todos los gastos.',c:'C9',f:'SUMA',v:45.4},{t:'En <b>C10</b>, suma solo lo gastado en Comida.',c:'C10',f:'SUMAR.SI',v:15.2},{t:'En <b>E1</b>, cuenta cuántos gastos son de Comida.',c:'E1',f:'CONTAR.SI',v:3},{t:'En <b>E2</b>, cuenta cuántos importes hay en la columna C (de C2 a C8).',c:'E2',f:'CONTAR',v:7},{t:'En <b>E3</b>, suma los gastos de más de 5 €.',c:'E3',f:'SUMAR.SI',v:36.5}]},
+ 'Tienda':{s:'D2',d:{...hoja([['Producto','Precio','Unidades','Importe'],['Cuaderno','2,5','4'],['Bolígrafo','0,8','10'],['Carpeta','3,2','2'],['Regla','1,1','5']]),C6:'Total',A8:'Productos'},
+  r:[{t:'En <b>D2</b>, calcula precio × unidades.',c:'D2',v:10},{t:'Completa <b>D3</b>.',c:'D3',v:8},{t:'Completa <b>D4</b>.',c:'D4',v:6.4},{t:'Completa <b>D5</b>.',c:'D5',v:5.5},{t:'En <b>D6</b>, suma los importes.',c:'D6',f:'SUMA',v:29.9},{t:'En <b>B8</b>, cuenta cuántos productos hay (son texto).',c:'B8',f:'CONTARA',v:4}]},
+ 'En blanco':{s:'A1',d:{},r:[]}
+};
+
+const $=s=>document.querySelector(s);
+const G={};let act=Object.keys(SETS)[0],sel='A1';
+const celdas=()=>G[act]||(G[act]={...SETS[act].d});
+function correcto(r){const raw=(celdas()[r.c]||'');if(raw[0]!='='||(r.f&&!raw.toUpperCase().replace(/\s/g,'').includes(r.f+'(')))return false;
+  const v=evaluar(raw,celdas());return typeof r.v=='number'?typeof v=='number'&&Math.abs(v-r.v)<.005:v===r.v}
+function pintar(){const C=celdas();
+  $('#sets').innerHTML=Object.keys(SETS).map(k=>`<button data-hoja="${k}" aria-pressed="${k==act}">${k}</button>`).join('')+'<button id="reset">↺ Reiniciar hoja</button>';
+  let h='<tr><th></th>'+[...'ABCDEF'].map(c=>`<th>${c}</th>`).join('')+'</tr>';
+  for(let f=1;f<=10;f++){h+=`<tr><th>${f}</th>`;for(const c of 'ABCDEF'){const k=c+f,raw=C[k]||'',v=raw===''?null:evaluar(raw[0]=='='?raw:'='+k,C);
+    h+=`<td data-k="${k}" class="${k==sel?'sel':''} ${typeof v=='number'?'n':''} ${v instanceof ErrH?'err':''}">${String(verValor(v)).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</td>`}h+='</tr>'}
+  $('#t').innerHTML=h;$('#ref').textContent=sel;
+  const R=SETS[act].r;$('#retos').innerHTML=R.map(r=>`<li class="${correcto(r)?'ok':''}">${r.t}</li>`).join('');
+  $('#cnt').textContent=R.length?`(${R.filter(correcto).length}/${R.length})`:'(hoja libre)'}
+const poner=()=>{$('#in').value=celdas()[sel]||''};
+function guardar(){let v=$('#in').value.trim();if(v[0]=='='){const abre=(v.match(/\(/g)||[]).length-(v.match(/\)/g)||[]).length;if(abre>0)v+=')'.repeat(abre);v=v.replace(/"[^"]*"|[^"]+/g,s=>s[0]=='"'?s:s.toUpperCase())}celdas()[sel]=v;$('#in').value=v;pintar()}
+function insertar(t){const i=$('#in');i.value=(i.value||'=')+t;i.focus()}
+$('#chips').innerHTML=['=SUMA(','=PROMEDIO(','=MAX(','=MIN(','=CONTAR(','=CONTARA(','=CONTAR.SI(','=SUMAR.SI(','=SI(',':',';','"','>=','<','*','/'].map(t=>`<button data-ins='${t}'>${t}</button>`).join('');
+document.addEventListener('mousedown',e=>{if(e.target.closest('td,[data-ins]'))e.preventDefault()});
+document.addEventListener('click',e=>{const td=e.target.closest('td'),b=e.target.closest('button');
+  if(td){const k=td.dataset.k,i=$('#in');
+    if(i.value[0]=='='&&/[=(;:+\-*\/^&<>]$/.test(i.value)&&k!=sel){i.value+=k;return}
+    if(i.value!=(celdas()[sel]||''))guardar();sel=k;poner();pintar();if(matchMedia('(pointer:fine)').matches)i.focus();return}
+  if(!b)return;
+  if(b.dataset.ins){const t=b.dataset.ins;if(t[0]=='='){const i=$('#in');i.value=(i.value[0]=='='&&/[=(;+\-*\/^&<>]$/.test(i.value))?i.value+t.slice(1):t;i.focus()}else insertar(t)}
+  else if(b.dataset.hoja){act=b.dataset.hoja;sel=SETS[act].s;poner();pintar()}
+  else if(b.id=='reset'){delete G[act];poner();pintar()}
+  else if(b.id=='ok')guardar()});
+$('#in').addEventListener('keydown',e=>{if(e.key!='Enter')return;guardar();const m=/([A-F])(\d+)/.exec(sel);if(+m[2]<10){sel=m[1]+(+m[2]+1);poner();pintar()}});
+setInterval(()=>{try{const t=parent.document.documentElement.dataset.theme||'';if((document.documentElement.dataset.theme||'')!=t)document.documentElement.dataset.theme=t}catch(_){}},500);
+sel=SETS[act].s;poner();pintar();
+</script></body></html>
