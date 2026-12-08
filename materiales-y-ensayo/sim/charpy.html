@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ensayo Charpy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+html,body{margin:0}
+:root{color-scheme:light}
+/* Banco de ensayos: la máquina y sus datos en vivo a la izquierda, configuración y cálculo a la derecha, curva de transición debajo. */
+:root{
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'IBM Plex Sans Condensed','IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#E8ECF0; --surface:#F7F9FA; --surface-2:#E1E7EC; --ink:#16202A; --ink-2:#556473; --line:#C5CED7;
+  --accent:#1D5FA6; --accent-ink:#FFFFFF; --ep:#1D5FA6; --ec:#C2570C;
+  --good:#1B7A4B; --warn:#9A6200; --bad:#B42318;
+  --steel:#445566; --steel-2:#A9B7C4; --shear:#7D8996; --cleave:#EEF2F5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141A; --surface:#161F27; --surface-2:#202B35; --ink:#E7EEF4; --ink-2:#9DADBB; --line:#2B3946;
+    --accent:#4C93E0; --accent-ink:#0B1520; --ep:#4C93E0; --ec:#D26A1F;
+    --good:#4FC48B; --warn:#E5AE45; --bad:#F2796F;
+    --steel:#9FB3C6; --steel-2:#5E7184; --shear:#6C7985; --cleave:#E4EAF0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --surface:#161F27; --surface-2:#202B35; --ink:#E7EEF4; --ink-2:#9DADBB; --line:#2B3946;
+  --accent:#4C93E0; --accent-ink:#0B1520; --ep:#4C93E0; --ec:#D26A1F;
+  --good:#4FC48B; --warn:#E5AE45; --bad:#F2796F;
+  --steel:#9FB3C6; --steel-2:#5E7184; --shear:#6C7985; --cleave:#E4EAF0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.45;
+  padding-block:20px 36px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+h1{font-family:var(--font-head);font-weight:600;font-size:30px;line-height:1.1;margin:0;letter-spacing:.01em;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--ink-2);font-size:14px;max-width:60ch}
+.phase{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.phase i{width:9px;height:9px;border-radius:50%;background:var(--ink-2);display:block}
+.phase[data-state="run"] i{background:var(--accent)}
+.phase[data-state="hit"] i{background:var(--warn)}
+.phase[data-state="end"] i{background:var(--good)}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.c-machine{order:1}.c-config{order:2}.c-live{order:3}.c-results{order:4}.c-curve{order:5;grid-column:1/-1}
+@media (max-width:899px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .col{display:contents}
+}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+h2{font-family:var(--font-head);font-weight:600;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin:0 0 12px}
+canvas{display:block;width:100%}
+.mach{max-width:760px;margin:0 auto;aspect-ratio:640/560;height:auto}
+.cap{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.btn{font:inherit;font-weight:500;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover:not(:disabled){background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08);background:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:13px;padding:8px 12px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.fields{display:grid;gap:14px}
+.field label,.field .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:500;margin-bottom:6px}
+.field output{font-family:var(--font-mono);font-size:13px;color:var(--ink)}
+select{font:inherit;font-size:14px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:inherit;font-family:var(--font-mono);font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:500}
+.chip:disabled{opacity:.5;cursor:not-allowed}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.check input{margin-top:3px}
+.hint{margin:4px 0 0;font-size:12px;color:var(--ink-2)}
+dl.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px 16px;margin:0 0 14px}
+dl.live div{min-width:0}
+dl.live dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+dl.live dd{margin:2px 0 0;font-family:var(--font-mono);font-size:19px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+dl.live dd small{font-size:12px;color:var(--ink-2);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2);margin:0 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.legend i.dot{width:9px;height:9px;border-radius:50%}
+.legend i.ring{width:9px;height:9px;border-radius:50%;background:transparent;border:2px solid var(--bad)}
+.read{min-height:20px;margin:6px 0 0;font-family:var(--font-mono);font-size:12px;color:var(--ink-2)}
+.res-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-bottom:12px}
+.big .lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.big strong{font-family:var(--font-mono);font-weight:500;font-size:32px;line-height:1.15;font-variant-numeric:tabular-nums}
+.big .unit{font-size:13px;color:var(--ink-2);margin-left:4px}
+.fracbox{grid-column:1/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.fracbox canvas{width:132px;height:108px;flex:none}
+.fracbox p{margin:0;font-size:13px;flex:1;min-width:160px}
+.verdict{margin:0 0 12px;padding:10px 12px;border-radius:6px;font-size:13px;background:var(--surface-2);color:var(--ink)}
+.verdict b{font-weight:600}
+.verdict[data-s="ok"]{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.verdict[data-s="warn"]{background:color-mix(in srgb,var(--warn) 18%,var(--surface))}
+.verdict[data-s="bad"]{background:color-mix(in srgb,var(--bad) 16%,var(--surface))}
+pre.calc{margin:0;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-family:var(--font-mono);font-size:12.5px;line-height:1.65;overflow-x:auto;white-space:pre}
+pre.calc b{font-weight:500;color:var(--accent)}
+pre.calc .h{display:block;font-family:var(--font-head);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:6px 0 2px}
+pre.calc .h:first-child{margin-top:0}
+pre.calc .dim{color:var(--ink-2)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.status{margin:0;font-size:12px;color:var(--ink-2);min-height:18px}
+.tablewrap{overflow-x:auto;max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:13px}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:last-child,td:last-child{text-align:left}
+thead th{position:sticky;top:0;background:var(--surface-2);font-family:var(--font-head);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+tbody td{border-top:1px solid var(--line);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+tbody td:nth-child(2),tbody td:nth-child(3),tbody td:last-child{font-family:var(--font-ui)}
+td.empty{text-align:center;color:var(--ink-2);padding:18px;font-family:var(--font-ui)}
+.st-ok{color:var(--good)}.st-warn{color:var(--warn)}.st-bad{color:var(--bad)}
+details{margin-top:14px;font-size:13px;color:var(--ink-2)}
+summary{cursor:pointer;font-weight:500;color:var(--ink)}
+details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Ensayo Charpy</h1>
+      <p class="sub">Péndulo de resiliencia con probeta normalizada de 10 × 10 × 55 mm. Calcula la energía absorbida y la resiliencia mientras cae el péndulo.</p>
+    </div>
+    <span class="phase" id="phase" data-state="idle"><i></i><b id="phaseTxt">Listo</b></span>
+  </header>
+
+  <div class="layout">
+    <div class="col">
+      <section class="card c-machine">
+        <h2>Máquina de ensayo</h2>
+        <canvas id="machine" class="mach" role="img" aria-label="Esquema lateral del péndulo de Charpy golpeando la probeta"></canvas>
+        <div class="actions">
+          <button class="btn primary" id="btnRelease" type="button">Soltar péndulo</button>
+          <button class="btn" id="btnReset" type="button">Rearmar</button>
+          <div class="seg" id="segSpeed" role="group" aria-label="Velocidad de reproducción">
+            <button type="button" data-v="1" aria-pressed="true">1×</button>
+            <button type="button" data-v="0.5" aria-pressed="false">0,5×</button>
+            <button type="button" data-v="0.25" aria-pressed="false">0,25×</button>
+          </div>
+        </div>
+        <p class="cap">Esquema lateral con la probeta ampliada. La entalla queda en la cara opuesta al golpe. La aguja roja marca el ángulo β al que sube el péndulo.</p>
+      </section>
+
+      <section class="card c-live">
+        <h2>Datos en tiempo real</h2>
+        <dl class="live">
+          <div><dt>Tiempo</dt><dd><span id="lvT">0,000</span> <small>s</small></dd></div>
+          <div><dt>Ángulo θ</dt><dd><span id="lvTh">150,0</span> <small>°</small></dd></div>
+          <div><dt>Altura h</dt><dd><span id="lvH">0,000</span> <small>m</small></dd></div>
+          <div><dt>Velocidad filo</dt><dd><span id="lvV">0,00</span> <small>m/s</small></dd></div>
+          <div><dt>Vel. angular ω</dt><dd><span id="lvW">0,00</span> <small>rad/s</small></dd></div>
+          <div><dt>E. potencial</dt><dd><span id="lvEp">0,0</span> <small>J</small></dd></div>
+          <div><dt>E. cinética</dt><dd><span id="lvEc">0,0</span> <small>J</small></dd></div>
+          <div><dt>E. total</dt><dd><span id="lvEt">0,0</span> <small>J</small></dd></div>
+        </dl>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background:var(--ep)"></i>Potencial</span>
+          <span><i style="background:var(--ec)"></i>Cinética</span>
+          <span><i style="background:var(--ink)"></i>Total</span>
+        </div>
+        <canvas id="energy" role="img" aria-label="Gráfica de energía potencial, cinética y total del péndulo en función del tiempo"></canvas>
+        <p class="read" id="enRead">La caída de la energía total en el impacto es la energía absorbida K. Pasa el cursor por la gráfica para leer valores.</p>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card c-config" id="cfg">
+        <h2>Configuración del ensayo</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="mat">Material</label>
+            <select id="mat"></select>
+          </div>
+          <div class="field">
+            <span class="lab" id="lblNotch">Entalla</span>
+            <div class="seg" id="segNotch" role="group" aria-labelledby="lblNotch">
+              <button type="button" data-v="V" aria-pressed="true">V (2 mm)</button>
+              <button type="button" data-v="U" aria-pressed="false">U (5 mm)</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tempRange">Temperatura de la probeta <output id="tempOut" for="tempRange">20 °C</output></label>
+            <input type="range" id="tempRange" min="-100" max="100" step="5" value="20">
+            <div class="chips" id="tempChips" role="group" aria-label="Temperaturas habituales"></div>
+          </div>
+          <div class="field">
+            <label for="cap">Capacidad del péndulo</label>
+            <select id="cap">
+              <option value="50">50 J</option>
+              <option value="150">150 J</option>
+              <option value="300" selected>300 J (estándar)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="alphaRange">Ángulo inicial α <output id="alphaOut" for="alphaRange">150°</output></label>
+            <input type="range" id="alphaRange" min="100" max="160" step="1" value="150">
+            <p class="hint">Una máquina real parte siempre del mismo ángulo. Cambiarlo reduce la energía E₀.</p>
+          </div>
+          <label class="check" for="noise"><input type="checkbox" id="noise" checked><span>Variabilidad entre probetas. Cada ensayo da un valor algo distinto, sobre todo en la zona de transición.</span></label>
+        </div>
+      </section>
+
+      <section class="card c-results">
+        <h2 id="resTitle">Resultado y cálculo</h2>
+        <div class="res-grid">
+          <div class="big"><span class="lab">Energía absorbida K</span><strong id="rK">—</strong><span class="unit">J</span></div>
+          <div class="big"><span class="lab">Resiliencia ρ</span><strong id="rRho">—</strong><span class="unit">J/cm²</span></div>
+          <div class="fracbox">
+            <canvas id="fracCv" width="132" height="108" role="img" aria-label="Aspecto de la superficie de fractura"></canvas>
+            <p id="fracTxt">Superficie de fractura: aparece tras el impacto.</p>
+          </div>
+        </div>
+        <p class="verdict" id="verdict" data-s="idle">Suelta el péndulo para ensayar la probeta.</p>
+        <pre class="calc" id="calc"></pre>
+      </section>
+    </div>
+
+    <section class="card c-curve">
+      <h2>Curva de transición dúctil-frágil</h2>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Curva del modelo</span>
+        <span><i class="dot" style="background:var(--accent)"></i>Ensayo válido</span>
+        <span><i class="dot" style="background:var(--warn)"></i>Aproximado (K &gt; 0,8·E₀)</span>
+        <span><i class="ring"></i>Sin rotura</span>
+      </div>
+      <canvas id="curve" role="img" aria-label="Energía absorbida K frente a la temperatura para el material elegido"></canvas>
+      <p class="read" id="curveRead"></p>
+      <div class="tools">
+        <button class="btn" id="btnSeries" type="button">Ensayar serie de −80 a 100 °C</button>
+        <button class="btn" id="btnCopy" type="button">Copiar datos</button>
+        <button class="btn" id="btnClear" type="button">Borrar ensayos</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Nº</th><th>Material</th><th>Entalla</th><th>T (°C)</th><th>K (J)</th><th>ρ (J/cm²)</th><th>β (°)</th><th>Cizalla (%)</th><th>Estado</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <details>
+        <summary>Hipótesis del modelo</summary>
+        <ul>
+          <li>Los valores de K de cada material son orientativos, de orden de magnitud de libro de texto. No son datos certificados. Sirven para ver la tendencia y la forma de la curva.</li>
+          <li>La curva de cada acero ferrítico se modela con una tangente hiperbólica entre un nivel inferior (frágil) y uno superior (dúctil). El AISI 304, el aluminio y el latón no tienen transición marcada. La fundición gris es frágil a cualquier temperatura.</li>
+          <li>El péndulo se trata como una masa puntual en el filo, sin rozamiento ni resistencia del aire. La pérdida de energía ocurre toda en el impacto.</li>
+          <li>La masa se calcula para que la energía sea la capacidad elegida con α = 150° y L = 0,80 m. En ese caso la velocidad en el filo ronda los 5,4 m/s.</li>
+          <li>Entalla en V: sección resistente de 0,80 cm². Entalla en U de 5 mm: 0,50 cm². La relación K(U)/K(V) del modelo es un factor fijo ilustrativo.</li>
+          <li>El criterio de validez usado es K ≤ 80 % de E₀ (ISO 148-1). Si se supera, el valor solo es aproximado.</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/*PHYS-START*/
+const G=9.81, L=0.80, A_STD=150;
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const MATS=[
+  {id:'s275',name:'Acero S275JR (ferrítico)',short:'S275JR',low:6,up:130,T0:-5,C:30,mode:'trans',sd:0.06},
+  {id:'42crmo4',name:'Acero 42CrMo4 bonificado',short:'42CrMo4',low:18,up:105,T0:-60,C:45,mode:'trans',sd:0.05},
+  {id:'a304',name:'Acero inoxidable AISI 304',short:'AISI 304',low:195,up:225,T0:-150,C:60,mode:'duct',sd:0.04},
+  {id:'al6061',name:'Aluminio 6061-T6',short:'Al 6061',low:17,up:21,T0:-100,C:60,mode:'duct',sd:0.06},
+  {id:'cuzn37',name:'Latón CuZn37',short:'Latón',low:52,up:60,T0:-100,C:60,mode:'duct',sd:0.05},
+  {id:'fg',name:'Fundición gris',short:'Fund. gris',low:2.0,up:3.0,T0:60,C:60,mode:'brit',sd:0.10}
+];
+const NOTCH={V:{name:'V',S0:0.8,f:1,lig:8},U:{name:'U',S0:0.5,f:1.35,lig:5}};
+function gauss(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function makeP(mat,notch,T,cap,alpha){
+  const m=cap/(G*L*(1-Math.cos(rad(A_STD))));
+  const k=1-Math.cos(rad(alpha));
+  return {mat:mat,notch:notch,nt:NOTCH[notch],T:T,cap:cap,alpha:alpha,m:m,E0:m*G*L*k,v0:Math.sqrt(2*G*L*k)};
+}
+function sig(p){return 0.5*(1+Math.tanh((p.T-p.mat.T0)/p.mat.C));}
+function shearFrac(p){return p.mat.mode==='duct'?1:p.mat.mode==='brit'?0:sig(p);}
+function kBase(p){return (p.mat.low+(p.mat.up-p.mat.low)*sig(p))*p.nt.f;}
+function sampleK(p,noisy){
+  let K=kBase(p);
+  if(noisy){const f=shearFrac(p);const sd=p.mat.sd*(p.mat.mode==='trans'?1+4*f*(1-f):1);K*=Math.max(0.5,1+sd*gauss());}
+  return Math.max(0.3,K);
+}
+function outcomeOf(p,K){
+  const broken=K<p.E0, Km=broken?K:p.E0;
+  const cosb=clamp(Math.cos(rad(p.alpha))+Km/(p.m*G*L),-1,1);
+  const beta=deg(Math.acos(cosb));
+  let status='ok'; if(!broken)status='bad'; else if(K>0.8*p.E0)status='warn';
+  return {K:K,Km:Km,broken:broken,beta:beta,f:shearFrac(p),rho:Km/p.nt.S0,frac:Km/p.E0,status:status};
+}
+function buildTraj(p,K){
+  const dt=0.001, mL2=p.m*L*L, mgL=p.m*G*L, Kc=Math.min(K,p.E0), Ea=Math.max(0,p.E0-Kc), k=G/L;
+  const T={dt:dt,th:[],om:[],ep:[],ec:[],et:[],iI:0,iA:0,n:0,beta:0,p:p,K:K};
+  function push(th,ec){const ep=mgL*(1-Math.cos(th));ec=Math.max(0,ec);T.th.push(th);T.ep.push(ep);T.ec.push(ec);T.et.push(ep+ec);T.om.push(Math.sqrt(2*ec/mL2));}
+  let th=rad(p.alpha), w=0, phase=0, guard=0;
+  push(th,p.E0-mgL*(1-Math.cos(th)));
+  while(guard++<9000){
+    w-=k*Math.sin(th)*dt; th+=w*dt;
+    if(phase===0){
+      if(th<=0){T.iI=T.th.length;push(0,p.E0);phase=1;if(Ea<1e-9)break;w=-Math.sqrt(2*Ea/mL2);continue;}
+      push(th,p.E0-mgL*(1-Math.cos(th)));
+    }else{
+      if(w>=0)break;
+      push(th,Ea-mgL*(1-Math.cos(th)));
+    }
+  }
+  const cb=clamp(Math.cos(rad(p.alpha))+Kc/mgL,-1,1);
+  T.beta=deg(Math.acos(cb));
+  if(Ea>=1e-9){push(-rad(T.beta),Ea-mgL*(1-Math.cos(rad(T.beta))));}else{push(0,0);}
+  T.iA=T.th.length-1;
+  for(let i=0;i<120;i++){const j=T.th.length-1;T.th.push(T.th[j]);T.ep.push(T.ep[j]);T.ec.push(T.ec[j]);T.et.push(T.et[j]);T.om.push(T.om[j]);}
+  T.n=T.th.length;
+  return T;
+}
+/*PHYS-END*/
+
+const $=id=>document.getElementById(id);
+const nf=(x,d)=>Number(x).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const S={mat:MATS[0],notch:'V',T:20,cap:300,alpha:150,noisy:true,speed:1};
+let run=null,rafId=0,tests=[],lastRes=null,preview=null,seq=0,C={};
+let MC=null,EC=null,CC=null,hoverEn=null,hoverCv=null;
+
+function P(T){return makeP(S.mat,S.notch,T==null?S.T:T,S.cap,S.alpha);}
+function viewTraj(){return run?run.traj:preview;}
+function curIdx(){return run?run.idx:0;}
+function refreshPreview(){const p=P();preview=buildTraj(p,kBase(p));}
+function readColors(){
+  const s=getComputedStyle(document.documentElement),g=n=>s.getPropertyValue(n).trim();
+  C={bg:g('--surface'),bg2:g('--surface-2'),ink:g('--ink'),ink2:g('--ink-2'),line:g('--line'),acc:g('--accent'),ep:g('--ep'),ec:g('--ec'),good:g('--good'),warn:g('--warn'),bad:g('--bad'),steel:g('--steel'),steel2:g('--steel-2'),shear:g('--shear'),cleave:g('--cleave')};
+}
+function niceStep(range,target){const raw=range/target;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/mag;return(f<1.5?1:f<3?2:f<7?5:10)*mag;}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+
+/* ---------- Máquina ---------- */
+function drawMachine(){
+  const ctx=MC.ctx,W=640,H=560,s=MC.w/W;
+  ctx.setTransform(MC.d*s,0,0,MC.d*s,0,0);
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+  const T=viewTraj(),idx=curIdx(),p=T.p,th=T.th[idx];
+  const cx=290,cy=0.46*H,Lp=0.43*H,yb=cy+Lp,floorY=yb+40,pxm=Lp/L;
+  const fs=Math.max(11,12/s);
+  ctx.font=fs+"px 'IBM Plex Mono',monospace";ctx.textBaseline='alphabetic';
+  // suelo
+  ctx.strokeStyle=C.ink2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(16,floorY);ctx.lineTo(W-16,floorY);ctx.stroke();
+  ctx.lineWidth=1;ctx.globalAlpha=.45;
+  for(let x=24;x<W-16;x+=14){ctx.beginPath();ctx.moveTo(x,floorY);ctx.lineTo(x-8,floorY+9);ctx.stroke();}
+  ctx.globalAlpha=1;
+  // altura inicial
+  const h0px=Lp*(1-Math.cos(rad(p.alpha))),y0=yb-h0px;
+  ctx.setLineDash([5,4]);ctx.strokeStyle=C.ink2;ctx.lineWidth=1;ctx.globalAlpha=.7;
+  ctx.beginPath();ctx.moveTo(18,y0);ctx.lineTo(W-18,y0);ctx.stroke();
+  ctx.globalAlpha=1;ctx.setLineDash([]);
+  ctx.fillStyle=C.ink2;ctx.textAlign='left';
+  ctx.fillText('h₀ = '+nf(L*(1-Math.cos(rad(p.alpha))),2)+' m',22,y0-6);
+  // altura alcanzada
+  if(run&&idx>T.iI+3){
+    const a=Math.abs(th),h1px=Lp*(1-Math.cos(a)),y1=yb-h1px;
+    ctx.setLineDash([5,4]);ctx.strokeStyle=C.bad;ctx.globalAlpha=.8;
+    ctx.beginPath();ctx.moveTo(18,y1);ctx.lineTo(W-18,y1);ctx.stroke();
+    ctx.globalAlpha=1;ctx.setLineDash([]);
+    ctx.fillStyle=C.bad;ctx.textAlign='right';
+    ctx.fillText('h₁ = '+nf(L*(1-Math.cos(a)),2)+' m',W-22,y1-6);
+  }
+  // escala angular y aguja
+  ctx.save();ctx.translate(cx,cy);
+  const r1=44;
+  ctx.strokeStyle=C.ink2;ctx.fillStyle=C.ink2;ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(0,0,r1,rad(90),rad(-70),true);ctx.stroke();
+  for(let a=0;a<=160;a+=10){
+    const ph=-rad(a),len=(a%30===0)?9:5;
+    ctx.beginPath();ctx.moveTo(-Math.sin(ph)*r1,Math.cos(ph)*r1);ctx.lineTo(-Math.sin(ph)*(r1+len),Math.cos(ph)*(r1+len));ctx.stroke();
+  }
+  ctx.font=Math.max(10,10.5/s)+"px 'IBM Plex Mono',monospace";ctx.textAlign='center';ctx.textBaseline='middle';
+  [30,60,90,120,150].forEach(a=>{const ph=-rad(a);ctx.fillText(String(a),-Math.sin(ph)*(r1+21),Math.cos(ph)*(r1+21));});
+  ctx.textBaseline='alphabetic';
+  ctx.rotate(Math.min(th,0));
+  ctx.strokeStyle=C.bad;ctx.lineWidth=2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,r1+11);ctx.stroke();
+  ctx.restore();
+  // probeta
+  const sx=cx+35,sy=yb-4;
+  ctx.fillStyle=C.bg2;ctx.strokeStyle=C.ink2;ctx.lineWidth=1.5;
+  ctx.fillRect(sx-14,sy+11,28,floorY-(sy+11));ctx.strokeRect(sx-14,sy+11,28,floorY-(sy+11));
+  const out=run?run.out:null;
+  const specFill=C.steel2;
+  function notchAt(x,y){ctx.fillStyle=C.bg;ctx.beginPath();ctx.moveTo(x,y-4.5);ctx.lineTo(x-6,y);ctx.lineTo(x,y+4.5);ctx.closePath();ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1;ctx.stroke();}
+  if(run&&idx>T.iI){
+    const tau=(idx-T.iI)*T.dt;
+    if(out.broken){
+      const v0px=p.v0*pxm,Gp=G*pxm,yF=floorY-12,base=0.22+0.45*(1-out.frac);
+      [[-5.5,base*v0px,-0.10,6],[5.5,base*1.3*v0px,-0.16,-9]].forEach(function(q,i){
+        const x0=sx+q[0],y0p=sy,vx=q[1],vy=q[2]*vx;
+        const disc=vy*vy-2*Gp*(y0p-yF),tf=disc>=0?(-vy+Math.sqrt(disc))/Gp:1e9;
+        const te=Math.min(tau,tf),slide=Math.max(0,Math.min(0.15,tau-tf));
+        const x=x0+vx*(te+0.5*slide),y=Math.min(yF,y0p+vy*te+0.5*Gp*te*te);
+        if(x>W+40)return;
+        ctx.save();ctx.translate(x,y);ctx.rotate(q[3]*te);
+        ctx.fillStyle=specFill;ctx.strokeStyle=C.ink;ctx.lineWidth=1.2;
+        ctx.fillRect(-5.5,-11,11,22);ctx.strokeRect(-5.5,-11,11,22);
+        ctx.fillStyle=out.f>0.5?C.shear:C.cleave;
+        if(i===0)ctx.fillRect(2.5,-10.5,3,21);else ctx.fillRect(-5.5,-10.5,3,21);
+        ctx.restore();
+      });
+    }else{
+      const ang=rad(30)*Math.min(1,tau/0.12);
+      ctx.save();ctx.translate(sx+11,sy+11);ctx.rotate(ang);
+      ctx.fillStyle=specFill;ctx.strokeStyle=C.ink;ctx.lineWidth=1.2;
+      ctx.fillRect(-22,-22,22,22);ctx.strokeRect(-22,-22,22,22);notchAt(0,-11);
+      ctx.restore();
+    }
+    if(tau<0.1){
+      ctx.save();ctx.globalAlpha=1-tau/0.1;ctx.strokeStyle=C.warn;ctx.lineWidth=2;ctx.lineCap='round';
+      for(let a=-70;a<=70;a+=20){const r=rad(a);ctx.beginPath();ctx.moveTo(cx+24+Math.cos(r)*10,sy+Math.sin(r)*10);ctx.lineTo(cx+24+Math.cos(r)*(22+tau*160),sy+Math.sin(r)*(22+tau*160));ctx.stroke();}
+      ctx.restore();
+    }
+  }else{
+    ctx.fillStyle=specFill;ctx.strokeStyle=C.ink;ctx.lineWidth=1.2;
+    ctx.fillRect(sx-11,sy-11,22,22);ctx.strokeRect(sx-11,sy-11,22,22);notchAt(sx+11,sy);
+  }
+  // martillo
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(th);
+  ctx.strokeStyle=C.steel;ctx.lineWidth=6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,Lp-30);ctx.stroke();
+  ctx.fillStyle=C.steel;ctx.strokeStyle=C.ink;ctx.lineWidth=1.2;
+  rr(ctx,-17,Lp-34,34,40,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle=C.steel2;ctx.beginPath();ctx.moveTo(17,Lp-12);ctx.lineTo(24,Lp-4);ctx.lineTo(17,Lp+4);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.restore();
+  // eje
+  ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(cx,cy,11,0,7);ctx.fill();
+  ctx.fillStyle=C.bg;ctx.beginPath();ctx.arc(cx,cy,4,0,7);ctx.fill();
+}
+
+/* ---------- Gráfica de energías ---------- */
+function drawEnergy(){
+  const ctx=EC.ctx,w=EC.w,h=EC.h;
+  ctx.setTransform(EC.d,0,0,EC.d,0,0);ctx.clearRect(0,0,w,h);
+  const T=viewTraj(),idx=curIdx(),p=T.p,live=!!run;
+  const mL=44,mR=12,mT=12,mB=28,pw=w-mL-mR,ph=h-mT-mB;
+  const tmax=T.n*T.dt,ys=niceStep(p.E0*1.05,4),ymax=Math.ceil(p.E0*1.05/ys)*ys;
+  const X=t=>mL+pw*t/tmax,Y=e=>mT+ph*(1-e/ymax);
+  ctx.font="11px 'IBM Plex Mono',monospace";
+  ctx.strokeStyle=C.line;ctx.fillStyle=C.ink2;ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=0;v<=ymax+1e-9;v+=ys){const y=Math.round(Y(v))+.5;ctx.beginPath();ctx.moveTo(mL,y);ctx.lineTo(w-mR,y);ctx.stroke();ctx.fillText(nf(v,0),mL-6,y);}
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const xs=niceStep(tmax,5);
+  for(let t=0;t<=tmax+1e-9;t+=xs){ctx.fillText(nf(t,1),X(t),h-12);}
+  ctx.textAlign='right';ctx.fillText('t (s)',w-mR,h-1);
+  ctx.textAlign='left';ctx.fillText('E (J)',4,10);
+  const upto=live?idx:T.n-1;
+  function line(arr,col,dash){
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineJoin='round';ctx.setLineDash(dash?[5,4]:[]);
+    ctx.globalAlpha=live?1:.5;ctx.beginPath();
+    for(let j=0;j<=upto;j+=2){const x=X(j*T.dt),y=Y(arr[j]);if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+    const x=X(upto*T.dt),y=Y(arr[upto]);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
+  line(T.ep,C.ep,!live);line(T.ec,C.ec,!live);line(T.et,C.ink,!live);
+  if(!live||idx>=T.iI){
+    const xi=X(T.iI*T.dt);
+    ctx.setLineDash([3,3]);ctx.strokeStyle=C.ink2;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xi,mT);ctx.lineTo(xi,mT+ph);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C.ink2;ctx.textAlign='right';ctx.fillText('impacto',xi-5,mT+10);
+    if(live&&idx>T.iI+4){
+      const Ea=Math.max(0,p.E0-Math.min(T.K,p.E0));
+      ctx.strokeStyle=C.bad;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xi+4,Y(p.E0));ctx.lineTo(xi+4,Y(Ea));ctx.stroke();
+      ctx.fillStyle=C.bad;ctx.textAlign='left';ctx.fillText('K = '+nf(Math.min(T.K,p.E0),1)+' J',xi+9,(Y(p.E0)+Y(Ea))/2+4);
+    }
+  }
+  if(live){
+    [[T.ep,C.ep],[T.ec,C.ec],[T.et,C.ink]].forEach(function(q){ctx.fillStyle=q[1];ctx.strokeStyle=C.bg;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(idx*T.dt),Y(q[0][idx]),4,0,7);ctx.fill();ctx.stroke();});
+  }else{
+    ctx.fillStyle=C.ink2;ctx.textAlign='right';ctx.fillText('previsión con K medio',w-mR-4,mT+ph*0.5);
+  }
+  if(hoverEn!=null&&hoverEn>=mL&&hoverEn<=w-mR){
+    const t=clamp((hoverEn-mL)/pw*tmax,0,tmax),j=Math.min(upto,Math.floor(t/T.dt));
+    ctx.strokeStyle=C.ink2;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(j*T.dt)+.5,mT);ctx.lineTo(X(j*T.dt)+.5,mT+ph);ctx.stroke();
+    $('enRead').textContent='t = '+nf(j*T.dt,2)+' s · Ep '+nf(T.ep[j],1)+' J · Ec '+nf(T.ec[j],1)+' J · Total '+nf(T.et[j],1)+' J';
+  }
+}
+
+/* ---------- Curva K-T ---------- */
+function drawCurve(){
+  const ctx=CC.ctx,w=CC.w,h=CC.h;
+  ctx.setTransform(CC.d,0,0,CC.d,0,0);ctx.clearRect(0,0,w,h);
+  const p=P(),mL=50,mR=16,mT=14,mB=36,pw=w-mL-mR,ph=h-mT-mB;
+  const Ts=[];for(let T=-100;T<=100;T+=2)Ts.push(T);
+  const Ks=Ts.map(T=>kBase(P(T)));
+  const pts=tests.filter(t=>t.matId===S.mat.id&&t.notch===S.notch);
+  const raw=Math.max.apply(null,Ks.concat(pts.map(t=>t.K)))*1.1;
+  const ys=niceStep(raw,5),ymax=Math.ceil(raw/ys)*ys,dec=ys<1?1:0;
+  const X=T=>mL+pw*(T+100)/200,Y=k=>mT+ph*(1-k/ymax);
+  ctx.font="11px 'IBM Plex Mono',monospace";ctx.lineWidth=1;
+  ctx.strokeStyle=C.line;ctx.fillStyle=C.ink2;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=0;v<=ymax+1e-9;v+=ys){const y=Math.round(Y(v))+.5;ctx.beginPath();ctx.moveTo(mL,y);ctx.lineTo(w-mR,y);ctx.stroke();ctx.fillText(nf(v,dec),mL-6,y);}
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(let T=-100;T<=100;T+=20){ctx.fillText(String(T),X(T),h-18);}
+  ctx.fillText('Temperatura (°C)',mL+pw/2,h-3);
+  ctx.textAlign='left';ctx.fillText('K (J)',4,10);
+  // límites de la máquina
+  [[p.E0,'E₀ = '+nf(p.E0,0)+' J',C.bad],[0.8*p.E0,'0,8·E₀',C.warn]].forEach(function(q){
+    if(q[0]<=ymax){ctx.setLineDash([6,4]);ctx.strokeStyle=q[2];ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(mL,Y(q[0]));ctx.lineTo(w-mR,Y(q[0]));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=q[2];ctx.textAlign='right';ctx.fillText(q[1],w-mR-4,Y(q[0])-4);}
+  });
+  // T50
+  if(S.mat.mode==='trans'){
+    const x=X(S.mat.T0);ctx.setLineDash([2,3]);ctx.strokeStyle=C.ink2;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,mT);ctx.lineTo(x,mT+ph);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C.ink2;ctx.textAlign='left';ctx.fillText('T₅₀ ≈ '+S.mat.T0+' °C',x+5,mT+12);
+  }
+  // curva
+  ctx.strokeStyle=C.acc;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();
+  Ts.forEach(function(T,i){const x=X(T),y=Y(Ks[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+  // temperatura actual
+  const xc=X(S.T);ctx.setLineDash([4,3]);ctx.strokeStyle=C.acc;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xc,mT);ctx.lineTo(xc,mT+ph);ctx.stroke();ctx.setLineDash([]);
+  const kc=kBase(p);ctx.fillStyle=C.acc;ctx.strokeStyle=C.bg;ctx.lineWidth=2;ctx.beginPath();ctx.arc(xc,Y(kc),4.5,0,7);ctx.fill();ctx.stroke();
+  // ensayos
+  pts.forEach(function(t){
+    const x=X(t.T),y=Y(t.K);ctx.lineWidth=2;
+    if(t.status==='bad'){ctx.strokeStyle=C.bad;ctx.fillStyle=C.bg;ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();ctx.stroke();}
+    else{ctx.fillStyle=t.status==='warn'?C.warn:C.acc;ctx.strokeStyle=C.bg;ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();ctx.stroke();}
+  });
+  // lectura
+  let txt;
+  if(hoverCv!=null&&hoverCv>=mL&&hoverCv<=w-mR){
+    const T=Math.round((hoverCv-mL)/pw*200-100);
+    ctx.setLineDash([]);ctx.strokeStyle=C.ink2;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(T)+.5,mT);ctx.lineTo(X(T)+.5,mT+ph);ctx.stroke();
+    txt='T = '+T+' °C · K de la curva = '+nf(kBase(P(T)),1)+' J';
+    const near=pts.filter(t=>Math.abs(t.T-T)<=4);
+    if(near.length)txt+=' · ensayos cerca: '+near.map(t=>nf(t.K,1)+' J').join(', ');
+  }else{
+    txt=S.mat.name+', entalla '+S.notch+'. '+(S.mat.mode==='trans'?'Por debajo de T₅₀ la fractura pasa a ser frágil y K cae.':S.mat.mode==='duct'?'Sin transición marcada: K casi no cambia con la temperatura.':'Material frágil a cualquier temperatura: K es muy bajo.')+' Pasa el cursor para leer valores.';
+  }
+  $('curveRead').textContent=txt;
+}
+
+/* ---------- Fractura ---------- */
+function drawFrac(out,p){
+  const c=$('fracCv'),d=Math.min(window.devicePixelRatio||1,2),w=132,h=108;
+  if(c.width!==w*d){c.width=w*d;c.height=h*d;}
+  const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+  const mm=11,fw=10*mm,fh=(p?p.nt.lig:8)*mm,x0=(w-fw)/2,y0=(h-fh)/2;
+  if(!out){
+    ctx.setLineDash([4,3]);ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.strokeRect(x0,y0,fw,fh);ctx.setLineDash([]);
+    ctx.fillStyle=C.ink2;ctx.font="11px 'IBM Plex Sans',sans-serif";ctx.textAlign='center';ctx.fillText('sin ensayo',w/2,h/2+4);return;
+  }
+  if(!out.broken){
+    ctx.fillStyle=C.steel2;ctx.fillRect(x0,y0,fw,fh);ctx.strokeStyle=C.ink;ctx.lineWidth=1;ctx.strokeRect(x0,y0,fw,fh);
+    ctx.fillStyle=C.ink;ctx.font="11px 'IBM Plex Sans',sans-serif";ctx.textAlign='center';ctx.fillText('sin rotura',w/2,h/2+4);return;
+  }
+  ctx.fillStyle=C.shear;ctx.fillRect(x0,y0,fw,fh);
+  const b=1-out.f;
+  if(b>0.01){
+    const k=Math.min(0.94,Math.sqrt(b)),iw=fw*k,ih=fh*k,ix=x0+(fw-iw)/2,iy=y0+(fh-ih)*0.65;
+    ctx.fillStyle=C.cleave;ctx.fillRect(ix,iy,iw,ih);
+    let seed=Math.floor(out.Km*97)+7;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;};
+    ctx.fillStyle=C.shear;ctx.globalAlpha=.55;
+    for(let i=0;i<46;i++){ctx.fillRect(ix+rnd()*(iw-3),iy+rnd()*(ih-3),1+rnd()*2.2,1+rnd()*2.2);}
+    ctx.globalAlpha=1;
+  }
+  ctx.strokeStyle=C.ink;ctx.lineWidth=1;ctx.strokeRect(x0,y0,fw,fh);
+  ctx.fillStyle=C.bg;ctx.beginPath();ctx.moveTo(x0+fw/2-6,y0);ctx.lineTo(x0+fw/2,y0+(p&&p.notch==='U'?6:7));ctx.lineTo(x0+fw/2+6,y0);ctx.closePath();ctx.fill();
+}
+
+/* ---------- Paneles ---------- */
+function setPhase(txt,st){$('phaseTxt').textContent=txt;$('phase').setAttribute('data-state',st);}
+function updateLive(){
+  const T=viewTraj(),i=curIdx(),th=Math.abs(T.th[i]);
+  $('lvT').textContent=nf(i*T.dt,3);
+  $('lvTh').textContent=nf(deg(th),1);
+  $('lvH').textContent=nf(L*(1-Math.cos(th)),3);
+  $('lvV').textContent=nf(L*T.om[i],2);
+  $('lvW').textContent=nf(T.om[i],2);
+  $('lvEp').textContent=nf(T.ep[i],1);
+  $('lvEc').textContent=nf(T.ec[i],1);
+  $('lvEt').textContent=nf(T.et[i],1);
+  if(!run)setPhase('Listo','idle');
+  else if(i<T.iI)setPhase('Caída','run');
+  else if(i<T.iI+40)setPhase('Impacto','hit');
+  else if(i<T.iA)setPhase('Ascenso','run');
+  else setPhase('Fin del ensayo','end');
+}
+function updateResults(){
+  const p=P(),r=lastRes;
+  let s='<span class="h">Antes del impacto</span>';
+  s+='E₀ = m·g·L·(1 − cos α)\n   = '+nf(p.m,2)+' kg · 9,81 m/s² · 0,80 m · (1 − cos '+p.alpha+'°)\n   = <b>'+nf(p.E0,1)+' J</b>\n';
+  s+='v  = √(2·g·L·(1 − cos α)) = <b>'+nf(p.v0,2)+' m/s</b>\n';
+  s+='<span class="h">Tras el impacto'+(r?'':' (pendiente)')+'</span>';
+  if(!r){
+    s+='<span class="dim">K = m·g·L·(cos β − cos α)\nρ = K / S₀, con S₀ = '+nf(p.nt.S0,2)+' cm²</span>';
+    $('rK').textContent='—';$('rRho').textContent='—';
+    $('verdict').setAttribute('data-s','idle');$('verdict').textContent='Suelta el péndulo para ensayar la probeta.';
+    $('fracTxt').textContent='Superficie de fractura: aparece tras el impacto.';
+    drawFrac(null,p);$('resTitle').textContent='Resultado y cálculo';
+  }else{
+    const o=r.out,q=r.p;
+    $('resTitle').textContent='Último ensayo: '+q.mat.short+', '+nf(q.T,0)+' °C';
+    if(o.broken){
+      s+='K = m·g·L·(cos β − cos α)\n  = '+nf(q.m,2)+' · 9,81 · 0,80 · (cos '+nf(o.beta,1)+'° − cos '+q.alpha+'°)\n  = <b>'+nf(o.Km,1)+' J</b>\n';
+      s+='ρ = K / S₀ = '+nf(o.Km,1)+' J / '+nf(q.nt.S0,2)+' cm² = <b>'+nf(o.rho,1)+' J/cm²</b>\n';
+      s+='β = '+nf(o.beta,1)+'°   ·   K / E₀ = '+nf(o.frac*100,1)+' %';
+      $('rK').textContent=nf(o.Km,1);$('rRho').textContent=nf(o.rho,1);
+    }else{
+      s+='K ≥ E₀ = '+nf(q.E0,1)+' J\nEl péndulo se frena en la probeta y β = 0°.';
+      $('rK').textContent='≥ '+nf(q.E0,1);$('rRho').textContent='≥ '+nf(o.rho,1);
+    }
+    const v=$('verdict');v.setAttribute('data-s',o.status==='ok'?'ok':o.status);
+    if(!o.broken)v.innerHTML='<b>Sin rotura.</b> La energía del péndulo no basta para romper la probeta. Usa una máquina de mayor capacidad.';
+    else if(o.status==='warn')v.innerHTML='<b>Valor aproximado.</b> K supera el 80 % de E₀ ('+nf(0.8*q.E0,1)+' J). Con la norma ISO 148-1 solo se da como aproximado. Conviene una máquina de mayor capacidad.';
+    else v.innerHTML='<b>Ensayo válido.</b> K no supera el 80 % de E₀ ('+nf(0.8*q.E0,1)+' J).';
+    if(o.broken){
+      const sh=Math.round(o.f*100);
+      $('fracTxt').innerHTML='<b>'+(sh>=80?'Fractura dúctil':sh<=20?'Fractura frágil':'Fractura mixta')+'.</b> '+sh+' % fibrosa (cizalla, zona gris) y '+(100-sh)+' % cristalina (zona clara). La entalla está arriba.';
+    }else $('fracTxt').textContent='La probeta se deforma y no llega a separarse.';
+    drawFrac(o,q);
+  }
+  $('calc').innerHTML=s;
+}
+function renderTable(){
+  const tb=$('tbody');
+  if(!tests.length){tb.innerHTML='<tr><td class="empty" colspan="9">Aún no hay ensayos. Suelta el péndulo o lanza la serie de temperaturas.</td></tr>';return;}
+  tb.innerHTML=tests.slice().reverse().map(function(t){
+    const st=t.status==='ok'?'<span class="st-ok">válido</span>':t.status==='warn'?'<span class="st-warn">aproximado</span>':'<span class="st-bad">sin rotura</span>';
+    return '<tr><td>'+t.n+'</td><td>'+t.mat+'</td><td>'+t.notch+'</td><td>'+nf(t.T,0)+'</td><td>'+(t.broken?'':'≥ ')+nf(t.K,1)+'</td><td>'+(t.broken?'':'≥ ')+nf(t.rho,1)+'</td><td>'+nf(t.beta,1)+'</td><td>'+(t.broken?Math.round(t.f*100):'—')+'</td><td>'+st+'</td></tr>';
+  }).join('');
+}
+function addTest(p,out){
+  seq++;
+  tests.push({n:seq,matId:p.mat.id,mat:p.mat.short,notch:p.notch,T:p.T,cap:p.cap,K:out.Km,broken:out.broken,rho:out.rho,beta:out.beta,f:out.f,status:out.status});
+  if(tests.length>80)tests.shift();
+}
+function status(m){$('status').textContent=m;}
+
+/* ---------- Flujo del ensayo ---------- */
+function setBusy(b){document.querySelectorAll('#cfg select,#cfg input,#cfg button,#btnRelease,#btnSeries').forEach(function(e){e.disabled=b;});}
+function renderFrame(){readColors();drawMachine();drawEnergy();updateLive();}
+function renderAll(){renderFrame();drawCurve();}
+function release(){
+  if(run&&!run.done)return;
+  cancelAnimationFrame(rafId);
+  const p=P(),K=sampleK(p,S.noisy),out=outcomeOf(p,K),traj=buildTraj(p,K);
+  run={p:p,K:K,out:out,traj:traj,idx:0,sT:0,last:performance.now(),done:false};
+  lastRes=null;status('');
+  setBusy(true);updateResults();
+  rafId=requestAnimationFrame(loop);
+}
+function loop(now){
+  if(!run||run.done)return;
+  const dtr=Math.min(0.1,(now-run.last)/1000);run.last=now;run.sT+=dtr*S.speed;
+  const T=run.traj;run.idx=Math.min(T.n-1,Math.floor(run.sT/T.dt));
+  if(run.idx>=T.n-1){finish();}
+  else{renderFrame();rafId=requestAnimationFrame(loop);}
+}
+function finish(){
+  run.done=true;run.idx=run.traj.n-1;
+  lastRes={p:run.p,out:run.out};
+  addTest(run.p,run.out);
+  setBusy(false);
+  renderFrame();updateResults();renderTable();drawCurve();
+}
+function rearm(){
+  cancelAnimationFrame(rafId);run=null;setBusy(false);
+  refreshPreview();renderAll();updateResults();
+}
+function onConfig(){
+  if(run&&!run.done)return;
+  cancelAnimationFrame(rafId);run=null;lastRes=null;
+  refreshPreview();updateOutputs();renderAll();updateResults();
+}
+function updateOutputs(){
+  $('tempOut').textContent=S.T+' °C';$('alphaOut').textContent=S.alpha+'°';
+  document.querySelectorAll('#tempChips .chip').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===S.T));});
+}
+function series(){
+  if(run&&!run.done)return;
+  [-80,-60,-40,-20,0,20,40,60,80,100].forEach(function(T){const p=P(T),K=sampleK(p,S.noisy);addTest(p,outcomeOf(p,K));});
+  renderTable();drawCurve();
+  status('Serie de 10 ensayos añadida con '+S.mat.short+', entalla '+S.notch+' y péndulo de '+S.cap+' J.');
+}
+function copyTsv(){
+  if(!tests.length){status('No hay ensayos que copiar.');return;}
+  const head=['Nº','Material','Entalla','T (°C)','Capacidad (J)','K (J)','ρ (J/cm²)','β (°)','Cizalla (%)','Estado'].join('\t');
+  const rows=tests.map(t=>[t.n,t.mat,t.notch,nf(t.T,0),t.cap,nf(t.K,1),nf(t.rho,1),nf(t.beta,1),t.broken?Math.round(t.f*100):'',t.status==='ok'?'válido':t.status==='warn'?'aproximado':'sin rotura'].join('\t'));
+  const txt=[head].concat(rows).join('\n');
+  const done=ok=>status(ok?'Datos copiados. Pégalos en Google Sheets o Excel.':'No se pudo copiar. Selecciona la tabla y cópiala a mano.');
+  function fb(){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);done(ok);}catch(e){done(false);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){done(true);},fb);}else fb();
+}
+
+/* ---------- Montaje ---------- */
+function fitCanvas(el,h){
+  const w=Math.max(220,Math.floor(el.clientWidth)),d=Math.min(window.devicePixelRatio||1,2);
+  el.width=Math.round(w*d);el.height=Math.round(h*d);
+  return {ctx:el.getContext('2d'),w:w,h:h,d:d};
+}
+function layout(){
+  const m=$('machine'),mw=Math.max(220,Math.floor(m.clientWidth));
+  MC=fitCanvas(m,mw*560/640);MC.w=mw;
+  $('energy').style.height='230px';EC=fitCanvas($('energy'),230);
+  $('curve').style.height='300px';CC=fitCanvas($('curve'),300);
+  renderAll();
+}
+function seg(id,cb){
+  const el=$(id);
+  el.addEventListener('click',function(e){
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    el.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+    cb(b.dataset.v);
+  });
+}
+function init(){
+  const sel=$('mat');
+  MATS.forEach(function(m){const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o);});
+  [-80,-40,0,20,100].forEach(function(T){
+    const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.v=T;b.textContent=T+' °C';b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){S.T=T;$('tempRange').value=T;onConfig();});
+    $('tempChips').appendChild(b);
+  });
+  sel.addEventListener('change',function(e){S.mat=MATS.find(function(m){return m.id===e.target.value;});onConfig();});
+  seg('segNotch',function(v){S.notch=v;onConfig();});
+  seg('segSpeed',function(v){S.speed=+v;});
+  $('tempRange').addEventListener('input',function(e){S.T=+e.target.value;onConfig();});
+  $('alphaRange').addEventListener('input',function(e){S.alpha=+e.target.value;onConfig();});
+  $('cap').addEventListener('change',function(e){S.cap=+e.target.value;onConfig();});
+  $('noise').addEventListener('change',function(e){S.noisy=e.target.checked;});
+  $('btnRelease').addEventListener('click',release);
+  $('btnReset').addEventListener('click',rearm);
+  $('btnSeries').addEventListener('click',series);
+  $('btnCopy').addEventListener('click',copyTsv);
+  $('btnClear').addEventListener('click',function(){tests=[];seq=0;renderTable();drawCurve();status('Ensayos borrados.');});
+  const en=$('energy'),cv=$('curve');
+  function hx(el,e){return e.clientX-el.getBoundingClientRect().left;}
+  en.addEventListener('pointermove',function(e){hoverEn=hx(en,e);if(!run||run.done)drawEnergy();});
+  en.addEventListener('pointerleave',function(){hoverEn=null;$('enRead').textContent='La caída de la energía total en el impacto es la energía absorbida K. Pasa el cursor por la gráfica para leer valores.';if(!run||run.done)drawEnergy();});
+  cv.addEventListener('pointermove',function(e){hoverCv=hx(cv,e);drawCurve();});
+  cv.addEventListener('pointerleave',function(){hoverCv=null;drawCurve();});
+  refreshPreview();updateOutputs();renderTable();layout();updateResults();
+  let lastK='';
+  if(window.ResizeObserver){
+    const ro=new ResizeObserver(function(){const k=[$('machine'),en,cv].map(function(x){return x.clientWidth;}).join();if(k!==lastK){lastK=k;layout();}});
+    ro.observe($('machine'));ro.observe(en);ro.observe(cv);
+  }else window.addEventListener('resize',layout);
+  try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){renderAll();updateResults();});}catch(e){}
+  new MutationObserver(function(){renderAll();updateResults();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){renderAll();});
+}
+init();
+})();
+</script>
+</body>
+</html>

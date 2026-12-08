@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensayo de tracción</title>
+<style>
+:root{
+  --bg:#dde3e6;--panel:#f6f8f9;--ink:#15202b;--mut:#51606d;--line:#15202b;
+  --paper:#eef5ee;--gmaj:#b4cdb9;--gmin:#d6e6d9;
+  --ink2:#1747c9;--or:#e8590c;--red:#c92a2a;--ok:#1b7f4b;--ko:#c92a2a;
+  --lcd:#8ff5d4;--dark:#1b232b;--dark2:#2b3640;
+  --font:Bahnschrift,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:Consolas,"Lucida Console","DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45;padding:14px}
+.app{max-width:1000px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}
+h1{font-size:clamp(1.5rem,5vw,2.3rem);margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.sub{margin:2px 0 0;color:var(--mut);font-size:.95rem}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1.5px solid var(--line);border-radius:4px;padding:4px 10px;font-size:.9rem}
+.chip b{font-family:var(--mono);color:var(--or)}
+.bar{height:6px;background:#c3ccd2;border-radius:0;margin-bottom:12px}
+.bar>i{display:block;height:100%;width:0;background:var(--ink2);transition:width .4s}
+[role=tablist]{display:flex;gap:0;flex-wrap:wrap;margin-bottom:12px;border-bottom:2px solid var(--line)}
+[role=tab]{font:inherit;font-weight:600;color:var(--mut);background:transparent;border:0;border-bottom:4px solid transparent;
+  margin-bottom:-2px;padding:10px 16px;min-height:44px;cursor:pointer}
+[role=tab]:hover{color:var(--ink)}
+[role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--or)}
+section[hidden]{display:none}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:6px;padding:12px}
+.panel h2,.panel h3{margin:0 0 8px}
+.panel h2{font-size:1.2rem}
+.btn{font:inherit;font-weight:700;color:#fff;background:var(--ink);border:0;border-radius:4px;padding:9px 18px;min-height:44px;cursor:pointer}
+.btn:hover{background:#2c3e50}
+.btn.go{background:var(--or)}.btn.go:hover{background:#cf4f08}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sec:hover{background:#e3e9ec}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ink2);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 18px;margin-bottom:12px}
+.ctrl label,.ctrl .lb{font-size:.9rem;color:var(--mut);display:block;margin-bottom:4px}
+.ctrl output{font-family:var(--mono);color:var(--ink);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--ink2);height:30px;margin:0}
+.chk{display:flex;gap:8px;align-items:center;font-size:.92rem;min-height:30px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ink2)}
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mat{font:inherit;font-size:.92rem;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:4px;padding:7px 11px;min-height:40px;cursor:pointer}
+.mat[aria-checked=true]{background:var(--ink);color:#fff}
+.mat:disabled{opacity:.5;cursor:not-allowed}
+.lab{display:grid;grid-template-columns:minmax(190px,250px) 1fr;gap:12px;align-items:start}
+@media(max-width:700px){.lab{grid-template-columns:1fr}.machine{max-width:300px;margin:0 auto;width:100%}}
+.machine{padding:6px;background:#e9eef0}
+.machine svg{display:block;width:100%;height:auto}
+.chartbox{padding:8px}
+canvas{display:block;margin:0 auto;max-width:100%;background:var(--paper);border:1px solid var(--line)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;margin:6px 2px 0;color:var(--mut);min-height:1.2em}
+.legend i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:5px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:2px;background:var(--dark);border-radius:6px;padding:8px;margin-top:10px}
+.cell{background:var(--dark2);padding:6px 10px;border-radius:3px}
+.cell span{display:block;font-size:.75rem;color:#9fb1bf}
+.cell b{display:block;font-family:var(--mono);font-size:1.35rem;color:var(--lcd);font-weight:400;white-space:nowrap}
+.cell b.ph{font-family:var(--font);font-size:1.02rem;color:#ffd8a8;padding-top:5px}
+.logw{margin-top:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:5px 8px;border-bottom:1px solid #c3ccd2;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut)}
+td.m{font-family:var(--mono)}
+.res{margin-top:10px}
+.res h3{font-size:1.05rem}
+.note{font-size:.85rem;color:var(--mut);margin:8px 0 0}
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-weight:700;font-size:.85rem;color:#fff}
+.tag.d{background:var(--ok)}.tag.f{background:var(--red)}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.flip{perspective:800px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;height:150px}
+.flip>span{position:relative;display:block;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip.on>span{transform:rotateY(180deg)}
+.flip b,.flip em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;
+  border-radius:6px;backface-visibility:hidden;font-style:normal;font-size:.92rem}
+.flip b{background:var(--ink);color:#fff;font-size:1.05rem}
+.flip em{background:var(--panel);transform:rotateY(180deg);border:1.5px solid var(--ink2)}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{font:inherit;text-align:left;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:4px;padding:10px 12px;min-height:44px;cursor:pointer}
+.opt:hover:not(:disabled){background:#e3e9ec}
+.opt.ok{border-color:var(--ok);background:#dff3e8}
+.opt.ko{border-color:var(--ko);background:#fbe3e3}
+.fb{min-height:1.5em;font-weight:600}.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{padding:6px 10px;border:1.5px dashed #8896a2;border-radius:4px;color:var(--mut);font-size:.9rem}
+.badge.on{border:1.5px solid var(--or);color:var(--ink);background:#fff1e6}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.modal .box{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:20px;max-width:420px;width:100%}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1>Ensayo de tracción</h1><p class="sub">Máquina universal virtual: estira la probeta y observa la curva tensión-deformación.</p></div>
+    <div class="hud" aria-live="polite">
+      <span class="chip">Puntos <b id="pts">0</b></span>
+      <span class="chip">Racha <b id="racha">0</b></span>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div role="tablist" id="tabs" aria-label="Secciones"></div>
+
+  <section id="s-ensayo" role="tabpanel">
+    <div class="panel" style="margin-bottom:12px">
+      <div class="ctrl">
+        <div><span class="lb" id="lbm">Material de la probeta</span><div class="mats" id="mats" role="radiogroup" aria-labelledby="lbm"></div></div>
+        <div><label for="dia">Diámetro de la probeta: <output id="diav"></output> mm</label>
+          <input id="dia" type="range" min="6" max="16" step="1" value="10"></div>
+        <div><label for="spd">Velocidad del ensayo: <output id="spdv"></output></label>
+          <input id="spd" type="range" min="0.5" max="8" step="0.5" value="1"></div>
+        <div>
+          <label class="chk"><input type="checkbox" id="slow" checked> Ralentizar el inicio (zona elástica)</label>
+          <label class="chk"><input type="checkbox" id="cons" checked> Mostrar construcciones al terminar</label>
+          <label class="chk"><input type="checkbox" id="over"> Superponer ensayos anteriores</label>
+          <label class="chk"><input type="checkbox" id="zoom"> Ampliar el inicio de la curva</label>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn go" id="go">Iniciar ensayo</button>
+        <button class="btn sec" id="nuevo">Nueva probeta</button>
+        <span class="note" style="margin:0" id="info"></span>
+      </div>
+    </div>
+    <div class="lab">
+      <div class="panel machine" aria-hidden="true">
+        <svg id="svg" viewBox="0 0 240 440" role="img" aria-label="Probeta en la máquina de ensayos">
+          <rect x="22" y="30" width="5" height="400" fill="#9aa8b3"/><rect x="213" y="30" width="5" height="400" fill="#9aa8b3"/>
+          <rect x="14" y="10" width="212" height="22" fill="#3b4854"/>
+          <rect x="70" y="32" width="100" height="46" fill="#5d6b77"/>
+          <path d="M78 36v38M92 36v38M106 36v38M120 36v38M134 36v38M148 36v38M162 36v38" stroke="#7d8b96" stroke-width="2"/>
+          <path id="sp1" fill="#b9c4cc" stroke="#15202b" stroke-width="1.5" stroke-linejoin="round"/>
+          <path id="sp2" fill="#b9c4cc" stroke="#15202b" stroke-width="1.5" stroke-linejoin="round" display="none"/>
+          <path id="mk" stroke="#e8590c" stroke-width="2" fill="none"/>
+          <g id="low">
+            <rect id="lg" x="70" y="0" width="100" height="46" fill="#5d6b77"/>
+            <path id="lgl" stroke="#7d8b96" stroke-width="2" d=""/>
+            <rect id="lb" x="14" y="0" width="212" height="18" fill="#3b4854"/>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="panel chartbox">
+          <div id="cw"><canvas id="cv" role="img" aria-label="Gráfica tensión en MPa frente a deformación en %"></canvas></div>
+          <div class="legend" id="leg"></div>
+        </div>
+        <div class="read" aria-label="Datos en tiempo real">
+          <div class="cell"><span>Fuerza</span><b id="rF">0,00 kN</b></div>
+          <div class="cell"><span>Alargamiento</span><b id="rD">0,00 mm</b></div>
+          <div class="cell"><span>Tensión σ</span><b id="rS">0,0 MPa</b></div>
+          <div class="cell"><span>Deformación ε</span><b id="rE">0,000 %</b></div>
+          <div class="cell"><span>Tiempo</span><b id="rT">0,0 s</b></div>
+          <div class="cell"><span>Fase</span><b class="ph" id="rP">En reposo</b></div>
+        </div>
+        <div class="sr" role="status" id="sr"></div>
+      </div>
+    </div>
+    <div class="panel res" id="res" hidden></div>
+    <div class="panel logw"><h3>Registro de datos</h3>
+      <table><thead><tr><th>t (s)</th><th>ΔL (mm)</th><th>ε (%)</th><th>F (kN)</th><th>σ (MPa)</th></tr></thead><tbody id="log"></tbody></table>
+    </div>
+    <p class="note">Simulación didáctica: las curvas se construyen con valores típicos orientativos de cada material y un ruido leve de medida. No son datos de laboratorio reales.</p>
+  </section>
+
+  <section id="s-teoria" class="panel" role="tabpanel" hidden>
+    <h2>Conceptos clave</h2>
+    <p>Toca una tarjeta para ver la definición.</p>
+    <div class="grid" id="tarjetas"></div>
+  </section>
+
+  <section id="s-reto" class="panel" role="tabpanel" hidden>
+    <h2>Reto</h2>
+    <div id="quiz"></div>
+  </section>
+
+  <section id="s-logros" class="panel" role="tabpanel" hidden>
+    <h2>Tus logros</h2>
+    <p id="resumen"></p>
+    <div class="badges" id="badges"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="reinicio">Empezar de nuevo</button></div>
+    <p class="note">El progreso se reinicia al recargar la página.</p>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box"><h3 id="mt"></h3><p id="mp"></p><button class="btn" id="mc">Continuar</button></div>
+</div>
+<script>
+"use strict";
+/* ====== DATOS EDITABLES ====== */
+/* E en MPa, sy = límite elástico de referencia (Rp0,2), su = resistencia (Rm), eu = deformación en Rm, ef = deformación de rotura.
+   pts = puntos [deformación (m/m), tensión (MPa)] de la curva de ingeniería; f = función alternativa (frágil).
+   pe = fin del tramo elástico; pl = fin de la fluencia (si hay); ek = escala de la zona elástica para la cámara lenta. */
+var MAT=[
+ {id:"acero",n:"Acero S275",E:210000,sy:275,su:430,eu:0.17,ef:0.26,pe:0.00136,pl:0.02,ek:0.002,xmax:30,ymax:500,zx:1,zy:400,brittle:false,
+  pts:[[0,0],[0.0006,126],[0.0012,252],[0.0013571,285],[0.0017,272],[0.006,275],[0.02,277],[0.04,330],[0.08,395],[0.12,422],[0.17,430],[0.21,408],[0.24,368],[0.26,332]]},
+ {id:"alu",n:"Aluminio 6061-T6",E:69000,sy:275,su:310,eu:0.085,ef:0.12,pe:0.003,pl:0,ek:0.0025,xmax:14,ymax:350,zx:1.2,zy:320,brittle:false,
+  pts:[[0,0],[0.0015,103.5],[0.003,207],[0.004,236],[0.005,258],[0.00599,275],[0.008,288],[0.015,300],[0.02,303],[0.05,309],[0.085,310],[0.1,300],[0.115,270],[0.12,250]]},
+ {id:"cobre",n:"Cobre recocido",E:117000,sy:70,su:220,eu:0.30,ef:0.45,pe:0.0003,pl:0,ek:0.0015,xmax:50,ymax:250,zx:1.5,zy:150,brittle:false,
+  pts:[[0,0],[0.00015,17.55],[0.0003,35.1],[0.0006,48],[0.0012,58],[0.0026,70],[0.005,85],[0.01,110],[0.03,155],[0.1,195],[0.2,215],[0.3,220],[0.37,208],[0.42,180],[0.45,150]]},
+ {id:"fund",n:"Fundición gris",E:100000,sy:0,su:250,eu:0.005,ef:0.005,pe:0.005,pl:0,ek:0.001,xmax:0.6,ymax:300,brittle:true,
+  f:function(e){return 100000*e-250*Math.pow(e/0.005,2)}}
+];
+var TARJ=[
+ ["Módulo de Young (E)","Pendiente del tramo recto inicial. Mide la rigidez: cuanto mayor es E, menos se estira el material con la misma tensión."],
+ ["Límite elástico (Rp0,2)","Tensión a partir de la cual la deformación deja de ser recuperable. Se toma donde la curva corta una recta paralela al tramo elástico desplazada un 0,2 %."],
+ ["Resistencia a tracción (Rm)","Tensión máxima de la curva. Coincide con el inicio de la estricción en los materiales dúctiles."],
+ ["Estricción","Estrechamiento local de la probeta tras Rm. La fuerza baja porque la sección que queda es cada vez menor."],
+ ["Alargamiento tras rotura (A %)","Alargamiento permanente de la probeta rota respecto a su longitud inicial. Es la medida habitual de la ductilidad."]
+];
+var PREGUNTAS=[
+ {q:"En el tramo elástico, si descargas la probeta, ¿qué ocurre?",o:["Recupera su longitud inicial","Queda alargada de forma permanente","Se rompe en el acto"],c:0,e:"Elástico significa reversible: al quitar la carga la deformación desaparece. La deformación permanente solo aparece al pasar el límite elástico."},
+ {q:"¿Qué magnitud se obtiene de la pendiente del tramo recto inicial?",o:["Límite elástico","Módulo de Young","Alargamiento tras rotura"],c:1,e:"En el tramo elástico σ = E·ε, así que la pendiente es el módulo de Young. Es mucho mayor en el acero que en el aluminio."},
+ {q:"En una curva de ingeniería de un acero, ¿en qué punto se alcanza la tensión máxima?",o:["Justo antes de romper","Al comenzar la estricción","Al terminar el tramo elástico"],c:1,e:"La máxima tensión nominal (Rm) se da al comenzar la estricción. Después la curva baja porque la tensión nominal se calcula con la sección inicial, aunque la sección real sea ya menor."},
+ {q:"¿Por qué la curva de la fundición gris no tiene fluencia ni estricción?",o:["Porque es muy blanda","Porque su rotura es frágil y ocurre casi sin deformación plástica","Porque se ensaya a más velocidad"],c:1,e:"Un material frágil rompe en el tramo elástico o poco después, con una deformación de rotura mínima. Fíjate en el eje X: llega a un 0,5 % frente al 26 % del acero."},
+ {q:"Probeta de 10 mm de diámetro (área 78,5 mm²) con una fuerza de 21,6 kN. ¿Qué tensión soporta?",o:["2,75 MPa","275 MPa","216 MPa"],c:1,e:"σ = F / A = 21 600 N / 78,5 mm² ≈ 275 MPa. Con la fuerza en newtons y el área en mm² la tensión sale directamente en MPa."},
+ {q:"Repites el ensayo con una probeta de mayor diámetro del mismo acero. ¿Qué cambia?",o:["La curva σ-ε sube","La fuerza máxima aumenta, pero la curva σ-ε es la misma","El módulo de Young aumenta"],c:1,e:"La tensión divide la fuerza entre el área, así que normaliza el efecto del tamaño. Por eso las curvas σ-ε sirven para comparar materiales y no solo probetas."},
+ {q:"¿Qué propiedad mide el alargamiento tras rotura (A %)?",o:["La rigidez","La ductilidad","La dureza"],c:1,e:"Cuanto más se alarga la probeta de forma permanente antes de romper, más dúctil es el material. El cobre recocido supera al acero en este valor."}
+];
+var INSIGNIAS=[["primer","Primer ensayo"],["ductil","Rotura dúctil"],["fragil","Rotura frágil"],["todos","Los 4 materiales"],["reto","Reto completado"],["perfecto","Reto sin fallos"]];
+var COL=["#7a8791","#a05a2c","#2a7f62","#8a3ffc"];
+
+/* ====== CURVA: interpolación monótona (Fritsch-Butland) ====== */
+function mkCurva(P){
+  var n=P.length,x=[],y=[],h=[],d=[],m=[],i;
+  for(i=0;i<n;i++){x.push(P[i][0]);y.push(P[i][1])}
+  for(i=0;i<n-1;i++){h.push(x[i+1]-x[i]);d.push((y[i+1]-y[i])/h[i])}
+  m[0]=d[0];m[n-1]=d[n-2];
+  for(i=1;i<n-1;i++){
+    if(d[i-1]*d[i]<=0)m[i]=0;
+    else m[i]=3*(h[i-1]+h[i])/((2*h[i]+h[i-1])/d[i-1]+(h[i]+2*h[i-1])/d[i]);
+  }
+  return function(e){
+    if(e<=0)return 0;if(e>=x[n-1])return y[n-1];
+    var k=0;while(k<n-2&&e>x[k+1])k++;
+    var t=(e-x[k])/h[k],t2=t*t,t3=t2*t;
+    return (2*t3-3*t2+1)*y[k]+(t3-2*t2+t)*h[k]*m[k]+(-2*t3+3*t2)*y[k+1]+(t3-t2)*h[k]*m[k+1];
+  };
+}
+MAT.forEach(function(m){m.fn=m.f||mkCurva(m.pts)});
+
+/* ====== ESTADO ====== */
+var S={tab:"ensayo",mat:0,d:10,spd:1,slow:true,cons:true,over:false,zoom:false,
+  run:false,fin:false,p:0,e:0,t:0,last:0,data:[],hist:[],res:null,tested:{},logT:0,fase:"",
+  pts:0,racha:0,mejor:0,qi:0,acierto:0,resp:false,badges:{}};
+var $=function(id){return document.getElementById(id)};
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function fx(v,n){return v.toLocaleString("es-ES",{minimumFractionDigits:n,maximumFractionDigits:n})}
+function A0(){return Math.PI*S.d*S.d/4}
+function ruido(m){return (Math.random()+Math.random()+Math.random()-1.5)*0.006*m.su}
+function epsDe(p,m){
+  if(!S.slow||m.brittle)return p*m.ef;
+  var eA=2*m.ek;
+  return p<0.12?(p/0.12)*eA:eA+(p-0.12)/0.88*(m.ef-eA);
+}
+function faseDe(e,m){
+  if(e<m.pe)return "Elástica";
+  if(m.pl&&e<m.pl)return "Fluencia";
+  if(e<m.eu)return "Endurecimiento";
+  return m.brittle?"Elástica":"Estricción";
+}
+
+/* ====== RESULTADOS A PARTIR DE LOS DATOS REGISTRADOS ====== */
+function calcRes(){
+  var m=MAT[S.mat],D=S.data,i,Rm=0,n=0,sx=0,sy=0,sxx=0,sxy=0;
+  for(i=0;i<D.length;i++)if(D[i].s>Rm)Rm=D[i].s;
+  var ref=m.brittle?0.25*m.su:m.sy;
+  for(i=0;i<D.length;i++){
+    var s=D[i].s;
+    if(s>=0.1*(ref||m.su)&&s<=0.4*(ref||m.su)&&D[i].e<m.pe){n++;sx+=D[i].e;sy+=s;sxx+=D[i].e*D[i].e;sxy+=D[i].e*s}
+  }
+  var ok=n>5,E=ok?(n*sxy-sx*sy)/(n*sxx-sx*sx):m.E,b=ok?(sy-E*sx)/n:0;
+  var rp=null,rpe=null;
+  if(!m.brittle){
+    for(i=1;i<D.length;i++){
+      var e1=D[i].e,l=E*(e1-0.002)+b;
+      if(e1>0.002&&D[i].s<l){
+        var e0=D[i-1].e,l0=E*(e0-0.002)+b,s0=D[i-1].s,s1=D[i].s;
+        var f=(l0-s0)/((l0-s0)-(l-s1));
+        rpe=e0+f*(e1-e0);rp=s0+f*(s1-s0);break;
+      }
+    }
+  }
+  var sf=m.fn(m.ef);
+  return {E:E,b:b,ok:ok,Rm:Rm,rp:rp,rpe:rpe,A:(m.ef-sf/E)*100,F:Rm*A0()/1000,
+    imax:(function(){var k=0;for(var j=0;j<D.length;j++)if(D[j].s>D[k].s)k=j;return k})()};
+}
+
+/* ====== MODAL ====== */
+function aviso(t,p){$("mt").textContent=t;$("mp").textContent=p;$("modal").hidden=false;$("mc").focus()}
+$("mc").onclick=function(){$("modal").hidden=true};
+
+/* ====== PROBETA (SVG) ====== */
+var CX=120,Y0=78,L0=50;
+function ruta(a){return "M"+a.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join("L")+"Z"}
+function dibujaProbeta(){
+  var m=MAT[S.mat],e=S.e,hw0=S.d*0.8,hh=hw0+10,Lg=140*(1+e);
+  var yh1=Y0+24,yg0=yh1+14,yg1=yg0+Lg,yh2=yg1+14,yend=yh2+24;
+  var cF=1-Math.min(0.2,0.25*Math.min(e,m.eu));
+  var p=m.brittle?0:Math.max(0,Math.min(1,(e-m.eu)/(m.ef-m.eu)));
+  var dep=0.6*Math.pow(p,0.7);
+  function w(s){return hw0*cF*(1-dep*Math.exp(-Math.pow((s-0.5)/0.13,2)))}
+  function lado(s0,s1,sg){ /* puntos del borde del calibre entre s0 y s1 (sg=-1 izquierda, +1 derecha) */
+    var a=[],n=Math.max(2,Math.round(40*Math.abs(s1-s0))),i,s;
+    for(i=0;i<=n;i++){s=s0+(s1-s0)*i/n;a.push([CX+sg*w(s),yg0+s*Lg])}
+    return a;
+  }
+  var d1,d2=null;
+  if(!S.fin){
+    var iz=[[CX-hh,Y0],[CX-hh,yh1]].concat(lado(0,1,-1),[[CX-hh,yh2],[CX-hh,yend]]);
+    var de=[[CX+hh,yend],[CX+hh,yh2]].concat(lado(1,0,1),[[CX+hh,yh1],[CX+hh,Y0]]);
+    d1=ruta(iz.concat(de));
+  }else{
+    var gap=16,yc=yg0+0.5*Lg,sc=0.5-gap/2/Lg,s2=1-sc,wt=w(sc),ye=yc-gap/2,yb=yc+gap/2;
+    var top=[[CX-hh,Y0],[CX-hh,yh1]].concat(lado(0,sc,-1),
+      [[CX-wt*0.45,ye+5],[CX+wt*0.1,ye+3],[CX+wt*0.5,ye+7]],lado(sc,0,1),[[CX+hh,yh1],[CX+hh,Y0]]);
+    d1=ruta(top);
+    var bot=[[CX-wt*0.5,yb-7],[CX-wt*0.1,yb-3],[CX+wt*0.45,yb-5]].concat(lado(s2,1,1),
+      [[CX+hh,yh2],[CX+hh,yend],[CX-hh,yend],[CX-hh,yh2]],lado(1,s2,-1));
+    d2=ruta(bot);
+  }
+  $("sp1").setAttribute("d",d1);
+  if(d2){$("sp2").setAttribute("d",d2);$("sp2").setAttribute("display","inline")}else $("sp2").setAttribute("display","none");
+  $("mk").setAttribute("d","M"+(CX-hh-12)+","+yg0+"h9M"+(CX-hh-12)+","+yg1+"h9M"+(CX+hh+3)+","+yg0+"h9M"+(CX+hh+3)+","+yg1+"h9");
+  $("low").setAttribute("transform","translate(0,"+yend+")");
+}
+(function(){var d="",x;for(x=78;x<=162;x+=14)d+="M"+x+" 4v38";$("lgl").setAttribute("d",d);$("lb").setAttribute("y",46);})();
+
+/* ====== GRÁFICA ====== */
+var FONT="Bahnschrift,'Segoe UI',Arial,sans-serif";
+function nice(max,n){var r=max/n,p=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function dibujaGrafica(){
+  var cv=$("cv"),w=Math.min(720,$("cw").clientWidth||600),h=Math.round(Math.max(240,Math.min(w*0.64,420))),dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+"px";cv.style.height=h+"px";
+  }
+  var c=cv.getContext("2d"),m=MAT[S.mat],xm=m.xmax,ym=m.ymax,PL=56,PB=40,PT=12,PR=14;
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  if(S.over)S.hist.forEach(function(q){xm=Math.max(xm,q.xmax);ym=Math.max(ym,q.ymax)});
+  else if(S.zoom&&!m.brittle){xm=m.zx;ym=m.zy}
+  function px(x){return PL+x/xm*(w-PL-PR)}
+  function py(y){return h-PB-y/ym*(h-PB-PT)}
+  var sx=nice(xm,6),sy=nice(ym,6),v,dx=sx<0.1?2:sx<1?1:0,dy=0;
+  c.lineWidth=1;
+  for(v=0;v<=xm+1e-9;v+=sx/5){c.strokeStyle="#d6e6d9";c.beginPath();c.moveTo(px(v),py(0));c.lineTo(px(v),py(ym));c.stroke()}
+  for(v=0;v<=ym+1e-9;v+=sy/5){c.strokeStyle="#d6e6d9";c.beginPath();c.moveTo(px(0),py(v));c.lineTo(px(xm),py(v));c.stroke()}
+  c.fillStyle="#51606d";c.font="12px "+FONT;c.textAlign="center";c.textBaseline="top";
+  for(v=0;v<=xm+1e-9;v+=sx){c.strokeStyle="#b4cdb9";c.beginPath();c.moveTo(px(v),py(0));c.lineTo(px(v),py(ym));c.stroke();c.fillText(fx(v,dx),px(v),py(0)+5)}
+  c.textAlign="right";c.textBaseline="middle";
+  for(v=0;v<=ym+1e-9;v+=sy){c.strokeStyle="#b4cdb9";c.beginPath();c.moveTo(px(0),py(v));c.lineTo(px(xm),py(v));c.stroke();c.fillText(fx(v,dy),PL-6,py(v))}
+  c.strokeStyle="#15202b";c.lineWidth=1.5;c.strokeRect(PL,PT,w-PL-PR,h-PB-PT);
+  c.fillStyle="#15202b";c.font="600 12px "+FONT;c.textAlign="center";c.textBaseline="alphabetic";
+  c.fillText("Deformación ε (%)",PL+(w-PL-PR)/2,h-6);
+  c.save();c.translate(13,PT+(h-PB-PT)/2);c.rotate(-Math.PI/2);c.fillText("Tensión σ (MPa)",0,0);c.restore();
+  function trazo(D,col,lw){
+    if(!D.length)return;c.beginPath();c.moveTo(px(D[0].e*100),py(D[0].s));
+    for(var i=1;i<D.length;i++)c.lineTo(px(D[i].e*100),py(D[i].s));
+    c.strokeStyle=col;c.lineWidth=lw;c.lineJoin="round";c.stroke();
+  }
+  function lbl(t,x,y,col){
+    c.font="600 12px "+FONT;var tw=c.measureText(t).width,bx=Math.max(PL+3,Math.min(x,w-PR-tw-9)),by=Math.max(PT+14,Math.min(y,h-PB-4));
+    c.fillStyle="rgba(255,255,255,.88)";c.fillRect(bx,by-13,tw+8,17);c.fillStyle=col;c.textAlign="left";c.textBaseline="alphabetic";c.fillText(t,bx+4,by);
+  }
+  c.save();c.beginPath();c.rect(PL,PT,w-PL-PR,h-PB-PT);c.clip();
+  if(S.over)S.hist.forEach(function(q){if(q!==S.cur)trazo(q.data,q.color,2)});
+  var R=S.res;
+  if(S.fin&&S.cons&&R&&!m.brittle){
+    var yl=m.sy*1.3,x0=-R.b/R.E;
+    c.setLineDash([6,4]);c.lineWidth=1.3;
+    c.strokeStyle="#51606d";c.beginPath();c.moveTo(px(0),py(R.b));c.lineTo(px((yl-R.b)/R.E*100),py(yl));c.stroke();
+    c.strokeStyle="#e8590c";c.beginPath();c.moveTo(px(0.2),py(R.b));c.lineTo(px(((yl-R.b)/R.E+0.002)*100),py(yl));c.stroke();
+    c.setLineDash([]);
+  }
+  trazo(S.data,"#1747c9",2.2);
+  function punto(x,y,col,t,dxl,dyl){
+    if(x>xm||y>ym)return;
+    c.fillStyle=col;c.strokeStyle="#fff";c.lineWidth=1.5;c.beginPath();c.arc(px(x),py(y),5,0,6.2832);c.fill();c.stroke();
+    if(t)lbl(t,px(x)+dxl,py(y)+dyl,col);
+  }
+  if(S.fin&&R){
+    var D=S.data,u=D[D.length-2],mx=D[R.imax];
+    if(R.rp!==null&&S.cons)punto(R.rpe*100,R.rp,"#e8590c","Rp0,2 = "+fx(R.rp,0)+" MPa",10,20);
+    punto(mx.e*100,mx.s,"#1747c9","Rm = "+fx(R.Rm,0)+" MPa"+(m.brittle?" (rotura)":""),-10,-12);
+    if(!m.brittle)punto(u.e*100,u.s,"#c92a2a","Rotura",8,-8);
+  }else if(S.data.length){
+    var q=S.data[S.data.length-1];
+    c.setLineDash([3,3]);c.strokeStyle="#51606d";c.lineWidth=1;
+    c.beginPath();c.moveTo(px(q.e*100),py(q.s));c.lineTo(px(q.e*100),py(0));c.moveTo(px(q.e*100),py(q.s));c.lineTo(px(0),py(q.s));c.stroke();c.setLineDash([]);
+    punto(q.e*100,q.s,"#e8590c","",0,0);
+  }
+  c.restore();
+  var lg='<span><i style="background:#1747c9"></i>'+esc(m.n)+' (este ensayo)</span>';
+  if(S.over)S.hist.forEach(function(qq){if(qq!==S.cur)lg+='<span><i style="background:'+qq.color+'"></i>'+esc(qq.name)+'</span>'});
+  if(S.fin&&S.cons&&R&&!m.brittle)lg+='<span><i style="background:#51606d"></i>Recta elástica</span><span><i style="background:#e8590c"></i>Paralela a 0,2 %</span>';
+  if(S.zoom&&!S.over&&!m.brittle)lg+='<span>Zoom: se muestra solo el inicio de la curva</span>';
+  if(S.over&&S.hist.length>0)lg+='<span>Escala común: ejes ajustados a todas las curvas</span>';
+  $("leg").innerHTML=lg;
+  $("cv").setAttribute("aria-label","Gráfica tensión frente a deformación de "+m.n+(S.data.length?". Último punto: "+fx(S.data[S.data.length-1].e*100,2)+" % de deformación y "+fx(S.data[S.data.length-1].s,0)+" MPa.":"."));
+}
+
+/* ====== DATOS EN TIEMPO REAL ====== */
+function pintaLog(){
+  $("log").innerHTML=S.log.slice(-6).map(function(r){
+    return '<tr><td class="m">'+fx(r.t,1)+'</td><td class="m">'+fx(r.e*L0,2)+'</td><td class="m">'+fx(r.e*100,3)+
+    '</td><td class="m">'+fx(r.s*A0()/1000,2)+'</td><td class="m">'+fx(r.s,1)+'</td></tr>';
+  }).join("")||'<tr><td colspan="5" style="text-align:left;color:var(--mut)">Aún no hay datos. Inicia el ensayo.</td></tr>';
+}
+function lectura(){
+  var m=MAT[S.mat],q=S.data.length?S.data[S.data.length-1]:{e:0,s:0},s=S.fin?0:q.s,fase;
+  $("rF").textContent=fx(s*A0()/1000,2)+" kN";
+  $("rD").textContent=fx(S.e*L0,2)+" mm";
+  $("rS").textContent=fx(s,1)+" MPa";
+  $("rE").textContent=fx(S.e*100,3)+" %";
+  $("rT").textContent=fx(S.t,1)+" s";
+  fase=S.fin?"Rotura":(S.p===0&&!S.run?"En reposo":faseDe(S.e,m));
+  $("rP").textContent=fase;
+  if(fase!==S.fase){S.fase=fase;$("sr").textContent="Fase: "+fase}
+}
+function info(){
+  $("info").textContent="Ø "+S.d+" mm · longitud de medida "+L0+" mm · área inicial "+fx(A0(),1)+" mm²";
+  $("diav").textContent=S.d;$("spdv").textContent="×"+fx(S.spd,1);
+}
+function repinta(){dibujaProbeta();dibujaGrafica();lectura();pintaLog();info()}
+
+/* ====== BUCLE DEL ENSAYO ====== */
+function tick(ts){
+  if(!S.run)return;
+  var m=MAT[S.mat],dt=Math.min(0.05,(ts-S.last)/1000);S.last=ts;
+  var pN=Math.min(1,S.p+dt*S.spd/20),eC=S.e,eN=epsDe(pN,m),ms=eC<2*m.ek?0.00002:Math.min(m.ef/700,0.0001);
+  var ns=Math.max(1,Math.ceil((eN-eC)/ms)),k,ee;
+  for(k=1;k<=ns;k++){ee=eC+(eN-eC)*k/ns;S.data.push({e:ee,s:Math.max(0,m.fn(ee)+ruido(m))})}
+  S.p=pN;S.e=eN;S.t+=dt;S.logT+=dt;
+  if(S.logT>=0.25){S.logT=0;var q=S.data[S.data.length-1];S.log.push({t:S.t,e:q.e,s:q.s})}
+  if(S.p>=1){final();return}
+  repinta();requestAnimationFrame(tick);
+}
+function bloqueo(){
+  var ini=S.p>0&&!S.fin;
+  Array.prototype.forEach.call($("mats").children,function(b){b.disabled=ini});
+  $("dia").disabled=ini;$("slow").disabled=ini;
+  $("go").textContent=S.fin?"Ensayo terminado":S.run?"Pausar":S.p>0?"Reanudar":"Iniciar ensayo";
+  $("go").disabled=S.fin;
+}
+function nuevaProbeta(){
+  S.run=false;S.fin=false;S.p=0;S.e=0;S.t=0;S.data=[];S.res=null;S.log=[];S.logT=0;S.cur=null;S.fase="";
+  $("res").hidden=true;bloqueo();repinta();
+}
+$("go").onclick=function(){
+  if(S.fin)return;
+  if(S.run){S.run=false;bloqueo();return}
+  S.run=true;S.last=performance.now();bloqueo();requestAnimationFrame(tick);
+};
+$("nuevo").onclick=nuevaProbeta;
+
+function final(){
+  var m=MAT[S.mat],first=!S.tested[S.mat],extra="";
+  S.run=false;S.fin=true;S.p=1;S.e=m.ef;
+  S.data.push({e:m.ef,s:0});
+  S.log.push({t:S.t,e:m.ef,s:S.data[S.data.length-2].s});
+  S.res=calcRes();
+  var hi={mat:S.mat,name:m.n,color:COL[S.mat],data:S.data,xmax:m.xmax,ymax:m.ymax},i;
+  for(i=S.hist.length-1;i>=0;i--)if(S.hist[i].mat===S.mat)S.hist.splice(i,1);
+  S.hist.push(hi);S.cur=hi;
+  if(first){S.tested[S.mat]=1;S.pts+=20;extra="+20 puntos por ensayar este material por primera vez."}
+  S.badges.primer=1;if(m.brittle)S.badges.fragil=1;else S.badges.ductil=1;
+  var allT=Object.keys(S.tested).length===MAT.length;
+  if(allT&&!S.badges.todos){S.badges.todos=1;aviso("¡Insignia conseguida!","Has ensayado los 4 materiales. Activa «Superponer ensayos anteriores» para compararlos en una misma gráfica.")}
+  pintaRes(extra);bloqueo();repinta();hud();
+}
+function pintaRes(extra){
+  var m=MAT[S.mat],R=S.res,refA=(m.ef-m.fn(m.ef)/m.E)*100;
+  var h='<h3>Resultados · '+esc(m.n)+' <span class="tag '+(m.brittle?'f':'d')+'">'+(m.brittle?'Rotura frágil':'Rotura dúctil')+'</span></h3>'+
+  '<table><thead><tr><th>Magnitud</th><th>Medido en el ensayo</th><th>Referencia del modelo</th></tr></thead><tbody>'+
+  '<tr><td>Módulo de Young E</td><td class="m">'+(R.ok?'':'≈ ')+fx(R.E/1000,0)+' GPa</td><td class="m">'+fx(m.E/1000,0)+' GPa</td></tr>'+
+  '<tr><td>Límite elástico Rp0,2</td><td class="m">'+(R.rp!==null?fx(R.rp,0)+' MPa':'No hay fluencia')+'</td><td class="m">'+(m.brittle?'—':fx(m.sy,0)+' MPa')+'</td></tr>'+
+  '<tr><td>Resistencia a tracción Rm</td><td class="m">'+fx(R.Rm,0)+' MPa</td><td class="m">'+fx(m.su,0)+' MPa</td></tr>'+
+  '<tr><td>Alargamiento tras rotura A</td><td class="m">'+fx(R.A,1)+' %</td><td class="m">'+fx(refA,1)+' %</td></tr>'+
+  '<tr><td>Fuerza máxima (Ø '+S.d+' mm)</td><td class="m">'+fx(R.F,1)+' kN</td><td class="m">Rm · A₀</td></tr></tbody></table>'+
+  '<p class="note">'+(m.brittle?'Sin fluencia ni estricción: la probeta rompe casi sin deformación plástica, justo en la tensión máxima.':
+  'Tras Rm la fuerza baja por la estricción. La rotura ocurre con una sección menor que la inicial.')+
+  ' Los valores medidos salen de los datos registrados (con ruido), por eso difieren algo de la referencia. '+esc(extra)+'</p>';
+  $("res").innerHTML=h;$("res").hidden=false;
+}
+
+/* ====== CONTROLES ====== */
+function pintaMats(){
+  $("mats").innerHTML=MAT.map(function(m,i){
+    return '<button class="mat" role="radio" data-i="'+i+'" aria-checked="'+(S.mat===i)+'">'+esc(m.n)+'</button>';
+  }).join("");
+  bloqueo();
+}
+$("mats").addEventListener("click",function(e){
+  var b=e.target.closest("[data-i]");if(!b||b.disabled)return;
+  S.mat=+b.dataset.i;pintaMats();nuevaProbeta();
+});
+$("dia").addEventListener("input",function(){S.d=+$("dia").value;if(S.fin)nuevaProbeta();else repinta()});
+$("spd").addEventListener("input",function(){S.spd=+$("spd").value;info()});
+$("slow").addEventListener("change",function(){S.slow=$("slow").checked});
+$("cons").addEventListener("change",function(){S.cons=$("cons").checked;dibujaGrafica()});
+$("zoom").addEventListener("change",function(){S.zoom=$("zoom").checked;dibujaGrafica()});
+$("over").addEventListener("change",function(){S.over=$("over").checked;dibujaGrafica()});
+window.addEventListener("resize",function(){dibujaGrafica()});
+
+/* ====== PESTAÑAS ====== */
+var TABS=[["ensayo","Ensayo"],["teoria","Teoría"],["reto","Reto"],["logros","Logros"]];
+function pintaTabs(){
+  $("tabs").innerHTML=TABS.map(function(t){
+    return '<button role="tab" data-t="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+esc(t[1])+'</button>';
+  }).join("");
+  TABS.forEach(function(t){$("s-"+t[0]).hidden=S.tab!==t[0]});
+  if(S.tab==="ensayo")dibujaGrafica();
+  if(S.tab==="logros")pintaLogros();
+}
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("[data-t]");if(!b)return;S.tab=b.dataset.t;pintaTabs()});
+$("tabs").addEventListener("keydown",function(e){
+  var k=e.key;if(k!=="ArrowRight"&&k!=="ArrowLeft")return;
+  var ids=TABS.map(function(t){return t[0]}),n=(ids.indexOf(S.tab)+(k==="ArrowRight"?1:-1)+ids.length)%ids.length;
+  S.tab=ids[n];pintaTabs();$("tabs").children[n].focus();
+});
+function hud(){
+  $("pts").textContent=S.pts;$("racha").textContent=S.racha;
+  $("prog").style.width=Math.round(100*(Object.keys(S.tested).length+S.qi)/(MAT.length+PREGUNTAS.length))+"%";
+}
+
+/* ====== TARJETAS ====== */
+$("tarjetas").innerHTML=TARJ.map(function(c){
+  return '<button class="flip" aria-pressed="false"><span><b>'+esc(c[0])+'</b><em>'+esc(c[1])+'</em></span></button>';
+}).join("");
+$("tarjetas").addEventListener("click",function(e){
+  var f=e.target.closest(".flip");if(!f)return;
+  f.classList.toggle("on");f.setAttribute("aria-pressed",f.classList.contains("on"));
+});
+
+/* ====== RETO ====== */
+function barajar(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pintaQuiz(){
+  if(S.qi>=PREGUNTAS.length){
+    $("quiz").innerHTML='<p><b>Reto completado.</b> Has acertado '+S.acierto+' de '+PREGUNTAS.length+' preguntas.</p><button class="btn" id="ver">Ver logros</button>';
+    return;
+  }
+  var p=PREGUNTAS[S.qi],idx=barajar(p.o.map(function(_,k){return k}));
+  $("quiz").innerHTML='<p class="note">Pregunta '+(S.qi+1)+' de '+PREGUNTAS.length+'</p><h3>'+esc(p.q)+'</h3><div class="opts">'+
+  idx.map(function(k){return '<button class="opt" data-k="'+k+'">'+esc(p.o[k])+'</button>'}).join("")+
+  '</div><div class="fb" id="fb" aria-live="polite"></div><button class="btn" id="sig" hidden>Siguiente</button>';
+  S.resp=false;
+}
+$("quiz").addEventListener("click",function(e){
+  if(e.target.id==="ver"){S.tab="logros";pintaTabs();return}
+  if(e.target.id==="sig"){S.qi++;hud();pintaQuiz();return}
+  var b=e.target.closest(".opt");if(!b||S.resp)return;
+  S.resp=true;
+  var p=PREGUNTAS[S.qi],ok=+b.dataset.k===p.c;
+  Array.prototype.forEach.call($("quiz").querySelectorAll(".opt"),function(o){o.disabled=true;if(+o.dataset.k===p.c)o.classList.add("ok")});
+  if(ok){S.racha++;S.mejor=Math.max(S.mejor,S.racha);S.acierto++;S.pts+=10+Math.min(S.racha-1,5)*2}
+  else{b.classList.add("ko");S.racha=0}
+  var f=$("fb");f.className="fb "+(ok?"ok":"ko");f.textContent=(ok?"✔ Correcto. ":"✘ No es esa. ")+p.e;
+  if(S.qi===PREGUNTAS.length-1){S.badges.reto=1;if(S.acierto===PREGUNTAS.length)S.badges.perfecto=1}
+  $("sig").hidden=false;$("sig").textContent=S.qi===PREGUNTAS.length-1?"Terminar":"Siguiente";
+  hud();
+});
+
+/* ====== LOGROS ====== */
+function pintaLogros(){
+  $("resumen").textContent="Puntos: "+S.pts+" · Materiales ensayados: "+Object.keys(S.tested).length+" de "+MAT.length+
+  " · Aciertos del reto: "+S.acierto+" · Mejor racha: "+S.mejor;
+  $("badges").innerHTML=INSIGNIAS.map(function(b){
+    return '<span class="badge'+(S.badges[b[0]]?' on':'')+'">'+(S.badges[b[0]]?'🏅 ':'🔒 ')+esc(b[1])+'</span>';
+  }).join("");
+}
+$("reinicio").onclick=function(){
+  S.pts=0;S.racha=0;S.mejor=0;S.qi=0;S.acierto=0;S.resp=false;S.badges={};S.tested={};S.hist=[];S.tab="ensayo";
+  nuevaProbeta();pintaTabs();pintaQuiz();hud();aviso("Reiniciado","Puedes empezar de nuevo desde cero.");
+};
+
+/* ====== ARRANQUE ====== */
+pintaMats();pintaTabs();pintaQuiz();nuevaProbeta();hud();
+</script>
+</body>
+</html>

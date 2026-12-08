@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulación del ensayo Rockwell</title>
+<style>
+body{margin:0;padding:14px;font:17px/1.45 system-ui,sans-serif;background:#eef1f5;color:#17202e}
+h1{margin:0 0 4px;font-size:1.5rem}.card{background:#fff;border:2px solid #cfd8e3;border-radius:12px;padding:12px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:10px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+button,select{font:inherit;padding:8px 14px;border-radius:8px;border:2px solid #cfd8e3;background:#fff;cursor:pointer}
+button.go{background:#d9480f;border-color:#d9480f;color:#fff;font-weight:700}button:disabled{opacity:.5}
+svg{width:100%;height:auto}.big{font:800 2.4rem ui-monospace,monospace;color:#d9480f}
+ol{padding-left:1.2em}li{opacity:.4}li.on{opacity:1;font-weight:700}
+</style></head><body>
+<h1>Ensayo de dureza Rockwell</h1>
+<div class="card"><label>Probeta <select id="mat"></select></label> <button class="go" id="go">▶ Iniciar ensayo</button> <button id="rs">↺ Reiniciar</button></div>
+<div class="grid"><div class="card"><svg id="svg" viewBox="0 0 520 330" role="img" aria-label="Penetrador sobre la probeta"></svg></div>
+<div class="card"><div id="info"></div><ol id="steps"><li>Precarga F₁ = 10 kp: se pone el comparador a cero.</li><li>Se añade la sobrecarga F₂: huella máxima.</li><li>Se retira F₂ (queda F₁): se mide la profundidad permanente.</li></ol>
+<div>Fuerza aplicada: <b id="F">0 kp</b><br>Penetración desde la precarga: <b id="h">0,000 mm</b></div><div id="res"></div></div></div>
+<p style="font-size:.85rem;color:#5b6778">Simulación didáctica con durezas orientativas. e = penetración permanente / 0,002 mm. La profundidad del dibujo está muy ampliada.</p>
+<script>
+const M=[["Aluminio 6061-T6","B",60],["Latón laminado","B",65],["Acero dulce S235","B",70],["Acero C45 normalizado","B",93],["Acero C45 templado y revenido","C",32],["Acero para muelles","C",45],["Acero de herramientas templado","C",62]];
+const $=i=>document.getElementById(i),n=(x,d)=>x.toFixed(d).replace('.',',');
+let k=0,t=0,raf=0,t0=0;
+$('mat').innerHTML=M.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+function draw(){
+ const [,s,HR]=M[k],B=s=="B",N=B?130:100,e=N-HR,perm=e*.002,max=perm+(B?.05:.03),total=B?100:150;
+ // fases: 0-1 precarga, 1-2 sobrecarga, 2-2.6 mantenimiento, 2.6-3.4 retirada
+ let F=0,h=0,step=-1,gap=40*(1-Math.min(1,t));
+ if(t>0){F=10*Math.min(1,t);step=0}
+ if(t>1){const u=Math.min(1,t-1);F=10+(total-10)*u;h=max*Math.sqrt(u);step=1}
+ if(t>2.6){const u=Math.min(1,(t-2.6)/.8);F=total-(total-10)*u;h=max-(max-perm)*u;step=2}
+ const k0=14,y0=210,d=k0+h*320,tip=y0+d-gap*1,cx=200;
+ const ind=B?`<rect x="${cx-16}" y="${tip-150}" width="32" height="100" fill="#7d8997"/><circle cx="${cx}" cy="${tip-34}" r="34" fill="#9aa6b2" stroke="#17202e" stroke-width="2"/>`
+  :`<rect x="${cx-34}" y="${tip-150}" width="68" height="90" fill="#7d8997"/><path d="M${cx} ${tip} L${cx-52} ${tip-30} V${tip-62} H${cx+52} V${tip-30}Z" fill="#bfe3f2" stroke="#17202e" stroke-width="2"/>`;
+ $('svg').innerHTML=`<rect x="30" y="${y0}" width="340" height="95" fill="#f2c14e" stroke="#17202e" stroke-width="2"/>${ind}
+ ${t>1&&gap<=0?`<path d="M30 ${y0+k0} H440" stroke="#0b7285" stroke-dasharray="7 5" stroke-width="2"/><path d="M80 ${y0+d} H440" stroke="#d9480f" stroke-dasharray="7 5" stroke-width="2"/><text x="445" y="${y0+k0-3}" font-size="14" fill="#0b7285">cero</text><text x="445" y="${y0+d+15}" font-size="14" fill="#d9480f">${t>=3.4?'e':'h'}</text>`:''}
+ <text x="${cx}" y="22" text-anchor="middle" font-size="20" font-weight="700">F = ${n(F,0)} kp</text><text x="200" y="322" text-anchor="middle" font-size="15">${B?'Bola de 1/16″ (1,588 mm)':'Cono de diamante de 120°'}</text>`;
+ $('F').textContent=n(F,0)+' kp';$('h').textContent=n(h,3)+' mm';
+ [...$('steps').children].forEach((li,i)=>li.className=i==step?'on':'');
+ $('info').innerHTML=`<b>Escala HR${s}</b> · sobrecarga F₂ = ${total-10} kp (total ${total} kp) · HR${s} = ${N} − e`;
+ $('res').innerHTML=t>=3.4?`<p>Profundidad permanente = ${n(perm,3)} mm<br>e = ${n(perm,3)} / 0,002 = ${e}<br>HR${s} = ${N} − ${e}</p><div class="big">${HR} HR${s}</div>`:'';
+}
+function loop(ts){t=Math.min(3.4,(ts-t0)/1300);draw();if(t<3.4)raf=requestAnimationFrame(loop);else $('go').disabled=false}
+function reset(){cancelAnimationFrame(raf);t=0;$('go').disabled=false;draw()}
+$('go').onclick=()=>{reset();$('go').disabled=true;t0=performance.now();raf=requestAnimationFrame(loop)};
+$('rs').onclick=reset;$('mat').onchange=e=>{k=+e.target.value;reset()};draw();
+</script></body></html>

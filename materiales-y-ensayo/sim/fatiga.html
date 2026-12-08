@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulación del ensayo de fatiga</title>
+<style>
+body{margin:0;padding:14px;font:17px/1.45 system-ui,sans-serif;background:#eef1f5;color:#17202e}
+h1{margin:0 0 4px;font-size:1.5rem}.card{background:#fff;border:2px solid #cfd8e3;border-radius:12px;padding:12px}
+.grid{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;margin-top:10px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+button,select{font:inherit;padding:8px 14px;border-radius:8px;border:2px solid #cfd8e3;background:#fff;cursor:pointer}
+button.go{background:#7e22ce;border-color:#7e22ce;color:#fff;font-weight:700}button:disabled{opacity:.5}
+input[type=range]{width:100%;accent-color:#7e22ce}svg{width:100%;height:auto}.big{font:800 1.7rem ui-monospace,monospace;color:#7e22ce}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #cfd8e3;padding:3px 8px;text-align:left}
+</style></head><body>
+<h1>Ensayo de fatiga (flexión rotativa)</h1>
+<div class="card"><label>Material <select id="mat"><option value="0">Acero (Rm = 600 MPa)</option><option value="1">Aluminio (Rm = 310 MPa)</option></select></label>
+<p style="margin:.5em 0 0">Tensión alterna aplicada σₐ = <b id="sv"></b><input type="range" id="s" step="5"></p>
+<button class="go" id="go">▶ Iniciar ensayo</button> <button id="curve">Ver curva teórica</button> <button id="rs">Borrar puntos</button></div>
+<div class="grid"><div class="card"><svg id="bar" viewBox="0 0 400 230" role="img" aria-label="Probeta girando con una masa"></svg><div>Ciclos: <span class="big" id="N">0</span></div><div id="msg"></div></div>
+<div class="card"><b>Curva S-N (Wöhler)</b><svg id="sn" viewBox="0 0 520 330" role="img" aria-label="Tensión frente a número de ciclos"></svg><table id="tab"></table></div></div>
+<p style="font-size:.85rem;color:#5b6778">Modelo simplificado con dispersión aleatoria. Los valores son orientativos: en un ensayo real la dispersión es mucho mayor.</p>
+<script>
+const $=i=>document.getElementById(i);
+const M=[{Rm:600,Se:300,Ne:1e6,Nmax:1e7},{Rm:310,Se:100,Ne:5e8,Nmax:1e9}];
+let k=0,pts=[],raf=0,show=false,ang=0;
+const life=(s,m)=>{if(k==0&&s<=m.Se)return Infinity;const s1=.9*m.Rm,b=Math.log10(s1/m.Se)/(Math.log10(m.Ne)-3);return 1e3*Math.pow(s1/s,1/b)};
+const fmt=x=>Math.round(x).toLocaleString('es-ES');
+function bar(broken){const m=M[k],s=+$('s').value,sag=8+26*s/m.Rm,dy=broken?0:sag,col=Math.sin(ang)>0?'#e03131':'#1c7ed6';
+ $('bar').innerHTML=`<rect x="10" y="60" width="60" height="70" fill="#5d6b77"/><text x="40" y="150" text-anchor="middle" font-size="13">motor</text>`+
+ (broken?`<path d="M70 82 L190 96 L180 106 L192 116 L70 108Z" fill="#b9c4cc" stroke="#17202e"/><path d="M215 140 L330 165 V190 L205 166 L217 152Z" fill="#b9c4cc" stroke="#17202e"/><text x="200" y="60" text-anchor="middle" font-size="26" font-weight="800" fill="#e03131">¡ROTURA!</text>`
+ :`<path d="M70 82 Q200 ${82+dy*2} 330 82 V108 Q200 ${108+dy*2} 70 108Z" fill="#b9c4cc" stroke="#17202e" stroke-width="2"/><path d="M80 ${108} Q200 ${108+dy*2} 320 108" stroke="${col}" stroke-width="5" fill="none"/><path d="M330 95 V160" stroke="#17202e"/><rect x="305" y="160" width="50" height="40" fill="#495057"/><circle cx="${52}" cy="95" r="9" fill="#fff"/><path d="M52 95 L${52+9*Math.cos(ang)} ${95+9*Math.sin(ang)}" stroke="#000" stroke-width="2"/>`)+
+ `<text x="200" y="222" text-anchor="middle" font-size="13">Fibra inferior: rojo = tracción, azul = compresión</text>`}
+function sn(){const m=M[k],X=n=>50+455*(Math.log10(n)-3)/(Math.log10(m.Nmax)-3),Y=s=>290-270*s/m.Rm;
+ let g='';for(let e=3;e<=Math.log10(m.Nmax);e++)g+=`<path d="M${X(10**e)} 20 V290" stroke="#e2e8f0"/><text x="${X(10**e)}" y="307" text-anchor="middle" font-size="12">10^${e}</text>`;
+ for(let i=0;i<=5;i++){const s=m.Rm*i/5;g+=`<path d="M50 ${Y(s)} H505" stroke="#e2e8f0"/><text x="44" y="${Y(s)+4}" text-anchor="end" font-size="12">${Math.round(s)}</text>`}
+ if(show){let p='';for(let i=0;i<=120;i++){const s=.9*m.Rm-(.9*m.Rm-(k?m.Se*.9:m.Se))*i/120,n=Math.min(m.Nmax,life(s,m));p+=(i?'L':'M')+X(n)+' '+Y(s)}
+  if(!k)p+=`L${X(m.Nmax)} ${Y(m.Se)}`;g+=`<path d="${p}" fill="none" stroke="#7e22ce" stroke-width="3"/>`+(k?'':`<text x="495" y="${Y(m.Se)+18}" text-anchor="end" font-size="13" fill="#7e22ce">límite de fatiga ≈ ${m.Se} MPa</text>`)}
+ g+=pts.map(p=>p.br?`<circle cx="${X(p.N)}" cy="${Y(p.s)}" r="6" fill="#e03131"/>`:`<path d="M${X(m.Nmax)-14} ${Y(p.s)} h12 m-5 -5 l5 5 l-5 5" stroke="#2b8a3e" stroke-width="3" fill="none"/>`).join('');
+ $('sn').innerHTML=g+`<text x="280" y="326" text-anchor="middle" font-size="13">Número de ciclos N (escala logarítmica)</text><text x="8" y="14" font-size="13">σₐ (MPa)</text>`;
+ $('tab').innerHTML=pts.length?'<tr><th>σₐ (MPa)</th><th>Ciclos</th><th>Resultado</th></tr>'+pts.slice(-5).map(p=>`<tr><td>${p.s}</td><td>${fmt(p.N)}</td><td>${p.br?'Rompe':'No rompe'}</td></tr>`).join(''):''}
+function setup(){cancelAnimationFrame(raf);const m=M[k],r=$('s');r.min=Math.round(m.Rm*.3/5)*5;r.max=Math.round(m.Rm*.9/5)*5;r.value=Math.round(m.Rm*.65/5)*5;lab();$('N').textContent='0';$('msg').textContent='';$('go').disabled=false;bar();sn()}
+function lab(){$('sv').textContent=$('s').value+' MPa'}
+$('go').onclick=()=>{const m=M[k],s=+$('s').value,L=life(s,m)*Math.pow(10,(Math.random()-.5)*.3),br=L<m.Nmax,end=Math.min(L,m.Nmax),t0=performance.now(),dur=1500+4000*Math.log10(end)/9;
+ $('go').disabled=true;$('msg').textContent='';
+ const step=ts=>{const u=Math.min(1,(ts-t0)/dur),N=Math.pow(end,u);ang+=.7;$('N').textContent=fmt(N);bar(false);
+  if(u<1){raf=requestAnimationFrame(step);return}
+  $('N').textContent=fmt(end);bar(br);pts.push({s,N:end,br});sn();$('go').disabled=false;
+  $('msg').innerHTML=br?'La probeta rompe aunque σₐ es menor que Rm.':'Se detiene el ensayo: ha superado '+fmt(m.Nmax)+' ciclos sin romper.'};
+ raf=requestAnimationFrame(step)};
+$('s').oninput=()=>{lab();bar()};$('mat').onchange=e=>{k=+e.target.value;pts=[];setup()};
+$('curve').onclick=()=>{show=!show;sn()};$('rs').onclick=()=>{pts=[];setup()};setup();
+</script></body></html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Materiales y ensayo · 1º Bachillerato</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<style>
+nav button{font-size:.9em}
+.cuad{background:#fde68a!important;color:#3b2600!important;border:3px solid #d97706!important;font-weight:900;letter-spacing:.04em}
+.cuad[aria-selected=true]{background:#d97706!important;color:#fff!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;margin-bottom:1em}
+.cards .card{border-top:8px solid var(--c)}.cards h3{color:var(--c);margin-bottom:.3em}
+.card ul{margin:.3em 0;padding-left:1.1em}
+.fx{font:800 1.25em/1.6 ui-monospace,monospace;text-align:center;border:3px solid var(--c);border-radius:.5em;padding:.2em .5em;margin:.4em 0;background:var(--card)}
+.tbl{overflow-x:auto;margin-bottom:1em}.tbl table{font:inherit;text-align:left;background:var(--card)}.tbl th,.tbl td{border:1px solid var(--line);padding:.25em .5em;vertical-align:top}
+.dg{max-width:46em;margin:0 auto}.dg svg text{font:600 15px system-ui,sans-serif}
+.simf{width:100%;height:max(620px,calc(100vh - 12em));border:3px solid var(--c);border-radius:.8em;background:#fff;display:block}
+.mode{display:flex;gap:.5em;flex-wrap:wrap;margin-bottom:.8em;align-items:center}
+.mode button{font-weight:800;border-width:3px;border-color:var(--c)}.mode button[aria-pressed=true]{background:var(--c);color:#fff}
+.nums{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em}.nums button{min-width:2.8em}.nums button[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}
+.cx{margin-bottom:1em;font-size:1.2em;max-width:60em}.cx h3{color:var(--c)}.cx img{display:block;max-width:min(100%,32em);margin:.6em 0;background:#fff;border-radius:.4em}
+.cx table{width:auto;font:inherit;margin:.5em 0}.cx td{border:1px solid var(--line);padding:.2em .7em}.cx p{margin:.5em 0}
+.foot{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;padding:0 1em 1.5em}.foot .cuad{font-size:1.3em;padding:.4em 1.5em}
+</style>
+<header><h1>Materiales y ensayo</h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<nav id="nav" role="tablist" aria-label="Capítulos"></nav>
+<nav id="sub" role="tablist" aria-label="Apartados"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div class="foot" id="foot"></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
+<script src="cuadernillo.js"></script>
+<script>
+// ---------- ayudas ----------
+const C=(h,...p)=>`<div class="card"><h3>${h}</h3>${p.join('')}</div>`;
+const cards=(...c)=>`<div class="cards">${c.join('')}</div>`;
+const ul=(...a)=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const rule=t=>`<div class="card rule" style="margin-bottom:1em">${t}</div>`;
+const fx=t=>`<div class="fx">${t}</div>`;
+const tbl=(h,...r)=>`<div class="tbl"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(f=>`<tr>${f.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const svg=(vb,label,inner)=>`<div class="card dg" style="margin-bottom:1em"><svg viewBox="${vb}" role="img" aria-label="${label}">${inner}</svg></div>`;
+const T=(x,y,t,a='middle',col='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${col}">${t}</text>`;
+const P=(d,col='var(--ink)',w=3,dash='')=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+const axes=(x,y)=>P('M60 20 V300 H600')+T(600,325,x,'end')+T(66,18,y,'start');
+
+// ---------- dibujos ----------
+function cell(tipo){
+  const pr=(x,y,z)=>[60+x*130+z*60,200-y*130-z*45];
+  let s='',at=[];
+  if(tipo!='hcp'){
+    const V=[];for(const x of[0,1])for(const y of[0,1])for(const z of[0,1])V.push([x,y,z]);
+    V.forEach(a=>V.forEach(b=>{if(a.reduce((n,v,i)=>n+Math.abs(v-b[i]),0)==1&&''+a<''+b)s+=P(`M${pr(...a)} L${pr(...b)}`,'var(--off)',2)}));
+    at=V.map(v=>[...v,0]);
+    if(tipo=='bcc')at.push([.5,.5,.5,1]);
+    else[[.5,.5,0],[.5,.5,1],[.5,0,.5],[.5,1,.5],[0,.5,.5],[1,.5,.5]].forEach(v=>at.push([...v,1]));
+  }else{
+    const hex=y=>[0,1,2,3,4,5].map(i=>[.7+.65*Math.cos(i*Math.PI/3),y,.5+.65*Math.sin(i*Math.PI/3)]);
+    [0,1].forEach(y=>{const h=hex(y);s+=P('M'+h.map(v=>pr(...v)).join(' L')+'Z','var(--off)',2);h.forEach(v=>at.push([...v,0]));at.push([.7,y,.5,0])});
+    hex(0).forEach((v,i)=>s+=P(`M${pr(...v)} L${pr(...hex(1)[i])}`,'var(--off)',2));
+    [[.45,.5,.3],[1,.5,.4],[.65,.5,.85]].forEach(v=>at.push([...v,1]));
+  }
+  return `<svg viewBox="30 0 260 230" role="img" aria-label="Celda ${tipo}">${s}${at.map(v=>{const [x,y]=pr(v[0],v[1],v[2]);return `<circle cx="${x}" cy="${y}" r="11" fill="${v[3]?'#f59e0b':'#6366f1'}" stroke="var(--ink)"/>`}).join('')}</svg>`;
+}
+const enfriamiento=()=>svg('0 0 620 335','Curvas de enfriamiento',axes('Tiempo','Temperatura')+
+ P('M80 40 L130 120 H200 L240 280','#2563eb',4)+T(165,110,'Metal puro','middle','#2563eb')+
+ P('M240 40 L290 100 L370 170 L410 280','#16a34a',4)+T(385,120,'Aleación','middle','#16a34a')+
+ P('M420 40 L470 200 H540 L570 280','#dc2626',4)+T(515,190,'Eutéctica','middle','#dc2626'));
+const isomorfo=()=>svg('0 0 620 335','Diagrama de solubilidad total',axes('% de B','T')+
+ P('M60 240 Q250 60 560 50','#2563eb',4)+P('M60 240 Q380 220 560 50','#d97706',4)+P('M560 20 V300','var(--off)',2)+
+ T(150,70,'Líquido (L)')+T(300,150,'L + α')+T(430,260,'Sólido α')+
+ P('M173 160 H405','var(--ink)',2,'6 4')+P('M290 160 V300','#e11d48',2,'4 4')+P('M173 160 V300 M405 160 V300','var(--off)',1.5,'3 3')+
+ '<circle cx="290" cy="160" r="6" fill="#e11d48"/>'+T(173,318,'C_L')+T(290,318,'C₀')+T(405,318,'C_α')+T(300,40,'línea de líquidus','middle','#2563eb')+T(500,170,'línea de sólidus','middle','#d97706'));
+const eutectico=()=>svg('0 0 620 335','Diagrama eutéctico sin solubilidad en estado sólido',axes('% de B','T')+
+ P('M60 70 L290 210 L560 100','#2563eb',4)+P('M60 210 H560','#d97706',4)+P('M560 20 V300','var(--off)',2)+P('M290 210 V300','var(--off)',2,'5 4')+
+ T(300,80,'Líquido')+T(140,180,'L + A')+T(430,180,'L + B')+T(175,260,'A + eutéctico')+T(430,260,'B + eutéctico')+'<circle cx="290" cy="210" r="7" fill="#e11d48"/>'+T(290,236,'punto eutéctico E','middle','#e11d48'));
+const parcial=()=>svg('0 0 620 335','Diagrama eutéctico con solubilidad parcial',axes('% de B','T')+
+ P('M60 60 L290 200 L560 90','#2563eb',4)+P('M60 60 L150 200 H460 L560 90','#d97706',4)+P('M150 200 L115 300 M460 200 L500 300','#d97706',4)+P('M560 20 V300','var(--off)',2)+
+ T(300,70,'Líquido')+T(165,165,'L + α')+T(420,170,'L + β')+T(85,190,'α')+T(530,190,'β')+T(300,260,'α + β')+'<circle cx="290" cy="200" r="7" fill="#e11d48"/>'+T(290,224,'E','middle','#e11d48'));
+const fec=()=>{const X=c=>60+c/6.67*540,Y=t=>300-(t-400)/1250*280,L=(a,col='var(--ink)')=>P('M'+a.map(([c,t])=>X(c)+' '+Y(t)).join(' L'),col,3);
+ return svg('0 0 640 345','Diagrama hierro carbono simplificado',axes('','T (°C)  /  % de carbono en horizontal')+
+ L([[0,1539],[4.3,1148],[6.67,1250]],'#2563eb')+L([[0,1539],[2.11,1148],[6.67,1148]],'#d97706')+L([[0,911],[.77,727],[2.11,1148]],'#16a34a')+L([[0,911],[.022,727],[6.67,727]],'#e11d48')+L([[6.67,400],[6.67,1250]])+L([[.022,727],[.005,400]],'#e11d48')+
+ [.77,2.11,4.3,6.67].map(c=>P(`M${X(c)} ${Y(727)} V300`,'var(--off)',1,'3 3')+T(X(c),318,String(c).replace('.',','))).join('')+
+ [1539,1148,911,727].map(t=>T(55,Y(t)+5,t,'end')).join('')+
+ T(X(3.2),Y(1480),'Líquido')+T(X(1),Y(1070),'γ (austenita)')+T(X(2.7),Y(1210),'L + γ')+T(X(5.7),Y(1185),'L + Fe₃C')+T(X(3.6),Y(920),'γ + Fe₃C')+T(X(.42),Y(780),'α+γ')+T(X(3.4),Y(560),'α + Fe₃C')+
+ T(X(4.3),Y(1070),'eutéctico (ledeburita)')+T(X(.9),Y(660),'eutectoide (perlita)','start')+
+ P(`M${X(2.11)} 332 H${X(.02)}`,'#16a34a',5)+T(X(1.05),345,'ACEROS')+P(`M${X(2.15)} 332 H${X(6.67)}`,'#d97706',5)+T(X(4.4),345,'FUNDICIONES'))};
+const traccionSVG=()=>svg('0 0 620 335','Diagrama tensión deformación de un acero',axes('ε','σ')+
+ '<rect x="60" y="20" width="130" height="280" fill="#2563eb" opacity=".08"/>'+
+ P('M60 300 L140 140 Q160 105 190 105 L205 115 L218 103 L231 115 L244 103 L257 115 L270 105 Q350 45 430 45 Q500 48 540 100','var(--c)',4)+
+ [[140,140,'a'],[190,105,'b'],[270,105,'c'],[430,45,'d'],[540,100,'e']].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="6" fill="#e11d48"/>`+T(x,y-12,n)).join('')+
+ P('M190 20 V300','var(--off)',1.5,'5 4')+T(125,285,'Zona elástica')+T(390,285,'Zona plástica')+T(232,140,'fluencia')+T(430,70,'σ máxima')+T(545,125,'rotura'));
+
+// ---------- capítulos (orden del Canva) ----------
+const CH=[
+{id:'tipos',n:'1 · Tipos de materiales',c:'#c2410c',subs:[
+['Origen y transformación',`<div class="title"><h2>Estado natural, obtención y transformación</h2></div>`+
+cards(C('Materiales naturales','Se obtienen directamente de la naturaleza y solo se acondicionan antes de usarlos.',ul('Madera (pino, haya, roble)','Petróleo','Mármol, pizarra, arcilla','Hierro, cobre, oro','Algodón, seda, lana')),
+C('Materiales transformados','Se obtienen de materias primas sometidas a procesos de transformación, a menudo químicos.',ul('Contrachapado, corcho, cartón','PVC, melamina, polietileno','Hormigón, ladrillo, porcelana, vidrio','Acero, bronce, latón','Tejido vaquero, licra, nailon')))+
+rule('<b>Cadena:</b> materia prima → material → producto. Ejemplo: oveja → lana → jersey.')],
+['Clasificación',`<div class="title"><h2>Clasificación de los materiales</h2></div>`+cards(
+C('Metálicos','<b>Férricos:</b> hierro, acero, fundición.<br><b>No férricos:</b> cobre, estaño, aluminio, cinc, titanio.'),
+C('Cerámicos','Arcilla, loza, porcelana, gres, vidrio, cemento, hormigón.'),
+C('Poliméricos','<b>Naturales:</b> fibras textiles, madera y sus transformados.<br><b>Sintéticos:</b> termoplásticos, termoestables, elastómeros.'),
+C('Moleculares e híbridos','Superconductores, cerámicas avanzadas, biomateriales, materiales inteligentes.'))]],
+ej:[['Clasifica en natural o transformado: lana, nailon, arcilla, ladrillo, petróleo, PVC.','Naturales: lana, arcilla, petróleo. Transformados: nailon, ladrillo, PVC.'],
+['Escribe la cadena materia prima → material → producto para: una botella de plástico, una mesa de madera y una olla de acero.','Petróleo → PET → botella. Árbol → tablero → mesa. Mineral de hierro y carbón → acero → olla.'],
+['Elige cinco objetos del aula e indica a qué familia pertenece el material de cada uno.','Respuesta abierta: metálico, cerámico, polimérico o híbrido.']]},
+
+{id:'estr',n:'2 · Estructura interna',c:'#7c3aed',subs:[
+['Enlaces',`<div class="title"><h2>Estructura interna de los materiales</h2></div>`+rule('Los materiales están formados por átomos unidos mediante <b>enlaces químicos</b>. Su estructura interna decide sus propiedades.')+cards(
+C('Enlace iónico','Un elemento cede electrones a otro más electronegativo. Ejemplo: sal (NaCl).',ul('Enlaces muy fuertes','Duros y frágiles','Punto de fusión alto')),
+C('Enlace covalente','Átomos de electronegatividad parecida comparten electrones. Ejemplo: amoniaco (NH₃).',ul('Propio de no metales','En general no conducen calor ni electricidad','Las redes covalentes (diamante) son muy duras')),
+C('Enlace metálico','Los electrones externos forman una nube que rodea a los núcleos.',ul('Conducen calor y electricidad','Sólidos a temperatura ambiente, salvo el mercurio')))],
+['Sólidos',`<div class="title"><h2>Estados y orden interno</h2></div>`+cards(
+C('Líquidos y gases','Átomos o moléculas separados, en movimiento y sin un orden fijo.'),
+C('Sólidos cristalinos','Los átomos se colocan de forma regular siguiendo figuras geométricas. Ejemplo: los metales.'),
+C('Sólidos amorfos','Sin ordenamiento regular. Ejemplo: el vidrio.'))]],
+ej:[['Compara los tres tipos de enlace en una tabla: partículas, conductividad y un ejemplo.','Iónico: iones, no conduce en estado sólido, NaCl. Covalente: electrones compartidos, en general no conduce (excepción: grafito), NH₃ o diamante. Metálico: nube de electrones, conduce, cobre.'],
+['¿Por qué los metales conducen bien la electricidad?','Porque sus electrones externos pueden moverse libremente por toda la red.'],
+['Diferencia entre sólido cristalino y amorfo. Pon un ejemplo de cada uno.','Cristalino: orden regular (hierro). Amorfo: sin orden (vidrio).']]},
+
+{id:'prop',n:'3 · Propiedades',c:'#0369a1',subs:[
+['Mecánicas',`<div class="title"><h2>Propiedades mecánicas</h2><span class="big">Cómo responde un material a los esfuerzos.</span></div>`+cards(
+C('Dureza','Oposición a ser rayado o penetrado. Duros: diamante, acero. Blandos: yeso, talco.'),
+C('Tenacidad','Energía que absorbe antes de romperse. Lo contrario es la <b>fragilidad</b>.'),
+C('Resistencia mecánica','Capacidad de soportar esfuerzos sin deformarse permanentemente ni romperse.'),
+C('Elasticidad y plasticidad','<b>Elástico:</b> recupera su forma al quitar la fuerza. <b>Plástico:</b> queda deformado.'),
+C('Ductilidad','Se puede estirar en hilos: cobre, nailon.'),
+C('Maleabilidad','Se puede extender en láminas: oro, estaño.'),
+C('Fatiga','Rotura por cargas repetidas, aunque sean menores que la de rotura.'))+
+cards(C('Ley de Hooke (zona elástica)',fx('σ = E · ε'),'σ = F / S (tensión, Pa o N/m²)<br>ε = (L<sub>f</sub> − L₀) / L₀ (deformación, sin unidades)<br>E = módulo de Young (Pa)'),
+C('Tipos de esfuerzo',ul('Tracción: estira','Compresión: aplasta','Flexión: curva','Torsión: retuerce','Cortadura o cizalladura: desliza una sección sobre otra')))],
+['Físico-químicas',`<div class="title"><h2>Propiedades físico-químicas</h2></div>`+cards(
+C('Eléctricas',fx('ρ = R · S / L'),'Resistividad ρ (Ω·m). Conductividad σ = 1/ρ (S/m).<br>Conductores, semiconductores y aislantes.'),
+C('Dilatación térmica',fx('L = L₀ (1 + α ΔT)'),'S = S₀ (1 + β ΔT) · V = V₀ (1 + γ ΔT)<br>β = 2α, γ = 3α'),
+C('Calor específico',fx('ΔQ = m · c<sub>e</sub> · ΔT'),'c<sub>e</sub> en J/(kg·K).'),
+C('Densidad',fx('d = m / V'),'En kg/m³.'),
+C('Térmicas','<b>Conductividad térmica:</b> facilidad para transmitir el calor.<br><b>Puntos de fusión, ebullición y congelación.</b><br><b>Calor latente:</b> calor necesario para cambiar de estado.'))],
+['Magnéticas',`<div class="title"><h2>Propiedades magnéticas</h2></div>`+cards(
+C('Ferromagnéticos','Permeabilidad mucho mayor que la del vacío. Los imanes los atraen con fuerza. Hierro, níquel, cobalto.'),
+C('Paramagnéticos','Permeabilidad ligeramente mayor que la del vacío. Respuesta casi imperceptible. Aluminio, platino.'),
+C('Diamagnéticos','Permeabilidad menor que la del vacío: se imantan al contrario y son repelidos. Cobre, bismuto, agua.'))],
+['Organolépticas',`<div class="title"><h2>Propiedades organolépticas</h2><span class="big">Se aprecian con los sentidos o con útiles sencillos.</span></div>`+cards(
+C('Aspecto exterior','Forma, dimensiones, huecos, superficie, ángulos e imperfecciones.'),
+C('Color','Importa en materiales vistos; su uniformidad indica calidad incluso en los ocultos.'),
+C('Fractura','Su aspecto informa de la cohesión y homogeneidad: plana, astillosa, ondulada, hojosa.'),
+C('Homogeneidad','Constitución uniforme. Defectos: grietas, poros, coqueras, nódulos, rechupes, inclusiones.'))]],
+ej:[['Define dureza, tenacidad y fragilidad. ¿Puede un material ser duro y frágil a la vez? Pon un ejemplo.','Sí: el vidrio o el diamante resisten el rayado pero se rompen con un golpe.'],
+['Un cable de cobre (ρ = 1,7·10⁻⁸ Ω·m) mide 100 m y tiene 1,5 mm² de sección. Calcula su resistencia.','R = ρ·L/S = 1,7·10⁻⁸·100 / 1,5·10⁻⁶ = 1,13 Ω'],
+['Un raíl de acero (α = 12·10⁻⁶ °C⁻¹) mide 18 m a 10 °C. ¿Cuánto se alarga a 45 °C?','ΔL = L₀·α·ΔT = 18·12·10⁻⁶·35 = 7,56·10⁻³ m = 7,56 mm'],
+['¿Qué calor necesitan 2 kg de aluminio (cₑ = 897 J/(kg·K)) para pasar de 20 a 220 °C?','ΔQ = 2·897·200 = 358 800 J'],
+['Una pieza de 540 g ocupa 200 cm³. Calcula su densidad en kg/m³ e identifica el material.','2700 kg/m³: aluminio.']]},
+
+{id:'met',n:'4 · Metálicos',c:'#475569',subs:[
+['Férricos',`<div class="title"><h2>Materiales férricos</h2><span class="big">Su componente principal es el hierro.</span></div>`+
+tbl(['Material','% de carbono (aprox.)','Características'],['Hierro','< 0,03','Blando, dúctil, magnético; se oxida'],['Acero','0,03 – 2,1','Resistente y tenaz; admite tratamientos y soldadura'],['Fundición','2,1 – 6,67','Dura y frágil; se moldea muy bien'])+
+cards(C('Aceros aleados',ul('Cromo y níquel: inoxidable','Manganeso: resistencia al desgaste','Wolframio: dureza en caliente (herramientas)')),
+C('Obtención',ul('En el <b>alto horno</b> entran mineral de hierro, coque y caliza','Por abajo sale el <b>arrabio</b>, muy rico en carbono','En el <b>convertidor</b> se afina (se reduce el carbono) y se obtiene acero')),
+C('Fundiciones','La gris se mecaniza bien, resiste el desgaste y amortigua vibraciones.'))],
+['No férricos',`<div class="title"><h2>Materiales no férricos</h2></div>`+
+tbl(['Metal','Densidad (kg/dm³)','Fusión (°C)','Usos'],['Cobre','8,9','1085','Cables, tuberías'],['Aluminio','2,7','660','Aviación, ventanas, envases'],['Estaño','7,3','232','Soldadura blanda, hojalata'],['Cinc','7,1','420','Galvanizado, canalones'],['Titanio','4,5','1668','Aeronáutica, prótesis'],['Magnesio','1,7','650','Piezas ligeras'],['Plomo','11,3','327','Baterías, protección radiológica'])+
+cards(C('Latón','Cobre + cinc. Grifería, instrumentos.'),C('Bronce','Cobre + estaño. Cojinetes, campanas, esculturas.'),C('Aleaciones ligeras','De aluminio, titanio o magnesio: mucha resistencia con poco peso.'))]],
+ej:[['¿En qué se diferencian un acero y una fundición? Indica dos usos de cada uno.','Contenido de carbono (menos o más de 2,1 % aprox.). Acero: vigas, herramientas. Fundición: bancadas, tapas de alcantarilla.'],
+['Dibuja el esquema del alto horno indicando lo que entra y lo que sale.','Entran mineral de hierro, coque, caliza y aire caliente; salen arrabio, escoria y gases.'],
+['¿Qué volumen ocupan 10 kg de aluminio? ¿Y 10 kg de cobre?','Al: 10/2,7 = 3,70 dm³. Cu: 10/8,9 = 1,12 dm³.'],
+['¿Qué metales forman el latón y el bronce?','Latón: Cu + Zn. Bronce: Cu + Sn.']]},
+
+{id:'cer',n:'5 · Cerámicos',c:'#b45309',subs:[
+['Cerámicos',`<div class="title"><h2>Materiales cerámicos</h2><span class="big">Duros, resistentes al calor y a la corrosión, aislantes y frágiles.</span></div>`+cards(
+C('Arcilla cocida','Ladrillos y tejas.'),C('Loza','Arcilla cocida con acabado vidriado. Vajillas, azulejos.'),
+C('Gres','Arcilla plástica y arena de cuarzo cocidas a unos 1400 °C. Impermeable y muy duro: pavimentos.'),
+C('Porcelana','Caolín y feldespato con doble cocción, hasta 1400 °C. Vajillas y sanitarios.'),
+C('Vidrio','Arena de sílice, sosa y caliza fundidas. Transparente y amorfo.'),
+C('Cemento y hormigón','Cemento: caliza y arcilla calcinadas y molidas. Hormigón: cemento + arena + grava + agua. Armado: con acero, para resistir tracción.'))]],
+ej:[['¿Por qué se arma el hormigón con barras de acero?','El hormigón resiste bien la compresión pero mal la tracción; el acero aporta resistencia a tracción.'],
+['Diferencia gres y porcelana por materias primas y usos.','Gres: arcilla plástica y cuarzo, pavimentos. Porcelana: caolín y feldespato, vajillas y sanitarios.'],
+['Cita tres propiedades de las cerámicas y una aplicación que aproveche cada una.','Dureza: herramientas de corte. Resistencia térmica: hornos. Aislamiento eléctrico: aisladores de alta tensión.']]},
+
+{id:'pol',n:'6 · Poliméricos',c:'#be185d',subs:[
+['Naturales',`<div class="title"><h2>Polímeros de origen natural</h2></div>`+cards(
+C('Algodón','De la semilla de la planta. Transpirable e hipoalergénico; tiende a encoger.'),
+C('Lino','Del tallo. Conduce bien el calor (fresco), resiste la lejía y se arruga.'),
+C('Lana','Pelo de oveja. Mala conductora térmica: abriga.'),
+C('Seda','Filamento del gusano de seda. Ligera y resistente; sensible al sol.'),
+C('Madera y derivados','Madera maciza, contrachapado, aglomerado, papel, cartón, corcho.'))],
+['Sintéticos',`<div class="title"><h2>Polímeros sintéticos (plásticos)</h2></div>`+cards(
+C('Termoplásticos','Se ablandan con calor y se pueden remoldear: se reciclan bien.<br>PET, PE, PVC, PP, PS, PLA, nailon.'),
+C('Termoestables','Se moldean una sola vez; no vuelven a ablandarse.',ul('Baquelita: dura y frágil, enchufes y mangos','Melamina: recubrimientos','Resinas de poliéster: con fibra de vidrio en carrocerías y piscinas')),
+C('Elastómeros','Se deforman mucho y recuperan su forma.<br>Caucho, neopreno, silicona.'))],
+['Reciclaje',`<div class="title"><h2>Códigos de identificación</h2></div>`+
+tbl(['Código','Plástico','Ejemplos'],['1','PET','Botellas de agua'],['2','PEAD (HDPE)','Envases de detergente'],['3','PVC','Tuberías, marcos'],['4','PEBD (LDPE)','Bolsas, film'],['5','PP','Táperes, tapones'],['6','PS (porexpán)','Envases de yogur, embalajes'],['7','Otros (nailon, PC, ABS, PLA)','Piezas, impresión 3D'])+
+rule('Los grupos 1, 2, 4 y 5 se reciclan con facilidad; el 3 y el 6 requieren plantas especializadas; el 7 es difícil de reciclar.')]],
+ej:[['Explica la diferencia entre termoplástico, termoestable y elastómero con un ejemplo de cada uno.','Termoplástico (PET): se remoldea. Termoestable (baquelita): no. Elastómero (caucho): se estira y recupera.'],
+['¿Por qué un mango de sartén se fabrica con un termoestable?','Porque no se ablanda con el calor.'],
+['Busca tres envases en casa, copia su código e indica el plástico.','Respuesta abierta según la tabla de códigos.'],
+['¿Qué fibra elegirías para el verano y cuál para el invierno? Justifica.','Lino (conduce el calor) y lana (aísla).']]},
+
+{id:'cris',n:'7 · Estructura cristalina',c:'#4338ca',subs:[
+['BCC, FCC y HCP',`<div class="title"><h2>Estructura cristalina de los metales</h2></div>`+cards(
+C('Cúbica centrada en el cuerpo (BCC)',cell('bcc'),'Átomos por celda: 8·⅛ + 1 = <b>2</b><br>Índice de coordinación: <b>8</b><br>a = 4R/√3<br>Ejemplos: Fe α, Cr, W'),
+C('Cúbica centrada en las caras (FCC)',cell('fcc'),'Átomos por celda: 8·⅛ + 6·½ = <b>4</b><br>Índice de coordinación: <b>12</b><br>a = 4R/√2<br>Ejemplos: Fe γ, Cu, Al, Ni'),
+C('Hexagonal compacta (HCP)',cell('hcp'),'Átomos por celda: 12·⅙ + 2·½ + 3 = <b>6</b><br>Índice de coordinación: <b>12</b><br>a = 2R<br>Ejemplos: Mg, Zn, Ti α'))+
+rule('<b>Factor de empaquetamiento</b> (volumen ocupado por átomos): BCC 0,68 · FCC y HCP 0,74.')]],
+ej:[['Dibuja las celdas BCC y FCC y calcula cuántos átomos pertenecen a cada una.','BCC: 2. FCC: 4.'],
+['El hierro α es BCC y su radio atómico es 0,124 nm. Calcula la arista de la celda.','a = 4R/√3 = 4·0,124/1,732 = 0,286 nm'],
+['El cobre es FCC con R = 0,128 nm. Calcula la arista.','a = 4R/√2 = 0,362 nm'],
+['Demuestra que el factor de empaquetamiento de la estructura BCC es 0,68.','2·(4/3)πR³ / (4R/√3)³ = π√3/8 = 0,68']]},
+
+{id:'fase',n:'8 · Diagramas de fases',c:'#047857',subs:[
+['Aleaciones y enfriamiento',`<div class="title"><h2>Aleaciones y cristalización</h2></div>`+cards(
+C('Aleación','Mezcla de dos metales, o de un metal y un no metal, con carácter metálico. El componente mayoritario es el <b>disolvente</b> y el minoritario el <b>soluto</b>.'),
+C('Fase, componente y constituyente','<b>Fase:</b> parte homogénea. <b>Componente:</b> Fe, C… <b>Constituyente:</b> lo que se ve al microscopio (perlita, ledeburita).'),
+C('Curvas de enfriamiento','El metal puro solidifica a temperatura constante. La aleación, en un intervalo. La eutéctica, como un puro, a temperatura constante.'))+enfriamiento()],
+['Solubilidad total',`<div class="title"><h2>Solubles en estado líquido y sólido</h2><span class="big">Ejemplos: Cu-Ni, Bi-Sb.</span></div>`+isomorfo()+
+cards(C('Regla de la horizontal','Traza una horizontal a la temperatura pedida: los cortes con líquidus y sólidus dan la composición de cada fase (C_L y C_α).'),
+C('Regla de la palanca',fx('W<sub>L</sub> = (C<sub>α</sub> − C₀)/(C<sub>α</sub> − C<sub>L</sub>)'),fx('W<sub>α</sub> = (C₀ − C<sub>L</sub>)/(C<sub>α</sub> − C<sub>L</sub>)')),
+C('Ejemplo','C_L = 10 %, C_α = 70 %, C₀ = 20 %.<br>W_α = (20 − 10)/60 = 16,7 %<br>W_L = (70 − 20)/60 = 83,3 %'))],
+['Simulación',`<div class="title"><h2>Simulación · regla de la palanca</h2></div><iframe class="simf" src="sim/palanca.html" title="Simulación de la regla de la palanca"></iframe>`],
+['Insolubles en sólido',`<div class="title"><h2>Solubles en líquido, insolubles en sólido</h2></div>`+eutectico()+rule('La aleación <b>eutéctica</b> tiene el punto de fusión más bajo y solidifica a temperatura constante, dando láminas finas de A y B.')],
+['Solubilidad parcial',`<div class="title"><h2>Solubles en líquido, parcialmente en sólido</h2></div>`+parcial()+rule('α es una solución sólida de B en A, y β de A en B. Por debajo de las líneas de <b>solvus</b> la solubilidad disminuye al bajar la temperatura.')],
+['Hierro puro',`<div class="title"><h2>Alotropía del hierro puro</h2></div>`+
+tbl(['Temperatura','Forma','Red','Notas'],['> 1539 °C','Líquido','—','Fundido'],['1394 – 1539 °C','Hierro δ','BCC','Poca aplicación industrial'],['911 – 1394 °C','Hierro γ','FCC','Disuelve mucho carbono; no magnético'],['< 911 °C','Hierro α','BCC','Magnético por debajo de 770 °C (punto de Curie)'])+
+rule('Entre 770 y 911 °C el hierro sigue siendo α, pero ya no es magnético. Antiguamente a ese tramo se le llamaba «hierro β».')],
+['Diagrama Fe-C',`<div class="title"><h2>Diagrama hierro-carbono</h2></div>`+fec()+cards(
+C('Punto eutéctico','4,3 % C y 1148 °C: se forma <b>ledeburita</b> (austenita + cementita).'),
+C('Punto eutectoide','0,77 % C y 727 °C: toda la austenita se transforma en <b>perlita</b>.'),
+C('Aceros y fundiciones','Aceros hasta 2,11 % C; fundiciones de 2,11 a 6,67 % C.'))+
+rule('Según el libro, las cifras cambian un poco (eutectoide 0,76-0,89 % C; 723 o 727 °C). En el examen usa las del diagrama que te den.')],
+['Constituyentes',`<div class="title"><h2>Constituyentes</h2></div>`+cards(
+C('Ferrita (α)','Carbono en hierro BCC, muy poco: máx. 0,022 %. Blanda, dúctil, magnética.'),
+C('Austenita (γ)','Carbono en hierro FCC, hasta 2,11 % a 1148 °C. Dúctil y tenaz, no magnética.'),
+C('Cementita (Fe₃C)','6,67 % C. Muy dura, frágil y resistente al desgaste.'),
+C('Perlita','Láminas alternas de ferrita y cementita (eutectoide). Fina: más dura; gruesa: más dúctil.'),
+C('Ledeburita','Eutéctico de las fundiciones (4,3 % C): austenita y cementita.'))],
+['Enfriamiento de aceros',`<div class="title"><h2>¿Qué queda a temperatura ambiente?</h2></div>`+cards(
+C('Hipoeutectoide (< 0,77 % C)','Primero aparece ferrita; la austenita restante pasa a perlita. Resultado: <b>ferrita + perlita</b>.'),
+C('Eutectoide (0,77 % C)','Toda la austenita pasa a <b>perlita</b>.'),
+C('Hipereutectoide (> 0,77 % C)','Primero precipita cementita en los bordes de grano. Resultado: <b>cementita + perlita</b>.'),
+C('Fundiciones','Gris: grafito en láminas, amortigua bien. Esferoidal: grafito en nódulos, resistencia parecida al acero.'))]],
+ej:[['Una aleación Cu-Ni con C₀ = 45 % Ni está a una temperatura en la que C_L = 37 % y C_α = 58 % Ni. Calcula la fracción de cada fase.','W_L = (58 − 45)/21 = 61,9 %. W_α = 38,1 %.'],
+['Si la aleación anterior tiene 200 kg, ¿cuántos kg hay de cada fase?','Líquido 123,8 kg y sólido 76,2 kg.'],
+['Dibuja la curva de enfriamiento de un metal puro, de una aleación de solubilidad total y de una eutéctica.','Meseta en el puro y en la eutéctica; cambio de pendiente en dos puntos en la aleación.'],
+['Para un acero con 0,40 % C justo por debajo de 727 °C, calcula la proporción de perlita y ferrita proeutectoide.','Perlita = (0,40 − 0,022)/(0,77 − 0,022) = 50,5 %. Ferrita = 49,5 %.'],
+['Define punto eutéctico y punto eutectoide y di en qué se diferencian.','Eutéctico: líquido → dos sólidos. Eutectoide: un sólido → dos sólidos.']]},
+
+{id:'ens',n:'9 · Ensayos',c:'#b91c1c',subs:[
+['Mapa de ensayos',`<div class="title"><h2>Ensayos de materiales</h2></div>`+rule('Un <b>ensayo</b> es una prueba normalizada para medir una propiedad. Se usan <b>probetas</b>, piezas de dimensiones normalizadas.')+
+tbl(['Ensayo destructivo','Tipo de carga','Mide','Máquina'],['Tracción','Estática (lenta)','Elasticidad y resistencia','Máquina universal'],['Dureza','Estática','Resistencia a la penetración','Durómetro'],['Resiliencia','Dinámica (impacto)','Energía absorbida','Péndulo Charpy'],['Fatiga','Dinámica (cíclica)','Resistencia a cargas repetidas','Flexión rotativa'])],
+['Tracción',`<div class="title"><h2>Ensayo de tracción</h2><span class="big">Se estira la probeta hasta romperla.</span></div>`+traccionSVG()+cards(
+C('Zona elástica (0-b)',ul('0-a: proporcional, σ = E·ε','a-b: elástica pero no proporcional','b: límite elástico')),
+C('Zona plástica (b-e)',ul('b-c: fluencia (típica de aceros)','c-d: deformación plástica uniforme','d: tensión máxima (resistencia a tracción)','d-e: estricción y rotura')),
+C('Fórmulas',fx('σ = F / S₀'),fx('ε = ΔL / L₀'),fx('E = σ / ε'),'Alargamiento A = (L<sub>f</sub> − L₀)/L₀ · 100<br>Estricción Z = (S₀ − S<sub>f</sub>)/S₀ · 100<br>Tensión de trabajo σ<sub>t</sub> = σ<sub>E</sub>/n'))],
+['Dureza Brinell',`<div class="title"><h2>Dureza Brinell (HB)</h2></div>`+cards(
+C('En qué consiste','Una bola de diámetro D se aprieta con una fuerza F y se mide el diámetro d de la huella. La norma actual usa bola de carburo de wolframio (HBW).'),
+C('Fórmula',fx('HB = F / S'),fx('HB = 2F / [πD(D − √(D² − d²))]'),'F en kp, D y d en mm.'),
+C('Carga y validez',fx('F = K · D²'),'D/4 &lt; d &lt; D/2 (la norma admite 0,24·D a 0,6·D).<br>Profundidad: f = (D − √(D² − d²))/2'),
+C('Expresión normalizada','Valor HB D / F / t<br>Ejemplo: <b>160 HB 5/650/20</b>: dureza 160, bola de 5 mm, 650 kp, 20 s.'))],
+['Dureza Vickers',`<div class="title"><h2>Dureza Vickers (HV)</h2></div>`+cards(
+C('En qué consiste','Penetrador de diamante en forma de pirámide de base cuadrada, 136° entre caras. Se miden las dos diagonales y se hace la media.'),
+C('Fórmula',fx('HV = 1,854 · F / d²'),'F en kp, d en mm.'),
+C('Expresión normalizada','Valor HV F / t<br>Ejemplo: <b>315 HV 30/15</b>.'),
+C('Ventaja','Sirve para materiales muy duros, piezas pequeñas y capas finas.'))],
+['Dureza Rockwell',`<div class="title"><h2>Dureza Rockwell (HR)</h2></div>`+rule('No se mide la huella con microscopio: la máquina mide la <b>profundidad permanente</b>. Precarga F₁ → sobrecarga F₂ → se retira F₂ y se lee e.')+
+tbl(['Escala','Penetrador','Materiales','Cargas','Fórmula'],['HRB','Bola de 1,588 mm','Blandos (menos de ~200 HB)','10 + 90 = 100 kp','HRB = 130 − e'],['HRC','Cono de diamante de 120°','Duros (más de ~200 HB)','10 + 140 = 150 kp','HRC = 100 − e'])+
+rule('e = profundidad permanente medida en unidades de <b>0,002 mm</b>. Ejemplo: 0,140 mm en escala B → e = 70 → 60 HRB.')],
+['Resiliencia',`<div class="title"><h2>Ensayo de resiliencia (Charpy)</h2></div>`+cards(
+C('En qué consiste','Un péndulo de masa m cae desde h₀, rompe una probeta con entalla y sube hasta h_f. La diferencia de energía potencial es la absorbida.'),
+C('Energía absorbida',fx('E = m · g · (h₀ − h<sub>f</sub>)')),
+C('Resiliencia',fx('ρ = E / S'),'S es la sección <b>en la entalla</b>: hay que restar su profundidad. Probeta de 10 × 10 mm con entalla de 2 mm: S = 80 mm².'),
+C('Velocidad de impacto',fx('v = √(2 · g · h₀)')))],
+['Fatiga',`<div class="title"><h2>Ensayo de fatiga</h2></div>`+cards(
+C('El problema','Cargas variables repetidas pueden romper una pieza aunque no lleguen al límite elástico. Ejemplos: ejes, muelles, alas de avión.'),
+C('Límite de fatiga','Tensión por debajo de la cual el material aguanta un número prácticamente ilimitado de ciclos. Los aceros lo tienen; el aluminio, no.'),
+C('Cómo se reconoce','En la sección rota hay una zona mate y ondulada (la grieta creció poco a poco) y otra brillante (rotura final súbita).'))]],
+ej:[['Una probeta de 12 mm de diámetro y 60 mm de longitud se alarga 0,09 mm con 24 kN, en zona elástica. Calcula σ, ε y E.','σ = 212,2 MPa; ε = 0,0015; E = 141,5 GPa'],
+['Ensayo Brinell: D = 10 mm, K = 10, d = 4 mm. Calcula la carga, la dureza y escribe su expresión normalizada (t = 15 s).','F = 1000 kp; HB = 76; 76 HB 10/1000/15'],
+['Ensayo Vickers con 30 kp durante 15 s: las diagonales miden 0,420 y 0,424 mm. Calcula la dureza.','d = 0,422 mm; HV = 312 → 312 HV 30/15'],
+['En un ensayo Rockwell C la profundidad permanente es 0,080 mm. ¿Qué dureza tiene el material?','e = 40 → 60 HRC'],
+['Péndulo de 22 kg, h₀ = 1 m, h_f = 0,45 m, probeta 10 × 10 mm con entalla de 2 mm (g = 9,8 m/s²). Calcula energía y resiliencia.','E = 118,6 J; ρ = 148 J/cm²'],
+['¿Por qué una pieza puede romper por fatiga sin haber superado nunca su límite elástico?','Una grieta microscópica crece un poco en cada ciclo hasta que la sección restante no soporta la carga.']]},
+
+{id:'fab',n:'10 · Fabricación',c:'#0f766e',subs:[
+['Moldeo y deformación',`<div class="title"><h2>Moldeo y conformado por deformación</h2></div>`+cards(
+C('Moldeo o fundición','Se vierte metal líquido en un molde (de arena o metálico).'),
+C('Forja','Golpes o presión sobre el metal caliente. Mejora su resistencia.'),
+C('Estampación','El material adopta la forma de una matriz.'),
+C('Laminación','Pasa entre rodillos: chapas y perfiles.'),
+C('Extrusión','Se empuja a través de una boquilla: perfiles largos.'),
+C('Estirado y trefilado','Se tira del material a través de hileras: varillas (estirado) y alambres finos (trefilado, en pasadas sucesivas).'))],
+['Plásticos',`<div class="title"><h2>Conformado de plásticos</h2></div>`+cards(
+C('Inyección','Plástico fundido a presión dentro de un molde. Series muy grandes.'),
+C('Extrusión','Perfiles, tubos y láminas continuas.'),
+C('Soplado','Aire a presión expande una preforma contra el molde: botellas.'),
+C('Vacío (termoconformado)','Una lámina caliente se adapta al molde al extraer el aire: envases, hueveras.'),
+C('Compresión','Se prensa en un molde caliente: típico de termoestables.'))],
+['Mecanizado',`<div class="title"><h2>Mecanizado y corte</h2></div>`+cards(
+C('Arranque de viruta',ul('Torneado: la pieza gira','Fresado: gira la herramienta','Taladrado','Limado, aserrado, rectificado')),
+C('Corte sin viruta','Cizallado, troquelado, corte láser, plasma o chorro de agua.'),
+C('Fabricación aditiva','Impresión 3D: se añade material capa a capa.'))+
+tbl(['Proceso','Material ideal','Volumen','Desperdicio','Precisión'],['Moldeo','Metales líquidos','Alto','Bajo','Media'],['Inyección','Termoplásticos','Muy alto','Bajo','Alta'],['Forja / estampación','Metales sólidos','Alto','Muy bajo','Media-alta'],['Mecanizado','Sólidos','Unitario o series cortas','Alto (viruta)','Muy alta'])]],
+ej:[['Indica el proceso de fabricación de: una botella de PET, un bloque de motor, un alambre, una llave inglesa y una pieza de Lego.','Soplado, moldeo, trefilado, forja, inyección.'],
+['¿En qué se diferencian la extrusión y el trefilado?','En la extrusión se empuja el material; en el trefilado se tira de él.'],
+['Un eje de 2 kg se mecaniza a partir de una barra de 3,2 kg. ¿Qué porcentaje de material se desperdicia?','(3,2 − 2)/3,2 = 37,5 %'],
+['Elige proceso para 10 piezas metálicas muy precisas y para 100 000 tapones. Justifica.','Mecanizado (serie corta y precisión) e inyección (serie masiva).']]},
+
+{id:'ensam',n:'11 · Ensamblaje',c:'#1d4ed8',subs:[
+['Uniones',`<div class="title"><h2>Ensamblaje</h2><span class="big">Unir dos o más piezas para formar una nueva.</span></div>`+rule('<b>Pregunta clave:</b> ¿habrá que cambiar, reponer o limpiar algún componente? Si la respuesta es sí, la unión debe ser desmontable.')+cards(
+C('Tornillos y tuercas','Desmontable. Cabeza, cuerpo roscado, arandela (reparte la presión) y tuerca.'),
+C('Pernos o bulones','Desmontable. Para piezas grandes y esfuerzos altos, con tuerca.'),
+C('Otras desmontables','Chavetas, pasadores, lengüetas, grapas.'),
+C('Pegado','Fija. Piezas de poco espesor.'),
+C('Remachado','Fija. Unión mecánica de chapas.'),
+C('Soldadura','Fija. Fusión de material aplicando calor.'))],
+['Cómo elegir',`<div class="title"><h2>Diagrama de decisión</h2></div>`+
+tbl(['¿Hay que desmontarla?','Segunda pregunta','Unión'],['No','¿Chapas de poco espesor? Sí','Remaches o pegamento'],['No','¿Chapas de poco espesor? No','Soldadura'],['Sí','¿Gran tamaño y fuerza, u orificio pasante sin rosca? Sí','Perno con tuerca'],['Sí','No','Tornillo']) ]],
+ej:[['Clasifica en fija o desmontable: soldadura, tornillo, remache, chaveta, pegamento, perno.','Fijas: soldadura, remache, pegamento. Desmontables: tornillo, chaveta, perno.'],
+['Elige y justifica la unión para: la tapa de las pilas de un mando, el casco de un barco, la rueda de un coche.','Tornillo o clip (desmontable), soldadura (fija y estanca), pernos o espárragos con tuerca.'],
+['Dibuja un tornillo con arandela y tuerca y nombra sus partes.','Cabeza, vástago roscado, arandela y tuerca.']]},
+
+{id:'trat',n:'12 · Tratamientos',c:'#9d174d',subs:[
+['Térmicos',`<div class="title"><h2>Tratamientos térmicos</h2><span class="big">Cambian la estructura, no la composición.</span></div>`+
+svg('0 0 620 335','Velocidades de enfriamiento',axes('Tiempo','Temperatura')+'<rect x="62" y="35" width="530" height="40" fill="#dc2626" opacity=".15"/>'+T(450,60,'zona de austenización')+
+P('M70 55 Q150 70 170 285','#dc2626',4)+P('M70 55 Q260 90 330 285','#d97706',4)+P('M70 55 Q420 110 560 285','#2563eb',4)+
+T(150,240,'Temple','end','#dc2626')+T(300,240,'Normalizado','end','#d97706')+T(505,240,'Recocido','end','#2563eb'))+cards(
+C('Temple','Calentar hasta austenizar y enfriar muy deprisa (agua o aceite). Se obtiene <b>martensita</b>: muy dura y frágil.'),
+C('Revenido','Tras el temple, calentar por debajo de 727 °C. Reduce la fragilidad y las tensiones.'),
+C('Normalizado','Enfriar al aire. Grano fino y homogéneo (perlita fina).'),
+C('Recocido','Enfriar muy despacio dentro del horno. Perlita gruesa: blando y fácil de trabajar.'))],
+['Termoquímicos',`<div class="title"><h2>Tratamientos termoquímicos</h2><span class="big">Cambian la composición solo de la capa exterior, por difusión.</span></div>`+rule('Objetivo típico en un engranaje: superficie <b>dura</b> contra el desgaste y núcleo <b>tenaz</b> contra los golpes.')+cards(
+C('Cementación','Añade carbono. Después se templa.'),C('Nitruración','Añade nitrógeno. Gran dureza sin temple posterior.'),
+C('Cianuración y carbonitruración','Añaden carbono y nitrógeno.'),C('Sulfinización','Añade azufre (con carbono y nitrógeno): mejora el desgaste y reduce el rozamiento.'))],
+['Superficiales',`<div class="title"><h2>Tratamientos superficiales</h2><span class="big">Protegen frente al ambiente.</span></div>`+cards(
+C('Recubrimientos metálicos',ul('Galvanizado: cinc','Cromado: cromo','Hojalata: estaño')),
+C('Recubrimientos no metálicos','Pinturas, barnices, lacas.'),
+C('Conversión y pasivado','Pavonado (capa de óxido), minio, cromato de cinc.'))]],
+ej:[['Relaciona temple, revenido, recocido y normalizado con su forma de enfriamiento y su efecto.','Temple: rápido, duro. Revenido: tras temple, menos frágil. Recocido: horno, blando. Normalizado: aire, grano fino.'],
+['¿Por qué después de templar se suele revenir?','La martensita es muy frágil y tiene tensiones internas.'],
+['Diferencia entre tratamiento térmico y termoquímico.','El térmico no cambia la composición; el termoquímico la cambia en la superficie.'],
+['¿Qué tratamiento darías a un engranaje, a una verja de jardín y a una lata de conservas?','Cementación y temple (o nitruración), galvanizado o pintura, estañado.']]}
+];
+
+// ejercicios del cuadernillo y simulaciones de cada ensayo
+const SIM={'Tracción':['traccion.html'],'Dureza Brinell':['dureza.html'],'Dureza Vickers':['dureza.html#V'],'Dureza Rockwell':['rockwell.html'],'Resiliencia':['charpy.html'],'Fatiga':['fatiga.html']};
+// ---------- estado ----------
+const $=s=>document.querySelector(s);
+const TPL=[['hoja','Hoja en blanco'],['cuadro','Cuadrícula'],['se','Ejes σ-ε'],['fas','Diagrama de fases'],['enf','Curva de enfriamiento']];
+const PIZ={id:'piz',n:'Pizarra',c:'#15803d'},CUA={id:'cuad',n:'📘 CUADERNILLO',c:'#d97706'};
+const LET=Object.keys(CUAD.blocks);
+let tab=CH[0].id,si=0,exo=false,sol=false,sim=false,blq='A',num=0,todos=false,tpl='hoja',annot=false,cur=null,penSeen=false;
+const ST={},pen={color:'ink',size:4,erase:false};
+const chap=()=>CH.find(c=>c.id==tab);
+
+function viewPiz(){
+  const ax=(x,y,extra='')=>`<svg viewBox="0 0 800 450" style="height:100%">${P('M70 30 V400 H760')}${T(760,430,x,'end')}${T(60,25,y,'start')}${extra}</svg>`;
+  const inner={se:ax('ε','σ (MPa)'),fas:ax('% de B','T (°C)',P('M760 30 V400')+T(70,430,'A')),enf:ax('Tiempo','T (°C)')}[tpl]||'';
+  return `<div class="pick tplbar">${TPL.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${inner}</div>`;
+}
+function viewEx(c){
+  return `<div class="title"><h2>Ejercicios · ${c.n.replace(/^\d+ · /,'')}</h2><span class="big">Hazlos en tu cuaderno.</span><button data-act="sol">${sol?'Ocultar soluciones':'Ver soluciones'}</button></div><ol class="exl">${c.ej.map(([q,a])=>`<li class="card"><b></b>${q}${sol?`<div class="ans">${a}</div>`:''}</li>`).join('')}</ol>`;
+}
+function viewCuad(){
+  const l=CUAD.ex.filter(e=>e.id[0]==blq);
+  const one=e=>`<div class="card cx"><h3>Ejercicio ${e.id}${e.src?' · '+e.src:''}</h3>${e.h}</div>`;
+  return `<div class="title"><h2>Bloque ${blq} · ${CUAD.blocks[blq]}</h2><button data-act="todos">${todos?'Ver de uno en uno':'Ver el bloque entero'}</button></div>`+
+  (todos?l.map(one).join(''):`<div class="nums">${l.map((e,i)=>`<button data-num="${i}" aria-pressed="${i==num}">${e.id}</button>`).join('')}</div>${one(l[num])}`);
+}
+function view(){
+  if(tab=='piz')return viewPiz();
+  if(tab=='cuad')return viewCuad();
+  const c=chap();if(exo)return viewEx(c);
+  const [name,html]=c.subs[si],s=SIM[name];
+  if(!s)return html;
+  const mode=`<div class="mode"><button data-mode="0" aria-pressed="${!sim}">📖 Explicación</button><button data-mode="1" aria-pressed="${sim}">▶ Simulación</button>${sim?`<a href="sim/${s[0]}" target="_blank" rel="noopener" style="color:var(--c)">Abrir en otra pestaña</a>`:''}</div>`;
+  return mode+(sim?`<iframe class="simf" src="sim/${s[0]}" title="Simulación: ${name}"></iframe>`:html);
+}
+const drawing=()=>annot||tab=='piz';
+const key=()=>[tab,si,exo,sim,tab=='cuad'?blq+(todos?'t':num):'',tab=='piz'?tpl:''].join('-');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${tab=='piz'?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap');
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight,d=Math.min(devicePixelRatio||1,2,Math.sqrt(16e6/(W*H||1)));
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+function render(){
+  const c=chap()||(tab=='piz'?PIZ:CUA);
+  document.documentElement.style.setProperty('--c',c.c);
+  const btn=x=>`<button role="tab" data-tab="${x.id}" aria-selected="${x.id==tab}" style="--t:${x.c}" class="${x.id=='cuad'?'cuad':''}">${x.n}</button>`;
+  $('#nav').innerHTML=[...CH,PIZ,CUA].map(btn).join('');
+  const sb=(attr,t,sel)=>`<button role="tab" ${attr} aria-selected="${sel}" style="--t:${c.c}">${t}</button>`;
+  $('#sub').innerHTML=tab=='cuad'?LET.map(l=>sb(`data-blq="${l}"`,l+' · '+CUAD.blocks[l],l==blq)).join(''):
+    chap()?c.subs.map((s,i)=>sb(`data-sub="${i}"`,s[0],!exo&&i==si)).join('')+`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ EJERCICIOS'}</button>`:'';
+  $('#main').innerHTML=view();
+  const i=FLAT.findIndex(f=>f[0]==tab&&f[1]==(tab=='cuad'?0:si));
+  $('#foot').innerHTML=(i>0?'<button data-act="prev">← Anterior</button>':'<span></span>')+(tab=='cuad'?'':'<button class="cuad" data-tab="cuad">📘 CUADERNILLO</button>')+(tab!='cuad'&&i<FLAT.length-1?'<button data-act="next">Siguiente →</button>':'<span></span>');
+  board();
+}
+const FLAT=[...CH.flatMap(c=>c.subs.map((s,i)=>[c.id,i])),['piz',0],['cuad',0]];
+function go(t,i=0){tab=t;si=i;exo=sol=sim=false;num=0;render()}
+function move(d){
+  if(tab=='cuad'&&!todos){const n=CUAD.ex.filter(e=>e.id[0]==blq).length;if(num+d>=0&&num+d<n){num+=d;render();return}}
+  const i=FLAT.findIndex(f=>f[0]==tab&&f[1]==(tab=='cuad'?0:si)),f=FLAT[i+d];if(f){go(...f);scrollTo(0,0)}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tab){go(d.tab);scrollTo(0,0)}
+  else if(d.sub)go(tab,+d.sub);
+  else if(d.blq){blq=d.blq;num=0;render()}
+  else if(d.num){num=+d.num;render()}
+  else if(d.mode){sim=d.mode=='1';render()}
+  else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}else if(d.act=='sol')sol=!sol;else if(d.act=='todos')todos=!todos;else{move(d.act=='next'?1:-1);return}render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key=='ArrowRight')move(1);else if(e.key=='ArrowLeft')move(-1);
+});
+// las figuras cambian la altura de la página: se reajusta el lienzo
+document.addEventListener('load',e=>{if(e.target.tagName=='IMG')board()},true);
+render();
+</script>
+</body>
+</html>

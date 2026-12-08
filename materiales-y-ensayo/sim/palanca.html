@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regla de la Palanca - Diagrama de Fases Isomorfo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --liquid: #38bdf8;
+      --solid: #f59e0b;
+      --accent: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 { font-size: 1.8rem; color: #fff; margin-bottom: 0.3rem; }
+    p.subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    /* Controles */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .val-display {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    /* Diagrama Canvas */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.25;
+      background: #090d16;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: crosshair;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Explicación y Matemáticas */
+    .panel-section { margin-bottom: 1.2rem; }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .badge-liquid { background: rgba(56, 189, 248, 0.2); color: var(--liquid); border: 1px solid var(--liquid); }
+    .badge-solid { background: rgba(245, 158, 11, 0.2); color: var(--solid); border: 1px solid var(--solid); }
+    .badge-mix { background: rgba(16, 185, 129, 0.2); color: var(--accent); border: 1px solid var(--accent); }
+
+    /* Barra de proporción */
+    .fraction-bar-container {
+      height: 24px;
+      background: #334155;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      margin: 0.5rem 0 1rem 0;
+    }
+    .bar-liq {
+      background: var(--liquid);
+      transition: width 0.1s linear;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #000;
+    }
+    .bar-sol {
+      background: var(--solid);
+      transition: width 0.1s linear;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #000;
+    }
+
+    .math-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .math-step { margin-bottom: 0.6rem; }
+    .math-step:last-child { margin-bottom: 0; }
+    .highlight-l { color: var(--liquid); font-weight: bold; }
+    .highlight-s { color: var(--solid); font-weight: bold; }
+    .highlight-0 { color: #f43f5e; font-weight: bold; }
+
+    /* Ilustración Palanca Mecánica */
+    .lever-visualizer {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      height: 130px;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Regla de la Palanca en Sistemas Isomorfos</h1>
+      <p class="subtitle">Diagrama de fases binario Cu–Ni (solubilidad total en estado líquido y sólido)</p>
+    </header>
+
+    <!-- COLUMNA IZQUIERDA: DIAGRAMA INTERACTIVO -->
+    <div class="card">
+      <div class="controls">
+        <div class="control-group">
+          <label>Composición Global (C₀, % en peso de Ni):</label>
+          <input type="range" id="compRange" min="5" max="95" step="0.5" value="45">
+          <span class="val-display" id="compVal">45.0 % Ni</span>
+        </div>
+        <div class="control-group">
+          <label>Temperatura (T, °C):</label>
+          <input type="range" id="tempRange" min="1090" max="1440" step="1" value="1280">
+          <span class="val-display" id="tempVal">1280 °C</span>
+        </div>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="phaseCanvas"></canvas>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">
+        💡 Puedes hacer clic o arrastrar directamente sobre el diagrama para mover el punto del sistema.
+      </p>
+    </div>
+
+    <!-- COLUMNA DERECHA: CÁLCULOS Y REGLA DE LA PALANCA -->
+    <div class="card" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div>
+        <div class="panel-title">
+          <span>Estado del Sistema</span>
+          <span id="stateBadge" class="badge badge-mix">Bifásico (L + α)</span>
+        </div>
+
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem;">Proporción relativa de fases:</div>
+        <div class="fraction-bar-container">
+          <div id="barLiq" class="bar-liq" style="width: 50%;">L: 50%</div>
+          <div id="barSol" class="bar-sol" style="width: 50%;">α: 50%</div>
+        </div>
+      </div>
+
+      <!-- Esquema Mecánico de la Palanca -->
+      <div class="panel-section">
+        <div class="panel-title">Analogía de la Balanza / Palanca</div>
+        <div class="lever-visualizer">
+          <canvas id="leverCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Demostración Matemática -->
+      <div class="panel-section" style="margin-bottom: 0;">
+        <div class="panel-title">Cálculo Paso a Paso</div>
+        <div class="math-box" id="mathSteps">
+          <!-- Se actualiza por JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- PARÁMETROS FÍSICOS (Aproximación Cu-Ni) ---
+    // Cu: Tm = 1085 °C | Ni: Tm = 1455 °C
+    const T_Cu = 1085;
+    const T_Ni = 1455;
+
+    // Relación analítica continua para Líquidus y Sólidus:
+    // C_L(T) y C_S(T) como funciones de la temperatura normalizada
+    function getCL(T) {
+      if (T <= T_Cu) return 0;
+      if (T >= T_Ni) return 100;
+      let theta = (T - T_Cu) / (T_Ni - T_Cu);
+      return 100 * Math.pow(theta, 1.35); // Curva Líquidus
+    }
+
+    function getCS(T) {
+      if (T <= T_Cu) return 0;
+      if (T >= T_Ni) return 100;
+      let theta = (T - T_Cu) / (T_Ni - T_Cu);
+      return 100 * Math.pow(theta, 0.70); // Curva Sólidus
+    }
+
+    // Inversas para dibujar las líneas T(C):
+    function getTLiquidus(C) {
+      let f = Math.max(0, Math.min(100, C)) / 100;
+      return T_Cu + (T_Ni - T_Cu) * Math.pow(f, 1 / 1.35);
+    }
+
+    function getTSolidus(C) {
+      let f = Math.max(0, Math.min(100, C)) / 100;
+      return T_Cu + (T_Ni - T_Cu) * Math.pow(f, 1 / 0.70);
+    }
+
+    // --- ESTADO ACTUAL ---
+    let state = {
+      C0: 45.0,
+      T: 1280
+    };
+
+    // --- ELEMENTOS DOM ---
+    const compRange = document.getElementById('compRange');
+    const tempRange = document.getElementById('tempRange');
+    const compVal = document.getElementById('compVal');
+    const tempVal = document.getElementById('tempVal');
+    const stateBadge = document.getElementById('stateBadge');
+    const barLiq = document.getElementById('barLiq');
+    const barSol = document.getElementById('barSol');
+    const mathSteps = document.getElementById('mathSteps');
+
+    const canvas = document.getElementById('phaseCanvas');
+    const ctx = canvas.getContext('2d');
+    const leverCanvas = document.getElementById('leverCanvas');
+    const lCtx = leverCanvas.getContext('2d');
+
+    // Configuración de visualización y límites
+    const margin = { top: 30, right: 30, bottom: 45, left: 55 };
+    const T_min = 1000, T_max = 1500;
+    const C_min = 0, C_max = 100;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.resetTransform();
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      const lRect = leverCanvas.getBoundingClientRect();
+      leverCanvas.width = lRect.width * window.devicePixelRatio;
+      leverCanvas.height = lRect.height * window.devicePixelRatio;
+      lCtx.resetTransform();
+      lCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      render();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Mapeo coordenadas
+    function toCanvasX(c, w) {
+      return margin.left + ((c - C_min) / (C_max - C_min)) * (w - margin.left - margin.right);
+    }
+    function toCanvasY(t, h) {
+      return h - margin.bottom - ((t - T_min) / (T_max - T_min)) * (h - margin.top - margin.bottom);
+    }
+    function fromCanvasX(x, w) {
+      return C_min + ((x - margin.left) / (w - margin.left - margin.right)) * (C_max - C_min);
+    }
+    function fromCanvasY(y, h) {
+      return T_min + ((h - margin.bottom - y) / (h - margin.top - margin.bottom)) * (T_max - T_min);
+    }
+
+    // --- RENDER PRINCIPAL ---
+    function render() {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Zonas de Fase (Relleno)
+      // Fondo fase líquida
+      ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.fillRect(margin.left, margin.top, w - margin.left - margin.right, h - margin.top - margin.bottom);
+
+      // Zona Bifásica (L + alpha)
+      ctx.beginPath();
+      // Línea de líquidus
+      for (let c = 0; c <= 100; c += 1) {
+        let t = getTLiquidus(c);
+        let px = toCanvasX(c, w), py = toCanvasY(t, h);
+        if (c === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      // Línea de sólidus de vuelta
+      for (let c = 100; c >= 0; c -= 1) {
+        let t = getTSolidus(c);
+        let px = toCanvasX(c, w), py = toCanvasY(t, h);
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(16, 185, 129, 0.15)";
+      ctx.fill();
+
+      // Zona Sólida (debajo de sólidus)
+      ctx.beginPath();
+      for (let c = 0; c <= 100; c += 1) {
+        let t = getTSolidus(c);
+        let px = toCanvasX(c, w), py = toCanvasY(t, h);
+        if (c === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.lineTo(toCanvasX(100, w), toCanvasY(T_min, h));
+      ctx.lineTo(toCanvasX(0, w), toCanvasY(T_min, h));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(245, 158, 11, 0.08)";
+      ctx.fill();
+
+      // 2. Curvas Líquidus y Sólidus
+      ctx.lineWidth = 2.5;
+
+      // Líquidus
+      ctx.beginPath();
+      for (let c = 0; c <= 100; c++) {
+        let px = toCanvasX(c, w), py = toCanvasY(getTLiquidus(c), h);
+        c === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "#38bdf8";
+      ctx.stroke();
+
+      // Sólidus
+      ctx.beginPath();
+      for (let c = 0; c <= 100; c++) {
+        let px = toCanvasX(c, w), py = toCanvasY(getTSolidus(c), h);
+        c === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "#f59e0b";
+      ctx.stroke();
+
+      // 3. Ejes y Etiquetas
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(margin.left, margin.top);
+      ctx.lineTo(margin.left, h - margin.bottom);
+      ctx.lineTo(w - margin.right, h - margin.bottom);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "center";
+
+      // Ticks Composición
+      for (let c = 0; c <= 100; c += 20) {
+        let x = toCanvasX(c, w);
+        ctx.fillText(c, x, h - margin.bottom + 18);
+      }
+      ctx.fillText("Composición (% en peso de Ni)", margin.left + (w - margin.left - margin.right) / 2, h - 8);
+
+      // Ticks Temperatura
+      ctx.textAlign = "right";
+      for (let t = 1100; t <= 1400; t += 100) {
+        let y = toCanvasY(t, h);
+        ctx.fillText(t + "°C", margin.left - 8, y + 4);
+      }
+
+      // Nombres de regiones
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText("Líquido (L)", toCanvasX(20, w), toCanvasY(1380, h));
+      ctx.fillStyle = "#10b981";
+      ctx.fillText("L + α", toCanvasX(50, w), toCanvasY(1260, h));
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillText("Sólido (α)", toCanvasX(80, w), toCanvasY(1150, h));
+
+      // 4. Cálculos para el punto actual
+      const TL = getTLiquidus(state.C0);
+      const TS = getTSolidus(state.C0);
+      const CL = getCL(state.T);
+      const CS = getCS(state.T);
+
+      const px = toCanvasX(state.C0, w);
+      const py = toCanvasY(state.T, h);
+
+      let inBiphasic = (state.T < TL && state.T > TS);
+
+      // Si está en región bifásica: dibujar la Conodal (Línea de Reparto / Tie Line)
+      if (inBiphasic) {
+        const xL = toCanvasX(CL, w);
+        const xS = toCanvasX(CS, w);
+
+        // Línea horizontal (isoterma / conodal)
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(xL, py);
+        ctx.lineTo(xS, py);
+        ctx.stroke();
+
+        // Líneas verticales proyectadas al eje X
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#38bdf888";
+        ctx.beginPath();
+        ctx.moveTo(xL, py);
+        ctx.lineTo(xL, h - margin.bottom);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#f59e0b88";
+        ctx.beginPath();
+        ctx.moveTo(xS, py);
+        ctx.lineTo(xS, h - margin.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Nodos en extremos de la conodal
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(xL, py, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath(); ctx.arc(xS, py, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Etiquetas C_L y C_S en el eje
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText("C_L", xL, h - margin.bottom + 30);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillText("C_α", xS, h - margin.bottom + 30);
+      }
+
+      // Punto del sistema (C0, T)
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#f43f5e";
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Proyección vertical de C0
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "#f43f5e88";
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, h - margin.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#f43f5e";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText("C₀", px, h - margin.bottom + 30);
+
+      // Actualizar paneles descriptivos y de cálculo
+      updatePanels(TL, TS, CL, CS, inBiphasic);
+    }
+
+    // --- ACTUALIZACIÓN DE INTERFAZ Y CÁLCULOS ---
+    function updatePanels(TL, TS, CL, CS, inBiphasic) {
+      let wL = 0, wS = 0;
+
+      if (state.T >= TL) {
+        // Monofásico Líquido
+        stateBadge.className = "badge badge-liquid";
+        stateBadge.textContent = "100% Fase Líquida";
+        wL = 1.0; wS = 0.0;
+        barLiq.style.width = "100%"; barLiq.textContent = "Líquido: 100%";
+        barSol.style.width = "0%";   barSol.textContent = "";
+
+        mathSteps.innerHTML = `
+          <div class="math-step">T = ${state.T.toFixed(1)} °C ≥ T_líquidus (${TL.toFixed(1)} °C).</div>
+          <div class="math-step">El sistema se encuentra completamente fundido por encima de la línea de líquidus.</div>
+          <div class="math-step"><span class="highlight-l">W_L = 100%</span> (con composición de ${state.C0.toFixed(1)}% Ni)</div>
+          <div class="math-step"><span class="highlight-s">W_α = 0%</span></div>
+        `;
+        drawLever(0.5, 0.5, 0.5, 1, 0, false);
+
+      } else if (state.T <= TS) {
+        // Monofásico Sólido
+        stateBadge.className = "badge badge-solid";
+        stateBadge.textContent = "100% Fase Sólida (α)";
+        wL = 0.0; wS = 1.0;
+        barLiq.style.width = "0%";   barLiq.textContent = "";
+        barSol.style.width = "100%"; barSol.textContent = "Sólido (α): 100%";
+
+        mathSteps.innerHTML = `
+          <div class="math-step">T = ${state.T.toFixed(1)} °C ≤ T_sólidus (${TS.toFixed(1)} °C).</div>
+          <div class="math-step">El sistema se encuentra totalmente solidificado en una solución sólida homogénea α.</div>
+          <div class="math-step"><span class="highlight-l">W_L = 0%</span></div>
+          <div class="math-step"><span class="highlight-s">W_α = 100%</span> (con composición de ${state.C0.toFixed(1)}% Ni)</div>
+        `;
+        drawLever(0.5, 0.5, 0.5, 0, 1, false);
+
+      } else {
+        // Zona Bifásica (L + α) -> Regla de la Palanca
+        stateBadge.className = "badge badge-mix";
+        stateBadge.textContent = "Bifásico: Líquido + Sólido α";
+
+        // Fórmulas de la palanca:
+        // Fracción de líquido = brazo opuesto / longitud total = (CS - C0) / (CS - CL)
+        // Fracción de sólido  = brazo opuesto / longitud total = (C0 - CL) / (CS - CL)
+        const totalArm = CS - CL;
+        const liqArm = CS - state.C0; // Brazo opuesto al líquido
+        const solArm = state.C0 - CL; // Brazo opuesto al sólido
+
+        wL = (liqArm / totalArm);
+        wS = (solArm / totalArm);
+
+        const wL_pct = (wL * 100).toFixed(1);
+        const wS_pct = (wS * 100).toFixed(1);
+
+        barLiq.style.width = `${wL_pct}%`;
+        barLiq.textContent = `L: ${wL_pct}%`;
+        barSol.style.width = `${wS_pct}%`;
+        barSol.textContent = `α: ${wS_pct}%`;
+
+        mathSteps.innerHTML = `
+          <div class="math-step"><b>1. Composición de las fases a T = ${state.T.toFixed(0)} °C:</b>
+            <br>• Fase Líquida: <span class="highlight-l">C_L = ${CL.toFixed(1)}% Ni</span>
+            <br>• Fase Sólida: <span class="highlight-s">C_α = ${CS.toFixed(1)}% Ni</span>
+          </div>
+          <div class="math-step"><b>2. Longitud total de la conodal:</b>
+            <br>L_total = C_α - C_L = ${CS.toFixed(1)} - ${CL.toFixed(1)} = <b>${totalArm.toFixed(1)}</b>
+          </div>
+          <div class="math-step"><b>3. Proporción de Líquido (brazo opuesto C_α - C₀):</b>
+            <br>W_L = (C_α - C₀) / (C_α - C_L)
+            <br>W_L = (${CS.toFixed(1)} - <span class="highlight-0">${state.C0.toFixed(1)}</span>) / ${totalArm.toFixed(1)} = <span class="highlight-l">${wL_pct}%</span>
+          </div>
+          <div class="math-step"><b>4. Proporción de Sólido (brazo opuesto C₀ - C_L):</b>
+            <br>W_α = (C₀ - C_L) / (C_α - C_L)
+            <br>W_α = (<span class="highlight-0">${state.C0.toFixed(1)}</span> - ${CL.toFixed(1)}) / ${totalArm.toFixed(1)} = <span class="highlight-s">${wS_pct}%</span>
+          </div>
+        `;
+
+        drawLever(CL, state.C0, CS, wL, wS, true);
+      }
+    }
+
+    // --- DIBUJO DE LA PALANCA MECÁNICA ---
+    function drawLever(cL, c0, cS, wL, wS, active) {
+      const w = leverCanvas.getBoundingClientRect().width;
+      const h = leverCanvas.getBoundingClientRect().height;
+      lCtx.clearRect(0, 0, w, h);
+
+      if (!active) {
+        lCtx.fillStyle = "#64748b";
+        lCtx.font = "12px sans-serif";
+        lCtx.textAlign = "center";
+        lCtx.fillText("La regla de la palanca solo aplica en la zona bifásica (L + α)", w / 2, h / 2);
+        return;
+      }
+
+      const padX = 40;
+      const leverY = 50;
+      const range = cS - cL;
+
+      const xL = padX;
+      const xS = w - padX;
+      const x0 = padX + ((c0 - cL) / range) * (xS - xL);
+
+      // Barra de la palanca
+      lCtx.lineWidth = 6;
+      lCtx.strokeStyle = "#475569";
+      lCtx.lineCap = "round";
+      lCtx.beginPath();
+      lCtx.moveTo(xL, leverY);
+      lCtx.lineTo(xS, leverY);
+      lCtx.stroke();
+
+      // Brazo Líquido (segmento derecho C_alpha - C0)
+      lCtx.lineWidth = 3;
+      lCtx.strokeStyle = "rgba(56, 189, 248, 0.6)";
+      lCtx.beginPath();
+      lCtx.moveTo(x0, leverY - 6);
+      lCtx.lineTo(xS, leverY - 6);
+      lCtx.stroke();
+
+      // Brazo Sólido (segmento izquierdo C0 - CL)
+      lCtx.strokeStyle = "rgba(245, 158, 11, 0.6)";
+      lCtx.beginPath();
+      lCtx.moveTo(xL, leverY + 6);
+      lCtx.lineTo(x0, leverY + 6);
+      lCtx.stroke();
+
+      // Fulcro (Punto de apoyo en C0)
+      lCtx.fillStyle = "#f43f5e";
+      lCtx.beginPath();
+      lCtx.moveTo(x0, leverY);
+      lCtx.lineTo(x0 - 10, leverY + 18);
+      lCtx.lineTo(x0 + 10, leverY + 18);
+      lCtx.closePath();
+      lCtx.fill();
+
+      // Pesos / Masas colgadas
+      // Peso Líquido en xL
+      const rL = 10 + wL * 16;
+      lCtx.fillStyle = "#38bdf8";
+      lCtx.beginPath();
+      lCtx.arc(xL, leverY, rL, 0, Math.PI * 2);
+      lCtx.fill();
+      lCtx.fillStyle = "#000";
+      lCtx.font = "bold 10px sans-serif";
+      lCtx.textAlign = "center";
+      lCtx.fillText("L", xL, leverY + 3);
+
+      // Peso Sólido en xS
+      const rS = 10 + wS * 16;
+      lCtx.fillStyle = "#f59e0b";
+      lCtx.beginPath();
+      lCtx.arc(xS, leverY, rS, 0, Math.PI * 2);
+      lCtx.fill();
+      lCtx.fillStyle = "#000";
+      lCtx.fillText("α", xS, leverY + 3);
+
+      // Texto de brazos
+      lCtx.font = "10px sans-serif";
+      lCtx.fillStyle = "#38bdf8";
+      lCtx.fillText(`Brazo = C_α - C₀`, (x0 + xS) / 2, leverY - 14);
+
+      lCtx.fillStyle = "#f59e0b";
+      lCtx.fillText(`Brazo = C₀ - C_L`, (xL + x0) / 2, leverY + 24);
+
+      // Valores en los extremos
+      lCtx.fillStyle = "#94a3b8";
+      lCtx.fillText(`C_L (${cL.toFixed(1)}%)`, xL, leverY - 24);
+      lCtx.fillText(`C_α (${cS.toFixed(1)}%)`, xS, leverY - 24);
+      lCtx.fillStyle = "#f43f5e";
+      lCtx.fillText(`C₀ (${c0.toFixed(1)}%)`, x0, leverY + 32);
+    }
+
+    // --- MANEJO DE EVENTOS ---
+    compRange.addEventListener('input', (e) => {
+      state.C0 = parseFloat(e.target.value);
+      compVal.textContent = state.C0.toFixed(1) + " % Ni";
+      render();
+    });
+
+    tempRange.addEventListener('input', (e) => {
+      state.T = parseFloat(e.target.value);
+      tempVal.textContent = state.T.toFixed(0) + " °C";
+      render();
+    });
+
+    // Interacción ratón / táctil en canvas
+    let isDragging = false;
+    function setPointFromCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (evt.clientX || (evt.touches && evt.touches[0].clientX)) - rect.left;
+      const y = (evt.clientY || (evt.touches && evt.touches[0].clientY)) - rect.top;
+
+      let c = fromCanvasX(x, rect.width);
+      let t = fromCanvasY(y, rect.height);
+
+      c = Math.max(5, Math.min(95, c));
+      t = Math.max(1090, Math.min(1440, t));
+
+      state.C0 = c;
+      state.T = t;
+
+      compRange.value = c;
+      tempRange.value = t;
+      compVal.textContent = c.toFixed(1) + " % Ni";
+      tempVal.textContent = t.toFixed(0) + " °C";
+
+      render();
+    }
+
+    canvas.addEventListener('mousedown', (e) => { isDragging = true; setPointFromCoords(e); });
+    window.addEventListener('mousemove', (e) => { if (isDragging) setPointFromCoords(e); });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    canvas.addEventListener('touchstart', (e) => { isDragging = true; setPointFromCoords(e); e.preventDefault(); }, {passive: false});
+    window.addEventListener('touchmove', (e) => { if (isDragging) setPointFromCoords(e); }, {passive: false});
+    window.addEventListener('touchend', () => { isDragging = false; });
+
+    // Inicializar
+    resizeCanvas();
+  </script>
+</body>
+</html>
