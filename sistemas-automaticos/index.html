@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistemas automáticos · Tecnología e Ingeniería I (1º Bach)</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#EDF1F5;--card:#fff;--ink:#14213A;--ink2:#4A5875;--line:#C6D1DF;--soft:#F2F5F9;--steel:#8FA3BC;--steel2:#C3D0E0;--drive:#C2410C;--driven:#1D4ED8;--ok:#047857;--fs:20px}
+:root[data-theme=dark]{--paper:#0D1422;--card:#162036;--ink:#E8EEF8;--ink2:#A9B7D0;--line:#2D3D5F;--soft:#1D2944;--steel:#6B7F9E;--steel2:#34476A;--drive:#FB923C;--driven:#7FA8FF;--ok:#3DD9A0}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--driven);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--line);display:flex;gap:.5rem;align-items:center;padding:.5rem 1rem;flex-wrap:wrap}
+.top .ttl{font-weight:800;flex:1;min-width:12rem}
+.b{border:2px solid var(--line);background:var(--card);border-radius:.5rem;padding:.3rem .8rem;font-weight:700}
+.b.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.b:disabled{opacity:.35;cursor:default}
+main{max-width:78rem;margin:0 auto;padding:1rem 1rem 3rem}
+h1{font-size:2.1rem;margin:.6rem 0 .2rem;line-height:1.1}
+h2{font-size:1.6rem;margin:.2rem 0 .8rem;line-height:1.15}
+h3{font-size:1.1rem;margin:1rem 0 .3rem}
+.lead{color:var(--ink2);margin:0 0 1.2rem}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem}
+.menu button{text-align:left;background:var(--card);border:2px solid var(--line);border-top:.45rem solid var(--driven);border-radius:.8rem;padding:1rem;min-height:9rem;display:flex;flex-direction:column;gap:.3rem}
+.menu button:hover{border-color:var(--driven)}
+.menu .n{font-size:2rem;font-weight:800;color:var(--drive);line-height:1}
+.menu strong{font-size:1.15rem}
+.menu small{color:var(--ink2);font-size:.8rem}
+.modes{display:flex;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
+.modes .b{font-size:1.05rem;padding:.5rem 1.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.9rem}
+.chips .b{font-size:.75rem;padding:.2rem .65rem;border-radius:999px}
+.slide{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:1.3rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.4rem;align-items:start}
+.slide ul{margin:.3rem 0;padding-left:1.2rem}
+.slide li{margin:.25rem 0}
+figure{margin:0;text-align:center}
+figure svg{width:100%;height:auto;max-height:62vh}
+figcaption{font-size:.75rem;color:var(--ink2)}
+.f{background:var(--soft);border-left:.35rem solid var(--drive);border-radius:.4rem;padding:.5rem .9rem;margin:.7rem 0;font-family:Cambria,"Times New Roman",serif;font-size:1.2rem;overflow-x:auto}
+.f small{display:block;font-family:"Segoe UI",system-ui,sans-serif;font-size:.7rem;color:var(--ink2)}
+.q{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.2}
+.q>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .3em}
+.q>span:last-child{padding:0 .3em}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1.5px solid var(--line);padding:.35rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.9rem}
+.nav span{color:var(--ink2);font-size:.8rem}
+.ex{background:var(--card);border:2px solid var(--line);border-radius:.8rem;padding:.9rem 1.1rem;margin-bottom:.8rem;display:grid;grid-template-columns:2.4rem 1fr;gap:.6rem}
+.ex .num{font-weight:800;font-size:1.4rem;color:var(--drive)}
+.ex p{margin:0 0 .4rem}
+details{margin-top:.3rem}
+summary{cursor:pointer;color:var(--driven);font-weight:700;font-size:.85rem}
+details>div{background:var(--soft);border-radius:.5rem;padding:.5rem .8rem;margin-top:.4rem;color:var(--ink)}
+svg text{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:15px;fill:var(--ink);font-weight:600}
+svg .st{fill:var(--steel2);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+svg .dr{fill:color-mix(in srgb,var(--drive) 35%,var(--card));stroke:var(--drive);stroke-width:2.5;stroke-linejoin:round}
+svg .dn{fill:color-mix(in srgb,var(--driven) 30%,var(--card));stroke:var(--driven);stroke-width:2.5;stroke-linejoin:round}
+svg .ln{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg .th{fill:none;stroke:var(--steel);stroke-width:1.5}
+svg .hub{fill:var(--ink);stroke:none}
+svg .ar{fill:none;stroke:var(--drive);stroke-width:4;marker-end:url(#ah)}
+svg .ar2{fill:none;stroke:var(--driven);stroke-width:4;marker-end:url(#ah2)}
+svg .belt{fill:none;stroke:var(--ink);stroke-width:5;stroke-dasharray:14 5;stroke-linejoin:round}
+@media print{.top,.nav,.chips,.modes{display:none}}
+svg .bx{fill:var(--soft);stroke:var(--driven);stroke-width:2.5}
+svg .wr{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+svg .wa{marker-end:url(#ak)}
+svg .sm{font-size:13px;fill:var(--ink2)}
+.ctl{display:grid;grid-template-columns:4rem 1fr 3.5rem;gap:.5rem;align-items:center}
+.ctl input{width:100%}
+.scroll{overflow-x:auto}
+.warn{border:2px dashed var(--drive);border-radius:.6rem;padding:.5rem .9rem;margin:.7rem 0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+</defs></svg>
+<div class="top">
+  <button class="b" id="home">⌂ Inicio</button>
+  <div class="ttl" id="ttl">Sistemas automáticos</div>
+  <button class="b" id="minus" title="Letra más pequeña">A−</button>
+  <button class="b" id="plus" title="Letra más grande">A+</button>
+  <button class="b" id="theme" title="Claro / oscuro">◐</button>
+  <button class="b" id="full" title="Pantalla completa">⛶</button>
+</div>
+<main id="app"></main>
+<script>
+/* ---------- utilidades ---------- */
+const Q=(a,b)=>`<span class="q"><span>${a}</span><span>${b}</span></span>`;
+const F=(x,n)=>`<div class="f">${x}${n?`<small>${n}</small>`:''}</div>`;
+const UL=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const T=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const C=(a,b)=>`<div class="cols"><div>${a}</div><div>${b}</div></div>`;
+/* diagramas de bloques */
+const SVG=(w,h,c,cap)=>`<figure class="scroll"><svg viewBox="0 0 ${w} ${h}" style="max-width:${w*1.5}px;min-width:${Math.min(w,420)}px" role="img" aria-label="${cap||'Diagrama de bloques'}">${c}</svg>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+const B=(x,y,w,t)=>`<rect class="bx" x="${x}" y="${y-20}" width="${w}" height="40" rx="5"/><text x="${x+w/2}" y="${y+5}" text-anchor="middle">${t}</text>`;
+const W=(p,a=1)=>`<polyline class="wr${a?' wa':''}" points="${p}"/>`;
+const L=(x,y,t,c='',an='middle')=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${an}">${t}</text>`;
+const O=(x,y)=>`<circle class="bx" cx="${x}" cy="${y}" r="14"/>`;
+const DOT=(x,y)=>`<circle class="hub" cx="${x}" cy="${y}" r="3.5"/>`;
+
+const lazoAbierto=()=>SVG(600,90,L(30,40,'Entrada')+W('5,50 130,50')+B(130,50,130,'Controlador')+W('260,50 370,50')+L(315,40,'control','sm')+B(370,50,130,'Planta')+W('500,50 595,50')+L(550,40,'Salida'),'Lazo abierto: la salida no vuelve a la entrada');
+const lazoCerrado=()=>SVG(700,160,L(35,40,'Entrada')+W('5,50 76,50')+O(90,50)+L(70,68,'+')+L(106,76,'−')+W('104,50 170,50')+L(137,40,'error','sm')+B(170,50,130,'Controlador')+W('300,50 390,50')+L(345,40,'control','sm')+B(390,50,130,'Planta')+W('520,50 695,50')+L(640,40,'Salida')+DOT(580,50)+W('580,50 580,125 400,125')+B(250,125,150,'Realimentación')+W('250,125 90,125 90,64'),'Lazo cerrado: la salida se mide y se compara con la entrada');
+const bSerie=(a=['P<tspan dy="4" font-size="11">1</tspan>','P<tspan dy="4" font-size="11">2</tspan>'])=>SVG(420,80,L(12,45,'X')+W('25,40 90,40')+B(90,40,70,a[0])+W('160,40 250,40')+B(250,40,70,a[1])+W('320,40 390,40')+L(405,45,'Z'),'Serie');
+const bPar=(a='P1',b='P2',s='+')=>SVG(420,150,L(12,80,'X')+W('25,75 80,75',0)+DOT(80,75)+W('80,75 80,30 150,30')+W('80,75 80,120 150,120')+B(150,30,80,a)+B(150,120,80,b)+W('230,30 320,30 320,61')+W('230,120 320,120 320,89')+O(320,75)+L(335,55,'+')+L(335,105,s)+W('334,75 390,75')+L(405,80,'Z'),'Paralelo');
+/* realimentado: d bloque directo, h bloque de vuelta (null = línea directa), s signo */
+const bFb=(d,h,s='−',cap)=>SVG(460,140,L(12,45,'X')+W('25,40 86,40')+O(100,40)+L(82,28,'+')+L(116,68,s)+(d?W('114,40 180,40')+B(180,40,110,d)+W('290,40 430,40'):W('114,40 430,40'))+L(445,45,'Z')+DOT(360,40)+(h?W('360,40 360,110 290,110')+B(180,110,110,h)+W('180,110 100,110 100,54'):W('360,40 360,110 100,110 100,54')),cap||'Sistema realimentado');
+
+/* ---------- capítulos ---------- */
+const S=[
+{t:'Sistemas de control',d:'Estructura, lazo abierto y lazo cerrado',slides:[
+['Qué son',()=>`<p>La <b>teoría de control</b> (o de regulación automática) estudia cómo responde un sistema ante órdenes de mando y perturbaciones.</p>`+T(['Sector','Sistema','Variable controlada'],[['Industria','Central hidroeléctrica','Tensión y frecuencia'],['Industria','Robot de montaje','Posición y fuerza'],['Industria','Aerogenerador','Velocidad de giro, orientación'],['Vivienda','Calefacción con termostato','Temperatura'],['Vivienda','Lavadora','Nivel de agua, temperatura, tiempo'],['Vivienda','Alarma','Presencia de intrusos'],['Automóvil','Refrigeración del motor','Temperatura del agua'],['Automóvil','Freno ABS','Bloqueo de ruedas']])],
+['Estructura',()=>SVG(560,100,B(10,45,120,'Entrada')+W('130,45 215,45')+B(215,45,150,'Proceso o planta')+W('365,45 450,45')+B(450,45,100,'Salida')+L(70,88,'sensores','sm')+L(500,88,'actuadores','sm'))+UL(['<b>Entrada:</b> señal con información, normalmente de una magnitud física, que pone en marcha el proceso.','<b>Proceso o planta:</b> conjunto de acciones que realizan la función.','<b>Salida:</b> respuesta del sistema.','<b>Variables de control:</b> las que se manipulan para que la salida alcance el valor fijado.','<b>Perturbaciones:</b> señales no deseadas, internas o externas, que alteran el funcionamiento.'])],
+['Lazo abierto',()=>`<p>La salida <b>no influye</b> en la acción de control.</p>`+lazoAbierto()+C(`<h3>Ejemplos</h3>`+UL(['Tostadora: se fija el tiempo, aunque el pan se queme.','Ventilador: gira igual haga la temperatura que haga.','Lavadora convencional: sigue un programa temporizado sin comprobar si la ropa está limpia.']),`<h3>Características</h3>`+UL(['Sencillos y baratos.','No corrigen el efecto de las perturbaciones.','No comparan la salida con la entrada.','Su precisión depende del calibrado previo.']))],
+['Ejemplo: caudal (abierto)',()=>`<p>Control del caudal de una tubería.</p>`+SVG(640,90,B(5,45,100,'Reóstato')+W('105,45 140,45')+B(140,45,115,'Amplificador')+W('255,45 290,45')+B(290,45,105,'Electroimán')+W('395,45 430,45')+B(430,45,100,'Válvulas')+W('530,45 565,45')+L(600,50,'Caudal'))+UL(['El <b>reóstato</b> convierte el caudal deseado en una señal eléctrica de referencia.','El <b>amplificador</b> le da potencia para alimentar el electroimán proporcional.','El <b>electroimán</b> mueve la válvula de presión, que actúa sobre la válvula de caudal.','Si cambia la presión de la red, el caudal cambia y <b>nadie lo corrige</b>.'])],
+['Lazo cerrado',()=>`<p>La salida se mide y se <b>compara</b> con la entrada para corregir errores: hay <b>realimentación</b>.</p>`+lazoCerrado()+`<p><b>Calefacción a 21 °C:</b> el sensor mide la temperatura, el comparador la contrasta con 21 °C, el controlador decide y la caldera calienta o se apaga.</p><p>Son más precisos y resisten mejor las perturbaciones. Otros ejemplos: piloto automático, ascensor, ABS.</p>`],
+['Ejemplo: caudal (cerrado)',()=>`<p>Al sistema anterior se le añaden:</p>`+UL(['<b>Medidor de presión o caudalímetro</b> en la tubería (la presión da una medida del caudal).','<b>Transductor:</b> convierte la lectura en una señal eléctrica.','<b>Comparador:</b> contrasta el caudal real con el pedido en el reóstato y modifica la señal activa.'])+lazoCerrado()+`<p>La calidad de la regulación depende de la precisión y la rapidez con que se detecta y corrige el error.</p>`]],
+ex:[
+['Define con tus palabras entrada, planta, salida y perturbación. Aplícalo a un horno de cocina.','Entrada: temperatura seleccionada. Planta: interior del horno. Salida: temperatura real. Perturbación: abrir la puerta.'],
+['Clasifica en lazo abierto o cerrado y justifica: semáforo temporizado, frigorífico, tostadora, ABS, riego por reloj, aire acondicionado.','Abierto: semáforo temporizado, tostadora, riego por reloj. Cerrado: frigorífico, ABS, aire acondicionado (miden la salida).'],
+['Dibuja el diagrama de bloques de una calefacción con termostato. Rotula cada bloque y cada señal.','Consigna → comparador → controlador → caldera/radiadores → temperatura. Realimentación: sensor de temperatura.'],
+['Convierte un riego por temporizador en un sistema de lazo cerrado. ¿Qué elemento añades y qué señal compara?','Sensor de humedad del suelo; se compara la humedad medida con la deseada.'],
+['Una persona que conduce y mantiene 90 km/h es un sistema de control. Identifica sensor, comparador, controlador, actuador y una perturbación.','Sensor: ojos y velocímetro. Comparador y controlador: cerebro. Actuador: pie y acelerador (motor). Perturbación: una cuesta o el viento.'],
+['¿Cuándo preferirías un sistema de lazo abierto a uno cerrado? Pon dos ejemplos.','Cuando las perturbaciones son pequeñas o el error no importa y prima el coste: tostadora, minutero de escalera.']]},
+
+{t:'Componentes del lazo cerrado',d:'Comparador, controlador, amplificador, actuador y sensor',slides:[
+['Esquema general',()=>SVG(760,160,L(30,40,'Entrada','sm')+W('5,50 51,50')+O(65,50)+L(46,70,'+')+L(81,76,'−')+W('79,50 125,50')+L(102,40,'SE','sm')+B(125,50,115,'Controlador')+W('240,50 295,50')+L(267,40,'SC','sm')+B(295,50,125,'Amplificador')+W('420,50 475,50')+L(447,40,'SA','sm')+B(475,50,160,'Actuador y planta')+W('635,50 755,50')+L(715,40,'Salida','sm')+DOT(675,50)+W('675,50 675,125 435,125')+B(300,125,135,'Sensor')+W('300,125 65,125 65,64')+L(180,115,'SR','sm'))+T(['Señal','Nombre'],[['SE','Señal de error'],['SC','Señal de control'],['SA','Señal amplificada'],['SR','Señal realimentada']])],
+['Comparador',()=>`<p>Recibe la <b>señal de referencia</b> (lo que queremos) y la <b>señal realimentada</b> (lo que hay). Su salida es el <b>error</b>.</p>`+F('e(t) = r(t) − b(t)','r: referencia · b: realimentación · e: error')+`<p>El error decide qué corrección se aplica. Hay comparadores eléctricos (amplificador operacional), neumáticos (fuelles enfrentados, que se mueven según p₁ − p₂) y mecánicos (una palanca en equilibrio).</p>`],
+['Controlador',()=>`<p>Interpreta la señal de error y actúa para <b>intentar anularla</b>.</p><p>Según cómo transforma el error en señal de control puede ser todo/nada, proporcional (P), integral (I), derivativo (D) o combinaciones de ellos (capítulo 3).</p><p>Hoy suele ser un microcontrolador o un autómata programable (PLC).</p>`],
+['Amplificador',()=>`<p>La señal de un transductor suele ser muy débil, porque:</p>`+UL(['no debe perturbar el fenómeno que mide;','muchas veces solo responde de forma lineal en márgenes pequeños.'])+`<p>El <b>acondicionamiento de señal</b> la adapta (amplifica, filtra, convierte) para que el controlador pueda usarla.</p><p>También hay amplificación de potencia antes del actuador. Analogías mecánicas e hidráulicas: palanca, engranajes, prensa hidráulica.</p>`+F(`${Q('F₂','S₂')} = ${Q('F₁','S₁')}`,'Prensa hidráulica: más fuerza a cambio de menos recorrido')],
+['Actuadores',()=>`<p>Reaccionan a la señal del controlador y <b>modifican la variable controlada</b> de la planta.</p><p>Suelen necesitar mucha energía, así que se accionan:</p>`+UL(['directamente desde el controlador, o','mediante un <b>preaccionamiento</b> (transistor, relé, contactor, electroválvula).'])+`<p>Ejemplos: motor eléctrico, cilindro de doble efecto, motor neumático de paletas, resistencia calefactora.</p>`],
+['Sensores',()=>`<p>Miden la variable controlada y la traducen en información que entiende el comparador (normalmente tensión o corriente).</p>`+T(['Término','Qué es'],[['Sensor','Detecta una magnitud física o química y varía una propiedad (resistencia, capacidad, longitud, volumen…).'],['Transductor','Convierte la señal del sensor en otra más útil, normalmente eléctrica.'],['Captador','Transductor cuya señal de salida no es eléctrica.']])+`<p>En la práctica los tres términos se usan a menudo como sinónimos.</p>`]],
+ex:[
+['Dibuja el esquema completo de un lazo cerrado con las señales SE, SC, SA y SR.','Ver la primera pantalla del capítulo.'],
+['En un horno la referencia es de 5,0 V y el sensor entrega 4,2 V. Calcula el error. ¿Debe calentar más o menos?','e = 5,0 − 4,2 = 0,8 V. Positivo: falta temperatura, calienta más.'],
+['Un sensor entrega 10 mV/°C. ¿Qué ganancia necesita el amplificador para obtener 5 V a 100 °C?','A 100 °C da 1 V; G = 5 V / 1 V = 5.'],
+['Prensa hidráulica: F₁ = 50 N, S₁ = 2 cm², S₂ = 40 cm². Calcula F₂ y cuánto sube el émbolo grande si el pequeño baja 20 cm.','F₂ = 50·40/2 = 1000 N. Sube 20·2/40 = 1 cm.'],
+['¿Por qué un microcontrolador no puede alimentar directamente un motor de 2 A? Propón una solución.','Sus pines dan unos pocos miliamperios. Preaccionamiento: transistor/MOSFET o relé, con diodo de protección, y fuente externa.'],
+['En un ascensor, identifica referencia, comparador, controlador, actuador, planta y sensor.','Referencia: piso pulsado. Comparador y controlador: maniobra electrónica. Actuador: motor. Planta: cabina. Sensor: encóder o detectores de piso.']]},
+
+{t:'Tipos de control y estabilidad',d:'Todo/nada, P, PI, PD, PID y estabilidad',slides:[
+['Todo o nada',()=>`<p>El más simple: la salida del controlador está <b>encendida o apagada</b>, sin importar el tamaño del error.</p>`+UL(['Adecuado para procesos <b>lentos</b>, como calentar una habitación.','La salida <b>oscila</b> alrededor del valor deseado.','Poco preciso, pero sencillo y barato.','Se añade una <b>histéresis</b> (margen) para que no conmute continuamente.'])],
+['Proporcional (P)',()=>F('u(t) = K<sub>p</sub> · e(t)','La señal de control es proporcional al error')+UL(['Error pequeño → corrección pequeña; error grande → corrección grande.','No tiene en cuenta el tiempo: solo el error de este instante.','Suele quedar un <b>error permanente</b>.','Una K<sub>p</sub> demasiado alta hace oscilar el sistema e incluso lo vuelve inestable.'])],
+['PI, PD y PID',()=>T(['Acción','Mira…','Efecto'],[['P','el presente (error actual)','Respuesta proporcional al error'],['I','el pasado (error acumulado)','Sigue corrigiendo mientras haya error: elimina el error permanente. Puede aumentar la oscilación'],['D','la tendencia (velocidad del error)','Se anticipa y amortigua. No actúa si el error es constante; amplifica el ruido']])+F('u(t) = K<sub>p</sub>·e(t) + K<sub>i</sub>·∫e(t)dt + K<sub>d</sub>·'+Q('de(t)','dt'),'PID: las tres acciones trabajan en paralelo y se suman')+SVG(520,180,L(25,80,'error','sm')+W('5,90 70,90',0)+DOT(70,90)+W('70,90 70,30 130,30')+W('70,90 130,90')+W('70,90 70,150 130,150')+B(130,30,110,'P')+B(130,90,110,'I')+B(130,150,110,'D')+W('240,30 320,30 320,76')+W('240,90 306,90')+W('240,150 320,150 320,104')+O(320,90)+L(320,95,'Σ')+W('334,90 380,90')+B(380,90,90,'Proceso')+W('470,90 515,90'))],
+['Simulador',()=>`<p>La referencia vale 1. Cambia el tipo de control y las constantes y observa la salida.</p><div class="modes" data-sim-modes>${['Todo/nada','P','PI','PID'].map((n,k)=>`<button class="b" data-m="${k}">${n}</button>`).join('')}</div>
+<div class="ctl"><label for="kp">Kp</label><input id="kp" type="range" min="0.5" max="12" step="0.5"><output id="okp"></output><label for="ki">Ki</label><input id="ki" type="range" min="0" max="5" step="0.1"><output id="oki"></output><label for="kd">Kd</label><input id="kd" type="range" min="0" max="5" step="0.1"><output id="okd"></output></div>
+<figure><svg viewBox="0 0 600 260" id="plot" role="img" aria-label="Respuesta temporal"></svg><figcaption>Línea discontinua: referencia · línea azul: salida · 30 s de simulación</figcaption></figure><div class="f" id="simtxt"></div><p style="font-size:.75rem">Modelo didáctico: planta formada por tres retardos de 1 s en serie. Los valores no corresponden a una máquina real.</p>`],
+['Estabilidad',()=>`<p>Un sistema es <b>estable</b> si, tras un cambio o una perturbación, las oscilaciones se amortiguan y la salida se asienta. Si crecen en amplitud, es <b>inestable</b>.</p>`+SVG(560,200,L(140,20,'Estable')+L(420,20,'Inestable')+`<path class="th" stroke-dasharray="6 4" d="M20 110H260M300 110H540"/><path class="ar2" style="marker-end:none" d="${curve(20,110,-1)}"/><path class="ar" style="marker-end:none" d="${curve(300,110,1)}"/>`,'Salida frente al tiempo')+`<h3>Un buen sistema de control</h3>`+UL(['es estable (condición imprescindible);','tiene un error permanente por debajo de un límite;','tiene una respuesta transitoria aceptable (rápida y sin grandes sobrepasos).'])+`<p>El «mejor» diseño depende también del coste y de la duración exigida.</p>`]],
+ex:[
+['Haz una tabla comparativa de los controles todo/nada, P, PI, PD y PID: qué usa cada uno, ventaja e inconveniente.','Guíate por la tabla de la explicación.'],
+['Un controlador P tiene K<sub>p</sub> = 4. Calcula la señal de control para errores de 0,5; 2 y −1.','u = 2; 8; −4.'],
+['Controlador PI con K<sub>p</sub> = 2 y K<sub>i</sub> = 0,5 s⁻¹. El error es constante e = 3 desde t = 0. Calcula u en t = 0, 4 y 10 s.','u = 2·3 + 0,5·3·t → 6; 12; 21.'],
+['Controlador PD con K<sub>p</sub> = 5 y K<sub>d</sub> = 2 s. El error es e(t) = 4 − 0,5t. Calcula u(2 s).','e(2) = 3; de/dt = −0,5. u = 5·3 + 2·(−0,5) = 14.'],
+['Dibuja la respuesta en el tiempo de un sistema estable y de uno inestable ante un cambio de referencia.','Estable: oscilación que se apaga. Inestable: oscilación que crece.'],
+['Con el simulador en modo P, anota el valor final para K<sub>p</sub> = 1 y 4. ¿Qué ocurre por encima de 8?','Valor final 0,5 y 0,8 (error permanente 1/(1+Kp)). Por encima de 8 el sistema es inestable.']]},
+
+{t:'Sensores o captadores',d:'Posición, luz, temperatura, humedad, fuerza, ángulo, movimiento',slides:[
+['Clasificación',()=>T(['Magnitud','Sensores'],[['Posición y proximidad','Final de carrera, inductivo, capacitivo, infrarrojos, ultrasonidos'],['Luz','LDR, fototransistor'],['Temperatura','Termistor NTC/PTC, termopar'],['Humedad','Sensor de suelo, DHT11'],['Velocidad','Tacómetro'],['Fuerza y presión','Galga extensiométrica, piezoeléctrico'],['Ángulo','Potenciómetro, encóder'],['Movimiento','Radar, PIR']])],
+['Posición y proximidad',()=>T(['Sensor','Funcionamiento'],[['Final de carrera','Al accionar su palanca conmuta el contacto común (COM) de NC (normalmente cerrado) a NA (normalmente abierto).'],['Capacitivo','Detecta cambios de capacidad al variar la distancia entre placas o el dieléctrico.'],['Inductivo','Detecta metales porque alteran el campo magnético de una bobina.'],['Infrarrojos (CNY70)','Emisor y receptor miran al mismo lado; se detecta la luz reflejada.'],['Ultrasonidos (HC-SR04)','Emite un pulso y mide el tiempo hasta recibir el eco.']])+F('d = '+Q('v · t','2'),'v ≈ 340 m/s en el aire; se divide entre 2 por el viaje de ida y vuelta')],
+['Luz y temperatura',()=>T(['Sensor','Funcionamiento'],[['LDR','Resistencia que <b>disminuye</b> al recibir más luz.'],['Fototransistor','Transistor en el que la luz hace de corriente de base.'],['NTC','Su resistencia <b>baja</b> cuando sube la temperatura.'],['PTC','Su resistencia <b>sube</b> cuando sube la temperatura.'],['Termopar','Dos metales unidos generan una tensión según la diferencia de temperatura (efecto Seebeck).']])],
+['Humedad, velocidad y fuerza',()=>T(['Sensor','Funcionamiento'],[['Humedad del suelo','La tierra mojada conduce mejor entre dos terminales.'],['DHT11','Temperatura (0 a 50 °C) y humedad relativa (20 a 80 %).'],['Tacómetro','Mide velocidad de giro; los analógicos usan la inducción electromagnética (ley de Faraday).'],['Galga extensiométrica','Un hilo o lámina en rejilla cambia de resistencia al deformarse.'],['Piezoeléctrico','Ciertos cristales generan tensión al aplicarles una fuerza.']])],
+['Ángulo y movimiento',()=>T(['Sensor','Funcionamiento'],[['Potenciómetro','La resistencia varía con la longitud de pista recorrida por el cursor.'],['Encóder','Un disco con ranuras interrumpe un haz de luz; contando pulsos se conoce el ángulo.'],['Radar','Emite ondas electromagnéticas y analiza el eco; alcanza grandes distancias.'],['PIR','Detecta cambios en la radiación infrarroja que emiten los cuerpos, con un elemento <b>piroeléctrico</b>.']])]],
+ex:[
+['Elige un sensor y justifícalo para: farola automática, puerta de garaje (obstáculo), báscula, detector de latas en una cinta, alarma de intrusos.','LDR; ultrasonidos o infrarrojos; galga extensiométrica; inductivo; PIR.'],
+['Un HC-SR04 mide 5,8 ms entre la emisión y el eco. Calcula la distancia (v = 340 m/s).','d = 340·0,0058/2 = 0,986 m.'],
+['Un divisor de tensión de 5 V tiene una resistencia fija de 10 kΩ arriba y una LDR abajo; se mide en la LDR. Calcula la tensión con luz (R = 1 kΩ) y a oscuras (R = 40 kΩ).','V = 5·R/(10 k + R): con luz 0,45 V; a oscuras 4 V.'],
+['Un encóder tiene 360 ranuras por vuelta. ¿Qué ángulo son 90 pulsos? Si llegan 1800 pulsos por segundo, ¿cuántas rpm?','90°; 5 vueltas/s = 300 rpm.'],
+['Diferencia entre NTC y PTC. Dibuja de forma aproximada la curva resistencia-temperatura de cada una.','NTC decreciente; PTC creciente.'],
+['Explica la diferencia entre sensor, transductor y captador con un ejemplo.','Ver capítulo 2.']]},
+
+{t:'Actuadores',d:'Motores, indicadores y tarjeta controladora',slides:[
+['Motores',()=>C(`<h3>Motor de corriente continua</h3><p>Convierte energía eléctrica en giro; al invertir la polaridad cambia el sentido.</p><p>Un pin de Arduino da como máximo unas decenas de mA (40 mA es el límite absoluto), insuficiente para un motor. Soluciones:</p>`+UL(['transistor con diodo de protección;','relé;','driver integrado (L293, L298) o placa de ampliación (<i>shield</i>).']),`<h3>Servomotor</h3><p>Motor CC con reductora y circuito de control propio. Se le indica un <b>ángulo</b>, habitualmente entre 0° y 180°.</p><p>Tres cables: +5 V, GND y señal.</p><p>En Arduino:</p><div class="f">#include &lt;Servo.h&gt;</div>`)],
+['Indicadores',()=>T(['Actuador','Claves'],[['LED','Tiene polaridad (ánodo +, cátodo −) y necesita resistencia en serie, típicamente 220 Ω con 5 V.'],['Display de 7 segmentos','Se encienden los segmentos necesarios para formar cada número.'],['Pantalla LCD','Muestra caracteres o imágenes; las conexiones dependen del modelo.'],['Zumbador','Transductor electroacústico que emite un pitido; los activos tienen polaridad.']])+F('R = '+Q('V<sub>fuente</sub> − V<sub>LED</sub>','I'),'Resistencia de protección de un LED')],
+['Tarjeta controladora',()=>SVG(660,100,B(5,45,150,'Sensores')+W('155,45 235,45')+B(235,45,190,'Microcontrolador')+W('425,45 505,45')+B(505,45,150,'Actuadores')+L(80,88,'entradas','sm')+L(580,88,'salidas','sm'))+UL(['Las señales de los sensores (analógicas o digitales) se convierten a un formato que entiende el microprocesador.','El microprocesador ejecuta el programa guardado en memoria: lee entradas, compara y decide.','Las órdenes salen hacia motores, luces, etc. como señales digitales o analógicas (en Arduino, mediante PWM).'])]],
+ex:[
+['Calcula la resistencia para un LED de 2 V y 15 mA alimentado a 5 V. ¿Qué valor comercial elegirías?','R = 3/0,015 = 200 Ω; se usa 220 Ω.'],
+['¿Qué segmentos (a–g) se encienden para mostrar 1, 4 y 7?','1: b, c. 4: b, c, f, g. 7: a, b, c.'],
+['Dibuja el circuito para gobernar un motor de 9 V desde un pin digital con un transistor. ¿Para qué sirve el diodo?','Pin → resistencia → base; motor entre +9 V y colector; emisor a GND común; diodo en antiparalelo con el motor para absorber la sobretensión al cortar.'],
+['Un motor de 6 V consume 0,5 A y su rendimiento es del 60 %. Calcula la potencia eléctrica y la útil.','P = 3 W; útil = 1,8 W.'],
+['Diferencias entre un motor CC y un servomotor. Pon una aplicación de cada uno.','CC: giro continuo (ventilador). Servo: posición angular controlada (dirección de una maqueta, brazo robot).'],
+['Diseña un invernadero automático: indica dos sensores, dos actuadores y escribe en pseudocódigo la lógica de control.','Por ejemplo: humedad del suelo → bomba; temperatura → ventilador. Si humedad < mínimo, activar bomba; si T > máximo, activar ventilador.']]},
+
+{t:'Función de transferencia',d:'Diagramas de bloques y simplificación',slides:[
+['Definición',()=>`<p>Un sistema de control debe ser <b>estable</b>, suficientemente <b>rápido</b> y tener un <b>error</b> pequeño. Para analizarlo se <b>modela</b>.</p><p>La <b>función de transferencia</b> es el cociente entre las transformadas de Laplace de la salida y de la entrada (con condiciones iniciales nulas):</p>`+F('G(s) = '+Q('L[y(t)]','L[x(t)]')+' = '+Q('Y(s)','X(s)'))+C(`<h3>Ventajas</h3>`+UL(['Relaciona directamente salida y entrada.','Es propia del sistema: no depende de la entrada aplicada.','Permite estudiar la respuesta ante distintas entradas.','Puede obtenerse experimentalmente.']),`<h3>Limitaciones</h3>`+UL(['Solo vale para sistemas lineales e invariantes en el tiempo.','No describe la estructura física.','Sistemas físicamente distintos pueden tener la misma (sistemas análogos).']))],
+['Elementos',()=>`<p>Los diagramas de bloques usan <b>rectángulos</b> (funciones de transferencia), <b>círculos</b> (sumadores o comparadores), puntos de bifurcación y <b>flechas</b> (sentido de la señal).</p>`+SVG(300,80,L(12,45,'X')+W('25,40 100,40')+B(100,40,80,'P')+W('180,40 260,40')+L(280,45,'Z'))+F('Z = P · X')+`<p>En un sumador, cada señal entra con su signo: la salida puede ser X + Z o X − Z.</p><p>En una bifurcación la señal <b>se copia</b>, no se reparte.</p>`],
+['Serie y paralelo',()=>C(bSerie(['P1','P2'])+F(Q('Z','X')+' = P1 · P2','Serie: se multiplican'),bPar()+F(Q('Z','X')+' = P1 + P2','Paralelo: se suman (con sus signos)'))],
+['Realimentación',()=>bFb('P','H','−','Realimentación negativa')+F(Q('Z','X')+' = '+Q('P','1 + P·H'))+`<p><b>Demostración:</b> a la salida del comparador hay X − H·Z. Luego Z = P·(X − H·Z) → Z·(1 + P·H) = P·X.</p><p>Con realimentación <b>positiva</b> cambia el signo del denominador: 1 − P·H.</p>`],
+['Los 6 casos',()=>T(['Caso','Negativa','Positiva'],[['Bloque directo P, vuelta unitaria',Q('P','1+P'),Q('P','1−P')],['P1 directo y P2 en la vuelta',Q('P1','1+P1·P2'),Q('P1','1−P1·P2')],['Sin bloque directo, P en la vuelta',Q('1','1+P'),Q('1','1−P')]])+`<p>Basta recordar uno: <b>directo / (1 ± directo · vuelta)</b>. Si falta un bloque, vale 1.</p>`+bFb(null,'P','−','Solo hay bloque en la realimentación')],
+['Diagramas complejos',()=>`<h3>Método 1: reducir por partes</h3><p>Resuelve primero serie, paralelo y lazos interiores; sustituye cada grupo por un único bloque y repite.</p><h3>Método 2: escribir las señales</h3><p>Anota qué sale de cada bloque y despeja Z.</p><h3>Ejemplo</h3>`+SVG(620,170,L(10,45,'X')+W('20,40 66,40')+O(80,40)+L(62,28,'+')+L(96,66,'−')+W('94,40 130,40')+B(130,40,70,'P1')+W('200,40 256,40')+O(270,40)+L(252,28,'+')+L(286,66,'−')+W('284,40 330,40')+B(330,40,70,'P2')+W('400,40 600,40')+L(612,45,'Z')+DOT(450,40)+W('450,40 450,90 400,90')+B(330,90,70,'H1')+W('330,90 270,90 270,54')+DOT(520,40)+W('520,40 520,142 400,142')+B(330,142,70,'H2')+W('330,142 80,142 80,54'))+F('Lazo interior: M = '+Q('P2','1 + P2·H1'))+F(Q('Z','X')+' = '+Q('P1·M','1 + P1·M·H2')+' = '+Q('P1·P2','1 + P2·H1 + P1·P2·H2'))]],
+ex:[
+['Dos bloques P1 = 4 y P2 = 0,5. Calcula Z/X en serie y en paralelo (ambos sumando).','Serie: 2. Paralelo: 4,5.'],
+['Realimentación negativa con P = 10 y H = 0,4. Calcula Z/X y la salida para X = 5.','Z/X = 10/5 = 2; Z = 10.'],
+['Dibuja el diagrama de bloques de: a) Z/X = P/(1+P) b) Z/X = P1/(1+P1·P2) c) Z/X = P/(1−P) d) Z/X = P1 + P2.','a) realimentación negativa unitaria; b) negativa con P2 en la vuelta; c) positiva unitaria; d) paralelo.'],
+['Obtén Z/X:'+bFb('P1·P2','P3','−','P1 y P2 en serie en la rama directa'),'P1·P2 / (1 + P1·P2·P3).'],
+['Obtén Z/X:'+dosLazos(),'P1 / (1 + P1·P2 + P1·P3).'],
+['Obtén C/R:'+tresLazos(),'G1·G2 / [(1 − G1·H1)·(1 − G2·H2) + G1·G2·H3].'],
+['En el ejemplo resuelto, toma P1 = 2, P2 = 5, H1 = 1 y H2 = 0,4. Calcula Z para X = 3.','Z/X = 10/(1 + 5 + 4) = 1; Z = 3.']]},
+
+{t:'Transformada de Laplace',d:'Variable compleja, polos, ceros y tablas',slides:[
+['Para qué sirve',()=>`<p>Transforma ecuaciones diferenciales lineales en ecuaciones <b>algebraicas</b> en la variable compleja <i>s</i>: derivar pasa a ser multiplicar por s e integrar, dividir entre s.</p>`+F('F(s) = L[f(t)] = ∫<sub>0</sub><sup>∞</sup> e<sup>−st</sup> f(t) dt')+`<p>Tras operar, la <b>antitransformada</b> devuelve la respuesta al dominio del tiempo. Además permite analizar el sistema con técnicas gráficas sin resolver las ecuaciones diferenciales.</p>`],
+['Variable compleja',()=>C(F('s = σ + jω','σ: parte real · ω: parte imaginaria · j² = −1')+F('F(s) = F<sub>x</sub> + jF<sub>y</sub>')+F('|F(s)| = √(F<sub>x</sub>² + F<sub>y</sub>²) &nbsp; θ = arctan(F<sub>y</sub>/F<sub>x</sub>)')+F('F(s) = |F(s)|·(cos θ + j sen θ) = |F(s)|·e<sup>jθ</sup>','Para ajustar θ hay que mirar el cuadrante'),SVG(260,220,W('30,190 245,190')+W('30,190 30,15')+`<path class="ar2" d="M30 190L170 70"/><path class="th" stroke-dasharray="5 4" d="M170 190V70H30"/>`+L(250,208,'σ')+L(16,22,'jω')+L(185,62,'s'),'Plano s'))],
+['Polos y ceros',()=>`<p>Una función compleja es <b>analítica</b> en una región si ella y sus derivadas existen allí.</p>`+UL(['<b>Puntos ordinarios:</b> donde F(s) es analítica.','<b>Puntos singulares:</b> donde no lo es. Si |F(s)| tiende a infinito, son <b>polos</b>.','<b>Ceros:</b> valores de s en los que F(s) = 0 (no son puntos singulares).'])+F('G(s) = '+Q('s + 2','(s + 1)(s + 5)'),'Cero: s = −2 · Polos: s = −1 y s = −5')+`<p>Un sistema es estable si <b>todos los polos</b> tienen parte real negativa.</p>`],
+['Tabla',()=>T(['f(t), t ≥ 0','F(s)'],[['δ(t) (impulso)','1'],['1 (escalón unitario)',Q('1','s')],['t',Q('1','s²')],['tⁿ',Q('n!','s<sup>n+1</sup>')],['e<sup>at</sup>',Q('1','s − a')],['tⁿ·e<sup>at</sup>',Q('n!','(s − a)<sup>n+1</sup>')],['sen bt',Q('b','s² + b²')],['cos bt',Q('s','s² + b²')]])+`<p>Para antitransformar se lee la tabla de derecha a izquierda. Por ejemplo, 1/sⁿ → t<sup>n−1</sup>/(n−1)!</p>`],
+['Propiedades',()=>T(['Propiedad','Expresión'],[['Linealidad','L[a·f + b·g] = a·F(s) + b·G(s)'],['Traslación','L[e<sup>at</sup>·f(t)] = F(s − a)'],['Cambio de escala (a > 0)','L[f(at)] = (1/a)·F(s/a)'],['Derivada primera','L[f′] = s·F(s) − f(0)'],['Derivada segunda','L[f″] = s²·F(s) − s·f(0) − f′(0)'],['Integral','L[∫<sub>0</sub><sup>t</sup> f] = F(s)/s'],['Valor final','lím<sub>t→∞</sub> f(t) = lím<sub>s→0</sub> s·F(s)']])+`<p class="warn">Con condiciones iniciales nulas: derivar = multiplicar por s. El teorema del valor final solo vale si ese límite existe (sistema estable).</p>`]],
+ex:[
+['Calcula la transformada de f(t) = 5; 3t; 2e<sup>−4t</sup>.','5/s; 3/s²; 2/(s+4).'],
+['Transforma f(t) = 4 sen 3t + cos 2t.','12/(s² + 9) + s/(s² + 4).'],
+['Antitransforma: 7/s; 1/(s−2); 6/s⁴.','7; e<sup>2t</sup>; t³.'],
+['Resuelve con Laplace: y′ + 2y = 4, con y(0) = 0.','Y = 4/[s(s+2)] = 2/s − 2/(s+2) → y = 2 − 2e<sup>−2t</sup>.'],
+['Halla polos y ceros de G(s) = (s − 3)/(s² + 5s + 6) y di si es estable.','Cero: 3. Polos: −2 y −3. Estable.'],
+['Para s = 3 + 4j calcula el módulo y el ángulo.','|s| = 5; θ = 53,13°.']]},
+
+{t:'Modelado de sistemas',d:'Circuitos eléctricos y sistemas mecánicos',slides:[
+['Elementos eléctricos',()=>T(['Elemento','En el tiempo','En Laplace','Impedancia'],[['Resistencia R (Ω)','e = R·i','E = R·I','R'],['Bobina L (H)','e = L·di/dt','E = L·s·I','L·s'],['Condensador C (F)','e = (1/C)·∫i·dt','E = I/(C·s)','1/(C·s)']])+F('Serie: Z = L·s + R + '+Q('1','C·s'))+F('Paralelo: '+Q('1','Z')+' = '+Q('1','L·s')+' + '+Q('1','R')+' + C·s')+`<p>Condiciones iniciales nulas.</p>`],
+['Circuito RC',()=>circuito(['R'],'C')+`<p>Se plantean las tensiones de entrada y salida:</p>`+F('U<sub>e</sub> = I·(R + 1/Cs) &nbsp;&nbsp; U<sub>o</sub> = I/Cs')+F('G(s) = '+Q('U<sub>o</sub>','U<sub>e</sub>')+' = '+Q('1','1 + R·C·s'),'τ = R·C es la constante de tiempo')],
+['RL y RLC',()=>T(['Circuito (salida en…)','G(s) = Uo/Ue'],[['R–L serie, salida en L',Q('L·s','R + L·s')],['R–L–C serie, salida en C',Q('1','LCs² + RCs + 1')],['R–C–L serie, salida en L',Q('LCs²','LCs² + RCs + 1')]])+circuito(['R','L'],'C')+`<p>Es un divisor de tensión: <b>G = Z<sub>salida</sub> / Z<sub>total</sub></b>.</p>`],
+['Elementos mecánicos',()=>T(['Elemento','En el tiempo','En Laplace'],[['Masa m (kg)','f = m·d²y/dt²','F = m·s²·Y'],['Muelle k (N/m)','f = k·y','F = k·Y'],['Amortiguador viscoso B (N·s/m)','f = B·dy/dt','F = B·s·Y']])+`<p>El amortiguador es un pistón que se mueve en un fluido: se opone a la velocidad.</p>`],
+['Masa, muelle y amortiguador',()=>C(SVG(300,230,`<path class="ln" d="M40 20H260"/><path class="wr" d="M90 20V45l-15 10 30 15-30 15 30 15-15 10V140"/><path class="wr" d="M210 20V70M192 95V70H228V95M200 88H220M210 88V140"/><rect class="bx" x="50" y="140" width="200" height="40" rx="5"/><path class="ar" d="M150 180V218"/>`+L(150,165,'m')+L(60,90,'k')+L(250,85,'B')+L(185,215,'f(t)'),'y se mide desde la posición de equilibrio'),`<p>Segunda ley de Newton:</p>`+F('f(t) − k·y − B·y′ = m·y″')+F('F(s) = (m·s² + B·s + k)·Y(s)')+F('G(s) = '+Q('Y(s)','F(s)')+' = '+Q('1','m·s² + B·s + k'),'La entrada es la fuerza; la salida, el desplazamiento')+`<p>Es análogo a un circuito RLC serie: m ↔ L, B ↔ R, k ↔ 1/C.</p>`)]],
+ex:[
+['Circuito RC con R = 10 kΩ y C = 100 µF. Escribe G(s) y calcula τ.','τ = 1 s; G(s) = 1/(1 + s).'],
+['Deduce G(s) de un circuito R–L serie con salida en la resistencia.','G = R/(R + L·s).'],
+['Deduce G(s) = U<sub>o</sub>/U<sub>e</sub> de un R–L–C serie con salida en el condensador, con R = 3 Ω, L = 1 H y C = 0,5 F. Halla los polos.','G = 1/(0,5s² + 1,5s + 1) = 2/(s² + 3s + 2). Polos −1 y −2.'],
+['Modela un bloque de masa m sobre una superficie sin rozamiento, empujado por f(t). Dibuja el bloque de F(s) a Y(s).','G = 1/(m·s²).'],
+['Masa-muelle-amortiguador: m = 2 kg, B = 8 N·s/m, k = 6 N/m. Escribe G(s), halla los polos y el desplazamiento final ante una fuerza constante de 12 N.','G = 1/(2s² + 8s + 6). Polos −1 y −3. y = F/k = 2 m.'],
+['Tensión en una bobina: obtén la función de transferencia con entrada I(s) y salida U(s).','G = L·s.']]}
+];
+
+function dosLazos(){return SVG(520,170,L(10,45,'X')+W('20,40 66,40')+O(80,40)+L(62,28,'+')+L(96,66,'−')+W('94,40 146,40')+O(160,40)+L(142,28,'+')+L(176,66,'−')+W('174,40 230,40')+B(230,40,90,'P1')+W('320,40 490,40')+L(505,45,'Z')+DOT(400,40)+W('400,40 400,90 310,90')+B(230,90,80,'P2')+W('230,90 160,90 160,54')+W('400,90 400,142 310,142')+DOT(400,90)+B(230,142,80,'P3')+W('230,142 80,142 80,54'));}
+function tresLazos(){return SVG(620,170,L(10,45,'R')+W('20,40 51,40')+O(65,40)+L(48,28,'+')+L(81,66,'−')+W('79,40 121,40')+O(135,40)+L(118,28,'+')+L(151,66,'+')+W('149,40 185,40')+B(185,40,70,'G1')+W('255,40 336,40')+DOT(290,40)+W('290,40 290,90 255,90')+B(185,90,70,'H1')+W('185,90 135,90 135,54')+O(350,40)+L(333,28,'+')+L(366,66,'+')+W('364,40 400,40')+B(400,40,70,'G2')+W('470,40 590,40')+L(605,45,'C')+DOT(510,40)+W('510,40 510,90 470,90')+B(400,90,70,'H2')+W('400,90 350,90 350,54')+DOT(550,40)+W('550,40 550,142 345,142')+B(275,142,70,'H3')+W('275,142 65,142 65,54'));}
+function curve(x0,y0,g){let d='';for(let k=0;k<=120;k++){const t=k/120*6, A=g<0?75*Math.exp(-t/1.8):8*Math.exp(t/2.8);d+=(k?'L':'M')+(x0+k*2)+' '+(y0-A*Math.sin(t*4)).toFixed(1);}return d;}
+function circuito(serie,sal){
+  let h=W('40,40 100,40',0), x=100;
+  for(const e of serie){h+=B(x,40,60,e); x+=60; h+=W(`${x},40 ${x+30},40`,0); x+=30;}
+  h+=W(`${x},40 ${x+50},40 ${x+50},70`,0)+`<rect class="bx" x="${x+30}" y="70" width="40" height="50" rx="5"/>`+L(x+50,100,sal)+W(`${x+50},120 ${x+50},150 40,150`,0)+W(`${x+50},40 ${x+105},40`,0)+W(`${x+50},150 ${x+105},150`,0)+DOT(40,40)+DOT(40,150)+L(22,100,'Ue')+L(x+112,100,'Uo');
+  return SVG(x+135,170,h,'Circuito en serie');
+}
+
+/* ---------- simulador de control ---------- */
+const sim={m:1,kp:4,ki:1,kd:1};
+function simular(){
+  const {m,kp,ki,kd}=sim, dt=.01, out=[]; let a=0,b=0,y=0,I=0,u=0,prev=0;
+  for(let n=0;n<=3000;n++){
+    const e=1-y;
+    if(m===0){ if(e>.05)u=2; else if(e<-.05)u=0; else if(n===0)u=2; }
+    else{ if(m>=2) I+=e*dt; const dy=(y-prev)/dt; u=kp*e+(m>=2?ki*I:0)-(m===3?kd*dy:0); }
+    prev=y; a+=(u-a)*dt; b+=(a-b)*dt; y+=(b-y)*dt; out.push(y);
+  }
+  return out;
+}
+function pintarSim(){
+  const p=document.getElementById('plot'); if(!p) return;
+  const y=simular(), Y=v=>(230-Math.max(-.4,Math.min(2.4,v))*90).toFixed(1);
+  p.innerHTML=W('40,230 590,230')+W('40,250 40,10')+`<path class="th" stroke-dasharray="7 5" d="M40 ${Y(1)}H585"/><polyline class="ar2" style="marker-end:none" points="${y.filter((_,i)=>i%10===0).map((v,i)=>(40+i*1.8).toFixed(1)+','+Y(v)).join(' ')}"/>`+L(28,Y(1)*1+5,'1')+L(28,235,'0')+L(580,252,'t','sm');
+  const fin=y.slice(-800), max=Math.max(...fin), min=Math.min(...fin), early=y.slice(1000,1800);
+  const amp=max-min, ampE=Math.max(...early)-Math.min(...early), num=v=>v.toFixed(2).replace('.',',');
+  let msg;
+  if(sim.m===0) msg=`Oscila de forma permanente entre ${num(min)} y ${num(max)}.`;
+  else if(amp>.1&&amp>=ampE*.95) msg='<b>Inestable:</b> las oscilaciones no se amortiguan.';
+  else if(amp>.05) msg='Aún oscila al cabo de 30 s: respuesta poco amortiguada o lenta.';
+  else msg=`Valor final ≈ ${num(y[y.length-1])} · error ≈ ${num(1-y[y.length-1])} · pico ${num(Math.max(...y))}.`;
+  document.getElementById('simtxt').innerHTML=msg;
+  for(const [id,on] of [['kp',sim.m>0],['ki',sim.m>=2],['kd',sim.m===3]]){const i=document.getElementById(id);i.value=sim[id];i.disabled=!on;document.getElementById('o'+id).textContent=on?String(sim[id]).replace('.',','):'—';}
+  document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',+x.dataset.m===sim.m));
+}
+
+/* ---------- navegación ---------- */
+const app=document.getElementById('app'), ttl=document.getElementById('ttl'), $=id=>document.getElementById(id);
+let route={s:-1,mode:'t',i:0};
+function parse(){
+  const m=location.hash.match(/^#(\d+)(?:\/(\d+|ej))?$/);
+  if(!m||!S[m[1]-1]) return {s:-1,mode:'t',i:0};
+  const s=m[1]-1, ex=m[2]==='ej';
+  return {s,mode:ex?'e':'t',i:ex?0:Math.min(Math.max((+m[2]||1)-1,0),S[s].slides.length-1)};
+}
+const go=h=>{location.hash=h;};
+function render(){
+  route=parse(); const {s,mode,i}=route;
+  if(s<0){
+    ttl.textContent='Sistemas automáticos';
+    app.innerHTML=`<h1>Sistemas automáticos</h1><p class="lead">Tecnología e Ingeniería I · 1º de Bachillerato. Elige un capítulo.</p><div class="menu">${S.map((x,k)=>`<button data-go="${k+1}/1"><span class="n">${k+1}</span><strong>${x.t}</strong><small>${x.d}</small></button>`).join('')}</div>`;
+  }else{
+    const x=S[s], n=s+1;
+    ttl.textContent=`${n}. ${x.t}`;
+    let h=`<div class="modes"><button class="b ${mode==='t'?'on':''}" data-go="${n}/1">Explicación</button><button class="b ${mode==='e'?'on':''}" data-go="${n}/ej">✎ Ejercicios</button></div>`;
+    if(mode==='t'){
+      const [name,body]=x.slides[i];
+      h+=`<div class="chips">${x.slides.map((sl,k)=>`<button class="b ${k===i?'on':''}" data-go="${n}/${k+1}">${sl[0]}</button>`).join('')}</div>
+      <section class="slide"><h2>${name}</h2>${body()}</section>
+      <div class="nav"><button class="b" data-go="${n}/${i}" ${i===0?'disabled':''}>← Anterior</button><span>${i+1} / ${x.slides.length}</span>
+      ${i<x.slides.length-1?`<button class="b" data-go="${n}/${i+2}">Siguiente →</button>`:`<button class="b on" data-go="${n}/ej">Ejercicios →</button>`}</div>`;
+    }else{
+      h+=`<h2>Ejercicios para el cuaderno</h2><p class="lead">Copia el enunciado, anota los datos, dibuja el diagrama cuando proceda y justifica el resultado.</p>`+
+      x.ex.map((e,k)=>`<div class="ex"><div class="num">${k+1}</div><div style="min-width:0"><div>${e[0]}</div><details><summary>Ver solución</summary><div>${e[1]}</div></details></div></div>`).join('')+
+      (n<S.length?`<div class="nav"><span></span><button class="b" data-go="${n+1}/1">Siguiente capítulo →</button></div>`:'');
+    }
+    app.innerHTML=h;
+  }
+  window.scrollTo(0,0); pintarSim();
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-m]'); if(m){sim.m=+m.dataset.m;pintarSim();return;}
+  const b=e.target.closest('[data-go]'); if(b&&!b.disabled) go(b.dataset.go);
+});
+document.addEventListener('input',e=>{if(['kp','ki','kd'].includes(e.target.id)){sim[e.target.id]=+e.target.value;pintarSim();}});
+$('home').onclick=()=>go('');
+let fs=20; const setFs=v=>{fs=Math.min(30,Math.max(14,v));document.documentElement.style.setProperty('--fs',fs+'px');};
+$('plus').onclick=()=>setFs(fs+2); $('minus').onclick=()=>setFs(fs-2);
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark';};
+$('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();};
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT') return;
+  if(e.key==='Escape'&&!document.fullscreenElement) return go('');
+  const {s,mode,i}=route; if(s<0||mode!=='t') return;
+  if((e.key==='ArrowRight'||e.key==='PageDown')&&i<S[s].slides.length-1){e.preventDefault();go(`${s+1}/${i+2}`);}
+  if((e.key==='ArrowLeft'||e.key==='PageUp')&&i>0){e.preventDefault();go(`${s+1}/${i}`);}
+});
+addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>
