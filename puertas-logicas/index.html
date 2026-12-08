@@ -101,6 +101,25 @@ table.kmap{table-layout:fixed;max-width:26em;margin:auto}
 table.exT{width:auto;margin:.4em auto 0;font-size:1em}
 table.exT td,table.exT th{padding:0 .7em}
 @media (max-width:850px){.split{grid-template-columns:1fr}}
+.numg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,18em);gap:1em;align-items:start}
+.numg>*{min-width:0}
+.numg .exl{margin:0}
+.calc{position:sticky;top:.5em;z-index:1}
+.lcd{border:2px solid var(--line);border-radius:.5em;padding:.2em .5em;text-align:right;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.lcd small{display:block;color:var(--soft)}
+.lcd b{font-size:1.8em}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.3em;margin:.5em 0}
+.keys button{font-weight:800;padding:.4em 0;touch-action:manipulation}
+.keys button.op{border-color:var(--c)}
+.keys button[data-k="="]{grid-column:span 3;background:var(--c);color:#fff}
+.help{font-size:.8em;color:var(--soft)}
+.nform{display:flex;flex-wrap:wrap;gap:.5em;align-items:end;margin-top:.4em}
+form.card{margin:0}
+.nform label{display:grid;flex:1;min-width:10em}
+.nform input{font:800 1.2em ui-monospace,monospace;width:100%;min-width:0;flex:1 1 7em;padding:.2em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--card);color:var(--ink);text-transform:uppercase}
+.paso{border-left:10px solid var(--c)}
+.paso .exT{margin-left:0;display:block;overflow-x:auto}
+@media (max-width:850px){.numg{grid-template-columns:minmax(0,1fr)}.calc{position:static}}
 .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
 .ops .card{border-top:8px solid var(--c);padding:.6em .8em}
 .ops h3{color:var(--c)}
@@ -141,10 +160,10 @@ const EX=[
 {i:'🛗',n:'El ascensor',t:'«El ascensor se mueve si pulso un piso <b>y no</b> está la puerta abierta».',a:'¿Piso pulsado?',b:'¿Puerta abierta?',s:'¿Se mueve?',f:(a,b)=>a&(1-b)}];
 let ex=0,seen=new Set();
 const GATES=[...KEYS,'res','reto'];
-const BOOLE=['boole','func'];
-const TABS=[['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
-const MAIN=[['boole','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tabla','Obtención de tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
-let tab='boole',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
+const BOOLE=['ctx','boole','func'];
+const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
+const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
+let tab='num',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
 const rows=k=>G[k].k==1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
 const on=v=>v?'w on':'w';
@@ -251,6 +270,13 @@ boole:[['¿Sirven como variable lógica? a) «La puerta está abierta» b) «¿Q
 ['«El coche pita si la puerta está abierta o las luces están encendidas». Haz la tabla.','S (filas 00, 01, 10, 11) = 0, 1, 1, 1'],
 ['«Riego si la tierra está seca y no llueve» (A = tierra seca, B = llueve). Haz la tabla.','S (filas 00, 01, 10, 11) = 0, 0, 1, 0'],
 ['Inventa una situación de tu vida con dos preguntas de sí o no y haz su tabla.','Respuesta abierta.']],
+ctx:[['Escribe tres aparatos de tu casa que tomen una decisión de sí o no y di cuál es.','Respuesta abierta. Ejemplo: el frigorífico enciende la luz si la puerta está abierta.'],
+['«La farola se enciende si es de noche y no está averiada». ¿Cuáles son las entradas y cuál la salida?','Entradas: ¿es de noche?, ¿está averiada? Salida: ¿se enciende?'],
+['Ordena: circuito, tabla de verdad, enunciado, función lógica, variables.','Enunciado, variables, tabla de verdad, función lógica, circuito.']],
+tvq:[['¿Cuántas filas tiene la tabla de un sistema con 3 sensores? ¿Y con 5?','8 y 32.'],
+['Escribe la tabla de entradas para a, b y c, sin mirar la pantalla.','000, 001, 010, 011, 100, 101, 110, 111'],
+['«El timbre suena si se pulsa el botón de la puerta o el del portal». Haz la tabla.','S (filas 00, 01, 10, 11) = 0, 1, 1, 1'],
+['Explica con tus palabras por qué conviene hacer la tabla antes de montar el circuito.','Para prever todos los casos, quitar ambigüedades y poder comprobar después el circuito.']],
 ini:[['¿Analógico o digital? a) Termómetro de mercurio b) Interruptor de la luz c) Rueda de volumen d) Piloto encendido o apagado','a) Analógico b) Digital c) Analógico d) Digital'],
 ['¿Cuántas combinaciones hay con 1, 2, 3 y 4 variables?','2, 4, 8 y 16 (2 elevado al número de variables).'],
 ['Escribe en orden todas las combinaciones de a, b y c.','000, 001, 010, 011, 100, 101, 110, 111'],
@@ -274,6 +300,7 @@ kar:[['Simplifica con Karnaugh.'+tt(['a','b'],[1,2,3]),'S = a + b'],
 ['Simplifica con Karnaugh.'+tt(['a','b','c'],[0,1,2,3,6]),'S = ~a + b · ~c'],
 ['Con 4 variables (a, b, c, d), S vale 1 en 0000, 0010, 1000 y 1010. Simplifica.','S = ~b · ~d (las cuatro esquinas).']]};
 function exercises(){
+  if(EN[tab])return exNum();
   const name=TABS.find(x=>x[0]==tab)[1];
   return `<div class="title"><h2>Ejercicios: ${name}</h2><span class="big">Hazlos en tu folio.</span><button data-act="sol">${sol?'Ocultar soluciones':'Ver soluciones'}</button></div><ol class="exl">${EJ[tab].map(([q,a])=>`<li class="card"><b></b>${F(q)}${sol?`<div class="ans">${F(a)}</div>`:''}</li>`).join('')}</ol>`;
 }
@@ -288,6 +315,113 @@ function viewFunc(){
 <div class="split"><div class="card"><b>Expresión algebraica</b> (ejemplo de la bici)<div class="eqbig">S = a · <span class="ov">b</span></div>a = deberes hechos, b = está lloviendo, S = salgo con la bici.</div>
 <div class="card"><b>Tabla de verdad</b> (la misma función)<table class="exT"><tr><th>a</th><th>b</th><th>S</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr class="hit"><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></div></div>`;
 }
+
+/* --- Sistemas de numeración, contexto y tabla de verdad --- */
+const NUM=['num','bd','dh','hb'],TV=['tvq','tabla'];
+const hx=n=>n.toString(16).toUpperCase();
+let vBD='1011',vDH='754',vHB='2F',pasoN=1,pasoC=1,nt=2;
+const card=(h,t)=>`<div class="card"><h3>${h}</h3>${t}</div>`;
+
+const calc={d:'0',acc:null,op:null,fresh:true,msg:''};
+const calcHTML=()=>`<div class="card calc"><h3>🧮 Calculadora</h3><div class="lcd" aria-live="polite"><small>${calc.msg||'&nbsp;'}</small><b>${calc.d}</b></div><div class="keys">${['C','⌫','xʸ','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','='].map(k=>`<button data-k="${k}" class="${'÷×−+=xʸ'.includes(k)?'op':''}">${k}</button>`).join('')}</div><div class="help">Al dividir con <b>÷</b> salen el <b>cociente</b> y el <b>resto</b>. <b>xʸ</b> calcula potencias: 2 xʸ 5 = 32.</div></div>`;
+function calcKey(k){
+  const c=calc,run=()=>{const a=c.acc,b=+c.d;c.msg=`${a} ${c.op=='xʸ'?'^':c.op} ${b}`;let r;
+    if(c.op=='+')r=a+b;else if(c.op=='−')r=a-b;else if(c.op=='×')r=a*b;else if(c.op=='xʸ')r=a**b;
+    else if(!b){r='Error';c.msg='No se puede dividir entre 0'}
+    else{r=Math.trunc(a/b);const m=a-r*b;c.msg+=` → cociente ${r}, resto ${m}`}
+    if(r!=='Error'&&!Number.isSafeInteger(r)){r='Error';c.msg='Número demasiado grande'}
+    c.d=String(r)};
+  if(c.d=='Error'&&k!='C')Object.assign(c,{d:'0',acc:null,op:null,fresh:true,msg:''});
+  if(/\d/.test(k)){c.d=c.fresh||c.d=='0'?k:(c.d.length<12?c.d+k:c.d);c.fresh=false}
+  else if(k=='C')Object.assign(c,{d:'0',acc:null,op:null,fresh:true,msg:''});
+  else if(k=='⌫'){if(!c.fresh)c.d=c.d.slice(0,-1)||'0'}
+  else if(k=='='){if(c.op){run();c.op=null;c.acc=null;c.fresh=true}}
+  else{if(c.op&&!c.fresh)run();if(c.d=='Error')return;c.acc=+c.d;c.op=k;c.fresh=true;if(!c.msg.includes('resto'))c.msg=`${c.acc} ${k=='xʸ'?'^':k}`}
+}
+
+/* pasos de cada conversión */
+function stepsBD(v){
+  const b=[...v],n=b.length,ws=b.map((_,i)=>2**(n-1-i));
+  const on1=ws.filter((_,i)=>b[i]=='1');
+  return [['Escribe el número y numera las posiciones <b>de derecha a izquierda</b>, empezando en 0.',`<table class="exT"><tr><th>Posición</th>${b.map((_,i)=>`<td>${n-1-i}</td>`).join('')}</tr><tr><th>Bit</th>${b.map(x=>`<td>${x}</td>`).join('')}</tr></table>`],
+  ['Debajo de cada bit escribe su <b>peso</b>: 2 elevado a la posición (1, 2, 4, 8, 16…).',`<table class="exT"><tr><th>Peso</th>${ws.map(w=>`<td>${w}</td>`).join('')}</tr><tr><th>Bit</th>${b.map(x=>`<td>${x}</td>`).join('')}</tr></table>`],
+  ['<b>Suma solo los pesos que tienen un 1</b> debajo.',`<div class="eqbig">${on1.join(' + ')||'0'} = ${parseInt(v,2)}</div><div class="eqbig">${v}<sub>2</sub> = ${parseInt(v,2)}<sub>10</sub></div>`]];
+}
+function stepsDH(v){
+  let n=+v;const f=[];do{f.push([n,Math.floor(n/16),n%16]);n=Math.floor(n/16)}while(n);
+  return [['<b>Divide entre 16</b> y apunta el resto. Repite con el cociente hasta que el cociente sea 0.',`<table class="exT"><tr><th>División</th><th>Cociente</th><th>Resto</th></tr>${f.map(([a,q,r])=>`<tr><td>${a} ÷ 16</td><td>${q}</td><td>${r}</td></tr>`).join('')}</table>`],
+  ['Cambia los restos de <b>10 a 15 por letras</b>: 10=A, 11=B, 12=C, 13=D, 14=E, 15=F.',`<div class="eqbig">${f.map(x=>x[2]>9?`${x[2]} → ${hx(x[2])}`:x[2]).join(' &nbsp; ')}</div>`],
+  ['Escribe los restos <b>del último al primero</b>.',`<div class="eqbig">${v}<sub>10</sub> = ${hx(+v)}<sub>16</sub></div>`]];
+}
+function stepsHB(v){
+  const d=[...v.toUpperCase()],g=d.map(x=>parseInt(x,16).toString(2).padStart(4,'0'));
+  return [['<b>Separa</b> las cifras hexadecimales.',`<div class="eqbig">${d.join(' &nbsp;|&nbsp; ')}</div>`],
+  ['Convierte <b>cada cifra en 4 bits</b> con los pesos 8, 4, 2, 1.',`<table class="exT"><tr><th>Cifra</th><th>Vale</th><th>8</th><th>4</th><th>2</th><th>1</th></tr>${d.map((x,i)=>`<tr><td>${x}</td><td>${parseInt(x,16)}</td>${[...g[i]].map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table>`],
+  ['<b>Junta los grupos</b> en el mismo orden. Los ceros de la izquierda del todo se pueden quitar.',`<div class="eqbig">${g.join(' ')}</div><div class="eqbig">${v.toUpperCase()}<sub>16</sub> = ${parseInt(v,16).toString(2)}<sub>2</sub></div>`]];
+}
+const CONV={
+ bd:{h:'De binario a decimal',s:'Cada posición vale el doble que la de su derecha.',steps:stepsBD,val:()=>vBD,lbl:'Número binario (hasta 8 bits)',re:/^[01]{1,8}$/,mode:'numeric'},
+ dh:{h:'De decimal a hexadecimal',s:'Divisiones sucesivas entre 16.',steps:stepsDH,val:()=>vDH,lbl:'Número decimal (0 a 65535)',re:/^\d{1,5}$/,mode:'numeric'},
+ hb:{h:'De hexadecimal a binario',s:'Cada cifra hexadecimal son exactamente 4 bits.',steps:stepsHB,val:()=>vHB,lbl:'Número hexadecimal (hasta 4 cifras)',re:/^[0-9a-fA-F]{1,4}$/,mode:'text'}};
+function viewConv(){
+  const c=CONV[tab],st=c.steps(c.val());
+  return `<div class="title"><h2>${c.h}</h2><span class="big">${c.s}</span></div>
+<div class="numg"><div class="stack"><form class="card nform" data-form="ej"><label>${c.lbl}<input name="v" value="${c.val()}" inputmode="${c.mode}" autocomplete="off" autocapitalize="characters"></label><button>Ver con este número</button><span class="ans" id="nerr" role="alert"></span></form>
+${st.map(([t,body],i)=>i<pasoN?`<div class="card paso"><b>Paso ${i+1}.</b> ${t}${body}</div>`:'').join('')}
+<div class="pick">${pasoN<st.length?'<button data-act="sig">Siguiente paso ▶</button>':''}${pasoN>1?'<button data-act="rei">Empezar de nuevo</button>':''}</div></div>${calcHTML()}</div>`;
+}
+function viewNum(){
+  return `<div class="title"><h2>Sistemas de numeración</h2><span class="big">La misma cantidad se puede escribir de varias formas.</span></div>
+<div class="ops">${card('Decimal (base 10)','Usa 10 cifras: 0 a 9. Es el que usamos las personas.<div class="eqbig">45<sub>10</sub></div>')}${card('Binario (base 2)','Usa 2 cifras: 0 y 1. Es el que usan los circuitos digitales: no pasa tensión (0) o sí pasa (1). Cada cifra es un <b>bit</b>.<div class="eqbig">101101<sub>2</sub></div>')}${card('Hexadecimal (base 16)','Usa 16 símbolos: 0 a 9 y A a F. Sirve para escribir binario de forma corta: colores web (#FF8800), direcciones de memoria.<div class="eqbig">2D<sub>16</sub></div>')}</div>
+<div class="numg" style="margin-top:1em"><div class="card"><table class="mini"><tr><th>Decimal</th><th>Binario</th><th>Hexadecimal</th></tr>${[...Array(16).keys()].map(i=>`<tr><td>${i}</td><td>${bits(i,4)}</td><td>${hx(i)}</td></tr>`).join('')}</table></div>${calcHTML()}</div>`;
+}
+
+const CADENA=[['La situación','En un invernadero, la bomba de riego debe funcionar cuando <b>la tierra está seca</b> y <b>no está lloviendo</b>.'],
+['Variables: preguntas de sí o no','Entradas (sensores): <b>a</b> = ¿tierra seca?, <b>b</b> = ¿llueve?<br>Salida: <b>S</b> = ¿funciona la bomba? &nbsp; Sí = 1, No = 0.'],
+['Tabla de verdad: todos los casos','<table class="exT"><tr><th>a</th><th>b</th><th>S</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr class="hit"><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table>Así comprobamos que no se nos escapa ninguna situación.'],
+['Función de Boole: la regla en una línea','<div class="eqbig">S = a · <span class="ov">b</span></div>Se lee: «a <b>y no</b> b».'],
+['Circuito: la regla construida','Una puerta <b>NOT</b> para negar <i>b</i> y una puerta <b>AND</b> que la une con <i>a</i>. Ese circuito decide solo, sin que nadie esté mirando.']];
+function viewCtx(){
+  return `<div class="title"><h2>¿Para qué sirve el álgebra de Boole?</h2><span class="big">Para que una máquina pueda <b>tomar decisiones</b>.</span></div>
+<div class="card rule">Un microondas no arranca con la puerta abierta. Un coche pita si no te abrochas el cinturón. Una farola se enciende sola al anochecer. Ninguno «piensa»: todos aplican una <b>regla de sí o no</b> que alguien diseñó antes. El álgebra de Boole es la forma de <b>escribir esa regla</b> con precisión y convertirla en un circuito.</div>
+<div class="ops" style="margin-top:1em">${card('Álgebra de Boole','Escribe la regla con variables que solo valen 0 o 1 y tres operaciones: <b>Y</b> (·), <b>O</b> (+) y <b>NO</b> (barra encima).')}${card('Tabla de verdad','Es la lista de <b>todos los casos posibles</b> de las entradas y qué debe hacer la salida en cada uno.')}${card('Puertas lógicas','Son los componentes electrónicos que hacen cada operación. Combinándolas se construyen desde una alarma hasta un procesador.')}</div>
+<h3 style="margin:1em 0 .5em">Del problema al circuito, paso a paso</h3>
+<div class="stack">${CADENA.map(([h,t],i)=>i<pasoC?`<div class="card paso"><b>${i+1}. ${h}</b><div>${t}</div></div>`:'').join('')}</div>
+<div class="pick">${pasoC<CADENA.length?'<button data-act="sigc">Siguiente paso ▶</button>':''}${pasoC>1?'<button data-act="reic">Empezar de nuevo</button>':''}</div>`;
+}
+function viewTVQ(){
+  const rows=1<<nt;
+  return `<div class="title"><h2>¿Qué es una tabla de verdad?</h2><span class="big">Una tabla con <b>todas las combinaciones</b> de las entradas y la salida de cada una.</span></div>
+<div class="split"><div class="stack">${card('Sus partes','<ul><li><b>Columnas de entrada</b> (a, b, c…): lo que el sistema observa, como pulsadores o sensores.</li><li><b>Columna de salida</b> (S): lo que el sistema hace, como encender un motor o una lámpara.</li><li><b>Cada fila</b>: una situación posible. Se lee «si pasa esto, entonces la salida vale esto».</li></ul>')}
+${card('Cómo se construye','<ol><li>Cuenta las entradas (<i>n</i>).</li><li>Habrá <b>2ⁿ filas</b>.</li><li>Rellena las entradas <b>contando en binario</b> desde 0 (capítulo 1). Truco: la última columna alterna 0 1, la anterior 0 0 1 1, la anterior 0 0 0 0 1 1 1 1.</li><li>Lee el enunciado y decide S fila por fila.</li></ol>')}</div>
+<div class="card"><div class="pick">${[1,2,3,4].map(n=>`<button data-nt="${n}" aria-pressed="${nt==n}">${n} entrada${n>1?'s':''}</button>`).join('')}</div><b>2<sup>${nt}</sup> = ${rows} filas</b><table class="mini"><tr>${[...VN.slice(0,nt),'S'].map(v=>`<th>${v}</th>`).join('')}</tr>${[...Array(rows).keys()].map(m=>`<tr>${[...bits(m,nt)].map(x=>`<td>${x}</td>`).join('')}<td>?</td></tr>`).join('')}</table></div></div>
+<h3 style="margin:1em 0 .5em">¿Por qué es importante?</h3>
+<div class="all">${card('No se olvida ningún caso','Obliga a decidir qué pasa en todas las situaciones, también en las raras. En una máquina, un caso olvidado puede ser un accidente.')}${card('Quita las ambigüedades','«Suena si abro la puerta o la ventana»: ¿y si abro las dos? La tabla obliga a contestar.')}${card('Es el punto de partida del diseño','De la tabla se obtiene la función, se simplifica (Karnaugh) y se monta el circuito con puertas.')}${card('Sirve para comprobar','Se prueban en el circuito todas las combinaciones. Si una salida no coincide con la tabla, hay un fallo.')}${card('Compara circuitos','Dos circuitos distintos con la misma tabla hacen lo mismo: podemos elegir el que usa menos puertas.')}</div>
+<div class="pick"><button data-tab="tabla">Siguiente: de la tabla a la función ▶</button></div>`;
+}
+
+/* ejercicios de conversión con autocorrección */
+const EN={bd:[['101',2],['1101',2],['10110',2],['111111',2],['10000001',2],['11001010',2]].map(([v,b])=>({q:`Pasa a decimal: <b>${v}<sub>2</sub></b>`,a:String(parseInt(v,b))})),
+dh:[9,12,26,100,255,754].map(v=>({q:`Pasa a hexadecimal: <b>${v}<sub>10</sub></b>`,a:hx(v)})),
+hb:['7','B','2F','A5','C0E','1D9'].map(v=>({q:`Pasa a binario: <b>${v}<sub>16</sub></b>`,a:parseInt(v,16).toString(2)}))};
+EN.num=[{q:'Reto en cadena (1): pasa a decimal <b>11011110<sub>2</sub></b>',a:'222'},{q:'Reto (2): pasa ese resultado, <b>222<sub>10</sub></b>, a hexadecimal',a:'DE'},{q:'Reto (3): pasa <b>DE<sub>16</sub></b> a binario. ¿Vuelves al principio?',a:'11011110'},{q:'Un color web tiene de rojo <b>C8<sub>16</sub></b>. ¿Cuánto es en binario?',a:'11001000'}];
+const RESP={};
+const norm=s=>s.replace(/[\s.]/g,'').toUpperCase().replace(/^0+(?=.)/,'');
+function exNum(){
+  const list=EN[tab];
+  return `<div class="title"><h2>Ejercicios: ${tab=='num'?'conversiones combinadas':CONV[tab].h.toLowerCase()}</h2><span class="big">Haz las operaciones en tu folio y comprueba.</span><button data-act="sol">${sol?'Ocultar soluciones':'Ver soluciones'}</button></div>
+<div class="numg"><ol class="exl">${list.map((e,i)=>{const r=RESP[tab+i]||'',m=r?(norm(r)==e.a?'✅ Correcto':'❌ Revisa las operaciones'):'';return `<li class="card"><b></b>${e.q.replace(/<(\/?)b>/g,"<$1strong>")}<form class="nform" data-form="${i}"><input name="v" value="${r}" aria-label="Respuesta ${i+1}" autocomplete="off" autocapitalize="characters" placeholder="Tu respuesta"><button>Comprobar</button></form><div class="ans" role="status">${m}</div>${sol?`<div class="ans">Solución: ${e.a}</div>`:''}</li>`}).join('')}</ol>${calcHTML()}</div>`;
+}
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+  const v=f.elements.v.value.replace(/\s/g,'').replace(/[<>"&]/g,'');
+  if(f.dataset.form=='ej'){
+    if(!CONV[tab].re.test(v)||(tab=='dh'&&+v>65535)){$('#nerr').textContent='Ese número no vale: revisa las cifras permitidas.';return}
+    if(tab=='bd')vBD=v;else if(tab=='dh')vDH=String(+v);else vHB=v.toUpperCase();
+    pasoN=1;
+  }else RESP[tab+f.dataset.form]=v;
+  document.activeElement.blur();render();
+});
 
 let annot=false,tpl='blanco',fill=false,penSeen=false,cur=null;
 const pen={color:'ink',size:4,erase:false},ST={};
@@ -371,6 +505,10 @@ function paint(){
 })();
 
 function view(){
+  if(tab=='num')return viewNum();
+  if(CONV[tab])return viewConv();
+  if(tab=='ctx')return viewCtx();
+  if(tab=='tvq')return viewTVQ();
   if(tab=='piz')return viewPiz();
   if(tab=='func')return viewFunc();
   if(tab=='tabla')return viewTabla();
@@ -396,18 +534,22 @@ function render(){
   document.documentElement.style.setProperty('--c',t[2]);
   const inG=GATES.includes(tab);
   const btn=([id,n,c],sel)=>`<button role="tab" data-tab="${id}" aria-selected="${sel}" style="--t:${c}">${n}</button>`;
-  $('#nav').innerHTML=MAIN.map(x=>btn(x,x[0]=='not'?inG:x[0]=='boole'?BOOLE.includes(tab):x[0]==tab)).join('')+(EJ[tab]?`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`:'');
-  const group=inG?GATES:BOOLE.includes(tab)?BOOLE:null;
+  $('#nav').innerHTML=MAIN.map(x=>btn(x,x[0]=='not'?inG:x[0]=='ctx'?BOOLE.includes(tab):x[0]=='num'?NUM.includes(tab):x[0]=='tvq'?TV.includes(tab):x[0]==tab)).join('')+(EJ[tab]||EN[tab]?`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`:'');
+  const group=inG?GATES:[BOOLE,NUM,TV].find(g=>g.includes(tab));
   $('#sub').innerHTML=group?TABS.filter(x=>group.includes(x[0])).map(x=>btn(x[0]=='boole'?['boole','Con ejemplos',x[2]]:x,x[0]==tab)).join(''):'';
   $('#main').innerHTML=exo?exercises():view();
   board();
 }
-function go(t){exo=false;sol=false;seen.clear();tab=t;A=B=0;openAns=false;shown=false;if(t=='reto')pick();render()}
+function go(t){pasoN=1;pasoC=1;exo=false;sol=false;seen.clear();tab=t;A=B=0;openAns=false;shown=false;if(t=='reto')pick();render()}
 function pick(){const o=KEYS.filter(k=>k!='not'&&k!=mystery);mystery=o[Math.random()*o.length|0];shown=false}
 function toggle(x){if(x=='A')A^=1;else B^=1;render()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.k){calcKey(d.k);document.querySelector('.calc').outerHTML=calcHTML();$(`[data-k="${d.k}"]`).focus({preventScroll:true});return}
+  if(d.nt){nt=+d.nt;render();return}
+  if(['sig','rei','sigc','reic'].includes(d.act)){if(d.act=='sig')pasoN++;if(d.act=='rei')pasoN=1;if(d.act=='sigc')pasoC++;if(d.act=='reic')pasoC=1;render();return}
+  if(b.closest('[data-form]'))return;
   if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
   else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
   else if(d.tool=='erase'){pen.erase=true;toolbar()}
@@ -432,7 +574,7 @@ document.addEventListener('click',e=>{
   else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
 });
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
   const k=e.key.toLowerCase(),i=TABS.findIndex(x=>x[0]==tab);
   if(k=='a'||k=='b')toggle(k.toUpperCase());
   else if(k=='arrowright'&&i<TABS.length-1)go(TABS[i+1][0]);
