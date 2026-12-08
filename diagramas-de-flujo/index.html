@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagramas de flujo · Computación y Robótica 1º ESO</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<style>
+.bigbar{display:flex;gap:.7em;padding:0 1em .8em}.bigbar:empty{display:none}
+.bigbar button{flex:1;font-size:1.35em;font-weight:800;padding:.7em;color:#fff;border:0}
+#blab{background:#c2410c}#bej{background:#1d4ed8}#bej[aria-pressed=true]{outline:5px solid #f59e0b}
+#nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}#nav label{font-weight:800}
+#cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+main svg text{font-family:system-ui,sans-serif;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;margin:1em 0}
+.card h3{color:var(--c);margin-bottom:.35em}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.nums button{min-width:3.4em;font-weight:700}
+.sl{display:grid;gap:.1em;margin-bottom:.4em}.sl input{width:100%;accent-color:var(--c);height:2em}
+#live svg{max-height:45vh}
+.formula{font:700 1.5em Cambria,"Times New Roman",serif;background:var(--card);border-left:8px solid var(--c);border-radius:.3em;padding:.3em .7em;margin:.4em 0}
+.leg dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em;margin:.4em 0 0}.leg dt{font:700 1.2em Cambria,serif;color:var(--c)}.leg dd{margin:0}.leg em{color:var(--soft)}
+.tw{overflow-x:auto}table.res{width:100%;font:inherit;background:var(--card)}table.res th,table.res td{border:1px solid var(--line);padding:.5em;vertical-align:middle}table.res svg{width:7em;margin:auto}
+.fig{background:#fff}.fig img{display:block;max-width:100%;max-height:60vh;margin:auto}
+.q{font-size:1.15em}.solb{background:#15803d;border-color:#15803d;color:#fff;font-weight:800}.sol{font-size:1.15em;border-color:#15803d;margin-top:.6em}
+button:disabled{opacity:.4}
+@media (max-width:700px){.split{grid-template-columns:1fr}.bigbar button{font-size:1.05em}#sub{flex-wrap:nowrap;overflow-x:auto}#sub button{flex:0 0 auto}.title h2{font-size:1.5em}}
+#lab{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}#lab[hidden]{display:none}
+#lab button{margin:.4em;font-weight:800;background:#c2410c;color:#fff;border:0}#lab iframe{flex:1;border:0;width:100%}
+</style>
+</head>
+<body>
+<header><h1></h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<div class="bigbar"></div>
+<nav id="nav"></nav>
+<nav id="sub" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
+<div id="lab" hidden><div><button id="labx">← Volver al tema</button></div><iframe title="Laboratorio"></iframe></div>
+<script>
+
+/* ===== Ayudas para escribir el contenido ===== */
+const $=s=>document.querySelector(s);
+const S={};
+let tab,sec=0,mode='tema',sol=false,exi=0,LIVE=null;
+let annot=false,tpl='blanco',penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const nf=(v,d=2)=>(+v).toLocaleString('es-ES',{maximumFractionDigits:d});
+const rad=g=>g*Math.PI/180;
+const title=(h,t='')=>`<div class="title"><h2>${h}</h2><span>${t}</span></div>`;
+const card=(h,b,cls='')=>`<div class="card ${cls}">${h?`<h3>${h}</h3>`:''}${b}</div>`;
+const cols=(...c)=>`<div class="cols">${c.join('')}</div>`;
+const split=(a,b)=>`<div class="split"><div class="stack">${a}</div><div class="stack">${b}</div></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const formula=(fs,vars)=>[].concat(fs).map(f=>`<div class="formula">${f}</div>`).join('')+`<div class="card leg"><b>Qué es cada magnitud</b><dl>${vars.map(([s,m,u])=>`<dt>${s}</dt><dd>${m}${u?` <em>(${u})</em>`:''}</dd>`).join('')}</dl></div>`;
+const table=(head,rows)=>`<div class="tw"><table class="res"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const svg=(w,h,body,label='Dibujo')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=4,dash=0)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="8 6"':''} stroke-linecap="round"/>`;
+const tx=(x,y,t,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c}">${t}</text>`;
+const arrow=(x1,y1,x2,y2,c='#dc2626',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.8,p=d=>`${x2-h*Math.cos(a+d)},${y2-h*Math.sin(a+d)}`;return ln(x1,y1,x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a),c,w)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
+/* simuladores: inter(funcionQueDibuja, controles) */
+const slider=(k,label,min,max,step,unit,def)=>{S[k]??=def;return `<label class="sl"><span>${label}: <b id="v_${k}">${nf(S[k])} ${unit}</b></span><input type="range" data-s="${k}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`};
+const choice=(k,options,def)=>{S[k]??=def;return `<div class="pick">${options.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</div>`};
+const inter=(fn,controls)=>{LIVE=fn;return `<div class="card">${controls}<div id="live">${fn()}</div></div>`};
+
+/* ===== CONTENIDO ===== */
+const APP={
+  titulo:'Diagramas de flujo · Computación y Robótica 1º ESO',
+  lab:null,
+  bloques:{A:'Acertijos',B:'Ampliación'},
+  plantillas:{}
+};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.fc svg{margin:auto;max-height:84vh}
+.fc{overflow-x:auto}.player>*{min-width:0}
+@media (max-width:700px){.player .fc svg{min-width:460px;max-height:none}}
+main .fc svg text{font-size:15px;font-weight:700}
+.player{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1em;align-items:start}
+@media (max-width:850px){.player{grid-template-columns:1fr}}
+.player .panel{display:grid;gap:.6em;position:sticky;top:.5em}
+@media (max-width:850px){.player .panel{position:static;order:-1}}
+.player input{font:inherit;width:100%;padding:.3em .5em;border-radius:.5em;border:3px solid var(--c);background:var(--card);color:var(--ink)}
+.screen{background:#0b1020;color:#86efac;border-radius:.7em;padding:.6em .8em;font:700 1.05em ui-monospace,monospace;min-height:4.5em;max-height:12em;overflow:auto}
+.go{background:var(--c);border-color:var(--c);color:#fff;font-weight:800}
+.sol ul{padding-left:1em}.sol li:has(.player){list-style:none;margin-left:-1em}
+.bulb{font-size:3em;text-align:center;line-height:1}
+.q ol{margin:.2em 0;padding-left:1.3em}
+</style>`);
+
+/* ---------- Dibujo de diagramas ---------- */
+const NW=180, NH=44, DH=56, RY=r=>32+r*74;
+const halfH=n=>n[0]=='d'?DH/2:NH/2;
+function shape(n,on){
+  const [t,x,r,label]=n,y=RY(r),w=NW/2,h=halfH(n);
+  const st=`fill="${on?'#f59e0b':'var(--card)'}" stroke="${on?'#b45309':'var(--c)'}" stroke-width="${on?5:3}" stroke-linejoin="round"`;
+  let s='';
+  if(t=='t')s=`<rect x="${x-70}" y="${y-h}" width="140" height="${2*h}" rx="${h}" ${st}/>`;
+  if(t=='p')s=`<rect x="${x-w}" y="${y-h}" width="${NW}" height="${2*h}" rx="3" ${st}/>`;
+  if(t=='io')s=`<polygon points="${x-w+16},${y-h} ${x+w},${y-h} ${x+w-16},${y+h} ${x-w},${y+h}" ${st}/>`;
+  if(t=='d')s=`<polygon points="${x},${y-h} ${x+w},${y} ${x},${y+h} ${x-w},${y}" ${st}/>`;
+  const L=label.split('|');
+  return s+L.map((l,i)=>tx(x,y+5+(i-(L.length-1)/2)*17,l,on?'#1a1200':'var(--ink)')).join('');
+}
+const sideX=(n,dir)=>n[1]+dir*(n[0]=='t'?70:n[0]=='io'?NW/2-8:NW/2);
+function edge(c,e,on){
+  const [a,b,lab,via='']=e,A=c.n[a],B=c.n[b];
+  const ax=A[1],ay=RY(A[2]),bx=B[1],by=RY(B[2]),bt=by-halfH(B);
+  let P,lx,ly;
+  if(via=='side'){const d=bx<ax?-1:1;P=[[sideX(A,d),ay],[bx,ay],[bx,bt]];lx=sideX(A,d)+d*16;ly=ay-7}
+  else if(via=='row'){const d=bx<ax?-1:1;P=[[sideX(A,d),ay],[sideX(B,-d),by]];lx=sideX(A,d)+d*16;ly=ay-7}
+  else if(via=='up'){const d=bx<ax?1:-1;P=[[ax,ay-halfH(A)],[ax,by],[sideX(B,-d),by]]}
+  else if(via.startsWith('loop:')){const X=+via.slice(5),d=X<ax?-1:1;P=[[sideX(A,d),ay],[X,ay],[X,by],[sideX(B,d),by]];lx=sideX(A,d)+d*16;ly=ay-7}
+  else{const y0=ay+halfH(A);P=ax==bx?[[ax,y0],[bx,bt]]:[[ax,y0],[ax,bt-12],[bx,bt-12],[bx,bt]];lx=ax+18;ly=y0+14}
+  const col=on?'#f59e0b':'var(--soft)',w=on?5:2.5;
+  let s='';
+  for(let i=0;i<P.length-2;i++)s+=ln(...P[i],...P[i+1],col,w);
+  s+=arrow(...P[P.length-2],...P[P.length-1],col,on?4:3);
+  if(lab)s+=tx(lx,ly,lab,'var(--c)');
+  return s;
+}
+function chart(id,cur=null,last=-1){
+  const c=FC[id],rows=Math.max(...Object.values(c.n).map(n=>n[2]));
+  const h=RY(rows)+36;
+  const order=c.e.map((e,i)=>i).sort((i,j)=>(i==last)-(j==last));
+  return `<div class="fc card">${`<svg viewBox="0 0 ${c.w} ${h}" style="max-width:${Math.round(c.w*1.1)}px" role="img" aria-label="Diagrama de flujo: ${c.nom}">`}${order.map(i=>edge(c,c.e[i],i==last)).join('')}${Object.entries(c.n).map(([k,n])=>shape(n,k==cur)).join('')}</svg></div>`;
+}
+
+/* ---------- Ejecución paso a paso ---------- */
+const RUN={};
+const nuevo=id=>({cur:Object.keys(FC[id].n)[0],last:-1,env:{},out:[],val:{},msg:'Pulsa «Siguiente paso» para empezar.',fin:false});
+function player(id){
+  const c=FC[id],r=RUN[id]||(RUN[id]=nuevo(id)),n=c.n[r.cur],a=n[4]||{};
+  const ask=!r.fin&&a.ask?a.ask.map(([k,t])=>`<label>${t}<input inputmode="decimal" data-in="${id}" data-k="${k}" value="${(r.val[k]??'').toString().replace(/"/g,'')}"></label>`).join(''):'';
+  const vars=Object.entries(r.env).filter(([k])=>k[0]!='_');
+  return `<div class="player" id="pl_${id}">${chart(id,r.cur,r.last)}<div class="panel">
+<div class="card"><b>Qué está pasando</b><div aria-live="polite">${r.msg}</div></div>
+${ask}
+<div class="pick"><button class="go" data-fc="${id}" ${r.fin?'disabled':''}>▶ Siguiente paso</button><button data-reset="${id}">↺ Reiniciar</button></div>
+${c.luz?`<div class="card bulb">${r.env._luz?'💡':'⚫'}<div style="font-size:.3em">${r.env._luz?'Luz encendida':'Luz apagada'}</div></div>`:''}
+${vars.length?card('Variables',table(['Nombre','Valor'],vars.map(([k,v])=>[(c.nv||{})[k]||k,nf(v)]))):''}
+<div class="screen">🖥️ Pantalla<br>${r.out.join('<br>')}</div></div></div>`;
+}
+function paso(id){
+  const c=FC[id],r=RUN[id],n=c.n[r.cur],t=n[0],a=n[4]||{},texto=n[3].replace(/\|/g,' ');
+  let lab='';
+  if(a.ask){
+    const vals={};
+    for(const [k,nom] of a.ask){const s=String(r.val[k]??'').trim().replace(',','.');
+      if(s===''||!isFinite(+s)){r.msg=`✏️ Escribe un número en «${nom}» y vuelve a pulsar.`;return}
+      if(nom.includes('entero')&&!Number.isInteger(+s)){r.msg='✏️ Tiene que ser un número entero (sin decimales).';return}
+      vals[k]=+s}
+    Object.assign(r.env,vals);r.val={};
+    r.msg=`Entrada: ${a.ask.map(([k])=>`${(c.nv||{})[k]||k} = ${nf(vals[k])}`).join(', ')}`;
+  }else if(a.if){const v=a.if(r.env);lab=v?'Sí':'No';r.msg=`${texto} → <b>${v?'SÍ':'NO'}</b>`}
+  else if(a.say){const s=a.say(r.env);r.out.push(s);r.msg=`Salida: se muestra «${s}»`}
+  else if(a.do){a.do(r.env);r.msg=`Proceso: ${texto}`}
+  else r.msg=t=='t'&&r.last<0?'Empieza el algoritmo.':`Paso: ${texto}`;
+  const i=c.e.findIndex(e=>e[0]==r.cur&&(!lab||e[2]==lab));
+  if(i<0){r.fin=true;r.msg='🏁 Fin del algoritmo.';return}
+  r.last=i;r.cur=c.e[i][1];
+}
+function repinta(){const y=scrollY;render();scrollTo(0,y)}
+function encaja(id){const p=document.getElementById('pl_'+id);if(!p||innerWidth<=850)return;const r=p.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.25)p.scrollIntoView()}
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.in)RUN[d.in].val[d.k]=e.target.value});
+document.addEventListener('keydown',e=>{const d=e.target.dataset;if(e.key=='Enter'&&d&&d.in){paso(d.in);repinta();const i=document.querySelector(`[data-in="${d.in}"]`);if(i)i.focus()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.fc){paso(d.fc);repinta();encaja(d.fc)}
+  else if(d.reset){RUN[d.reset]=nuevo(d.reset);repinta()}
+  else if(d.rio){cruzar(d.rio);repinta()}
+});
+
+/* ---------- Los diagramas ---------- */
+const T=(r,t='Inicio',x=200)=>['t',x,r,t];
+const cadena=ids=>ids.slice(1).map((b,i)=>[ids[i],b,'']);
+const media=e=>{e.m=(e.ex+e.tr)/2};
+const NOTAS={ex:'nota examen',tr:'nota trabajo',m:'media'};
+const FC={
+ examen:{nom:'aprobar el examen',w:400,n:{i:T(0),a:['p',200,1,'Asistir a clase'],b:['p',200,2,'Atender|explicaciones'],c:['p',200,3,'Preguntar dudas'],d:['p',200,4,'Estudiar en casa'],e:['p',200,5,'Hacer el examen'],f:T(6,'Fin')},e:cadena(['i','a','b','c','d','e','f'])},
+ nota:{nom:'nota media',w:600,nv:NOTAS,n:{i:T(0,'Inicio',300),a:['io',300,1,'Nota examen',{ask:[['ex','Nota del examen']]}],b:['io',300,2,'Nota trabajo',{ask:[['tr','Nota del trabajo']]}],c:['p',300,3,'Calcular|nota media',{do:media}],d:['d',300,4,'¿Media ≥ 5?',{if:e=>e.m>=5}],n:['io',90,4,'«Suspenso»',{say:()=>'Suspenso'}],s:['io',300,5,'«Aprobado»',{say:()=>'Aprobado'}],f:T(6,'Fin',300)},
+  e:[...cadena(['i','a','b','c','d']),['d','s','Sí'],['d','n','No','row'],['s','f',''],['n','f','']]},
+ repetir:{nom:'repetir hasta aprobar',w:600,nv:NOTAS,n:{i:T(0,'Inicio',300),a:['io',300,1,'Nota examen',{ask:[['ex','Nota del examen']]}],b:['io',300,2,'Nota trabajo',{ask:[['tr','Nota del trabajo']]}],c:['p',300,3,'Calcular|nota media',{do:media}],d:['d',300,4,'¿Media ≥ 5?',{if:e=>e.m>=5}],n:['p',95,4,'Repetir examen|y/o trabajo'],s:['io',300,5,'«Aprobado»',{say:()=>'Aprobado'}],f:T(6,'Fin',300)},
+  e:[...cadena(['i','a','b','c','d']),['d','s','Sí'],['d','n','No','row'],['n','a','','up'],['s','f','']]},
+ siempre:{nom:'luz que parpadea siempre',w:400,luz:1,n:{i:T(0),a:['p',200,1,'Enciende la luz',{do:e=>{e._luz=1}}],b:['p',200,2,'Espera 1 segundo'],c:['p',200,3,'Apaga la luz',{do:e=>{e._luz=0}}],d:['p',200,4,'Espera 1 segundo']},
+  e:[...cadena(['i','a','b','c','d']),['d','a','','loop:375']]},
+ diez:{nom:'luz que parpadea 10 veces',w:400,luz:1,nv:{v:'veces'},n:{i:T(0),z:['p',200,1,'veces = 0',{do:e=>{e.v=0}}],a:['p',200,2,'Enciende la luz',{do:e=>{e._luz=1}}],b:['p',200,3,'Espera 1 segundo'],c:['p',200,4,'Apaga la luz',{do:e=>{e._luz=0}}],d:['p',200,5,'Espera 1 segundo'],s:['p',200,6,'veces = veces + 1',{do:e=>{e.v++}}],q:['d',200,7,'¿veces = 10?',{if:e=>e.v==10}],f:T(8,'Fin')},
+  e:[...cadena(['i','z','a','b','c','d','s','q']),['q','f','Sí'],['q','a','No','loop:375']]},
+ licencia:{nom:'licencia según la edad',w:600,n:{i:T(0,'Inicio',300),a:['io',300,1,'Leer edad',{ask:[['edad','Edad']]}],d:['d',300,2,'¿Edad ≥ 18?',{if:e=>e.edad>=18}],s:['io',100,3,'«Licencia|otorgada»',{say:()=>'Licencia otorgada'}],n:['io',500,3,'«Licencia|denegada»',{say:()=>'Licencia denegada'}],f:T(4,'Fin',300)},
+  e:[...cadena(['i','a','d']),['d','s','Sí','side'],['d','n','No','side'],['s','f',''],['n','f','']]},
+ area:{nom:'área de un rectángulo',w:400,n:{i:T(0),a:['io',200,1,'Leer a, b',{ask:[['a','Lado a'],['b','Lado b']]}],p:['p',200,2,'área = a × b',{do:e=>{e['área']=e.a*e.b}}],s:['io',200,3,'Mostrar área',{say:e=>'Área = '+nf(e['área'])}],f:T(4,'Fin')},e:cadena(['i','a','p','s','f'])},
+ par:{nom:'par o impar',w:600,n:{i:T(0,'Inicio',300),a:['io',300,1,'Pedir número a',{ask:[['a','Número entero']]}],p:['p',300,2,'resto de a ÷ 2',{do:e=>{e.resto=Math.abs(e.a%2)}}],d:['d',300,3,'¿Resto = 0?',{if:e=>e.resto==0}],s:['io',100,4,'«Es par»',{say:()=>'El número es par'}],n:['io',500,4,'«Es impar»',{say:()=>'El número es impar'}],f:T(5,'Fin',300)},
+  e:[...cadena(['i','a','p','d']),['d','s','Sí','side'],['d','n','No','side'],['s','f',''],['n','f','']]},
+ menor:{nom:'cuál es el menor',w:600,n:{i:T(0,'Inicio',300),a:['io',300,1,'Leer a, b',{ask:[['a','Número a'],['b','Número b']]}],d:['d',300,2,'¿a = b?',{if:e=>e.a==e.b}],g:['d',300,3,'¿a > b?',{if:e=>e.a>e.b}],s:['io',100,4,'«b es el menor»',{say:()=>'b es el menor'}],n:['io',500,4,'«a es el menor»',{say:()=>'a es el menor'}],f:T(5,'Fin',300)},
+  e:[...cadena(['i','a','d']),['d','g','No'],['d','a','Sí','loop:520'],['g','s','Sí','side'],['g','n','No','side'],['s','f',''],['n','f','']]},
+ contar:{nom:'contar del 1 al 10',w:400,n:{i:T(0),z:['p',200,1,'n = 1',{do:e=>{e.n=1}}],m:['io',200,2,'Mostrar n',{say:e=>String(e.n)}],d:['d',200,3,'¿n = 10?',{if:e=>e.n==10}],s:['p',200,4,'n = n + 1',{do:e=>{e.n++}}],f:T(5,'Fin')},
+  e:[...cadena(['i','z','m','d']),['d','s','No'],['s','m','','loop:25'],['d','f','Sí','loop:375']]},
+ /* Acertijos */
+ edad:{nom:'mostrar la edad',w:400,nv:{nac:'año de nacimiento',act:'año actual'},n:{i:T(0),a:['io',200,1,'Pedir año|de nacimiento',{ask:[['nac','Año en que naciste']]}],d:['d',200,2,'¿Año < 2026?',{if:e=>e.nac<2026}],b:['io',200,3,'Pedir año actual',{ask:[['act','Año actual']]}],p:['p',200,4,'edad = actual|− nacimiento',{do:e=>{e.edad=e.act-e.nac}}],s:['io',200,5,'«TIENES __ AÑOS»',{say:e=>`TIENES ${e.edad} AÑOS`}],f:T(6,'Fin')},
+  e:[...cadena(['i','a','d']),['d','b','Sí'],['d','a','No','loop:375'],...cadena(['b','p','s','f'])]},
+ suma:{nom:'sumar dos números',w:400,n:{i:T(0),a:['io',200,1,'Pedir A',{ask:[['A','Número A (1 a 10)']]}],c:['d',200,2,'¿1 ≤ A ≤ 10?',{if:e=>e.A>=1&&e.A<=10}],b:['io',200,3,'Pedir B',{ask:[['B','Número B (1 a 10)']]}],d:['d',200,4,'¿1 ≤ B ≤ 10?',{if:e=>e.B>=1&&e.B<=10}],p:['p',200,5,'suma = A + B',{do:e=>{e.suma=e.A+e.B}}],s:['io',200,6,'Mostrar suma',{say:e=>'La suma es '+nf(e.suma)}],f:T(7,'Fin')},
+  e:[...cadena(['i','a','c']),['c','b','Sí'],['c','a','No','loop:375'],['b','d',''],['d','p','Sí'],['d','b','No','loop:375'],...cadena(['p','s','f'])]},
+ mayor:{nom:'el número mayor',w:600,n:{i:T(0,'Inicio',300),a:['io',300,1,'Pedir A',{ask:[['A','Número A']]}],b:['io',300,2,'Pedir B',{ask:[['B','Número B']]}],c:['d',300,3,'¿A = B?',{if:e=>e.A==e.B}],d:['d',300,4,'¿A > B?',{if:e=>e.A>e.B}],s:['io',100,5,'«A mayor,|B menor»',{say:e=>`Mayor: ${nf(e.A)} (A). Menor: ${nf(e.B)} (B)`}],n:['io',500,5,'«B mayor,|A menor»',{say:e=>`Mayor: ${nf(e.B)} (B). Menor: ${nf(e.A)} (A)`}],f:T(6,'Fin',300)},
+  e:[...cadena(['i','a','b','c']),['c','d','No'],['c','b','Sí','loop:520'],['d','s','Sí','side'],['d','n','No','side'],['s','f',''],['n','f','']]},
+ flex:{nom:'cinco flexiones',w:400,n:{i:T(0),z:['p',200,1,'A = 0',{do:e=>{e.A=0}}],h:['p',200,2,'Hacer una flexión'],s:['p',200,3,'A = A + 1',{do:e=>{e.A++}}],m:['io',200,4,'Mostrar A',{say:e=>String(e.A)}],d:['d',200,5,'¿A < 5?',{if:e=>e.A<5}],f:T(6,'Fin')},
+  e:[...cadena(['i','z','h','s','m','d']),['d','f','No'],['d','h','Sí','loop:375']]},
+ rio:{nom:'el pastor cruza el río',w:400,n:{i:T(0),a:['p',200,1,'Cruza con la oveja'],b:['p',200,2,'Vuelve solo'],c:['p',200,3,'Cruza con el lobo'],d:['p',200,4,'Vuelve con la oveja'],e:['p',200,5,'Cruza con la col'],g:['p',200,6,'Vuelve solo'],h:['p',200,7,'Cruza con la oveja'],f:T(8,'Fin')},e:cadena(['i','a','b','c','d','e','g','h','f'])},
+ /* Ampliación */
+ frio:{nom:'¿cojo abrigo?',w:600,n:{i:T(0,'Inicio',300),a:['io',300,1,'Leer temperatura',{ask:[['t','Temperatura (°C)']]}],d:['d',300,2,'¿t < 15?',{if:e=>e.t<15}],s:['io',100,3,'«Coge abrigo»',{say:()=>'Coge abrigo'}],n:['io',500,3,'«No hace falta»',{say:()=>'No hace falta abrigo'}],f:T(4,'Fin',300)},
+  e:[...cadena(['i','a','d']),['d','s','Sí','side'],['d','n','No','side'],['s','f',''],['n','f','']]},
+ signo:{nom:'positivo, negativo o cero',w:600,n:{i:T(0,'Inicio',300),a:['io',300,1,'Leer n',{ask:[['n','Número n']]}],d:['d',300,2,'¿n > 0?',{if:e=>e.n>0}],p:['io',100,3,'«Positivo»',{say:()=>'Positivo'}],g:['d',300,3,'¿n < 0?',{if:e=>e.n<0}],m:['io',300,4,'«Negativo»',{say:()=>'Negativo'}],z:['io',500,4,'«Es cero»',{say:()=>'Es cero'}],f:T(5,'Fin',300)},
+  e:[...cadena(['i','a','d']),['d','p','Sí','side'],['d','g','No'],['g','m','Sí'],['g','z','No','side'],['p','f',''],['m','f',''],['z','f','']]},
+ clave:{nom:'contraseña',w:400,n:{i:T(0),a:['io',200,1,'Pedir clave',{ask:[['clave','Clave (números)']]}],d:['d',200,2,'¿clave = 1234?',{if:e=>e.clave==1234}],s:['io',200,3,'«Acceso permitido»',{say:()=>'Acceso permitido'}],f:T(4,'Fin')},
+  e:[...cadena(['i','a','d']),['d','s','Sí'],['d','a','No','loop:375'],['s','f','']]},
+ atras:{nom:'cuenta atrás',w:400,n:{i:T(0),z:['p',200,1,'n = 5',{do:e=>{e.n=5}}],m:['io',200,2,'Mostrar n',{say:e=>String(e.n)}],d:['d',200,3,'¿n = 0?',{if:e=>e.n==0}],r:['p',200,4,'n = n − 1',{do:e=>{e.n--}}],s:['io',200,5,'«¡Despegue!»',{say:()=>'¡Despegue! 🚀'}],f:T(6,'Fin')},
+  e:[...cadena(['i','z','m','d']),['d','r','No'],['r','m','','loop:25'],['d','s','Sí','loop:375'],['s','f','']]}
+};
+
+/* ---------- Acertijo del río ---------- */
+const QUIEN={l:['🐺','el lobo'],o:['🐑','la oveja'],c:['🥬','la col']};
+const rioIni=()=>({p:0,l:0,o:0,c:0,n:0,msg:'Elige a quién se lleva el pastor.',fin:false});
+let RIO=rioIni();
+function cruzar(q){
+  if(q=='reset'){RIO=rioIni();return}
+  const R=RIO;if(R.fin||(q!='solo'&&R[q]!=R.p))return;
+  R.p=1-R.p;if(q!='solo')R[q]=R.p;R.n++;
+  if(R.o!=R.p&&R.l==R.o){R.fin=true;R.msg='❌ ¡El lobo se ha comido a la oveja!'}
+  else if(R.o!=R.p&&R.c==R.o){R.fin=true;R.msg='❌ ¡La oveja se ha comido la col!'}
+  else if(R.p&&R.l&&R.o&&R.c){R.fin=true;R.msg=`🎉 ¡Conseguido en ${R.n} viajes!`}
+  else R.msg=`Viaje ${R.n}. Todos a salvo.`;
+}
+function rio(){
+  const R=RIO,orilla=s=>['l','o','c'].filter(k=>R[k]==s).map(k=>`<span title="${QUIEN[k][1]}">${QUIEN[k][0]}</span>`).join(' ')+(R.p==s?' 🧑‍🌾🛶':'')||'—';
+  const btn=(k,t)=>`<button data-rio="${k}" ${R.fin||(k!='solo'&&R[k]!=R.p)?'disabled':''}>${t}</button>`;
+  return `<b>Juega: cruza el río</b><div class="card"><small>Orilla de salida</small><div style="font-size:2em;min-height:1.5em">${orilla(0)}</div></div>
+<div style="background:#38bdf8;color:#062a3f;text-align:center;padding:.4em;font-weight:800">🌊 RÍO 🌊</div>
+<div class="card"><small>Otra orilla</small><div style="font-size:2em;min-height:1.5em">${orilla(1)}</div></div>
+<div class="pick">${btn('l','🐺 Llevar lobo')}${btn('o','🐑 Llevar oveja')}${btn('c','🥬 Llevar col')}${btn('solo','🧑‍🌾 Ir solo')}<button data-rio="reset">↺ Reiniciar</button></div><p aria-live="polite"><b>${R.msg}</b></p>`;
+}
+
+/* ---------- Capítulos ---------- */
+const forma=t=>{const n=[t,100,0,''];return `<svg viewBox="0 0 200 66" role="img" aria-label="símbolo">${shape(n,false)}</svg>`};
+const flecha=()=>svg(200,66,arrow(30,33,170,33,'var(--c)',6),'flecha');
+const grande=f=>`<div class="fc" style="max-width:26em;margin:auto">${f}</div>`;
+const simbolo=(nom,t,def,ej)=>()=>title(nom)+split(card('Para qué sirve',def)+card('Ejemplos',list(ej),'rule'),grande(forma(t)));
+const ejemplo=(h,tipo,texto,id,extra='')=>()=>title(h,tipo)+card('',texto)+'<br>'+player(id)+extra;
+const SIMB=()=>table(['Símbolo','Nombre','Función'],[
+ [forma('t'),'<b>Inicio / Fin</b> (óvalo)','Marca dónde empieza y dónde termina el algoritmo.'],
+ [flecha(),'<b>Línea de flujo</b>','Indica el orden: qué paso viene después.'],
+ [forma('io'),'<b>Entrada / Salida</b> (paralelogramo)','Pedir datos (entrada) o mostrar resultados (salida).'],
+ [forma('p'),'<b>Proceso</b> (rectángulo)','Una acción, un cálculo o una instrucción.'],
+ [forma('d'),'<b>Decisión</b> (rombo)','Una pregunta que solo se responde SÍ o NO.']]);
+
+const CH=[
+ ['res','1. Resumen del tema','#0369a1',[
+  ['Idea clave',()=>title('Pensar paso a paso')+cols(card('Algoritmo','Lista de pasos ordenados para resolver un problema.'),card('Diagrama de flujo','El dibujo de ese algoritmo, con símbolos unidos por flechas.'),card('Tres formas de ordenar los pasos',list(['<b>Secuencial</b>: uno detrás de otro.','<b>Selectiva</b>: se elige camino según una pregunta.','<b>Repetitiva</b> (bucle): se repiten pasos.'])))],
+  ['Los símbolos',()=>title('Los cinco símbolos')+SIMB()]
+ ]],
+ ['que','2. Qué es un diagrama de flujo','#7c3aed',[
+  ['Definición',()=>title('Diagrama de flujo')+cols(card('Qué es','Es la <b>representación gráfica de un proceso</b>: muestra el flujo de acciones a seguir para cumplir una tarea. En computación, es la representación gráfica de un <b>algoritmo</b>.'),card('Para qué sirve','Para dar instrucciones a una persona, un robot o un ordenador y que haga algo correctamente.'))],
+  ['El robot que cruza',()=>title('Piensa como un robot')+card('','<p>Imagina que tienes que explicar a un robot cómo <b>cruzar la calle</b>.</p><p>No puedes decirle «cruza con cuidado»: tienes que decirle <b>exactamente</b> qué hacer en cada momento y qué comprobar antes de actuar.</p>','q')+card('Consejo','Antes de dibujar, resuelve el problema «a mano» (con dibujos, fichas o en voz alta). Después tradúcelo a símbolos.','rule')]
+ ]],
+ ['sim','3. Símbolos','#0f766e',[
+  ['Tabla',()=>title('Elementos de un diagrama de flujo')+SIMB()],
+  ['Inicio y fin',simbolo('Símbolo de inicio y fin','t','Marca el punto inicial o final. Suele contener la palabra «Inicio» o «Fin».',['INICIO','FIN'])],
+  ['Proceso',simbolo('Símbolo de acción o proceso','p','Un rectángulo puede representar un solo paso o un subproceso completo dentro de un proceso más grande.',['«Agregar dos tazas de harina»','«Hacer pan» (subproceso)','«Suma 2 al contador»'])],
+  ['Decisión',simbolo('Símbolo de decisión','d','Una pregunta o ramificación. Los distintos caminos salen de puntos diferentes del rombo.',['¿El semáforo está en verde?','¿El número es mayor que 10?'])],
+  ['Entrada y salida',simbolo('Símbolo de entrada y salida','io','Representa la información que entra o sale del sistema.',['Entrada: el pedido de un cliente, un número que tecleas','Salida: un producto, un mensaje en pantalla'])],
+  ['Reglas',()=>title('Cómo se construye')+cols(card('Pasos',list(['Empieza siempre con un óvalo de <b>INICIO</b>.','Encadena acciones y decisiones con flechas, en orden.','En cada rombo, sigue un camino distinto según SÍ o NO.','Termina con un óvalo de <b>FIN</b> (salvo en un bucle infinito).'])),card('Regla de oro',list(['De un rectángulo sale <b>UNA</b> sola flecha.','De un rombo salen <b>DOS</b>: una «SÍ» y otra «NO».']),'rule'))]
+ ]],
+ ['ejm','4. Ejemplos paso a paso','#be185d',[
+  ['1 · Aprobar',ejemplo('Ejemplo 1 · Aprobar el examen','Algoritmo secuencial','¿Qué pasos sigues para aprobar el examen de Tecnología? Asistir a clase, atender, preguntar dudas, estudiar en casa y hacer el examen.','examen')],
+  ['2 · Nota media',ejemplo('Ejemplo 2 · Nota media','Estructura selectiva','Para aprobar hace falta que la <b>nota media</b> entre el examen y el trabajo del taller sea igual o mayor que 5.','nota')],
+  ['3 · Repetir',ejemplo('Ejemplo 3 · Repetir hasta aprobar','Estructura repetitiva (bucle)','Puedes repetir el examen y/o el trabajo tantas veces como haga falta, hasta que la media sea 5 o más.','repetir')],
+  ['4a · Luz siempre',ejemplo('Ejemplo 4a · Repetir para siempre','Bucle infinito','La luz se enciende y se apaga sin parar. Este tipo de bucle <b>no tiene FIN</b>.','siempre')],
+  ['4b · 10 veces',ejemplo('Ejemplo 4b · Repetir 10 veces','Bucle con contador','La luz parpadea 10 veces y el algoritmo termina. Para contar usamos la variable <b>veces</b>.','diez')],
+  ['5 · Licencia',ejemplo('Ejemplo 5 · Licencia según la edad','Estructura selectiva','La licencia solo se concede si la persona tiene <b>18 años o más</b>.','licencia')],
+  ['6 · Área',ejemplo('Ejemplo 6 · Área de un rectángulo','Algoritmo secuencial','Calcula el área a partir de los dos lados.','area','<br>'+formula('área = a · b',[['área','superficie del rectángulo','cm²'],['a','un lado','cm'],['b','el otro lado','cm']]))],
+  ['7 · Par o impar',ejemplo('Ejemplo 7 · Par o impar','Estructura selectiva','Pide un número y divídelo entre 2. Si el <b>resto</b> es 0, es par; si no, es impar.','par')],
+  ['8 · El menor',ejemplo('Ejemplo 8 · El menor de dos números','Estructuras iterativa y selectiva','Elige el menor entre a y b. No pueden ser iguales: si lo son, se piden dos valores nuevos.','menor')],
+  ['9 · Contar',ejemplo('Ejemplo 9 · Contar del 1 al 10','Bucle','Empieza en 1, muestra el número, suma 1 y repite hasta llegar a 10.','contar')]
+ ]],
+ ['tar','5. La tarea','#b45309',[
+  ['Tu turno',()=>title('Llegó la hora de la tarea')+cols(card('Haz los ejercicios','Pulsa el botón <b>📝 Ejercicios</b>. Primero piensa la solución y dibújala en tu cuaderno; después compruébala.'),card('Dibújalos en el ordenador','Usa la herramienta gratuita <a href="https://app.diagrams.net/" target="_blank" rel="noopener" style="color:var(--c)">app.diagrams.net</a>'))]
+ ]]
+];
+
+/* ---------- Ejercicios ---------- */
+const pasos=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const ej=(id,t,q,fc,notas=[],extra={})=>Object.defineProperty(Object.assign({id,t,q},extra),'r',{get:()=>[...notas,player(fc)],enumerable:true});
+const EX=[
+ ej('A1','Mostrar edad',['Dibuja el diagrama de flujo de este algoritmo:',pasos(['Se pide a la persona que indique en qué año nació.','Se comprueba si el año es correcto (menor que 2026).','Si el año NO es correcto, se vuelve a preguntar hasta obtener un dato válido.','Si el año SÍ es correcto, se pide el año actual.','Se calcula y se muestra la edad («TIENES __ AÑOS»).','Fin del algoritmo.'])],'edad'),
+ ej('A2','Suma de 2 números',['Algoritmo para sumar 2 números:',pasos(['Introduces un número entre 1 y 10 (número A).','Comprueba si está entre 1 y 10. Si NO, vuelve a preguntarlo.','Pide otro número entre 1 y 10 (número B).','Comprueba si está entre 1 y 10. Si NO, vuelve a preguntarlo.','Muestra el resultado de sumar A y B.'])],'suma'),
+ ej('A3','Comprobar el número mayor',['Algoritmo para comparar 2 números y ver cuál es mayor:',pasos(['Se introduce un número llamado A.','Se introduce un número llamado B.','Con una pregunta, comprueba que A y B no sean iguales.','Si son iguales, se introduce B de nuevo, dejando A como está.','Con otra pregunta, comprueba cuál es mayor.','Muestra cuál es el mayor y cuál el menor.'])],'mayor'),
+ ej('A4','5 flexiones',['Queremos hacer 5 flexiones (o sentadillas) usando una variable que cuente cuántas llevamos.',pasos(['Crea la variable A con valor 0 (todavía no hemos hecho ninguna).','Haz una flexión.','Suma 1 a A (A = A + 1).','Muestra el número A.','Si A es menor que 5, vuelve al paso 2. Si A es igual a 5, termina.']),'<b>Para pensar:</b>',pasos(['¿Qué pasaría si nunca sumáramos 1 a la variable A?','¿Qué valores va tomando A a lo largo del ejercicio?'])],'flex',
+   ['Si nunca sumamos 1, A siempre vale 0, la condición «A &lt; 5» siempre se cumple y el bucle <b>no termina nunca</b>, como el ejemplo de la luz (4a).','A toma los valores <b>0, 1, 2, 3, 4 y 5</b>.']),
+ ej('A5','El lobo, la oveja, el pastor y la col',['Un pastor debe cruzar un río con un lobo, una oveja y una col. En la barca solo caben él y una cosa más.','Si deja solos al lobo y la oveja, el lobo se come a la oveja. Si deja solas a la oveja y la col, la oveja se come la col.','<b>¿Cómo cruza los tres sin que ninguno se coma a otro?</b> Después, escribe la solución como diagrama de flujo.','<em>Pista: en algún momento tendrá que llevar algo de vuelta a la orilla original. ¡Es parte de la solución!</em>'],'rio',
+   ['También vale cruzar primero la col en el viaje 3 y el lobo en el viaje 5.']),
+ ej('B1','¿Cojo abrigo?',['Pide la temperatura. Si es menor que 15 °C, muestra «Coge abrigo». Si no, «No hace falta abrigo».'],'frio'),
+ ej('B2','Positivo, negativo o cero',['Pide un número y muestra si es positivo, negativo o cero.','<em>Pista: necesitas dos rombos.</em>'],'signo'),
+ ej('B3','Contraseña',['El programa pide una clave numérica. Mientras no sea 1234, la vuelve a pedir. Cuando acierta, muestra «Acceso permitido».'],'clave'),
+ ej('B4','Cuenta atrás',['Muestra los números 5, 4, 3, 2, 1, 0 y después «¡Despegue!». Usa un bucle.'],'atras')
+];
+Object.defineProperty(EX[4],'fig',{get:rio,enumerable:true});
+
+const drawing=()=>annot||(mode=='tema'&&tab=='piz');
+const key=()=>mode=='ej'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${(mode=='tema'&&tab=='piz')?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=mode=='tema'&&tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight;
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+
+
+/* ===== Motor de la app (no editar) ===== */
+const EXS=typeof EX!='undefined'?EX:[];
+const BLQ=APP.bloques||null;
+const PLANT=APP.plantillas||{};
+const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];
+tab=CAPS[0][0];
+function viewPiz(){const T=[['blanco','En blanco'],['cuadro','Cuadrícula'],...Object.keys(PLANT).map(k=>[k,k])];
+  return `<div class="pick tplbar">${T.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${PLANT[tpl]?`<div style="width:min(80%,900px)">${PLANT[tpl]}</div>`:''}</div>`}
+function viewEx(){const e=EXS[exi],b=e.id[0];
+  const blocks=BLQ?`<div class="pick">${Object.entries(BLQ).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div>`:'';
+  const imgs=(e.img||[]).map(f=>`<div class="card fig"><img src="img/${f}" alt="Figura del ejercicio ${e.id}"></div>`).join('')+(e.fig?card('',e.fig):'');
+  const q=card('',[].concat(e.q).map(p=>`<p>${p}</p>`).join(''),'q');
+  return `${blocks}<div class="pick nums">${EXS.map((x,i)=>!BLQ||x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>${title('Ejercicio '+e.id+(e.t?' · '+e.t:''),'Hazlo en tu cuaderno.')}${imgs?split(q,imgs):q}
+<div class="pick"><button data-ex="${exi-1}" ${exi?'':'disabled'}>◀ Anterior</button>${e.r?`<button data-act="sol" class="solb">${sol?'Ocultar solución':'Ver solución'}</button>`:''}<button data-ex="${exi+1}" ${exi<EXS.length-1?'':'disabled'}>Siguiente ▶</button></div>${sol&&e.r?card('',list([].concat(e.r)),'sol'):''}`}
+function render(){
+  const ch=CAPS.find(c=>c[0]==tab),ej=mode=='ej';
+  document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>`<button role="tab" data-sec="${i}" aria-selected="${i==sec}" style="--t:${ch[2]}">${s[0]}</button>`).join(''):'';
+  const e=$('#sub'),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40;
+  if($('#bej'))$('#bej').setAttribute('aria-pressed',ej);
+  LIVE=null;
+  $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
+  board();
+}
+function go(t,s=0){mode='tema';tab=t;sec=s;sol=false;render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
+document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
+document.addEventListener('toggle',()=>board(),true);
+document.addEventListener('load',e=>{if(e.target.tagName=='IMG')board()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(d.sec)go(tab,+d.sec);
+  else if(d.ex){exi=+d.ex;sol=false;render()}
+  else if(d.bl){exi=EXS.findIndex(x=>x.id[0]==d.bl);sol=false;render()}
+  else if(d.act=='sol'){sol=!sol;render()}
+  else if(d.set){S[d.set]=d.val;render()}
+  else if(b.id=='blab'){const f=$('#lab iframe');if(!f.getAttribute('src'))f.src=APP.lab.url;$('#lab').hidden=false}
+  else if(b.id=='labx')$('#lab').hidden=true;
+  else if(b.id=='bej'){mode=mode=='ej'?'tema':'ej';sol=false;render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+const FLAT=CAPS.flatMap(c=>c[3].map((s,i)=>[c[0],i]));
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
+  if(mode=='ej'){const n=exi+d;if(EXS[n]){exi=n;sol=false;render()}return}
+  const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
+});
+document.title=APP.titulo;$('header h1').textContent=APP.titulo;
+$('.bigbar').innerHTML=(APP.lab?`<button id="blab">${APP.lab.texto}</button>`:'')+(EXS.length?`<button id="bej" aria-pressed="false">📝 Ejercicios (${EXS.length})</button>`:'');
+render();
+
+</script>
+</body>
+</html>
