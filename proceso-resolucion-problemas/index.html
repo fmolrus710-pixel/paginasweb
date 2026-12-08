@@ -317,5 +317,29 @@ addEventListener('keydown',e=>{if($('#dlg').open||/INPUT|SELECT/.test(e.target.t
  if(e.key=='ArrowRight')step(1);else if(e.key=='ArrowLeft')step(-1);else if(e.key=='Escape'){cur=null;render()}});
 render();
 </script>
+<!-- desplegable-capitulos -->
+<style>
+.capsel{display:flex;align-items:center;gap:.6em;flex:1 1 16em;min-width:0;max-width:32em;font-weight:800}
+.capsel select{flex:1;min-width:0;font-family:inherit;font-size:1.05em;font-weight:800;padding:.5em .7em;border-radius:12px;border:3px solid var(--c,var(--acc,var(--ac,#2563eb)));background:var(--card,Canvas);color:var(--ink,var(--fg,CanvasText));cursor:pointer}
+.capbar{display:flex;padding:.6em 1em 0}
+nav.con-desplegable button:not(.ejb){display:none!important}
+@media (max-width:600px){nav.con-desplegable{flex-wrap:wrap!important;overflow:visible!important}.capsel{flex-basis:100%!important}}
+</style>
+<script>
+(function(){
+const box=document.createElement('label');box.className='capsel';box.innerHTML='<span>Capítulo</span><select aria-label="Capítulo"></select>';
+const sel=box.querySelector('select');
+sel.addEventListener('keydown',e=>e.stopPropagation());
+box.addEventListener('click',e=>e.stopPropagation());
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fill=(names,cur)=>{sel.innerHTML=(cur<0?'<option value="" selected disabled>Elige un capítulo…</option>':'')+names.map((n,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(n)}</option>`).join('')};
+const bar=document.createElement('div');bar.className='capbar';bar.appendChild(box);
+document.querySelector('header').after(bar);
+const sync=()=>fill(['Inicio (portada)',...SECTIONS.map((s,i)=>(i+1)+'. '+s.title)],cur||0);
+sel.addEventListener('change',()=>{const i=+sel.value-1;sel.blur();if(i<0)document.getElementById('home').click();else go(i);sync()});
+new MutationObserver(sync).observe(document.getElementById('app'),{childList:true});
+sync();
+})();
+</script>
 </body>
 </html>

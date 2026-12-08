@@ -498,5 +498,29 @@ addEventListener('keydown',e=>{
 addEventListener('hashchange',render);
 render();
 </script>
+<!-- desplegable-capitulos -->
+<style>
+.capsel{display:flex;align-items:center;gap:.6em;flex:1 1 16em;min-width:0;max-width:32em;font-weight:800}
+.capsel select{flex:1;min-width:0;font-family:inherit;font-size:1.05em;font-weight:800;padding:.5em .7em;border-radius:12px;border:3px solid var(--c,var(--acc,var(--ac,#2563eb)));background:var(--card,Canvas);color:var(--ink,var(--fg,CanvasText));cursor:pointer}
+.capbar{display:flex;padding:.6em 1em 0}
+nav.con-desplegable button:not(.ejb){display:none!important}
+@media (max-width:600px){nav.con-desplegable{flex-wrap:wrap!important;overflow:visible!important}.capsel{flex-basis:100%!important}}
+</style>
+<script>
+(function(){
+const box=document.createElement('label');box.className='capsel';box.innerHTML='<span>Capítulo</span><select aria-label="Capítulo"></select>';
+const sel=box.querySelector('select');
+sel.addEventListener('keydown',e=>e.stopPropagation());
+box.addEventListener('click',e=>e.stopPropagation());
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fill=(names,cur)=>{sel.innerHTML=(cur<0?'<option value="" selected disabled>Elige un capítulo…</option>':'')+names.map((n,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(n)}</option>`).join('')};
+const nav=document.getElementById('nav');
+const tabs=()=>[...nav.querySelectorAll('button:not(.ejb)')];
+const obs=new MutationObserver(sync),watch=()=>obs.observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});
+function sync(){obs.disconnect();const t=tabs();fill(t.map(b=>b.textContent.trim()),t.findIndex(b=>b.getAttribute('aria-selected')==='true'));if(box.parentNode!==nav)nav.prepend(box);nav.classList.add('con-desplegable');watch()}
+sel.addEventListener('change',()=>{const b=tabs()[+sel.value];sel.blur();if(b)b.click()});
+sync();
+})();
+</script>
 </body>
 </html>
