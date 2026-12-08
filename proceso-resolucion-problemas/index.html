@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proceso de resolución de problemas · Tecnología 4º ESO</title>
+<meta name="claude:search" content="Apuntes interactivos de Tecnología de 4º ESO sobre el proceso de resolución de problemas. Siete capítulos con botones, esquemas, pequeñas actividades y ejercicios para el cuaderno: cascada, Scrum, Kanban, ciclo de vida y fabricación.">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#EEF2F7;--card:#fff;--ink:#10231D;--ink2:#4B6158;--line:#C9DAD2;--soft:#F1F7F4;--pcb:#1E3A5F;--cur:#F59E0B;--acc:#1E3A5F;--ok:#047857;--bad:#B91C1C;--fs:19px}
+:root[data-theme=dark]{--bg:#08140F;--card:#10231C;--ink:#E7F5EE;--ink2:#9FBDB0;--line:#25463A;--soft:#163027;--pcb:#12263F;--cur:#FBBF24;--ok:#34D399;--bad:#F87171}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.45}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cur);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--pcb);color:#fff;display:flex;gap:.4rem;align-items:center;padding:.5rem .8rem;flex-wrap:wrap}
+.top .ttl{font-weight:800;flex:1;min-width:10rem}
+.top button{background:#ffffff1c;border:1px solid #ffffff55;color:#fff;border-radius:.5rem;padding:.25rem .7rem;font-weight:700}
+main{max-width:76rem;margin:0 auto;padding:1rem 1rem 4rem}
+.hero{background:var(--pcb);color:#fff;border-radius:1.2rem;padding:1.4rem 1.6rem;margin-bottom:1.2rem;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:24px 24px}
+.hero h1{margin:0;font-size:2.4rem;line-height:1.05}
+.hero p{margin:.4rem 0 0;color:#D6E4F5}
+.hero svg{width:100%;max-width:34rem;height:auto;margin-top:.8rem}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.9rem}
+.menu button{text-align:left;color:#fff;border:0;border-radius:1rem;padding:1rem 1.1rem;min-height:10rem;display:flex;flex-direction:column;gap:.35rem;box-shadow:0 5px 0 #00000030;transition:transform .15s}
+.menu button:hover{transform:translateY(-4px)}
+.menu svg{width:6.5rem;height:3.2rem}
+.menu svg *{stroke:#fff}
+.menu strong{font-size:1.2rem;line-height:1.2}
+.menu small{font-size:.8rem;opacity:.95}
+.head{border-left:.6rem solid var(--acc);padding-left:.8rem;margin:.2rem 0 .8rem}
+.head h2{margin:0;font-size:1.7rem;line-height:1.15}
+.modes{display:flex;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
+.modes button{border:3px solid var(--acc);background:var(--card);border-radius:.7rem;padding:.5rem 1.3rem;font-weight:800}
+.modes button.on{background:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.chips button,.opt{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:.2rem .8rem;font-size:.85rem;font-weight:700}
+.chips button.on,.opt.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.slide{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:1.2rem;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.slide h3{margin:.1rem 0 .7rem;font-size:1.35rem}
+.slide h4{margin:1rem 0 .3rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.3rem;align-items:start}
+.slide ul,.slide ol{margin:.3rem 0;padding-left:1.2rem}
+.slide li{margin:.3rem 0}
+.f{background:var(--soft);border-left:.35rem solid var(--acc);border-radius:.4rem;padding:.5rem .9rem;margin:.7rem 0;font-family:Cambria,"Times New Roman",serif;font-size:1.25rem;overflow-x:auto}
+.key{background:#FDE68A;color:#3B2F00;border-radius:.5rem;padding:.6rem .9rem;margin:.7rem 0;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.5rem 0}
+th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:center}
+th{background:var(--soft)}
+.scroll{overflow-x:auto}
+figure{margin:0;text-align:center}
+figcaption{font-size:.8rem;color:var(--ink2)}
+svg{max-width:100%;height:auto}
+svg .w{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .box{stroke:var(--ink);stroke-width:2.5;fill:var(--card)}
+svg .fill{fill:var(--ink);stroke:var(--ink);stroke-width:2}
+svg text{fill:var(--ink);font-size:14px;font-weight:600}
+svg .flow{stroke:var(--cur);stroke-width:5;fill:none;stroke-linecap:round;stroke-dasharray:1 17;animation:flow linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.sim{background:var(--soft);border:2px dashed var(--acc);border-radius:.9rem;padding:.9rem;margin-top:.8rem}
+.sim .tag{font-weight:800;color:var(--acc);font-size:.8rem}
+:root[data-theme=dark] .sim .tag{color:var(--cur)}
+.ctl{display:flex;flex-direction:column;margin:.4rem 0;font-size:.9rem;font-weight:700}
+.ctl input[type=range]{width:100%;accent-color:var(--acc)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem;margin:.5rem 0}
+.out div{background:var(--card);border-radius:.5rem;padding:.4rem;text-align:center;border:1px solid var(--line)}
+.out b{display:block;font-size:1.3rem}
+.out span{font-size:.72rem;color:var(--ink2)}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:.6rem;padding:.45rem 1rem;font-weight:800;margin:.2rem .3rem .2rem 0}
+select{background:var(--card);border:2px solid var(--line);border-radius:.4rem;padding:.2rem}
+.ex{display:flex;gap:.8rem;background:var(--card);border:2px solid var(--line);border-radius:.9rem;padding:.9rem;margin-bottom:.7rem}
+.ex .flow{display:none}
+.ex .num{flex:0 0 2.2rem;height:2.2rem;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center}
+.ex>div:last-child{flex:1;min-width:0}
+.ex p{margin:.2rem 0 .4rem}
+.sol{background:var(--soft);border-left:.35rem solid var(--ok);border-radius:.4rem;padding:.5rem .8rem;margin-top:.4rem}
+details summary{cursor:pointer;font-weight:700;color:var(--ok)}
+.nav{display:flex;justify-content:space-between;margin-top:.8rem}
+.nav button{border:2px solid var(--line);background:var(--card);border-radius:.6rem;padding:.4rem 1rem;font-weight:700}
+.nav button:disabled{opacity:.3}
+dialog{border:3px solid var(--pcb);border-radius:1rem;background:var(--card);color:var(--ink);max-width:22rem}
+dialog input{width:100%;border:2px solid var(--line);border-radius:.5rem;padding:.4rem;background:var(--card)}
+@media (max-width:40rem){:root{--fs:16px}.hero h1{font-size:1.8rem}}
+@media (prefers-reduced-motion:reduce){svg .flow,.slide{animation:none!important}}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.kanban>div{background:var(--card);border:2px solid var(--line);border-radius:.6rem;padding:.4rem;display:flex;flex-direction:column;gap:.4rem;font-size:.85rem;min-height:9rem}
+.kanban button{border:0;border-radius:.3rem;padding:.45rem .3rem;color:#1c1917;font-size:.85rem;box-shadow:0 2px 3px #0003}
+.card0{background:#FDE68A}.card1{background:#BAE6FD}.card2{background:#BBF7D0}
+input[type=number]{background:var(--card);border:2px solid var(--line);border-radius:.4rem;padding:.2rem}
+</style>
+</head>
+<body>
+<header class="top">
+ <button id="home">⌂ Inicio</button>
+ <span class="ttl">🛠️ Resolución de problemas · 4º ESO</span>
+ <button id="lock" title="Soluciones (solo profesorado)">🔒 Profesor</button>
+ <button id="minus" aria-label="Letra más pequeña">A−</button>
+ <button id="plus" aria-label="Letra más grande">A+</button>
+ <button id="theme" aria-label="Modo oscuro">◐</button>
+ <button id="full" aria-label="Pantalla completa">⛶</button>
+</header>
+<main id="app"></main>
+<dialog id="dlg">
+ <form method="dialog">
+  <p><b>Clave del profesor</b></p>
+  <input id="pin" type="password" autocomplete="off" aria-label="Clave">
+  <p id="msg" style="color:var(--bad);min-height:1.4em;margin:.3rem 0"></p>
+  <button class="btn" id="ok" value="ok">Desbloquear</button>
+  <button class="btn" type="button" id="no" style="background:var(--ink2)">Cancelar</button>
+ </form>
+</dialog>
+<script>
+'use strict';
+const SOL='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';
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const P=(d,c='w',x='')=>`<path d="${d}" class="${c}" ${x}/>`;
+const T=(x,y,t,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${t}</text>`;
+const SVG=(w,h,b,max=w*1.4,label='Esquema')=>`<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${max}px" role="img" aria-label="${label}">${b}</svg>`;
+const ul=(...a)=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const K=x=>`<div class="key">💡 ${x}</div>`;
+const table=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const cols=(a,b)=>`<div class="cols"><div>${a}</div><div>${b}</div></div>`;
+const sim=inner=>`<div class="sim"><div class="tag">🎛️ PRUÉBALO</div>${inner}</div>`;
+const fig=(svg,cap)=>`<figure>${svg}<figcaption>${cap}</figcaption></figure>`;
+let timers=[];
+const box=(x,y,w,h,t,c,fs=13)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${c}"/>`+t.split('|').map((l,i,a)=>T(x+w/2,y+h/2+5+(i-(a.length-1)/2)*(fs+2),l,'middle',`style="fill:#fff;font-size:${fs}px"`)).join('');
+const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>`${x2-9*Math.cos(a+d)} ${y2-9*Math.sin(a+d)}`;return P(`M${x1} ${y1}L${x2} ${y2}`)+P(`M${x2} ${y2}L${h(.45)}L${h(-.45)}Z`,'fill')};
+const STAGE=['#64748B','#4D7C0F','#0F766E','#1D4ED8','#4C1D95','#9D174D'];
+/* botones que muestran un texto */
+const picker=items=>sim(`<div class="chips">${items.map((x,i)=>`<button data-p="${i}">${x[0]}</button>`).join('')}</div><div class="sol" id="pk">Pulsa un botón.</div>`);
+const pick=items=>el=>$$('[data-p]',el).forEach(b=>b.onclick=()=>{$$('[data-p]',el).forEach(x=>x.classList.toggle('on',x==b));$('#pk',el).innerHTML=items[b.dataset.p][1]});
+/* juego de clasificación */
+const quiz=(qs,opts)=>sim(qs.map((q,i)=>`<p><b>${q[0]}</b><br>${opts.map((o,k)=>`<button class="opt" data-q="${i}" data-o="${k}">${o}</button> `).join('')}<span id="r${i}"></span></p>`).join(''));
+const play=qs=>el=>$$('[data-q]',el).forEach(b=>b.onclick=()=>{const q=qs[b.dataset.q],ok=+b.dataset.o===q[1];$$(`[data-q="${b.dataset.q}"]`,el).forEach(x=>x.classList.toggle('on',x==b));$('#r'+b.dataset.q,el).innerHTML=`<br><b style="color:var(--${ok?'ok':'bad'})">${ok?'✔ Correcto.':'✘ Piénsalo otra vez.'}</b> ${ok?q[2]:''}`});
+
+const SECTIONS=[];
+const sec=s=>SECTIONS.push(s);
+const ic=d=>P(d);
+
+/* 1 */
+const Q1=[['Levantar un bloque de pisos',0,'Es un objeto físico y las fases tienen un orden obligado.'],['Crear un videojuego en equipo',1,'Es un producto digital que se prueba y corrige continuamente.'],['Diseñar la campaña creativa de una fiesta del instituto',1,'Proyecto creativo, sin un orden estricto.'],['Fabricar 10 000 sillas iguales',0,'Las tareas están definidas y se repiten a partir de la documentación.']];
+sec({id:'estr',title:'Resolución de problemas: estrategias y técnicas',color:'#1D4ED8',sub:'Tecnología, cascada y metodologías ágiles',icon:ic('M20 8h18v12H20zM42 20h18v12H42zM64 32h18v12H64zM38 14h13v6M60 26h13v6'),slides:[
+['¿Qué es la tecnología?',()=>cols(`<p>La palabra <b>tecnología</b> viene del griego:</p>${ul('<b>téchnē</b>: técnica, oficio','<b>logía</b>: estudio, saber')}<p>Es aplicar los conocimientos para construir objetos y sistemas.</p>${K('Su finalidad es <b>resolver problemas y satisfacer necesidades</b>, apoyándose en la ciencia y en la técnica.')}`,
+ fig(SVG(320,230,'<circle cx="160" cy="80" r="72" fill="#FACC15" opacity=".4"/><circle cx="160" cy="150" r="72" fill="#3B82F6" opacity=".35"/>'+T(160,50,'Satisfacer')+T(160,68,'necesidades')+T(160,120,'TECNOLOGÍA')+T(160,170,'Resolver')+T(160,188,'problemas')+T(40,120,'Ciencia')+T(282,120,'Técnica'),420),'Ciencia y técnica al servicio de las personas'))],
+['Formas de trabajar',()=>`<p>Quienes desarrollan tecnología crean <b>productos</b> (bienes, servicios o procesos) para responder a las necesidades de la sociedad. Según el contexto, se organizan de distinta forma:</p>`+cols(`<h4>Secuencial o en cascada</h4>${ul('Hay una persona que coordina y reparte el trabajo.','Cada miembro hace su parte por separado.','Las partes se juntan al final.','Una fase no empieza hasta que acaba la anterior y <b>no se vuelve atrás</b>.')}`,`<h4>Ágil (colaborativa e iterativa)</h4>${ul('No hay jefatura tradicional: el equipo se autoorganiza.','Todos tienen la misma importancia.','Las tareas están conectadas y la comunicación es continua.','El proyecto <b>se adapta sobre la marcha</b>.')}`)+K('Las metodologías ágiles nacieron en el desarrollo de software. ¿Por qué crees que fue ahí? Debatidlo en clase.')],
+['Cascada (waterfall)',()=>fig(SVG(520,270,['1. Requisitos|Recursos, equipo y plan','2. Diseño|Bocetos y materiales','3. Fabricación|Se construye el producto','4. Pruebas|Funcionamiento y calidad','5. Despliegue|Entrega al usuario'].map((t,i)=>box(10+i*78,8+i*52,200,42,t,STAGE[i],12)+(i<4?arrow(210+i*78,29+i*52,238+i*78,59+i*52):'')).join(''),760,'Metodología en cascada'),'El agua solo cae: no hay vuelta atrás')+K('La fase de requisitos es la base de todo: si ahí hay un error, se arrastra hasta el final.')],
+['Metodología ágil',()=>fig(SVG(420,290,['1. Requisitos','2. Diseño','3. Fabricación','4. Pruebas'].map((t,i)=>box(...[[60,20],[240,20],[240,150],[60,150]][i],120,46,t,STAGE[i])).join('')+arrow(182,43,236,43)+arrow(300,70,300,146)+arrow(236,173,184,173)+arrow(120,146,120,70)+T(210,113,'Se repite','middle','style="font-size:16px"')+box(60,232,120,46,'5. Despliegue',STAGE[4])+arrow(120,198,120,230),560,'Ciclo ágil'),'Se dan varias vueltas, mejorando el producto, antes de entregarlo')],
+['¿Cuál elijo?',()=>table(['Cascada','Ágil'],[['Objetos físicos','Servicios o productos digitales (programas)'],['Tareas bien definidas y en un orden fijo (construir una vivienda)','Sin tareas muy cerradas ni orden estricto'],['Se van a fabricar más unidades iguales siguiendo la documentación','Proyectos creativos que se corrigen continuamente']])+quiz(Q1,['Cascada','Ágil']),play(Q1)]
+]});
+
+/* 2 */
+const KB=['Pensar ideas','Hacer boceto','Comprar material','Cortar piezas','Montar','Probar'];
+sec({id:'agil',title:'Metodologías ágiles: Scrum y Kanban',color:'#0F766E',sub:'Sprints, roles, tableros y herramientas TIC',icon:ic('M15 6h70v38H15zM38 6v38M62 6v38M20 12h12v8H20zM43 12h12v8H43zM43 24h12v8H43zM67 12h12v8H67z'),slides:[
+['Scrum',()=>cols(`<p><b>Scrum</b> es un marco de trabajo ágil, flexible y basado en la <b>mejora continua</b>.</p><p>El proyecto se divide en ciclos cortos llamados <b>sprints</b>, de duración fija (normalmente de 1 a 4 semanas, nunca más de un mes). En cada sprint se hacen varias tareas y se obtiene un <b>incremento</b>: una versión que ya se puede enseñar y probar.</p>`,
+ `<h4>Roles (quién)</h4>${table(['Rol','Función'],[['Product Owner','Representa al cliente: decide qué es más importante hacer'],['Scrum Master','Ayuda al equipo a aplicar Scrum y quita obstáculos; no es el jefe'],['Developers','Quienes construyen el producto']])}`)+K('No confundas <b>roles</b> (personas) con <b>reuniones</b> (momentos).')],
+['El ciclo Scrum',()=>fig(SVG(620,170,box(5,60,110,50,'Lista de tareas|(Product Backlog)',STAGE[0],11)+box(140,60,110,50,'Sprint Planning|¿Qué hacemos?',STAGE[1],11)+box(285,60,110,50,'SPRINT|1 a 4 semanas',STAGE[2],12)+box(285,5,110,32,'Daily (cada día)',STAGE[3],11)+box(430,60,90,50,'Review|Se enseña',STAGE[4],11)+box(540,60,75,50,'Retro|¿Mejoras?',STAGE[5],11)+arrow(115,85,138,85)+arrow(250,85,283,85)+arrow(395,85,428,85)+arrow(520,85,538,85)+arrow(325,60,325,39)+arrow(355,37,355,58)+P('M577 110V145H195')+arrow(195,145,195,112)+T(385,163,'Siguiente sprint'),900,'Ciclo de Scrum'),'')+table(['Reunión','¿Para qué sirve?'],[['Sprint Planning','Planificar qué se hará en el sprint'],['Daily Scrum','Coordinarse en 15 minutos cada día'],['Sprint Review','Enseñar lo conseguido y recoger opiniones'],['Retrospectiva','Decidir cómo trabajar mejor']])],
+['Kanban',()=>`<p>Método ágil nacido en las fábricas de <b>Toyota</b>. En japonés, <i>kanban</i> se asocia a «tarjeta visual». Se usa un <b>tablero con columnas</b> (las etapas) y <b>tarjetas</b> (las tareas), que avanzan hasta terminarse.</p>`+sim(`<p>Pulsa una tarjeta para moverla. Norma: <b>máximo 2 tareas «En proceso»</b>.</p><div id="kb"></div><p id="km" style="font-weight:700"></p>`),
+ el=>{const st=KB.map(()=>0);const draw=msg=>{$('#kb',el).innerHTML=`<div class="kanban">${['Por hacer','En proceso','Hecho'].map((c,k)=>`<div><b>${c}</b>${KB.map((t,i)=>st[i]==k?`<button data-t="${i}" class="card${k}">${t}</button>`:'').join('')}</div>`).join('')}</div>`;$('#km',el).textContent=msg||'';
+  $$('[data-t]',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.t,n=(st[i]+1)%3;if(n==1&&st.filter(x=>x==1).length>=2)return draw('⛔ Termina algo antes de empezar otra tarea.');st[i]=n;draw(st.every(x=>x==2)?'🎉 ¡Proyecto terminado!':'')})};draw()}],
+['Scrum vs Kanban',()=>table(['','Scrum','Kanban'],[['Ritmo','Sprints de duración fija','Flujo continuo'],['Roles','Product Owner, Scrum Master, Developers','No exige roles'],['Cambios','Se organizan por sprints','En cualquier momento'],['Límite','Lo que cabe en el sprint','Máximo de tarjetas en curso'],['Herramienta típica','Lista de tareas del sprint','Tablero visual']])+K('No son enemigos: muchos equipos usan un tablero Kanban dentro de Scrum.')],
+['Herramientas TIC',()=>`<p>En un proyecto colaborativo, las TIC permiten repartir tareas, controlar tiempos y seguir los hitos.</p>`+table(['Para…','Ejemplos'],[['Intercambiar ideas (mapas mentales, lluvia de ideas)','Stormboard, Bubbl.us, MindMeister, GoConqr'],['Compartir archivos','Google Workspace, Microsoft 365, Dropbox, WeTransfer'],['Comunicarse','Microsoft Teams, Google Meet, Slack, Telegram, WhatsApp'],['Gestionar el tiempo','Google Calendar, Microsoft To Do, Gantter'],['Documentar el proyecto','Blogger, Tumblr, Google Drive, wikis (Fandom)'],['Gestión completa','Trello, Asana, Basecamp, Jira']])]
+]});
+
+/* 3 */
+const FASES=[['1. Problema','<b>Identificar</b> el problema o necesidad y sus condiciones.'],['2. Ideas','<b>Proponer</b> varias soluciones y elegir la mejor.'],['3. Diseño','<b>Planificar</b>: dibujos, memoria, presupuesto y tareas.'],['4. Construcción','<b>Fabricar</b> el objeto.'],['5. Verificación','<b>Evaluar</b> si cumple. Si falla, se vuelve atrás.'],['6. Presentación','<b>Presentar</b> el resultado, su uso y mantenimiento.']];
+const SC=[['S · Sustituir','¿Qué material o pieza puedo cambiar? Ej.: pajitas de papel en vez de plástico.'],['C · Combinar','¿Qué puedo unir? Ej.: lápiz con goma.'],['A · Adaptar','¿Qué idea de otro campo sirve? Ej.: el velcro imita a ciertas semillas.'],['M · Modificar','¿Qué cambio de forma o tamaño? Ej.: un paraguas plegable.'],['P · Poner otros usos','¿Para qué más vale? Ej.: un neumático viejo como columpio.'],['E · Eliminar','¿Qué sobra? Ej.: auriculares sin cable.'],['R · Reordenar','¿Qué pasa si cambio el orden o le doy la vuelta? Ej.: botes que se apoyan sobre el tapón.']];
+sec({id:'iter',title:'Técnicas de resolución de problemas iterativas',color:'#7C3AED',sub:'Las 6 fases: de la necesidad a la presentación',icon:ic('M32 25a18 18 0 1 1 6 13M32 25l-7-6M32 25l8-7'),slides:[
+['El ciclo iterativo',()=>`<p><b>Iterar</b> es diseñar, probar y ajustar una y otra vez hasta lograr un buen resultado. Sirve para problemas técnicos y de todo tipo.</p>`+picker(FASES)+K('No todos los proyectos tienen las mismas fases, y estas no coinciden exactamente con las de cascada o ágil.'),pick(FASES)],
+['1. Problema',()=>`<p>A nuestro alrededor aparecen necesidades que se solucionan construyendo un objeto o sistema técnico.</p>${ul('Define con claridad <b>qué</b> quieres resolver: será el objetivo del proyecto.','Anota las condiciones: usuarios, tamaño, presupuesto, plazo.','Antes de seguir, asegúrate de que el proyecto es <b>viable</b>.')}`],
+['2. Ideas',()=>cols(`<h4>Lluvia de ideas (brainstorming)</h4><p>Se proponen muchas ideas sin restricciones ni críticas. Cuantas más haya, más fácil es encontrar una innovadora.</p><h4>Mapa mental</h4><p>Dibujo de ideas conectadas que se ramifican en distintas direcciones.</p><h4>SCAMPER</h4><p>Siete preguntas para transformar algo que ya existe.</p>`,
+ fig(SVG(320,220,[[60,40,'Material'],[260,40,'Forma'],[60,180,'Usuarios'],[260,180,'Precio']].map(([x,y,t],i)=>P(`M160 110L${x} ${y}`)+box(x-52,y-18,104,36,t,STAGE[i+1])).join('')+box(100,88,120,44,'Mochila ideal',STAGE[5]),420),'Ejemplo de mapa mental'))+picker(SC),pick(SC)],
+['3. Dibujos y documentos',()=>`<p>Se definen materiales, herramientas y procesos.</p>`+fig(SVG(450,130,P('M30 55q10-35 40-32q22 4 28 35q-32 6-68-3M64 60q4 20-2 38M40 102q24-10 50 0')+T(65,125,'Boceto')+P('M195 55l15-32h40l15 32zM230 55v42M205 102h50v-5h-50z')+P('M195 12h70M195 7v10M265 7v10','w','style="stroke-width:1"')+T(230,10,'20')+T(230,125,'Croquis')+P('M355 55l15-32h40l15 32zM388 55v42M392 55v42M365 97h50v8h-50z','w','style="stroke-width:1.5"')+P('M440 23v82M434 23h12M434 105h12M355 12h70M355 7v10M425 7v10','w','style="stroke-width:1"')+T(390,10,'200')+T(390,125,'Plano'),640),'Boceto (idea rápida) → croquis (a mano, con medidas) → plano (a escala y normalizado)')+ul('<b>Memoria:</b> documento que explica con detalle la solución elegida.','<b>Presupuesto:</b> tabla con el coste total (materiales, mano de obra…). Si no es ajustado, el proyecto puede ser inviable.')+sim(`<p>Presupuesto: cambia las cantidades.</p><div id="pr"></div>`),
+ el=>{const it=[['Motor eléctrico',2],['Pila de 4,5 V',0.8],['Listón de madera (m)',1.2],['Tablero DM',3]];const eu=x=>x.toFixed(2).replace('.',',')+' €';$('#pr',el).innerHTML=`<div class="scroll"><table><tr><th>Descripción</th><th>Cantidad</th><th>Precio/u</th><th>Importe</th></tr>${it.map((r,i)=>`<tr><td>${r[0]}</td><td><input type="number" min="0" value="1" aria-label="Cantidad de ${r[0]}" style="width:4.5rem"></td><td>${eu(r[1])}</td><td id="i${i}"></td></tr>`).join('')}<tr><th colspan="3">TOTAL</th><th id="tot"></th></tr></table></div>`;
+  const go=()=>{let t=0;$$('input',el).forEach((n,i)=>{const v=Math.max(0,+n.value||0)*it[i][1];t+=v;$('#i'+i,el).textContent=eu(v)});$('#tot',el).textContent=eu(t)};$$('input',el).forEach(n=>n.oninput=go);go()}],
+['3. Planificación',()=>`<p>Se prevé qué hará cada persona, cuándo, y con qué materiales y herramientas, para estimar el plazo. Hay dos diagramas muy usados:</p><h4>Diagrama de Gantt: tareas en un calendario</h4>`+fig(SVG(500,160,['Idea','Diseño','Compra','Construcción','Pruebas'].map((t,i)=>T(5,40+i*27,t,'start')+`<rect x="${[130,200,270,305,410][i]}" y="${26+i*27}" width="${[70,105,35,140,70][i]}" height="18" rx="5" fill="${STAGE[i+1]}"/>`).join('')+[1,2,3,4,5].map(k=>T(95+k*70,15,'Sem. '+k)+P(`M${60+k*70} 20v140`,'w','style="stroke-width:.5"')).join(''),700),'')+`<h4>Diagrama PERT: qué depende de qué</h4>`+fig(SVG(500,150,[[10,55,'Diseñar'],[140,10,'Comprar|material'],[140,100,'Dibujar|plantillas'],[280,55,'Construir'],[400,55,'Probar']].map(([x,y,t],i)=>box(x,y,90,40,t,STAGE[i+1],12)).join('')+arrow(100,68,138,32)+arrow(100,82,138,118)+arrow(230,32,282,57)+arrow(230,118,282,93)+arrow(370,75,398,75),700),'«Construir» no puede empezar hasta tener el material y las plantillas')],
+['4. Construcción',()=>`<p>Se ponen en práctica las destrezas con herramientas y máquinas para hacer realidad el objeto.</p>${ul('Sigue la hoja de planificación y respeta los tiempos.','Se admiten pequeños cambios sobre el diseño si <b>mejoran</b> el producto.','Los imprevistos se resuelven sobre la marcha para no retrasar la entrega.')}${K('En el taller: antes de usar una herramienta, conoce sus normas de seguridad y usa la protección necesaria.')}`],
+['5. Verificación',()=>`<p>Se analiza el prototipo para ver si cumple su cometido.</p>`+table(['Criterio','Preguntas'],[['Funcionalidad','¿Cumple los requisitos? ¿Es fácil de usar? ¿Necesita instrucciones?'],['Apariencia','¿Es agradable? ¿Se puede mejorar?'],['Accesibilidad','¿Se adapta a quienes lo usarán? ¿Invita a usarlo?'],['Materiales','¿Son reciclables y ecológicos? ¿Hay otros más baratos igual de útiles? ¿Facilitan la fabricación?'],['Durabilidad','¿Cuánto durará? ¿Es frágil?'],['Mantenimiento','¿Qué necesita (engrasar, repintar, cambiar piezas) y cada cuánto?']])],
+['6. Presentación',()=>cols(`<h4>Qué contar</h4>${ul('El problema detectado.','Las ideas de cada miembro y la elegida.','Soluciones y dibujos definitivos acotados.','Descripción: dimensiones, materiales…','Diseño, presupuesto y planificación.','Instrucciones de uso, seguridad y mantenimiento.')}`,`<h4>Cómo contarlo</h4>${ul('Breve y preciso.','Imágenes y pocas palabras: la diapositiva <b>apoya</b>, no se lee.','Vocaliza y cuida la entonación.','No hables demasiado rápido.')}`)]
+]});
+
+/* 4 */
+const LC=[['Introducción','El producto se da a conocer con campañas y promociones. A veces crea una necesidad que no existía (así pasó con el móvil). Ventas bajas.'],['Crecimiento','La demanda sube, aumentan ventas e ingresos y aparecen competidores.'],['Madurez','Producto asentado y clientela fiel. Las ventas llegan al máximo y ya casi no crecen.'],['Declive','Las ventas bajan claramente: los clientes buscan otras opciones.']];
+const Q4=[['La impresora deja de funcionar al llegar a un número de páginas fijado por el fabricante',0,'Está diseñada para fallar.'],['Cambias de zapatillas porque ya no se llevan',1,'Funcionan, pero parecen anticuadas.'],['Arreglar la tele estropeada cuesta más que comprar otra',2,'Se desecha porque reparar no compensa.']];
+sec({id:'vida',title:'Ciclo de vida de un producto',color:'#B45309',sub:'Cuatro fases y obsolescencia',icon:ic('M10 5v40h80M12 44q22-2 36-24t24-9q9 5 14 20'),slides:[
+['Las cuatro fases',()=>`<p>El <b>ciclo de vida</b> es el tiempo que pasa desde que se diseña un producto hasta que deja de usarse. En el mercado se distinguen cuatro fases:</p>`+sim(`<label class="ctl"><span>Mueve el tiempo</span><input type="range" id="t" min="0" max="100" value="10"></label><div id="d"></div><div class="sol" id="x"></div>`),
+ el=>{const y=t=>195-150*Math.exp(-Math.pow((t-68)/(t<68?32:30),2));const path='M'+Array.from({length:101},(_,t)=>`${40+t*4.4} ${y(t).toFixed(1)}`).join('L');
+  const go=()=>{const t=+$('#t',el).value,f=t<22?0:t<53?1:t<82?2:3;$('#d',el).innerHTML=SVG(500,220,P('M40 15V200H490')+T(40,12,'Ventas','start')+T(470,216,'Tiempo')+[22,53,82].map(k=>P(`M${40+k*4.4} 25V200`,'w','style="stroke-width:1;stroke-dasharray:5 5"')).join('')+[11,37,67,91].map((k,i)=>T(40+k*4.4,30,i+1)).join('')+P(path,'w','style="stroke:var(--acc);stroke-width:4"')+`<circle cx="${40+t*4.4}" cy="${y(t)}" r="9" fill="#F59E0B"/>`,700);$('#x',el).innerHTML=`<b>${f+1}. ${LC[f][0]}.</b> ${LC[f][1]}`};$('#t',el).oninput=go;go()}],
+['Obsolescencia',()=>`<p><b>Obsolescencia</b> es la caída en desuso de un producto: funciona peor que las novedades, no hay repuestos, cambian las modas…</p>`+table(['Tipo','En qué consiste'],[['Programada','El producto se diseña a propósito para fallar o quedar inservible pasado un tiempo, y así vender más. Se considera poco ético y puede hacer que el cliente se pase a otra marca.'],['Por modas','Se vende lo mismo con un diseño algo cambiado para que lo anterior parezca anticuado (pantalones anchos un año, estrechos al siguiente).'],['De componentes eléctricos y electrónicos','Cuando se avería, reparar suele costar más que comprar uno nuevo, y se desecha.']])+quiz(Q4,['Programada','Modas','Componentes']),play(Q4)]
+]});
+
+/* 5 */
+const R2=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${c};stroke:var(--ink);stroke-width:2"/>`;
+const MET='#94A3B8',HOT='#F97316',PL='#38BDF8',MOLD='#65A30D';
+const D={
+forja:SVG(300,170,R2(70,130,160,25,MET)+R2(95,95,110,35,HOT)+R2(120,15,60,45,MET)+R2(142,0,16,15,MET)+arrow(200,25,200,85)+T(245,55,'golpes')+T(150,118,'metal caliente')+T(150,148,'yunque'),380),
+estampacion:SVG(300,180,P('M60 20H240V70H180q-30 28-60 0H60Z','box')+P('M60 160H240V110H180q-30-28-60 0H60Z','box')+`<ellipse cx="150" cy="90" rx="45" ry="9" fill="${HOT}"/>`+arrow(30,20,30,70)+arrow(30,160,30,110)+T(150,40,'estampa superior')+T(150,145,'estampa inferior'),380),
+extrusion:SVG(380,170,P('M50 20H110L92 65H68Z','box')+T(80,14,'tolva')+R2(40,65,200,50,'var(--card)')+P('M45 74'+'l12 32l12-32'.repeat(7))+R2(130,52,100,13,'#EF4444')+R2(130,115,100,13,'#EF4444')+T(180,47,'resistencias')+R2(240,78,25,24,MET)+R2(265,82,105,16,HOT)+T(315,74,'perfil')+T(110,142,'tornillo sin fin')+T(255,142,'boquilla'),480),
+laminacion:SVG(340,180,`<circle cx="170" cy="45" r="38" fill="${MET}"/><circle cx="170" cy="135" r="38" fill="${MET}"/>`+P('M10 60H150L185 83H330V97H185L150 120H10Z','box',`style="fill:${HOT}"`)+arrow(15,45,70,45)+T(45,35,'lingote')+T(280,72,'chapa fina')+P('M155 45a15 15 0 1 1 30 0M185 135a15 15 0 1 1-30 0'),420),
+inyeccion:SVG(380,170,P('M60 20H110L95 65H75Z','box')+R2(15,65,200,40,'var(--card)')+R2(25,70,40,30,MET)+R2(65,70,150,30,HOT)+R2(100,52,90,13,'#EF4444')+R2(100,105,90,13,'#EF4444')+P('M215 75L250 80V90L215 95Z','box',`style="fill:${HOT}"`)+R2(250,35,50,100,MOLD)+R2(302,35,40,100,MOLD)+P('M250 80H275Q310 55 315 85Q310 115 275 90H250Z','box',`style="fill:${HOT}"`)+T(296,155,'molde frío')+T(90,140,'plástico fundido'),480),
+soplado:SVG(340,190,[30,200].map((x,i)=>R2(x,30,110,140,MOLD)+P(`M${x+40} 30V60Q${x+5} 90 ${x+35} 150H${x+75}Q${x+105} 90 ${x+70} 60V30Z`,'box')+(i?P(`M${x+45} 36V62Q${x+14} 92 ${x+39} 145H${x+71}Q${x+96} 92 ${x+65} 62V36`,'w',`style="stroke:${PL};stroke-width:7"`):R2(x+48,30,14,110,PL))+arrow(x+55,3,x+55,27)).join('')+T(85,186,'tubo caliente')+T(255,186,'se infla con aire'),430),
+torneado:SVG(360,190,R2(20,35,45,90,MET)+R2(65,45,150,70,'var(--card)')+R2(215,58,80,44,'var(--card)')+P('M40 80H340','w','style="stroke-width:1;stroke-dasharray:12 4 2 4"')+P('M215 115l10 0 12 55h-22Z','box',`style="fill:#EAB308"`)+P('M130 35q25-22 50 0')+arrow(176,31,182,40)+T(155,18,'giro de la pieza')+arrow(205,155,130,155)+T(135,175,'avance')+arrow(265,160,265,112)+T(300,150,'penetración')+T(42,145,'garras'),470),
+fresado:SVG(320,190,P('M30 110H150V135H200V110H290V170H30Z','box')+R2(150,25,50,110,MET)+P('M150 50l50 20M150 75l50 20M150 100l50 20')+R2(163,5,24,20,MET)+P('M135 45q40 18 80 0')+arrow(210,48,219,40)+T(238,36,'giro','start')+arrow(60,185,260,185)+T(90,100,'pieza')+T(80,40,'fresa'),420)};
+const PROC=[['forja','Forja','Conformación por deformación: el metal se trabaja a golpes o a presión hasta darle forma. Suele hacerse en caliente para que sea más moldeable y no se rompa.','Herramientas, ganchos, llaves'],
+['estampacion','Estampación','Forja mecánica en la que el material se comprime dentro de un molde llamado <b>estampa</b>. Se usa también con plásticos termoestables: entre molde y contramolde, el calor y la presión los ablandan y endurecen definitivamente (no se pueden volver a fundir).','Carrocerías, monedas, mangos de sartén'],
+['extrusion','Extrusión','El plástico termoplástico en grano entra por la tolva; un tornillo sin fin lo empuja por un cilindro caliente, se funde y sale con la forma de la boquilla. Después se enfría.','Tubos, perfiles, mangueras'],
+['laminacion','Laminación','Un lingote de metal caliente pasa entre rodillos que reducen su espesor. En un tren de laminación pasa por varios, poco a poco. (También existe laminado en frío.)','Chapas, raíles, vigas'],
+['inyeccion','Moldeo por inyección','El plástico fundido se inyecta en un molde frío; al solidificar, se abre y se extrae la pieza.','Carcasas, juguetes, cubos, cuencos'],
+['soplado','Soplado','Se parte de un tubo de plástico caliente (hecho por extrusión) dentro de un molde; se insufla aire y se adapta a las paredes.','Botellas, objetos huecos'],
+['torneado','Torneado','Mecanizado para obtener piezas de revolución. La pieza, sujeta por unas garras, <b>gira</b>; la cuchilla avanza y penetra en ella arrancando viruta de forma continua.','Ejes, tornillos, patas torneadas'],
+['fresado','Fresado','Se arranca viruta con una <b>fresa</b>, herramienta de varios filos que <b>gira</b>. La máquina es la fresadora. Tipos: frontal, cilíndrico y de contorneado.','Ranuras, engranajes, superficies planas']];
+sec({id:'fab',title:'Fabricación manual y mecánica',color:'#B91C1C',sub:'Forja, extrusión, moldeo, torno, fresadora…',icon:ic('M20 40h60M30 40V28h40v12M42 8h16v12H42zM50 20v8'),slides:PROC.map(([k,n,tx,ex])=>[n,()=>cols(`<p>${tx}</p><p><b>Se fabrica así:</b> ${ex}.</p>`,fig(D[k],'Esquema simplificado'))])});
+
+/* 6 */
+const AD=[['FDM','<b>Deposición de material fundido.</b> Una boquilla caliente funde un filamento termoplástico y lo deposita capa a capa. La más conocida y económica.'],['SLA','<b>Estereolitografía</b> (fotopolimerización). Un láser endurece capa a capa una resina líquida sensible a la luz. Mucho detalle y buen acabado.'],['SLS','<b>Sinterizado selectivo por láser.</b> Un láser potente funde polvo (polímero) capa a capa. Piezas resistentes; suele ser la más cara. Procesos similares se usan con metales.']];
+const Q6=[['Impresora 3D de filamento',0,'Añade material.'],['Cortadora láser',1,'Retira material al cortar.'],['Fresadora CNC',1,'Arranca viruta de un bloque.'],['Impresora de resina',0,'Construye la pieza capa a capa.']];
+sec({id:'digi',title:'Fabricación digital',color:'#0E7490',sub:'CAD, CAE, CAM, impresión 3D, láser y CNC',icon:ic('M22 6h56v38H22zM22 14h56M44 14v10h12V14M50 24v4M40 40h20M43 35h14'),slides:[
+['Fases',()=>`<p>La <b>fabricación digital</b> reúne las técnicas y herramientas para crear un producto diseñado por ordenador con software específico.</p>`+fig(SVG(560,90,['1. Diseño|CAD','2. Pruebas|CAE','3. Prototipo|CAM','4. Producción|CAM'].map((t,i)=>box(5+i*142,20,120,50,t,STAGE[i+1],14)+(i<3?arrow(125+i*142,45,145+i*142,45):'')).join(''),800),'')+table(['Fase','Qué se hace','Siglas'],[['Diseño','Dibujar el producto en el ordenador (AutoCAD, LibreCAD)','CAD: diseño asistido por ordenador'],['Pruebas','Simular temperatura, presión, esfuerzos… sobre los materiales','CAE: ingeniería asistida por ordenador'],['Prototipo','Simular y ensayar el proceso de producción','CAM: fabricación asistida por ordenador'],['Producción','Las máquinas fabrican con las instrucciones recibidas','CAM']])],
+['Aditiva (3D)',()=>`<p>Crea piezas <b>añadiendo</b> material capa a capa. Tres técnicas:</p>`+picker(AD)+fig(SVG(300,170,P('M30 150H270')+[0,1,2,3,4].map(i=>R2(100,138-i*12,100,12,'#38BDF8')).join('')+P('M165 45h40v22l-14 20h-12l-14-20Z','box')+P('M185 5v40','w',`style="stroke:${HOT}"`)+T(240,50,'boquilla')+T(50,115,'capas'),360),'Impresión FDM'),pick(AD)],
+['Sustractiva',()=>cols(`<p>Parte de un bloque o plancha (metal, plástico, madera) y <b>retira</b> material.</p>${ul('<b>Cortadoras láser:</b> cortan planchas con gran precisión.','<b>Máquinas CNC</b> (control numérico por computadora): fresan, taladran, roscan… e incluso cambian solas de herramienta.')}`,fig(D.fresado,'Una fresadora CNC retira material'))+quiz(Q6,['Aditiva','Sustractiva']),play(Q6)],
+['Aplicaciones',()=>table(['Sector','Ejemplos'],[['Automoción','Piezas especiales (ambulancias, coches de carreras), repuestos, verificación de diseños'],['Arquitectura','Maquetas y elementos de construcción a medida'],['Medicina','Prótesis, modelos de órganos y tejidos'],['Aeroespacial','Piezas ligeras y resistentes, prototipos'],['Joyería y moda','Diseños complejos y personalizados']])]
+]});
+
+/* 7 */
+const SEO=['Título claro con las palabras que buscaría la gente','Contenido original, útil y actualizado','La página carga rápido','Se ve bien en el móvil','Imágenes con texto alternativo','Otras webs de confianza enlazan a la nuestra'];
+sec({id:'com',title:'Comunicación, presentación y difusión',color:'#9D174D',sub:'Cómo dar a conocer un producto: SEO y redes',icon:ic('M20 20v12h12l24 12V8L32 20ZM66 18q8 8 0 16M74 10q16 16 0 32'),slides:[
+['Comunicación',()=>`<p>En el taller, en clase o en una empresa, la <b>comunicación</b> es esencial para que el proyecto se gestione bien.</p><p>Además de las herramientas colaborativas, dentro del equipo se usan:</p>${ul('Teléfono','Correo electrónico','Videoconferencia','Mensajería')}`],
+['Presentación',()=>`<p>Eventos, seminarios, mesas de encuentro o conferencias sirven para mostrar el producto y <b>captar el interés</b> del público con técnicas persuasivas.</p>${K('Persuadir no es engañar: la publicidad debe decir la verdad sobre el producto.')}`],
+['Difusión y SEO',()=>`<p>Terminado el proyecto, se difunde, se publicita y se comercializa. Hoy es inseparable de Internet: además de prensa, radio y televisión, se usan <b>webs y redes sociales</b>.</p><p>Casi todo el mundo se queda en los primeros resultados del buscador. El <b>SEO</b> (<i>search engine optimization</i>, posicionamiento en buscadores) es preparar el contenido para que se encuentre fácilmente.</p>`+sim(`<p>Auditoría SEO: marca lo que cumple tu web.</p>${SEO.map(s=>`<label style="display:block"><input type="checkbox"> ${s}</label>`).join('')}<div class="sol" id="n"></div>`),
+ el=>{const go=()=>{const n=$$('input:checked',el).length;$('#n',el).textContent=`Cumple ${n} de ${SEO.length}. `+(n<3?'Costará encontrarla.':n<6?'Va bien, pero se puede mejorar.':'¡Buena base! (Aun así, ningún truco garantiza ser el primero.)')};$$('input',el).forEach(i=>i.onchange=go);go()}]
+]});
+
+const EX={
+estr:[
+ ['¿En qué consiste la metodología en cascada? Explica de dónde viene su nombre.'],
+ ['¿Qué son las metodologías ágiles? Escribe los principios de trabajo en los que se basan.'],
+ ['¿Trabajarías de forma secuencial (cascada) o iterativa (ágil)? Justifica cada caso:<br>a) levantar un puente sobre un río; b) crear una app que controle la humedad de un invernadero; c) fabricar lavadoras; d) elaborar un plan de actuación contra incendios; e) construir motores con distintas reductoras.'],
+ ['Explica con tus palabras qué es la tecnología y qué relación tiene con la ciencia y la técnica. Pon un ejemplo.'],
+ ['Dibuja el diagrama en cascada y el ciclo ágil para el proyecto «construir una caseta para un perro». Señala una diferencia importante entre los dos.']],
+agil:[
+ ['¿Qué es un <i>sprint</i> en Scrum? ¿Cuánto puede durar?'],
+ ['Estas frases tienen errores. Reescríbelas bien:<br>a) «El líder del equipo, o <i>Scrum Owner</i>, colabora con el propietario del producto, o <i>Sprint Owner</i>, siguiendo el <i>Product Planning</i>».<br>b) «Scrum permite ver, con tarjetas visuales en columnas, en qué etapa está cada tarea, y por eso se inventó en Toyota».'],
+ ['Explica cómo se pone en práctica el método Kanban.'],
+ ['Dibuja un tablero Kanban (Por hacer, En proceso, Hecho) para organizar una excursión de clase, con al menos 8 tareas.'],
+ ['Clasifica en «rol» o «reunión»: Product Owner, Sprint Planning, Daily Scrum, Scrum Master, Retrospectiva, Developers, Sprint Review.'],
+ ['Busca dos herramientas TIC para cada categoría: ideas, compartir, comunicación, gestión del tiempo y documentación. ¿Alguna integra varias? ¿Cuál?']],
+iter:[
+ ['Escribe en orden las 6 fases del proceso iterativo y resume cada una en una frase.'],
+ ['Detecta un problema real de tu instituto. Descríbelo y anota al menos tres condiciones que deba cumplir la solución.'],
+ ['Aplica SCAMPER a una mochila: una idea por cada letra.'],
+ ['Explica la diferencia entre boceto, croquis y plano. Haz un boceto y un croquis acotado de un portalápices.'],
+ ['Calcula el presupuesto: 2 motores a 2,00 € cada uno, 1 pila a 0,80 €, 1,5 m de listón a 1,20 €/m y 1 tablero a 3,00 €. Haz la tabla completa.'],
+ ['Haz un diagrama de Gantt con: diseño (semana 1), compra (semana 2), construcción (semanas 3 y 4), pruebas (semana 5) y presentación (semana 6).'],
+ ['Elige un objeto del aula y analízalo con los 6 criterios de verificación.']],
+vida:[
+ ['¿Qué es el ciclo de vida de un producto? Explica sus fases y dibuja la gráfica de ventas frente al tiempo.'],
+ ['¿Qué es la obsolescencia programada? ¿Te parece ética? Razónalo.'],
+ ['Nombra tres productos: uno sustituido por obsolescencia programada, otro por modas y otro por avería de sus componentes eléctricos o electrónicos.'],
+ ['¿En qué fase del ciclo de vida situarías hoy el reproductor de DVD, el teléfono inteligente y las gafas de realidad virtual? Justifícalo.'],
+ ['Propón tres acciones para alargar la vida de un móvil y explica cómo ayudan al medio ambiente.']],
+fab:[
+ ['Explica el soplado de plásticos y pon tres ejemplos de objetos fabricados así.'],
+ ['Explica el fresado e indica cómo se llama la máquina que lo realiza.'],
+ ['Pon nombre a cada técnica y explícala brevemente.',()=>`<div class="cols">${['extrusion','torneado','laminacion','estampacion','inyeccion','soplado'].map((k,i)=>`<figure>${D[k].replace(/<text[^>]*>[^<]*<\/text>/g,'')}<figcaption>${'abcdef'[i]})</figcaption></figure>`).join('')}</div>`],
+ ['¿En qué se diferencian el torneado y el fresado? Fíjate en qué gira en cada caso.'],
+ ['¿Por qué la forja y la laminación suelen hacerse en caliente?'],
+ ['¿Qué proceso usarías para fabricar: una tubería de PVC, una botella, la carcasa de un mando y una chapa de acero?']],
+digi:[
+ ['Explica las fases del proceso de fabricación digital e indica qué significan CAD, CAE y CAM.'],
+ ['¿Qué diferencia hay entre fabricación aditiva y sustractiva? Pon un ejemplo de cada una.'],
+ ['Compara SLA y SLS: características, semejanzas y diferencias.'],
+ ['Tienes que fabricar un llavero plano de madera y una figura con huecos interiores. ¿Qué máquina usarías para cada uno? ¿Por qué?'],
+ ['Elige dos sectores donde se use la fabricación digital y explica qué ventaja aporta en cada uno.']],
+com:[
+ ['Explica qué es el SEO y propón tres formas de mejorar el posicionamiento de una página web.'],
+ ['Diferencia entre comunicación, presentación y difusión de un producto, con un ejemplo de cada una.'],
+ ['Prepara el guion de una presentación de 2 minutos de un producto inventado por ti (máximo 5 diapositivas).'],
+ ['Diseña en tu cuaderno un cartel o una publicación para redes que anuncie ese producto, sin prometer nada falso.']]
+};
+/* ========== NAVEGACIÓN Y SOLUCIONES ========== */
+let cur=null,mode='exp',idx=0,key=null;
+const app=$('#app');
+function decode(k){try{const kb=new TextEncoder().encode(k),b=Uint8Array.from(atob(SOL),c=>c.charCodeAt(0));
+ const t=new TextDecoder().decode(b.map((x,i)=>x^kb[i%kb.length]));return t.startsWith('{"ok"')?JSON.parse(t):null}catch(e){return null}}
+function render(){timers.forEach(f=>f());timers=[];
+ $('#lock').textContent=key?'🔓 Bloquear':'🔒 Profesor';
+ if(!cur){document.documentElement.style.setProperty('--acc','#1E3A5F');
+  app.innerHTML=`<div class="hero"><h1>Proceso de resolución de problemas</h1><p>Tecnología · 4º ESO. Elige un capítulo.</p><p style="font-size:.75rem">Basado en la presentación de Alejandro Lorente López · Dpto. de Tecnología</p></div>
+  <div class="menu">${SECTIONS.map((s,i)=>`<button data-s="${i}" style="background:${s.color}"><svg viewBox="0 0 100 50" fill="none" stroke-width="2.5" aria-hidden="true">${s.icon.replace(/class="[^"]*"/g,'fill="none" stroke-width="2.5"')}</svg><strong>${i+1}. ${s.title}</strong><small>${s.sub}</small></button>`).join('')}</div>`;
+  $$('[data-s]',app).forEach(b=>b.onclick=()=>go(+b.dataset.s));return}
+ const s=SECTIONS[cur-1];document.documentElement.style.setProperty('--acc',s.color);
+ let h=`<div class="head"><h2>${cur}. ${s.title}</h2></div><div class="modes"><button data-m="exp" class="${mode=='exp'?'on':''}">📘 Explicación</button><button data-m="ex" class="${mode=='ex'?'on':''}">✏️ Ejercicios para el cuaderno</button></div>`;
+ if(mode=='exp'){const sl=s.slides[idx];
+  h+=`<div class="chips">${s.slides.map((x,k)=>`<button data-k="${k}" class="${k==idx?'on':''}">${x[0]}</button>`).join('')}</div><section class="slide"><h3>${sl[0]}</h3>${sl[1]()}</section>
+  <div class="nav"><button data-d="-1" ${idx||cur>1?'':'disabled'}>◀ Anterior</button><button data-d="1" ${idx<s.slides.length-1||cur<SECTIONS.length?'':'disabled'}>Siguiente ▶</button></div>`;
+  app.innerHTML=h;if(sl[2])sl[2]($('.slide',app));
+ }else{
+  h+=`<p>Copia el enunciado en tu cuaderno y responde <b>con tus palabras</b>, razonando la respuesta.</p>`+EX[s.id].map((e,k)=>`<article class="ex"><div class="num">${k+1}</div><div><p>${e[0]}</p>${e[1]?e[1]():''}${key?`<details><summary>Ver solución</summary><div class="sol">${key[s.id][k]}</div></details>`:''}</div></article>`).join('');
+  app.innerHTML=h}
+ $$('[data-m]',app).forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
+ $$('[data-k]',app).forEach(b=>b.onclick=()=>{idx=+b.dataset.k;render()});
+ $$('[data-d]',app).forEach(b=>b.onclick=()=>step(+b.dataset.d));
+}
+function go(i){cur=i+1;mode='exp';idx=0;render();scrollTo(0,0)}
+function step(d){if(!cur||mode!='exp')return;const n=SECTIONS[cur-1].slides.length;
+ if(idx+d>=0&&idx+d<n)idx+=d;else if(d>0&&cur<SECTIONS.length){cur++;idx=0}else if(d<0&&cur>1){cur--;idx=SECTIONS[cur-1].slides.length-1}else return;render();scrollTo(0,0)}
+$('#home').onclick=()=>{cur=null;render()};
+$('#lock').onclick=()=>{if(key){key=null;render();return}$('#pin').value='';$('#msg').textContent='';$('#dlg').showModal();$('#pin').focus()};
+$('#ok').onclick=e=>{e.preventDefault();const k=decode($('#pin').value.trim().toLowerCase());if(k){key=k;$('#dlg').close();render()}else $('#msg').textContent='Clave incorrecta.'};
+$('#no').onclick=()=>$('#dlg').close();
+let fs=0;const zoom=d=>{fs=fs||parseFloat(getComputedStyle(document.documentElement).fontSize);fs=Math.min(30,Math.max(14,fs+d));document.documentElement.style.setProperty('--fs',fs+'px')};
+$('#plus').onclick=()=>zoom(2);$('#minus').onclick=()=>zoom(-2);
+$('#theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'':'dark'};
+$('#full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+addEventListener('keydown',e=>{if($('#dlg').open||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key=='ArrowRight')step(1);else if(e.key=='ArrowLeft')step(-1);else if(e.key=='Escape'){cur=null;render()}});
+render();
+</script>
+</body>
+</html>
