@@ -1,8 +1,8 @@
 # Mecánica de fluidos y energía (TECI I, 1º Bachillerato)
 
-App para exponer el tema en clase: presión, Pascal, continuidad, Bernoulli con pérdidas de carga,
-transformaciones, ciclo de Carnot, frigorífico y bomba de calor, y energías hidráulica, eólica y solar.
+Mismo formato que la app de puertas lógicas. Un único archivo (`index.html`), sin librerías externas.
 
-Cada apartado tiene teoría, simulador y ejercicios para el cuaderno (con el resultado oculto).
-
-Un solo archivo (`index.html`), sin librerías externas.
+- Pestañas de colores y subpestañas. 4 bloques y 10 apartados con teoría, ejemplo resuelto y simulador.
+- «Ejercicios para el folio» con soluciones ocultas.
+- Pizarra con plantillas y botón Anotar para escribir sobre cualquier apartado.
+- Flechas: pantalla anterior y siguiente.

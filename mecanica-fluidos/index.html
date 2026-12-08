@@ -5,75 +5,91 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mecánica de fluidos y energía · TECI I</title>
 <style>
-:root{--ink:#10243a;--mut:#53687f;--bg:#eef4f9;--card:#fff;--line:#d3dfea;--c:#1668b8}
+:root{--ink:#141a2e;--mut:#55607a;--bg:#f4f6fb;--card:#fff;--line:#d5dbea;--c:#1668b8;--tint:#f1f7fd;--warn:#fff8e6;--good:#ebf8ee}
+:root[data-theme=dark]{--ink:#f1f4ff;--mut:#a9b3cf;--bg:#0f1424;--card:#1a2138;--line:#313b5c;--tint:#222c4a;--warn:#3a2f12;--good:#16361f}
 *{box-sizing:border-box}
-html{font-size:17px}
+html{font-size:clamp(16px,1.35vw,24px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:12px 14px 40px}
-header{background:linear-gradient(120deg,#0b2c4d,#1668b8);color:#fff;border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
-h1{margin:0;font-size:1.45rem;line-height:1.2}
-header p{margin:2px 0 0;opacity:.85;font-size:.85rem}
-button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:7px 13px;font-weight:600}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:.7em;padding:7px 13px;font-weight:600}
 button:hover{border-color:var(--c)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59f00;outline-offset:2px}
 button.on{background:var(--c);border-color:var(--c);color:#fff}
-header button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
-.blocks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
-.blk{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:8px}
-.blk h2{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--c)}
-.blk button{display:block;width:100%;text-align:left;margin-top:5px;font-size:.9rem;padding:6px 9px}
-@media(max-width:900px){.blocks{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.blocks{grid-template-columns:1fr}}
-.title{display:flex;align-items:center;gap:10px;margin:18px 0 8px;flex-wrap:wrap}
-.title h2{margin:0;color:var(--c);font-size:1.55rem;flex:1}
+.title{display:flex;align-items:center;gap:10px;margin:0 0 .7em;flex-wrap:wrap}
+.title h2{margin:0;color:var(--c);font-size:2em;flex:1;line-height:1.15}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{font-size:1.02rem;padding:10px 18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em;margin-bottom:12px}
 .card h3{margin:0 0 8px;color:var(--c)}
 .card p{margin:0 0 10px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .grid2>.card{margin:0}
 .grid2{margin-bottom:12px}
-.f{display:block;text-align:center;font:700 1.3rem/1.8 "Cambria Math",Cambria,Georgia,serif;background:#f1f7fd;border:2px solid var(--c);border-radius:10px;padding:6px 10px;margin:8px 0;overflow-x:auto}
+.f{display:block;text-align:center;font:700 1.3rem/1.8 "Cambria Math",Cambria,Georgia,serif;background:var(--tint);border:2px solid var(--c);border-radius:10px;padding:6px 10px;margin:8px 0;overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.93rem}
 th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
-th{background:#f1f7fd}
+th{background:var(--tint)}
 ul,ol{margin:0 0 10px;padding-left:22px}
 .simlay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
 @media(max-width:900px){.simlay{grid-template-columns:1fr}}
-canvas{width:100%;display:block;background:#fbfdff;border:1px solid var(--line);border-radius:12px}
+#cv{width:100%;display:block;background:#fbfdff;border:1px solid var(--line);border-radius:12px}
 .ctl label{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;font-weight:600;margin-top:10px}
 .ctl input[type=range]{width:100%;accent-color:var(--c)}
-.ctl select{width:100%;font:inherit;padding:6px;border-radius:8px;border:2px solid var(--line)}
+.ctl select{width:100%;background:var(--card);color:var(--ink);font:inherit;padding:6px;border-radius:8px;border:2px solid var(--line)}
 .ctl button{width:100%;margin-top:10px}
 .reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
-.rd{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:6px 10px}
+.rd{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:6px 10px}
 .rd span{display:block;font-size:.8rem;color:var(--mut)}
 .rd b{font-size:1.12rem;font-variant-numeric:tabular-nums}
-.note{margin-top:10px;padding:10px 14px;background:#fff8e6;border:1px solid #f0c36d;border-radius:10px}
+.note{margin-top:10px;padding:10px 14px;background:var(--warn);border:1px solid #f0c36d;border-radius:10px}
 .ex{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 16px;margin-bottom:10px}
 .ex .tag{font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--mut)}
 .ex p{margin:4px 0 8px}
-.sol{display:none;background:#ebf8ee;border:1px solid #8ccf9b;border-radius:8px;padding:8px 12px;margin-top:8px;font-weight:600}
+.sol{display:none;background:var(--good);border:1px solid #8ccf9b;border-radius:8px;padding:8px 12px;margin-top:8px;font-weight:600}
 .sol.on,.step.on{display:block}
-.step{display:none;margin-top:8px;padding:8px 12px;background:#f1f7fd;border-radius:8px}
+.step{display:none;margin-top:8px;padding:8px 12px;background:var(--tint);border-radius:8px}
 .opt{display:block;width:100%;text-align:left;margin-top:6px}
 .opt.good{background:#2b8a3e;border-color:#2b8a3e;color:#fff}
 .opt.bad{background:#c92a2a;border-color:#c92a2a;color:#fff}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
 [hidden]{display:none!important}
-@media print{header,.blocks,.tabs,.nav{display:none}}
+/* ===== Formato común (como puertas lógicas) ===== */
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em;margin:0;line-height:1.15}
+header button,nav.tabsbar button,#tools button,.tplbar button,.solb{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+nav.tabsbar{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav.tabsbar button{font-weight:700;border-bottom:6px solid var(--t,var(--c))}
+nav.tabsbar button[aria-selected=true]{background:var(--t,var(--c));color:#fff;border-color:var(--t,var(--c))}
+#sub:not(:empty),#sub3:not(:empty){margin-top:.4em;font-size:.85em}
+nav.tabsbar button.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+#wrap{position:relative}
+#wrap>main{padding:1em;max-width:none;margin:0}
+.tplbar{display:flex;flex-wrap:wrap;gap:.4em;margin:0 0 .7em;position:relative;z-index:2;font-size:.85em}
+.tplbar button[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:6}
+#tools[hidden],#anot[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;overflow:hidden}
+#sheet svg{width:100%;height:100%;max-height:none;display:block}
+#sheet svg *{vector-effect:non-scaling-stroke}
+#sheet svg text{fill:var(--ink);font:700 18px system-ui,sans-serif}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+@media (max-width:600px){#wrap table{display:block;overflow-x:auto}}
+@media print{header,nav,.nav,#tools{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
- <div><h1>Mecánica de fluidos y energía</h1><p>Tecnología e Ingeniería I · 1º Bachillerato</p></div>
- <div><button id="menuBtn">☰ Apartados</button> <button id="aMinus" aria-label="Letra más pequeña">A−</button> <button id="aPlus" aria-label="Letra más grande">A+</button> <button id="full">⛶ Pantalla completa</button></div>
-</header>
-<nav class="blocks" id="blocks"></nav>
-<main id="main"></main>
-</div>
+<header><h1>Mecánica de fluidos y energía</h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="aMinus" aria-label="Letra más pequeña">A−</button> <button id="aPlus" aria-label="Letra más grande">A+</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<nav class="tabsbar" id="nav" role="tablist"></nav>
+<nav class="tabsbar" id="sub" role="tablist"></nav>
+<nav class="tabsbar" id="sub3" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
 <script>
 "use strict";
 const g=9.8, PI=Math.PI, R=8.31;
@@ -345,42 +361,125 @@ ex:[['T','Panel de 150 × 100 cm funcionando 8 h con K = 0,85 cal/(min·cm²). C
 ['T','Placa de 100 × 100 cm (η = 15 %), 10 h de sol con K = 0,85 cal/(min·cm²). Energía eléctrica diaria en kWh.','E ≈ 0,89 kWh'],
 ['T','Placa fotovoltaica de 60 × 30 cm, η = 20 %, 8 h con K = 0,9 cal/(min·cm²). Energía eléctrica en Wh.','E ≈ 180,6 Wh'],
 ['T','Se quieren calentar 30 l/h de agua de 16 a 70 °C con K = 0,85 cal/(min·cm²) y sin pérdidas. ¿Qué superficie de colector hace falta?','S ≈ 3,18 m²']]});
+/* ===== Pizarra y anotación con lápiz ===== */
+const PZ=(()=>{
+  const el=id=>document.getElementById(id);
+  const box=(t,body)=>`<svg viewBox="0 0 1000 500">${body}</svg>`;
+  const L=(d)=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  const T=(x,y,t)=>`<text x="${x}" y="${y}">${t}</text>`;
+  let TPL=[['blanco','En blanco',''],['cuadro','Cuadrícula',''],['prob','Problema',box('',L('M300 10 V490 M300 190 H990')+T(20,35,'DATOS (en el SI)')+T(320,35,'FÓRMULAS')+T(320,225,'RESOLUCIÓN Y RESULTADO'))]];
+  let annot=false,tpl='blanco',penSeen=false,cur=null,base='',isPiz=false,redraw=()=>{};
+  const pen={color:'ink',size:4,erase:false},ST={};
+  const drawing=()=>annot||isPiz;
+  const strokes=()=>{const k=base+(isPiz?'-'+tpl:'');return ST[k]||(ST[k]=[])};
+  function view(){const t=TPL.find(x=>x[0]==tpl);return `<div class="tplbar">${TPL.map(([k,n])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${n}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${t[2]}</div>`}
+  function toolbar(){
+    const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+    el('tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+     `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${isPiz?'':'<button data-tool="close">✔ Terminar</button>'}`;
+  }
+  function size(){
+    const on=drawing(),c=el('ink');
+    document.body.classList.toggle('drawing',on);
+    el('tools').hidden=!on;el('anot').hidden=isPiz;el('anot').setAttribute('aria-pressed',annot);
+    if(on)toolbar();
+    const sh=el('sheet');
+    if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-el('tools').offsetHeight-30)+'px';
+    c.style.pointerEvents=on?'auto':'none';
+    const w=el('wrap'),d=Math.min(devicePixelRatio||1,2);
+    c.style.height='0';
+    const W=w.clientWidth,H=w.clientHeight;
+    c.style.width=W+'px';c.style.height=H+'px';c.width=W*d;c.height=H*d;
+    c.getContext('2d').setTransform(d,0,0,d,0,0);
+    paint();
+  }
+  function segment(x,st,from){
+    const k=el('ink').clientWidth/st.w,p=st.p;
+    x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+    x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+    x.lineWidth=st.size;x.lineCap=x.lineJoin='round';x.beginPath();
+    if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+    x.moveTo(p[from][0]*k,p[from][1]*k);
+    for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+    x.stroke();
+  }
+  function paint(){const c=el('ink'),x=c.getContext('2d');x.clearRect(0,0,c.clientWidth,c.clientHeight);strokes().forEach(st=>segment(x,st,0))}
+  function init(render,extra){
+    TPL=TPL.concat(extra.map(([k,n,body])=>[k,n,box('',body(L,T))]));redraw=render;
+    const c=el('ink');
+    const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+    c.addEventListener('pointerdown',e=>{
+      if(e.pointerType=='pen')penSeen=true;
+      if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+      e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}
+      const erase=pen.erase||e.button==5;
+      cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+      strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+    });
+    c.addEventListener('pointermove',e=>{if(!cur||e.pointerId!=cur.id)return;cur.st.p.push(pos(e));segment(c.getContext('2d'),cur.st,cur.st.p.length-2)});
+    const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+    c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+    addEventListener('resize',size);
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+      if(b.id=='anot'){annot=!annot;size()}
+      else if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+      else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+      else if(d.tool=='erase'){pen.erase=true;toolbar()}
+      else if(d.tool=='undo'){strokes().pop();paint()}
+      else if(d.tool=='clear'){strokes().length=0;paint()}
+      else if(d.tool=='close'){annot=false;size()}
+      else if(d.tpl){tpl=d.tpl;redraw()}
+      else setTimeout(size,0); /* el contenido puede haber cambiado de alto */
+    });
+  }
+  return {init,view,paint,sync(k,piz){base=k;isPiz=piz;if(piz)annot=false;size()}};
+})();
 /* ============ Interfaz ============ */
 const $=id=>document.getElementById(id);
-let cur=-1,tab='teoria',P={},ST={},last=0,time=0,font=17;
+let cur=0,tab='teoria',piz=false,allSol=false,P={},ST={},last=0,time=0,font=0;
 const saved=SECS.map(()=>({}));
-$('blocks').innerHTML=BLOCKS.map((b,i)=>`<div class="blk" style="--c:${b[1]}"><h2>${b[0]}</h2>${SECS.map((s,k)=>s.block===i?`<button data-sec="${k}">${k+1}. ${s.title}</button>`:'').join('')}</div>`).join('');
-function open(k,t){cur=k;tab=t||'teoria';render();window.scrollTo(0,0);}
+function open(k,t){cur=k;tab=t||'teoria';piz=false;allSol=false;render();window.scrollTo(0,0);}
+const NAVC=BLOCKS.map(b=>b[1]);
+function bars(){
+ const b=SECS[cur].block,btn=(attr,label,sel,col)=>`<button ${attr} role="tab" aria-selected="${sel}" style="--t:${col}">${label}</button>`;
+ $('nav').innerHTML=BLOCKS.map((x,i)=>btn(`data-sec="${SECS.findIndex(s=>s.block===i)}"`,x[0],!piz&&i===b,x[1])).join('')+btn('data-piz="1"','Pizarra',piz,'#15803d')+(piz?'':`<button class="ejb" data-tab="${tab==='ejer'?'teoria':'ejer'}">${tab==='ejer'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
+ $('sub').innerHTML=piz?'':SECS.map((s,k)=>s.block===b?btn(`data-sec="${k}"`,s.title,k===cur,NAVC[b]):'').join('');
+ $('sub3').innerHTML=piz||tab==='ejer'?'':[['teoria','📘 Teoría'],['sim','🎛️ Simulador']].map(t=>btn(`data-tab="${t[0]}"`,t[1],tab===t[0],NAVC[b])).join('');
+}
 function render(){
- document.querySelectorAll('[data-sec]').forEach(b=>b.classList.toggle('on',+b.dataset.sec===cur));
- const m=$('main');C=null;
- if(cur<0){$('blocks').hidden=false;m.innerHTML=`<div class="card" style="margin-top:14px"><h3>Cómo se usa</h3><p>Elige un apartado. En cada uno hay tres botones: <b>Teoría</b>, <b>Simulador</b> y <b>Ejercicios para el cuaderno</b>.</p><p>En el cuaderno escribe siempre: datos, unidades en el SI, fórmula, sustitución y resultado.</p></div>`;return;}
- $('blocks').hidden=true;const s=SECS[cur];document.documentElement.style.setProperty('--c',BLOCKS[s.block][1]);
- let h=`<div class="title"><h2>${cur+1}. ${s.title}</h2></div><div class="tabs">${[['teoria','📘 Teoría'],['sim','🎛️ Simulador'],['ejer','✏️ Ejercicios para el cuaderno']].map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`;
+ const m=$('main');C=null;document.documentElement.style.setProperty('--c',BLOCKS[SECS[cur].block][1]);bars();
+ if(piz){m.innerHTML=PZ.view();PZ.sync('piz',true);return;}
+ const s=SECS[cur];
+ let h=tab==='sim'?`<div class="title"><h2>${s.title}</h2></div>`:tab==='ejer'?`<div class="title"><h2>Ejercicios: ${s.title}</h2><button class="solb" data-all="1">${allSol?'Ocultar soluciones':'Ver soluciones'}</button></div>`:`<div class="title"><h2>${s.title}</h2></div>`;
  if(tab==='teoria'){h+=s.theory+`<div class="card"><h3>Ejemplo resuelto</h3><p>${s.example.q}</p>${s.example.steps.map(x=>`<div class="step">${x}</div>`).join('')}<p style="margin-top:10px"><button id="nextStep">Mostrar paso 1</button></p></div>
   <div class="card"><h3>¿Lo has pillado?</h3><p>${s.quiz.q}</p>${s.quiz.o.map((o,i)=>`<button class="opt" data-opt="${i}">${o}</button>`).join('')}<p id="why" style="margin-top:8px"></p></div>`;}
  else if(tab==='sim'){const v=saved[cur];s.sim.ctl.forEach(c=>{if(c.type!=='btn'&&v[c.k]===undefined)v[c.k]=c.v;});
   h+=`<div class="simlay"><div><canvas id="cv" role="img" aria-label="Simulación de ${s.title}"></canvas></div><div class="card ctl" style="margin:0">${s.sim.ctl.map(c=>c.type==='btn'?`<button data-btn="${c.k}">${c.l}</button>`:c.type==='sel'?`<label for="c_${c.k}">${c.l}</label><select id="c_${c.k}" data-k="${c.k}">${c.o.map(o=>`<option value="${o[0]}"${o[0]===v[c.k]?' selected':''}>${o[1]}</option>`).join('')}</select>`:`<label for="c_${c.k}">${c.l}<output id="o_${c.k}"></output></label><input type="range" id="c_${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${v[c.k]}">`).join('')}<button id="reset">↺ Valores iniciales</button></div></div><div class="reads" id="reads"></div><div class="note" id="note"></div>`;}
- else{h+=`<div class="card"><p>Resuélvelos en el cuaderno con todos los pasos. Usa <b>g = 9,8 m/s²</b>. Después comprueba solo el resultado. Pequeñas diferencias de redondeo son normales.</p></div>`+s.ex.map((e,i)=>`<div class="ex"><span class="tag">Ejercicio ${cur+1}.${i+1} · ${e[0]==='T'?'del tema':'nuevo'}</span><p>${e[1]}</p><button data-sol="${i}">Ver resultado</button><div class="sol" id="sol${i}">${e[2]}</div></div>`).join('');}
- h+=`<div class="nav"><button data-go="${cur-1}">◀ ${cur>0?SECS[cur-1].title:'Inicio'}</button>${cur<SECS.length-1?`<button data-go="${cur+1}">${SECS[cur+1].title} ▶</button>`:'<button data-go="-1">Inicio ▶</button>'}</div>`;
+ else{h+=`<div class="card"><p>Hazlos en tu folio con todos los pasos. Usa <b>g = 9,8 m/s²</b>. Después comprueba solo el resultado. Pequeñas diferencias de redondeo son normales.</p></div>`+s.ex.map((e,i)=>`<div class="ex"><span class="tag">Ejercicio ${cur+1}.${i+1} · ${e[0]==='T'?'del tema':'nuevo'}</span><p>${e[1]}</p><button data-sol="${i}">${allSol?'Ocultar resultado':'Ver resultado'}</button><div class="sol${allSol?' on':''}" id="sol${i}">${e[2]}</div></div>`).join('');}
+ h+=`<div class="nav">${cur>0?`<button data-go="${cur-1}">◀ ${SECS[cur-1].title}</button>`:'<span></span>'}${cur<SECS.length-1?`<button data-go="${cur+1}">${SECS[cur+1].title} ▶</button>`:'<span></span>'}</div>`;
  m.innerHTML=h;
  if(tab==='sim'){P=saved[cur];ST={};const cv=$('cv'),d=window.devicePixelRatio||1;cv.width=900*d;cv.height=450*d;C=cv.getContext('2d');C.setTransform(d,0,0,d,0,0);update();paint(0);}
+ PZ.sync(cur+'-'+tab,false);
 }
 function update(){const s=SECS[cur].sim;s.ctl.forEach(c=>{const o=$('o_'+c.k);if(o)o.textContent=nf(P[c.k],3)+' '+c.u;});$('reads').innerHTML=s.read(P,ST).map(r=>`<div class="rd"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');$('note').textContent=s.note(P,ST);}
 function paint(dt){C.clearRect(0,0,900,450);C.lineCap='butt';SECS[cur].sim.draw(P,ST,time,dt);}
-function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;time+=dt;if(C&&cur>=0&&tab==='sim')paint(dt);requestAnimationFrame(loop);}
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;time+=dt;if(C&&!piz&&tab==='sim')paint(dt);requestAnimationFrame(loop);}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.sec!==undefined)open(+d.sec);else if(d.go!==undefined)open(+d.go);else if(d.tab){tab=d.tab;render();}
+ if(d.piz){piz=true;render();}else if(d.all){allSol=!allSol;render();}else if(d.sec!==undefined)open(+d.sec);else if(d.go!==undefined)open(+d.go);else if(d.tab){tab=d.tab;allSol=false;render();}
  else if(d.btn){SECS[cur].sim.ctl.find(c=>c.k===d.btn).fn(ST);}
  else if(d.sol!==undefined){const on=$('sol'+d.sol).classList.toggle('on');b.textContent=on?'Ocultar resultado':'Ver resultado';}
  else if(d.opt!==undefined){const q=SECS[cur].quiz,ok=+d.opt===q.ok;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('good','bad'));b.classList.add(ok?'good':'bad');$('why').textContent=ok?'✓ Correcto. '+q.why:'✗ No es esa. Inténtalo otra vez.';}
  else if(b.id==='nextStep'){const st=[...document.querySelectorAll('.step')];const n=st.filter(x=>x.classList.contains('on')).length;if(n<st.length){st[n].classList.add('on');b.textContent=n+1<st.length?'Mostrar paso '+(n+2):'Ocultar pasos';}else{st.forEach(x=>x.classList.remove('on'));b.textContent='Mostrar paso 1';}}
  else if(b.id==='reset'){saved[cur]={};render();}
- else if(b.id==='menuBtn'){if(cur<0)return;$('blocks').hidden=!$('blocks').hidden;}
- else if(b.id==='aPlus'||b.id==='aMinus'){font=clamp(font+(b.id==='aPlus'?2:-2),13,25);document.documentElement.style.fontSize=font+'px';}
+ else if(b.id==='aPlus'||b.id==='aMinus'){font=clamp((font||parseFloat(getComputedStyle(document.documentElement).fontSize))+(b.id==='aPlus'?2:-2),13,30);document.documentElement.style.fontSize=font+'px';render();}
+ else if(b.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark';PZ.paint();}
  else if(b.id==='full'){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P[k]=e.target.tagName==='SELECT'?e.target.value:+e.target.value;update();});
+addEventListener('keydown',e=>{if(piz||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key==='ArrowRight'&&cur<SECS.length-1)open(cur+1);if(e.key==='ArrowLeft'&&cur>0)open(cur-1);});
+PZ.init(render,[['pv','Diagrama p–V',(L,T)=>L('M90 30 V440 H940')+T(40,40,'p')+T(930,475,'V')],['tub','Tubería',(L,T)=>L('M60 120 H400 C500 120 500 200 600 200 H940 M60 380 H400 C500 380 500 300 600 300 H940')+T(150,100,'1')+T(780,180,'2')]]);
 render();requestAnimationFrame(loop);
 </script>
 </body>

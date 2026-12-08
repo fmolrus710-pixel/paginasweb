@@ -1,8 +1,8 @@
 # Sistemas mecánicos (Tecnología e Ingeniería I, 1º Bachillerato)
 
-Aplicación para proyectar en clase. Un único archivo (`index.html`), sin instalación.
+Mismo formato que la app de puertas lógicas. Un único archivo (`index.html`), sin librerías externas.
 
-- 8 apartados con botón de acceso: máquinas y sistemas, conceptos previos, transmisión, transformación, otros mecanismos, soportes y uniones, energía y el automóvil.
-- En cada apartado: explicación con esquemas animados y ejercicios para el cuaderno (soluciones plegadas).
-- Teclas: ← → cambian de pantalla, **P** pausa las animaciones, Esc vuelve al inicio.
-- Botones para tamaño de letra, modo oscuro y pantalla completa.
+- Pestañas de colores y subpestañas. 8 apartados con subpestañas y esquemas animados (tecla P: pausa).
+- «Ejercicios para el folio» con soluciones ocultas.
+- Pizarra con plantillas y botón Anotar para escribir sobre cualquier apartado.
+- Flechas: pantalla anterior y siguiente.
