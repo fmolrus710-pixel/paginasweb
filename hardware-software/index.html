@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardware y Software · Digitalización 4º ESO</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<style>
+.bigbar{display:flex;gap:.7em;padding:0 1em .8em}.bigbar:empty{display:none}
+.bigbar button{flex:1;font-size:1.35em;font-weight:800;padding:.7em;color:#fff;border:0}
+#blab{background:#c2410c}#bej{background:#1d4ed8}#bej[aria-pressed=true]{outline:5px solid #f59e0b}
+#nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}#nav label{font-weight:800}
+#cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+main svg text{font-family:system-ui,sans-serif;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;margin:1em 0}
+.card h3{color:var(--c);margin-bottom:.35em}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.nums button{min-width:3.4em;font-weight:700}
+.sl{display:grid;gap:.1em;margin-bottom:.4em}.sl input{width:100%;accent-color:var(--c);height:2em}
+#live svg{max-height:45vh}
+.formula{font:700 1.5em Cambria,"Times New Roman",serif;background:var(--card);border-left:8px solid var(--c);border-radius:.3em;padding:.3em .7em;margin:.4em 0}
+.leg dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em;margin:.4em 0 0}.leg dt{font:700 1.2em Cambria,serif;color:var(--c)}.leg dd{margin:0}.leg em{color:var(--soft)}
+.tw{overflow-x:auto}table.res{width:100%;font:inherit;background:var(--card)}table.res th,table.res td{border:1px solid var(--line);padding:.5em;vertical-align:middle}table.res svg{width:7em;margin:auto}
+.fig{background:#fff}.fig img{display:block;max-width:100%;max-height:60vh;margin:auto}
+.q{font-size:1.15em}.solb{background:#15803d;border-color:#15803d;color:#fff;font-weight:800}.sol{font-size:1.15em;border-color:#15803d;margin-top:.6em}
+button:disabled{opacity:.4}
+@media (max-width:700px){.split{grid-template-columns:1fr}.bigbar button{font-size:1.05em}#sub{flex-wrap:nowrap;overflow-x:auto}#sub button{flex:0 0 auto}.title h2{font-size:1.5em}}
+#lab{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}#lab[hidden]{display:none}
+#lab button{margin:.4em;font-weight:800;background:#c2410c;color:#fff;border:0}#lab iframe{flex:1;border:0;width:100%}
+</style>
+</head>
+<body>
+<header><h1></h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<div class="bigbar"></div>
+<nav id="nav"></nav>
+<nav id="sub" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
+<div id="lab" hidden><div><button id="labx">← Volver al tema</button></div><iframe title="Laboratorio"></iframe></div>
+<script>
+
+/* ===== Ayudas para escribir el contenido ===== */
+const $=s=>document.querySelector(s);
+const S={};
+let tab,sec=0,mode='tema',sol=false,exi=0,LIVE=null;
+let annot=false,tpl='blanco',penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const nf=(v,d=2)=>(+v).toLocaleString('es-ES',{maximumFractionDigits:d});
+const rad=g=>g*Math.PI/180;
+const title=(h,t='')=>`<div class="title"><h2>${h}</h2><span>${t}</span></div>`;
+const card=(h,b,cls='')=>`<div class="card ${cls}">${h?`<h3>${h}</h3>`:''}${b}</div>`;
+const cols=(...c)=>`<div class="cols">${c.join('')}</div>`;
+const split=(a,b)=>`<div class="split"><div class="stack">${a}</div><div class="stack">${b}</div></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const formula=(fs,vars)=>[].concat(fs).map(f=>`<div class="formula">${f}</div>`).join('')+`<div class="card leg"><b>Qué es cada magnitud</b><dl>${vars.map(([s,m,u])=>`<dt>${s}</dt><dd>${m}${u?` <em>(${u})</em>`:''}</dd>`).join('')}</dl></div>`;
+const table=(head,rows)=>`<div class="tw"><table class="res"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const svg=(w,h,body,label='Dibujo')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=4,dash=0)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="8 6"':''} stroke-linecap="round"/>`;
+const tx=(x,y,t,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c}">${t}</text>`;
+const arrow=(x1,y1,x2,y2,c='#dc2626',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.8,p=d=>`${x2-h*Math.cos(a+d)},${y2-h*Math.sin(a+d)}`;return ln(x1,y1,x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a),c,w)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
+/* simuladores: inter(funcionQueDibuja, controles) */
+const slider=(k,label,min,max,step,unit,def)=>{S[k]??=def;return `<label class="sl"><span>${label}: <b id="v_${k}">${nf(S[k])} ${unit}</b></span><input type="range" data-s="${k}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`};
+const choice=(k,options,def)=>{S[k]??=def;return `<div class="pick">${options.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</div>`};
+const inter=(fn,controls)=>{LIVE=fn;return `<div class="card">${controls}<div id="live">${fn()}</div></div>`};
+
+/* ===== CONTENIDO ===== */
+const APP={
+  titulo:'Hardware y Software · Digitalización 4º ESO',
+  lab:null,
+  bloques:{H:'Hardware',S:'Software'},
+  plantillas:{}
+};
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+#nav{flex-wrap:wrap}
+.mn{display:flex;align-items:center;gap:.4em;flex:1 1 18em;min-width:0}
+.mn label{white-space:nowrap}
+#nav .mn select{flex:1;min-width:0;width:100%;font-family:inherit;font-size:1.05em;font-weight:800;padding:.5em .6em;border-radius:12px;border:3px solid var(--k);background:var(--card);color:var(--ink);cursor:pointer}
+#nav .mn select.act{background:var(--k);color:#fff}
+#nav .mn select.act option{background:var(--card);color:var(--ink)}
+#nav #bpiz{font-weight:800;border:2px solid #15803d}#nav #bpiz[aria-pressed=true]{background:#15803d;color:#fff}
+.ok{border-left:8px solid #16a34a}.ko{border-left:8px solid #dc2626}
+.big{font-size:1.6em;font-weight:800;text-align:center}
+.card>svg{max-height:52vh}
+.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.term-w{background:#0b1020;color:#7CFC9A;border-radius:12px;padding:.8em 1em;font:600 1em/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:8em}
+.bulbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.3em;text-align:center}
+.bulbs button{padding:.3em 0;min-width:0;font-weight:800}
+.bulbs button span{display:block;font-size:1.7em;filter:grayscale(1) opacity(.35)}
+.bulbs button[aria-pressed=true]{border-color:var(--on);background:rgba(245,158,11,.18)}
+.bulbs button[aria-pressed=true] span{filter:none}
+.bar{height:1.1em;border-radius:1em;background:rgba(127,127,127,.25);overflow:hidden}.bar i{display:block;height:100%;background:var(--c);transform-origin:left;animation:crece 1.2s ease-out}
+@keyframes crece{from{transform:scaleX(0)}}
+@keyframes gira{to{transform:rotate(360deg)}}
+.gira{animation:gira 1.4s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes late{50%{opacity:.3}}
+.late{animation:late 1s ease-in-out infinite}
+@keyframes entra{from{opacity:0;transform:translateY(-22px)}}
+.entra{animation:entra .7s ease-out}
+</style>`);
+
+/* ---------- dos desplegables: Hardware y Software ---------- */
+function dosMenus(){
+  const nav=document.getElementById('nav');
+  if(!nav.querySelector('label[for="cap"]')||nav.querySelector('.mn'))return;
+  const ej=mode=='ej';
+  const menu=(id,rot,pref,color)=>{
+    const act=!ej&&tab[0]==pref;
+    return `<div class="mn" style="--k:${color}"><label for="${id}">${rot}</label><select id="${id}" class="${act?'act':''}"><option value="" disabled ${act?'':'selected'}>Elige capítulo…</option>${CH.filter(c=>c[0][0]==pref).map(c=>`<option value="${c[0]}" ${act&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select></div>`;
+  };
+  nav.innerHTML=menu('cap','🖥️ Hardware','h','#1d4ed8')+menu('capS','💾 Software','s','#7c3aed')+`<button id="bpiz" aria-pressed="${!ej&&tab=='piz'}">✏️ Pizarra</button>`;
+}
+new MutationObserver(dosMenus).observe(document.getElementById('nav'),{childList:true});
+document.addEventListener('change',e=>{if(e.target.id=='capS'){go(e.target.value);e.target.blur()}});
+document.addEventListener('click',e=>{if(e.target.closest('#bpiz'))go('piz')});
+
+/* ---------- utilidades ---------- */
+const rect=(x,y,w,h,f,r=8,s='none',x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="3" ${x2}/>`;
+const circ=(x,y,r,f,s='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="3"/>`;
+const sm=(x,y,t,c='var(--ink)',w=600,z=16)=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c};font-size:${z}px;font-weight:${w}">${t}</text>`;
+const caja=(x,y,w,h,c,t,t2='',z=17)=>rect(x,y,w,h,c,12)+sm(x+w/2,y+h/2+(t2?-3:6),t,'#fff',800,z)+(t2?sm(x+w/2,y+h/2+17,t2,'#fff',500,13):'');
+/* bolita que recorre un camino SVG sin parar */
+const bola=(path,color='#f59e0b',dur=2,delay=0)=>`<circle r="8" fill="${color}" opacity="0"><animateMotion path="${path}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/><set attributeName="opacity" to="1" begin="${delay}s"/></circle>`;
+const btn=(k,v,t)=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]===String(v)}">${t}</button>`;
+/* paso a paso: devuelve el paso actual y los botones */
+function pasos(k,n){
+  S[k]??='0';const i=+S[k];
+  return [i,`<div class="pick"><button data-set="${k}" data-val="${Math.max(0,i-1)}" ${i?'':'disabled'}>◀ Atrás</button><button data-set="${k}" data-val="${Math.min(n-1,i+1)}" ${i<n-1?'':'disabled'}><b>Siguiente ▶</b></button><button data-set="${k}" data-val="0">↺ Reiniciar</button><span>Paso ${i+1} de ${n}</span></div>`];
+}
+/* Juego de clasificar: items = [enunciado, índice correcto, explicación] */
+function juego(k,items,opts){
+  const i=Math.min(+(S[k+'i']||0),items.length-1),[q,ok,why]=items[i],a=S[k+'a'+i];
+  const done=items.filter((_,j)=>S[k+'a'+j]!==undefined).length;
+  const hits=items.filter((x,j)=>S[k+'a'+j]===String(x[1])).length;
+  return `<div class="pick nums">${items.map((x,j)=>`<button data-set="${k}i" data-val="${j}" aria-pressed="${j===i}">${j+1}${S[k+'a'+j]===undefined?'':S[k+'a'+j]===String(x[1])?' ✓':' ✗'}</button>`).join('')}</div>
+  ${card('',`<p class="big">${q}</p>`)}
+  <div class="pick">${opts.map((o,j)=>btn(k+'a'+i,j,o)).join('')}</div>
+  ${a===undefined?'':card(a===String(ok)?'✅ Correcto':`❌ No. Es: ${opts[ok]}`,`<p>${why}</p>`,a===String(ok)?'ok':'ko')}
+  <p><b>Aciertos: ${hits} de ${done}</b> contestadas (${items.length} en total)</p>`;
+}
+/* ================= HARDWARE ================= */
+/* ---- 1. Introducción al PC ---- */
+const hQue=()=>title('¿Qué es un ordenador?','Introducción al PC')+
+ cols(card('Es una máquina que…',list(['<b>Acepta</b> datos de entrada.','Realiza con ellos operaciones <b>lógicas</b> (Y, O, NO) y <b>aritméticas</b> (+, −, ×, :).','Proporciona la información por una <b>salida</b>.','Lo hace <b>sin intervención humana</b>, siguiendo un programa guardado en él.'])),
+ card('Hardware y software',`<p><b>Hardware:</b> la parte física, la que se puede tocar.</p><p><b>Software:</b> los programas, la parte que no se puede tocar.</p>`))+
+ card('El ciclo de la información',svg(760,150,
+  caja(10,40,190,70,'#2563eb','ENTRADA','teclado, ratón…')+caja(285,40,190,70,'#7c3aed','PROCESO','microprocesador')+caja(560,40,190,70,'#16a34a','SALIDA','monitor, impresora…')+
+  arrow(202,75,283,75,'#f59e0b')+arrow(477,75,558,75,'#f59e0b')+bola('M200,75 L285,75')+bola('M475,75 L560,75','#f59e0b',2,1),'Animación: los datos pasan de la entrada al proceso y a la salida'));
+
+const hFun=()=>title('Funciones de un ordenador')+
+ cols(card('⚙️ Procesar datos','<p>Calcular y tomar decisiones lógicas.</p>'),card('💾 Almacenar datos','<p>Guardarlos para usarlos ahora o más tarde.</p>'),card('🔁 Transferir datos','<p>Enviarlos y recibirlos a través de los <b>periféricos</b> (entrada/salida).</p>'))+
+ card('',svg(760,300,
+  caja(20,40,200,80,'#2563eb','Dispositivos','de entrada')+caja(280,40,200,80,'#7c3aed','Microprocesador','procesa')+caja(540,40,200,80,'#16a34a','Dispositivos','de salida')+
+  caja(280,200,200,80,'#b45309','Almacenamiento','guarda datos')+
+  arrow(222,80,278,80,'#f59e0b')+arrow(482,80,538,80,'#f59e0b')+arrow(355,122,355,198,'#f59e0b')+arrow(405,198,405,122,'#f59e0b')+
+  bola('M220,80 L280,80')+bola('M480,80 L540,80','#f59e0b',2,1)+bola('M355,120 L355,200','#2563eb',2,.5)+bola('M405,200 L405,120','#16a34a',2,1.5),'El microprocesador recibe datos, los guarda, los recupera y saca resultados'));
+
+const hAbaco=()=>{
+ const n=+(S.abn??=1642), d=String(n).padStart(4,'0').split('').map(Number);
+ const col=(v,j)=>{const x=110+j*150,top=v>=5?1:0,low=v%5;
+  let s=ln(x,20,x,280,'var(--soft)',5)+rect(x-32,top?72:28,64,24,'#dc2626',12);
+  for(let i=0;i<4;i++){const y=i<low?118+i*28:168+i*28;s+=rect(x-32,y,64,24,'#2563eb',12)}
+  return s+sm(x,310,['millares','centenas','decenas','unidades'][j])+sm(x,336,v,'var(--c)',800,24)};
+ return title('El primer ordenador: el ábaco','Siglos III-IV a. C.')+
+ split(card('','<p>Antes de tener varillas, el ábaco era una <b>caja de arena con surcos</b> en los que se movían piedrecitas.</p><p>En este ábaco japonés (soroban):</p>'+list(['La bola <b style="color:#dc2626">roja</b> de arriba vale <b>5</b> cuando baja a la barra.','Cada bola <b style="color:#2563eb">azul</b> vale <b>1</b> cuando sube a la barra.','Cada varilla es una posición: unidades, decenas, centenas…'])),
+  card('Escribe un número',`<div class="pick"><button data-set="abn" data-val="7">7</button><button data-set="abn" data-val="58">58</button><button data-set="abn" data-val="234">234</button><button data-set="abn" data-val="1642">1642</button><button data-set="abn" data-val="${Math.floor(Math.random()*9999)+1}">🎲 Al azar</button></div><p class="big">${n}</p>`+
+  svg(670,345,rect(40,102,590,8,'var(--ink)',3)+d.map(col).join(''),'Ábaco que representa el número '+n)));
+};
+
+/* ---- 2. Evolución ---- */
+const hMec=()=>{
+ const H=[['s. III a. C.','Ábaco','Cálculo manual con piedras o bolas.','🧮'],
+ ['1642','Pascalina (Pascal)','Calculadora mecánica de ruedas: sumaba y restaba.','⚙️'],
+ ['1671','Máquina de Leibniz','Sumaba, restaba, multiplicaba y dividía.','✖️'],
+ ['1834','Máquina analítica (Babbage)','Programable: tenía memoria, unidad aritmético-lógica, unidad de control, entrada y salida. No llegó a construirse. Babbage es el «padre de la informática».','📐'],
+ ['1890','Tabuladora de Hollerith','Con tarjetas perforadas hizo el censo de EE. UU. en 3 años en vez de 13.','🗂️']];
+ const i=+(S.mec??='0'),h=H[i];
+ return title('La era mecánica','Pulsa cada año')+
+ `<div class="pick">${H.map((x,j)=>btn('mec',j,x[0])).join('')}</div>`+
+ card('',svg(760,80,ln(40,40,720,40,'var(--soft)',6)+H.map((x,j)=>circ(60+j*160,40,j===i?20:11,j<=i?'var(--c)':'var(--card)','var(--c)')).join(''),'Línea del tiempo'))+
+ `<div class="entra">${card(`${h[3]} ${h[0]} · ${h[1]}`,`<p>${h[2]}</p>`)}</div>`;
+};
+const hElec=()=>title('Máquinas electromecánicas y electrónicas')+
+ cols(card('🔌 1938 · Konrad Zuse','<p>Primera calculadora programable (mecánica y después con <b>relés</b>). Trabajaba en <b>digital y binario</b>, no en analógico.</p>'),
+ card('🏛️ 1944 · Mark I','<p>Universidad de Harvard e IBM (Howard Aiken). 760.000 ruedas y 800 km de cable. Tardaba de 3 a 5 segundos por cálculo. Leía cinta de papel.</p>'),
+ card('💡 1904 · Válvula de vacío','<p>La inventó Fleming. Permitió pasar a los ordenadores <b>electrónicos</b>.</p>'),
+ card('🏢 1945 · ENIAC','<p>30 toneladas, unas 18.000 válvulas y 200 kW de potencia. Unas 300 veces más rápido que las máquinas anteriores.</p>'));
+
+const hGen=()=>{
+ const G=[['1ª · 1945-1954','Válvulas de vacío y relés','Lenguaje máquina y ensamblador. Uso científico y militar. Enormes y consumían muchísimo.',0],
+ ['2ª · 1955-1964','Transistores','Más pequeños y rápidos (microsegundos). Impresoras, discos y cintas. Nuevos lenguajes de programación.',1],
+ ['3ª · 1965-1974','Circuitos integrados','Miles de componentes en un chip de silicio (IBM 360). Más baratos y unas 1000 veces más rápidos.',2],
+ ['4ª · 1974-hoy','Microprocesador','Toda la CPU en un chip (el primero, Intel 4004, apareció en 1971). Llega el ordenador personal (Apple I en 1976, IBM PC en 1981).',3],
+ ['5ª · desde los 90','Inteligencia artificial y conexión','Multimedia, sistemas expertos, proceso en paralelo, Internet y portátiles. Sigue abierta (IA, computación cuántica).',4]];
+ const i=+(S.gen??='0'),g=G[i];
+ const dib=[
+  rect(130,20,90,120,'none',45,'var(--ink)')+`<path class="late" d="M150,120 L160,60 L175,100 L190,60 L200,120" fill="none" stroke="#f59e0b" stroke-width="6"/>`+ln(155,140,155,170)+ln(195,140,195,170),
+  rect(140,35,70,70,'#334155',30)+ln(155,105,130,170)+ln(175,105,175,170)+ln(195,105,220,170)+sm(175,78,'NPN','#fff',800,18),
+  rect(110,50,130,80,'#1e293b',6)+[0,1,2,3,4].map(k=>ln(125+k*25,50,125+k*25,28)+ln(125+k*25,130,125+k*25,152)).join('')+sm(175,97,'CI','#fff',800,24),
+  rect(115,30,120,120,'#0f766e',8)+rect(145,60,60,60,'#0b1020',4)+[0,1,2,3,4].map(k=>ln(125+k*25,30,125+k*25,12)+ln(125+k*25,150,125+k*25,168)+ln(115,40+k*25,97,40+k*25)+ln(235,40+k*25,253,40+k*25)).join('')+sm(175,97,'CPU','#fff',800,18),
+  [[175,40],[100,90],[250,90],[130,150],[220,150]].map((p,k,a)=>a.slice(k+1).map(q=>ln(p[0],p[1],q[0],q[1],'var(--soft)',3)).join('')).join('')+[[175,40],[100,90],[250,90],[130,150],[220,150]].map((p,k)=>`<circle class="late" style="animation-delay:${k*.2}s" cx="${p[0]}" cy="${p[1]}" r="18" fill="#7c3aed"/>`).join('')];
+ return title('Las 5 generaciones','Pulsa cada una')+
+ `<div class="pick">${G.map((x,j)=>btn('gen',j,x[0])).join('')}</div>`+
+ split(`<div class="entra">${card(g[1],`<p>${g[2]}</p>`)}</div>`,card('',svg(350,180,dib[i],g[1])));
+};
+
+/* ---- 3. Codificación ---- */
+const hDec=()=>title('Sistemas de numeración','El ordenador solo entiende señales eléctricas')+
+ cols(card('Dos estados','<p><b>1</b> = hay tensión (por ejemplo 5 V o 3,3 V) → bombilla encendida.</p><p><b>0</b> = no hay tensión (0 V) → bombilla apagada.</p>'),
+ card('Decimal (base 10)','<p>Símbolos: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9.</p><p>El valor de cada cifra depende de su <b>posición</b>:</p><p class="mono">234 = 2·10² + 3·10¹ + 4·10⁰<br>= 200 + 30 + 4</p>'),
+ card('Binario (base 2)','<p>Símbolos: 0 y 1. Cada posición vale el doble que la anterior:</p><p class="mono">10111₂ = 16 + 0 + 4 + 2 + 1<br>= 23₁₀</p>'));
+
+const hBomb=()=>{
+ const P=[128,64,32,16,8,4,2,1];
+ P.forEach((_,j)=>S['bit'+j]??='0');
+ const b=P.map((_,j)=>S['bit'+j]),v=P.reduce((a,p,j)=>a+(b[j]==='1'?p:0),0);
+ S.retoB??='23';const reto=+S.retoB;
+ return title('Panel de bombillas','Pulsa las bombillas y mira cuánto vale el número')+
+ card('',`<div class="bulbs">${P.map((p,j)=>`<button data-set="bit${j}" data-val="${b[j]==='1'?0:1}" aria-pressed="${b[j]==='1'}"><span>💡</span>${b[j]}<br><small>${p}</small></button>`).join('')}</div>
+ <p class="big mono">${b.join('')}₂ = ${v}₁₀ = ${v.toString(16).toUpperCase()}₁₆</p>
+ <p class="mono" style="text-align:center">${P.filter((_,j)=>b[j]==='1').join(' + ')||'0'}</p>`)+
+ card(v===reto?'✅ ¡Reto conseguido!':'🎯 Reto',`<p>Enciende las bombillas necesarias para formar el número <b class="big">${reto}</b></p><div class="pick"><button data-set="retoB" data-val="${Math.floor(Math.random()*255)+1}">Otro reto</button></div>`,v===reto?'ok':'');
+};
+
+const hConv=()=>{
+ S.dvN??='28';const N=+S.dvN,f=[];for(let q=N;q>0;q=Math.floor(q/2))f.push([q,Math.floor(q/2),q%2]);
+ S.dvK??='1';const k=Math.min(+S.dvK,f.length),fin=k>=f.length;
+ const bin=N.toString(2);
+ return title('De decimal a binario','Divide entre 2 hasta que el cociente sea 0')+
+ `<div class="pick">${['25','28','45','100','200'].map(n=>`<button data-set="dvN" data-val="${n}" aria-pressed="${S.dvN===n}">${n}</button>`).join('')}</div>`+
+ split(card('Divisiones',table(['Número','Cociente','Resto'],f.slice(0,k).map(r=>[r[0]+' : 2',r[1],`<b style="color:var(--c)">${r[2]}</b>`]))+
+   `<div class="pick"><button data-set="dvK" data-val="${k+1}" ${fin?'disabled':''}><b>Siguiente división ▶</b></button><button data-set="dvK" data-val="1">↺ Repetir</button></div>`),
+  card('Resultado',fin?`<p>Se leen los restos <b>de abajo a arriba</b>:</p><p class="big mono entra">${N}₁₀ = ${bin}₂</p>`:'<p>Sigue dividiendo…</p>')+
+  card('De binario a decimal',`<p>Suma las potencias de 2 donde haya un 1:</p><p class="mono">10110₂ = 16 + 4 + 2 = 22₁₀</p>`));
+};
+
+const hHex=()=>{
+ S.hxN??='165';const N=+S.hxN,bin=N.toString(2).padStart(8,'0'),a=bin.slice(0,4),b=bin.slice(4),h=x=>parseInt(x,2).toString(16).toUpperCase();
+ return title('Hexadecimal (base 16)','Símbolos 0-9 y A-F')+
+ split(table(['Decimal','Binario','Hex'],Array.from({length:16},(_,i)=>[i,i.toString(2).padStart(4,'0'),i.toString(16).toUpperCase()])),
+  card('Truco: grupos de 4 bits',`<p>Cada cifra hexadecimal equivale a <b>4 bits</b>. Separa el binario de 4 en 4 <b>empezando por la derecha</b> (rellena con ceros a la izquierda).</p>
+  <div class="pick">${[['165','10100101'],['107','1101011'],['47','101111'],['255','11111111']].map(([v,t])=>`<button data-set="hxN" data-val="${v}" aria-pressed="${S.hxN===v}">${t}</button>`).join('')}</div>`+
+  svg(360,200,caja(20,15,150,55,'#2563eb',a)+caja(190,15,150,55,'#7c3aed',b)+arrow(95,75,95,125,'#f59e0b')+arrow(265,75,265,125,'#f59e0b')+bola('M95,72 L95,130')+bola('M265,72 L265,130','#f59e0b',2,.6)+caja(45,132,100,55,'#2563eb',h(a),'',28)+caja(215,132,100,55,'#7c3aed',h(b),'',28),'Cada grupo de cuatro bits es una cifra hexadecimal')+
+  `<p class="big mono">${bin}₂ = ${h(a)}${h(b)}₁₆ = ${N}₁₀</p>`));
+};
+
+/* ---- 4. Arquitectura: placa base y microprocesador ---- */
+const hVista=()=>title('Un vistazo al ordenador','Arquitectura de ordenadores')+
+ table(['Componente','Función','Para entenderlo'],[
+  ['Placa base','Conecta todos los componentes','El esqueleto'],['Microprocesador (CPU)','Procesa y controla','El cerebro'],['Memoria RAM','Trabajo temporal; se borra al apagar','La mesa de trabajo'],['Disco duro / SSD','Guarda aunque se apague','El archivador'],['Fuente de alimentación','Da energía','El corazón eléctrico'],['Refrigeración','Evita que se queme','El aire acondicionado'],['Periféricos','Entrada y salida de información','Los sentidos y la voz'],['Router / tarjeta de red','Comunica con otros equipos','El mensajero']]);
+
+const hInt=()=>title('Tecnologías de integración','La ley de Moore')+
+ split(card('',list(['Aproximadamente <b>cada 2 años</b> se pueden integrar <b>el doble de transistores</b> en la misma superficie de semiconductor.','Eso permite <b>miniaturizar</b> o <b>añadir funciones</b>.','Gracias a ello el móvil es un ordenador de propósito general. Ejemplo: la <b>Raspberry Pi</b>, un ordenador completo del tamaño de una tarjeta.'])),
+  inter(()=>{const y=S.moore,m=2**(y/2),n=Math.round(m);let s='';for(let i=0;i<Math.min(n,1024);i++){const c=Math.ceil(Math.sqrt(Math.min(n,1024))),t=240/c;s+=rect(50+(i%c)*t,5+Math.floor(i/c)*t,t*.78,t*.78,'var(--c)',2)}
+   return svg(340,250,s,'Cuadrícula de transistores')+`<p class="big">Transistores: × ${nf(n,0)}</p>`},slider('moore','Años que pasan',0,20,2,'años',2))+
+  `<p><small>Es una tendencia observada, no una ley física, y hoy cada vez cuesta más cumplirla.</small></p>`);
+
+const hCpu=()=>{
+ const [i,nav]=pasos('cpu',4);
+ const F=[['1 · Buscar','La CPU trae de la memoria la siguiente instrucción.'],['2 · Decodificar','La <b>unidad de control</b> averigua qué hay que hacer.'],['3 · Ejecutar','La <b>unidad aritmético-lógica (ALU)</b> hace la operación.'],['4 · Guardar','El resultado se escribe en un registro o en la memoria.']];
+ const caminos=['M190,110 L330,110','M390,110 L390,110','M420,110 L510,110','M510,140 L190,140'];
+ return title('El microprocesador (CPU)','El cerebro: operaciones aritméticas, lógicas y de control')+nav+
+ card('',svg(760,230,caja(20,60,170,120,i==0||i==3?'#b45309':'#64748b','Memoria RAM','5 + 3')+rect(300,20,440,200,'none',16,'var(--c)')+sm(520,48,'CPU','var(--c)',800,20)+
+  caja(330,70,170,100,i==1?'#7c3aed':'#64748b','Control',i>=1?'«¡hay que sumar!»':'')+caja(540,70,170,100,i==2?'#16a34a':'#64748b','ALU',i>=2?'5 + 3 = 8':'')+
+  (i==0?bola('M190,110 L330,110'):i==1?bola('M415,80 L415,160','#f59e0b',1):i==2?bola('M500,120 L540,120','#f59e0b',1):bola('M540,195 L190,160')),'Ciclo de instrucción'))+
+ card(F[i][0],`<p>${F[i][1]}</p>`);
+};
+const hCpu2=()=>title('Qué mirar en un procesador')+
+ cols(card('⏱️ Frecuencia (GHz)','<p>Ritmo que marca su reloj. Indica su velocidad de trabajo.</p>'),card('🧩 Núcleos (cores)','<p>Partes independientes que trabajan <b>en paralelo</b>.</p>'),card('🧵 Hilos (threads)','<p>Forma de organizar el trabajo de los núcleos.</p>'),card('⚡ Memoria caché','<p>Memoria pequeña y muy rápida con los datos de la RAM que probablemente se usen pronto.</p>'),card('🔲 Zócalo (socket)','<p>La placa base debe tener el zócalo <b>compatible</b>.</p>'),card('🏭 Fabricantes','<p>PC: <b>Intel</b> (Core) y <b>AMD</b> (Ryzen). Móviles: Apple, Qualcomm, MediaTek.</p>'))+
+ inter(()=>{const n=S.cores,t=Math.ceil(16/n);let s='';for(let c=0;c<n;c++){s+=sm(30,32+c*30,'N'+(c+1));for(let k=0;k<t&&c+k*n<16;k++)s+=rect(60+k*(680/t),15+c*30,680/t-6,24,'var(--c)',5,'none',`class="entra" style="animation-delay:${k*.25}s"`)}
+  return svg(750,25+n*30,s,'Reparto de 16 tareas entre núcleos')+`<p>16 tareas iguales con ${n} ${n>1?'núcleos':'núcleo'}: <b>${t} ${t>1?'turnos':'turno'}</b>. (Ejemplo ideal: en la realidad no todo se puede repartir.)</p>`},slider('cores','Número de núcleos',1,8,1,'',4));
+
+const hPlaca=()=>{
+ const Z={cpu:['Zócalo (socket)','Aloja el microprocesador; debe ser compatible con él.'],ram:['Ranuras de RAM','Donde se pinchan los módulos de memoria.'],pcie:['Ranuras PCI Express','Para tarjetas de expansión: gráfica, sonido, red…'],chip:['Juego de chips (chipset)','Controla el tráfico de datos por los buses.'],pila:['Pila','Mantiene la configuración básica del equipo con el ordenador apagado.'],bios:['Chip BIOS / UEFI','Arranca el equipo para que pueda cargar el sistema operativo.'],sata:['Conectores SATA','Para discos duros, SSD y lectores ópticos.'],atx:['Conector de alimentación','Recibe la corriente de la fuente.'],io:['Puertos traseros (E/S)','USB, red, audio y vídeo.']};
+ const k=(S.pb??='cpu');
+ const R={cpu:[170,60,120,120,'CPU'],ram:[320,40,80,170,'RAM'],io:[25,25,60,170,'E/S'],chip:[190,215,80,60,'Chipset'],pcie:[40,270,220,70,'PCIe'],pila:[280,285,60,60,'Pila'],bios:[285,225,70,45,'BIOS'],sata:[360,280,70,70,'SATA'],atx:[420,70,30,130,'']};
+ return title('La placa base','El esqueleto: conecta, alimenta y comunica (buses)')+
+ split(card('Pulsa una parte',svg(480,380,rect(10,10,460,360,'#065f46',14)+Object.entries(R).map(([id,[x,y,w,h,t]])=>rect(x,y,w,h,id===k?'#f59e0b':'#1f2937',6,'#cbd5e1')+sm(x+w/2,y+h/2+5,t,id===k?'#111':'#fff',800,15)).join('')+sm(435,215,'⚡','#fff',800,22)+
+  (k==='ram'||k==='cpu'?bola('M290,120 L320,120'):''),'Esquema de una placa base')+
+  `<div class="pick">${Object.entries(Z).map(([id,z])=>btn('pb',id,z[0])).join('')}</div>`),
+ `<div class="entra">${card(Z[k][0],`<p>${Z[k][1]}</p>`)}</div>`+
+ card('Al elegir una placa',list(['Periféricos integrados (red, audio, gráfica).','Posibilidades de expansión (M.2, PCIe, USB, SATA).','Chipset y zócalo.','Fuente que necesita y tamaño de la caja.']))+
+ card('Factores de forma',table(['Formato','Tamaño'],[['ATX','305 × 244 mm'],['Micro-ATX','244 × 244 mm'],['Mini-ITX','170 × 170 mm']])));
+};
+const hPuertos=()=>title('Puertos de conexión','Integrados en la placa o en tarjetas de expansión')+
+ table(['Puerto','Para qué sirve'],[['USB (A, C, micro)','Ratón, teclado, impresora, discos… Los azules suelen ser USB 3'],['HDMI','Vídeo y audio digital en un solo cable'],['DisplayPort','Vídeo y audio de alto rendimiento (monitores)'],['VGA / DVI','Vídeo en equipos antiguos (VGA es analógico)'],['RJ45 (Ethernet)','Red por cable'],['Jack 3,5 mm','Verde: altavoces/auriculares · Rosa: micrófono · Azul: entrada de línea'],['PS/2, serie, paralelo','Antiguos: teclado y ratón, módems, impresoras']])+
+ card('🎮 ¿Qué puerto usarías?',juego('pu',[
+  ['Conectar el portátil a la tele con imagen y sonido',0,'HDMI lleva vídeo y audio por un cable.'],['Un pendrive',1,'Los pendrives van por USB.'],['Internet por cable desde el router',2,'El cable de red usa RJ45.'],['Unos auriculares con clavija redonda',3,'El jack de 3,5 mm.'],['Una impresora actual',1,'Casi todas usan USB (o Wi-Fi).']],['HDMI','USB','RJ45','Jack 3,5']));
+
+/* ---- 5. Memoria y almacenamiento ---- */
+const hRam=()=>{
+ S.ramon??='1';const on=S.ramon==='1';
+ return title('La memoria RAM','La memoria de trabajo')+
+ split(card('',list(['Contiene los programas y datos que la CPU usa <b>en ese momento</b>.','Va en <b>módulos</b>; cada uno con su capacidad (GB) y su frecuencia (MHz).','Es <b>volátil</b>: se borra al apagar.','Tecnología <b>DDR</b> (doble tasa de datos): DDR3, DDR4, DDR5… <b>no son compatibles</b> entre sí.','Formatos: <b>DIMM</b> (sobremesa) y <b>SO-DIMM</b> (portátil, más corto).','<b>Doble canal:</b> la CPU accede a dos módulos iguales a la vez.'])),
+ card('Experimento: apaga el ordenador',`<div class="pick">${btn('ramon',1,'🟢 Encendido')}${btn('ramon',0,'🔴 Apagado')}</div>`+
+  svg(380,260,sm(95,22,'RAM','var(--c)',800)+sm(285,22,'SSD','var(--c)',800)+rect(20,35,150,200,'none',12,'var(--c)')+rect(210,35,150,200,'none',12,'var(--c)')+
+  ['Juego abierto','Trabajo sin guardar','Navegador'].map((t,i)=>on?`<g class="entra" style="animation-delay:${i*.2}s">${caja(30,50+i*60,130,45,'#2563eb',t,'',13)}</g>`:'').join('')+(on?'':sm(95,140,'(vacía)','var(--soft)',700))+
+  ['Juego instalado','Fotos','Sistema operativo'].map((t,i)=>caja(220,50+i*60,130,45,'#b45309',t,'',13)).join(''),on?'RAM con datos':'RAM vacía y SSD con datos')+
+  `<p>${on?'Todo en marcha.':'<b>El trabajo sin guardar se ha perdido.</b> Lo del SSD sigue ahí.'}</p>`));
+};
+const hAlm=()=>title('Tipos de almacenamiento','Memoria secundaria: no se borra al apagar')+
+ table(['','🧲 Magnético','💿 Óptico','⚡ Electrónico'],[
+  ['Ejemplos','Disco duro HDD, cintas','CD, DVD, Blu-ray','SSD, pendrive, tarjeta SD'],['Capacidad','1-4 TB (doméstico) o más','700 MB (CD) a 25 GB o más (Blu-ray)','16 GB a 2 TB o más'],['Velocidad','Buena','Reducida','Elevada'],['Coste','Medio','Muy bajo','Elevado'],['Puntos débiles','Imanes y golpes (piezas móviles)','Se rayan','Problemas eléctricos']])+
+ card('Dentro de un disco duro y de un SSD',svg(700,230,
+  rect(60,10,220,210,'#475569',14)+`<g class="gira">${circ(170,105,85,'#cbd5e1','#64748b')+ln(170,105,240,60,'#64748b',5)+ln(170,105,100,150,'#94a3b8',5)}</g>`+circ(170,105,14,'#334155')+ln(255,200,200,110,'#f59e0b',9)+
+  rect(420,40,220,150,'#0f172a',14)+[0,1,2,3,4,5].map(i=>`<rect class="late" style="animation-delay:${i*.17}s" x="${440+(i%3)*65}" y="${60+Math.floor(i/3)*60}" width="52" height="48" rx="5" fill="#16a34a"/>`).join('')+sm(170,215,'HDD: platos que giran','#fff')+sm(530,215,'SSD: chips, sin piezas móviles'),'Disco duro girando y SSD'));
+
+const hUni=()=>title('Unidades de información')+
+ split(card('',list(['<b>Bit</b> (b): la unidad mínima, un 0 o un 1.','<b>Byte</b> (B): 8 bits. Ejemplo: 10010110.','Ojo: <b>b</b> es bit y <b>B</b> es byte.'])+
+  table(['Unidad','Equivale a'],[['1 KB','1024 B'],['1 MB','1024 KB'],['1 GB','1024 MB'],['1 TB','1024 GB'],['1 PB','1024 TB']])+
+  '<p><small>En informática se usa 1024. Los fabricantes cuentan de 1000 en 1000 (por eso un disco de «1 TB» aparece con unos 931 GB). Oficialmente, 1024 B se llama KiB.</small></p>'),
+ inter(()=>{const g=S.gbm;return `<p class="big">${g} GB</p>`+table(['Caben aproximadamente','Cantidad'],[['MB',nf(g*1024,0)],['Fotos de 4 MB',nf(g*1024/4,0)],['Canciones de 5 MB',nf(Math.floor(g*1024/5),0)],['Películas de 2 GB',nf(Math.floor(g/2),0)]])},slider('gbm','Capacidad de la memoria',8,512,8,'GB',64)));
+
+const hDisco=()=>title('Discos duros y SSD','El principal almacenamiento: aquí se instalan sistema y programas')+
+ cols(card('Qué nos interesa',list(['<b>Capacidad</b>: GB o TB.','<b>Conexión</b>: interna (SATA, M.2/PCIe) o externa (USB).','<b>Tecnología</b>: HDD (barato, mucha capacidad) o SSD (mucho más rápido y resistente a golpes, más caro).','<b>Tamaño</b>: 3,5″ o 2,5″.','En HDD, la <b>velocidad de giro</b> (rpm).'])),
+ card('SSD M.2',list(['Formato <b>M.2 2280</b> = 22 mm de ancho × 80 mm de largo.','Con protocolo <b>SATA</b>: unos 600 MB/s como máximo.','Con protocolo <b>NVMe</b>: varios miles de MB/s.'])))+
+ card('⏱️ Carrera: ¿cuánto tarda en copiar un archivo?',formula('t = D / v',[['t','tiempo que tarda la copia','s'],['D','tamaño del archivo','MB'],['v','velocidad de transferencia','MB/s']]))+
+ inter(()=>{const D=S.fgb*1024,V=[['HDD (≈150 MB/s)',150],['SSD SATA (≈550 MB/s)',550],['SSD NVMe (≈3500 MB/s)',3500]];
+  return V.map(([n,v])=>`<p><b>${n}</b>: ${nf(D/v,1)} s</p><div class="bar"><i style="width:${Math.max(2,100*150/v)}%"></i></div>`).join('')+'<p><small>Velocidades orientativas. La barra más larga es la que más tarda.</small></p>'},slider('fgb','Tamaño del archivo',1,50,1,'GB',10));
+
+/* ---- 6. Fuente, refrigeración y gráfica ---- */
+const hFuente=()=>title('Fuente de alimentación y cajas')+
+ split(card('Fuente de alimentación',list(['Toma la corriente <b>alterna</b> del enchufe y la convierte en <b>continua</b> para la placa y los discos.','Se elige por su <b>potencia</b>, en vatios (W).','El conector principal ATX actual tiene <b>24 pines</b> (los antiguos, 20).','La mayoría de cajas y fuentes siguen el estándar <b>ATX</b>.'])),
+ card('',svg(420,230,caja(10,80,100,70,'#334155','Enchufe','230 V ~')+caja(160,60,110,110,'#b91c1c','Fuente','CA → CC')+caja(320,20,90,55,'#065f46','Placa')+caja(320,88,90,55,'#b45309','Discos')+caja(320,156,90,55,'#7c3aed','Gráfica')+
+  ln(110,115,160,115,'var(--soft)')+ln(270,100,320,47,'var(--soft)')+ln(270,115,320,115,'var(--soft)')+ln(270,130,320,183,'var(--soft)')+bola('M110,115 L160,115','#dc2626',1.2)+bola('M270,100 L320,47')+bola('M270,115 L320,115')+bola('M270,130 L320,183'),'La fuente reparte la corriente')));
+const hRefri=()=>{
+ S.vent??='1';const v=S.vent==='1';
+ return title('Refrigeración','Sin ella, el procesador se puede quemar')+
+ split(card('',list(['El <b>disipador</b> (cobre o aluminio) saca el calor de la CPU.','El <b>ventilador</b>, conectado a la placa, expulsa ese calor.','Entre CPU y disipador va <b>pasta térmica</b>.','Se pueden poner ventiladores extra en la caja o <b>refrigeración líquida</b> (más eficaz y cara).']))+
+ card('Simulador',`<div class="pick">${btn('vent',1,'🌀 Ventilador en marcha')}${btn('vent',0,'⛔ Ventilador parado')}</div>`),
+ inter(()=>{const on=S.vent==='1',T=Math.round(30+S.carga*(on?0.45:0.85)),col=T<60?'#16a34a':T<85?'#f59e0b':'#dc2626';
+  return svg(400,260,rect(60,200,230,30,'#065f46',4)+rect(125,170,100,30,col,4)+sm(175,190,'CPU','#fff',800)+[0,1,2,3,4,5,6].map(i=>rect(110+i*20,110,10,60,'#b45309',2)).join('')+
+  `<g class="${on?'gira':''}">${[0,90,180,270].map(a=>`<ellipse cx="175" cy="35" rx="14" ry="32" fill="var(--c)" transform="rotate(${a} 175 65)"/>`).join('')}</g>`+circ(175,65,12,'var(--ink)')+
+  rect(340,30,20,200,'none',10,'var(--ink)')+rect(343,227-T*1.9,14,T*1.9,col,6)+sm(350,252,T+' °C',col,800),'Temperatura '+T)+`<p class="big" style="color:${col}">${T<60?'Todo bien':T<85?'Caliente':'¡Peligro: se apagará o se dañará!'}</p>`},slider('carga','Carga de trabajo de la CPU',0,100,5,'%',70))+'<p><small>Temperaturas inventadas para el ejemplo.</small></p>');
+};
+const hGraf=()=>title('Tarjetas gráficas','Ayudan al procesador a generar imágenes 2D y 3D')+
+ cols(card('Integrada','<p>Va en el procesador o en la placa. Usa parte de la <b>RAM del sistema</b>. Suficiente para ofimática y navegar.</p>'),
+ card('Dedicada','<p>Tarjeta en una ranura <b>PCIe</b> con su propia memoria (<b>VRAM</b>). Para juegos exigentes, diseño 3D o vídeo.</p>'),
+ card('Fabricantes','<p><b>Nvidia</b> (GeForce) y <b>AMD</b> (Radeon).</p>'))+
+ card('🎮 ¿Integrada o dedicada?',juego('gr',[['Escribir un trabajo en el procesador de textos',0,'No exige gráficos.'],['Un videojuego 3D reciente en calidad alta',1,'Necesita potencia y VRAM propia.'],['Ver el correo',0,'Basta la integrada.'],['Renderizar una animación 3D',1,'Mucho cálculo gráfico.']],['Integrada','Dedicada']));
+
+/* ---- 7. Periféricos y comunicación ---- */
+const hPer=()=>title('Periféricos')+
+ cols(card('⬅️ Entrada','<p>Meten información: teclado, ratón, micrófono, cámara web, escáner, joystick, tableta digitalizadora, lector de tarjetas.</p>'),
+ card('➡️ Salida','<p>Muestran resultados: monitor, impresora, altavoces, auriculares, proyector, plóter.</p>'),
+ card('🔁 Mixtos (E/S)','<p>Hacen las dos cosas: pantalla táctil, impresora multifunción, gafas de realidad virtual.</p>'))+
+ card('🎮 Clasifica',juego('pe',[['⌨️ Teclado',0,'Introduce texto y órdenes.'],['🖨️ Impresora (solo imprime)',1,'Saca la información en papel.'],['📱 Pantalla táctil',2,'Muestra imagen y recoge toques.'],['🎙️ Micrófono',0,'Introduce sonido.'],['🔊 Altavoces',1,'Sacan sonido.'],['📠 Impresora multifunción',2,'Imprime (salida) y escanea (entrada).'],['📷 Escáner',0,'Introduce documentos como imagen.'],['📽️ Proyector',1,'Muestra la imagen.']],['Entrada','Salida','Mixto']));
+const hSal=()=>title('Monitor e impresora','Qué mirar al comprarlos')+
+ cols(card('🖥️ Monitor',list(['<b>Tamaño</b> en pulgadas (diagonal).','<b>Resolución</b> (píxeles).','<b>Frecuencia de refresco</b> (Hz).','<b>Tecnología</b>: LCD, LED, OLED, AMOLED (plasma ya no se fabrica).','Táctil, conectores y accesorios.'])),
+ card('🖨️ Impresora',list(['<b>ppp</b> o DPI: puntos por pulgada (calidad).','<b>ppm</b>: páginas por minuto (velocidad).','Tipos: matricial, inyección de tinta, láser y 3D.'])))+
+ inter(()=>{const t=S.ppm?S.pags/S.ppm:0;return `<p class="big">${nf(t,1)} min</p>`},slider('pags','Páginas a imprimir',10,300,10,'páginas',120)+slider('ppm','Velocidad de la impresora',5,60,5,'ppm',20))+
+ formula('t = N / R',[['t','tiempo de impresión','min'],['N','número de páginas','páginas'],['R','velocidad de la impresora','ppm']]);
+const hRed=()=>{
+ S.red??='switch';const hub=S.red==='hub';
+ const pcs=[[640,15],[640,90],[640,165]];
+ return title('Dispositivos de comunicación')+
+ table(['Dispositivo','Qué hace'],[['Tarjeta de red (NIC)','Conecta el equipo a la red, por cable o Wi-Fi. Tiene una dirección MAC única'],['Concentrador (hub)','Repite lo que recibe a <b>todos</b> los equipos'],['Conmutador (switch)','Envía los datos <b>solo al destinatario</b>'],['Punto de acceso','Crea la red Wi-Fi'],['Router (con módem)','Une tu red con Internet; el módem modula y demodula la señal']])+
+ card('Animación: PC 1 envía un archivo a PC 3',`<div class="pick">${btn('red','hub','Con hub')}${btn('red','switch','Con switch')}</div>`+
+  svg(760,230,caja(10,90,120,55,'#2563eb','PC 1','envía')+caja(320,80,140,75,'#7c3aed',hub?'HUB':'SWITCH')+ln(130,117,320,117,'var(--soft)')+pcs.map((p,i)=>ln(460,117,p[0],p[1]+27,'var(--soft)')+caja(p[0],p[1],110,55,i===1?'#16a34a':'#64748b','PC '+(i+2),i===1?'destino':'')).join('')+
+  bola('M130,117 L320,117')+pcs.map((p,i)=>hub||i===1?bola(`M460,117 L${p[0]},${p[1]+27}`,'#f59e0b',2,2):'').join(''),hub?'El hub reenvía a todos':'El switch reenvía solo a PC 3'))+
+ `<p>${hub?'El <b>hub</b> lo manda a todos: se desperdicia red y los demás podrían leerlo.':'El <b>switch</b> lo manda solo al destino.'}</p>`;
+};
+
+/* ---- 8. Montaje ---- */
+const hMontaje=()=>{
+ const P=['Colocar el microprocesador en el zócalo de la placa','Poner pasta térmica, disipador y ventilador','Pinchar los módulos de RAM','Atornillar la placa base en la caja','Instalar la fuente de alimentación','Montar el disco SSD o HDD','Insertar la tarjeta gráfica','Conectar los cables, cerrar y encender'];
+ S.mon??='0';const n=+S.mon,fin=n>=P.length,orden=[5,2,7,0,4,6,1,3];
+ const err=S.monE;
+ const pz=[rect(190,70,70,70,'#94a3b8',6),`<g>${circ(225,105,44,'#475569')}${circ(225,105,10,'#e2e8f0')}</g>`,rect(300,55,16,130,'#16a34a',2)+rect(326,55,16,130,'#16a34a',2),'',rect(40,260,150,60,'#b91c1c',8)+sm(115,296,'Fuente','#fff'),rect(300,260,110,55,'#b45309',8)+sm(355,293,'SSD','#fff'),rect(95,198,220,28,'#7c3aed',4)+sm(205,218,'GPU','#fff'),ln(190,290,150,210,'#f59e0b',6)+ln(300,288,270,226,'#38bdf8',5)];
+ return title('Montaje de un ordenador','Ordena los pasos pulsando el que toca')+
+ split(card('',svg(460,340,rect(10,10,440,320,'none',14,'var(--ink)')+(n>=1?rect(70,30,330,210,'#065f46',8,n>=4?'#e2e8f0':'none',n==1?'class="entra"':''):rect(70,30,330,210,'none',8,'var(--soft)','stroke-dasharray="8 8"'))+
+  pz.map((p,i)=>i<n?`<g class="${i===n-1?'entra':''}">${p}</g>`:'').join('')+(fin?`<circle class="late" cx="425" cy="35" r="10" fill="#22c55e"/>`:''),'Ordenador montándose')+(fin?'<p class="big">✅ ¡Montado y encendido!</p>':'')),
+ card(`Paso ${Math.min(n+1,8)} de 8`,`<div class="stack">${[...P.keys()].slice(0,n).concat(orden.filter(i=>i>=n)).map(i=>i<n?`<div>✅ ${i+1}. ${P[i]}</div>`:`<button class="stepb" data-set="${i===n?'mon':'monE'}" data-val="${i===n?n+1:i+'-'+n}">${P[i]}</button>`).join('')}</div>`+
+  (err&&err.endsWith('-'+n)?card('❌ Todavía no','<p>Antes hay que hacer otra cosa. Piensa qué necesita esa pieza.</p>','ko'):'')+`<div class="pick"><button data-set="mon" data-val="0">↺ Empezar de nuevo</button></div>`))+
+ card('⚠️ Antes de tocar nada',list(['Equipo <b>desenchufado</b>.','Descarga tu electricidad estática (toca una parte metálica o usa pulsera antiestática).','Coge las piezas por los bordes y no fuerces: las muescas indican la posición.']))+
+ '<p><small>Orden habitual; admite variaciones (por ejemplo, la fuente puede montarse al principio).</small></p>';
+};
+/* ================= SOFTWARE ================= */
+/* ---- 1. Tipos de software ---- */
+const sQue=()=>title('¿Qué es el software?','La parte que no se puede tocar')+
+ card('Definición','<p>Programas y aplicaciones que permiten realizar tareas usando el <b>hardware</b> del ordenador.</p>')+
+ cols(card('⚙️ De sistema','<p>Controla la máquina y los periféricos. Ej.: sistemas operativos, controladores (<i>drivers</i>), utilidades de diagnóstico.</p>'),
+ card('📱 De aplicación (usuario)','<p>Hace tareas concretas para ti. Ej.: procesador de textos, navegador, juegos, redes sociales.</p>'),
+ card('‹ › De programación (desarrollo)','<p>Sirve para <b>crear otros programas</b>. Ej.: editores de código, compiladores, intérpretes, depuradores, entornos como Eclipse.</p>'));
+const sJuego=()=>title('🎮 ¿De qué tipo es?')+juego('ts',[
+ ['Windows 11',0,'Es un sistema operativo.'],['Un controlador (driver) de impresora',0,'Permite que el sistema maneje el dispositivo.'],['Google Chrome',1,'Un navegador es una aplicación.'],['Eclipse (para programar en Java)',2,'Es un entorno de desarrollo.'],['Un videojuego',1,'Aplicación para el usuario.'],['Un compilador',2,'Traduce el código que escribe el programador.'],['Linux',0,'Sistema operativo.'],['LibreOffice Calc',1,'Hoja de cálculo: aplicación.']],['Sistema','Aplicación','Programación']);
+
+/* ---- 2. Sistema operativo: definición y clasificación ---- */
+const sDef=()=>title('El sistema operativo','El director de orquesta')+
+ split(card('','<p>Es el <b>software principal</b> del dispositivo. Se inicia al encenderlo, gestiona los recursos y hace de <b>intermediario</b> entre el hardware, las aplicaciones y tú.</p><p>Como en una orquesta: sin director, los instrumentos (hardware) y las partituras (aplicaciones) solo harían ruido.</p><p>Lo tienen ordenadores, móviles, tabletas, televisores, consolas…</p>'),
+ card('',svg(420,300,`<g class="late">${sm(210,55,'🎼','var(--ink)',800,44)}</g>`+caja(130,75,160,60,'#7c3aed','Sistema','operativo')+
+  [['🧠 CPU',20],['🔊 Sonido',155],['🖨️ Impresora',290]].map(([t,x],i)=>ln(210,135,x+55,230,'var(--soft)')+caja(x,230,110,55,'#334155',t,'',15)+bola(`M210,135 L${x+55},230`,'#f59e0b',1.8,i*.6)).join(''),'El sistema operativo coordina el hardware')));
+const sClas=()=>{
+ S.mt??='multi';const m=S.mt==='multi';
+ const T=[['🎵 Música','#2563eb'],['🌐 Navegador','#16a34a'],['📝 Documento','#b45309']];
+ let s='';T.forEach(([n,c],i)=>{s+=sm(70,40+i*55,n);for(let k=0;k<(m?4:1);k++){const x=m?140+(k*3+i)*50:140+i*200,w=m?46:196;s+=rect(x,18+i*55,w,34,c,6,'none',`class="entra" style="animation-delay:${(m?k*3+i:i*4)*.25}s"`)}});
+ return title('Clasificación de los sistemas operativos')+
+ table(['Según…','Tipos'],[['Nº de usuarios','<b>Monousuario</b> (MS-DOS) · <b>Multiusuario</b> (UNIX, Linux, Windows)'],['Nº de tareas','<b>Monotarea</b> · <b>Multitarea</b> (Windows, Linux, macOS)'],['Nº de procesadores','<b>Monoproceso</b> · <b>Multiproceso</b> (comparten memoria) · <b>Distribuidos</b> (no la comparten)'],['Distribución','<b>Libre</b> · <b>Propietario</b>'],['Arquitectura','16, 32 o 64 bits'],['Tiempo real','Responden en un tiempo fijado: ABS, airbag, trenes, aviones']])+
+ card('Animación: monotarea y multitarea',`<div class="pick">${btn('mt','mono','Monotarea')}${btn('mt','multi','Multitarea')}</div>`+svg(760,180,s+arrow(140,172,740,172,'var(--soft)',3),'Reparto del tiempo del procesador')+
+ `<p>${m?'El sistema <b>alterna</b> muy deprisa entre programas: parece que van todos a la vez.':'Hasta que no termina un programa no empieza el siguiente.'} (El eje es el tiempo.)</p>`);
+};
+const sHist=()=>{
+ const E=[['1950-1969','Los orígenes','Tarjetas perforadas (1950). Lenguaje Fortran (1957). Multiprogramación y tiempo compartido (1960). <b>UNIX</b> (1969), base de muchos sistemas actuales.'],
+ ['1970-1989','El ordenador personal','Multiusuario y multitarea. Interfaces gráficas. <b>MS-DOS</b> (1981) y <b>Mac OS</b> (1984).'],
+ ['1990-2006','Multimedia y redes','<b>Linux</b> (1991), Windows 3.1 (1992), Windows 95, Windows 2000, Mac OS X, Windows XP (2001).'],
+ ['2007-hoy','La era móvil','<b>iOS</b> y Windows Vista (2007), <b>Android</b> (2008), Windows 7 y Ubuntu (2009), Chrome OS (2011), Windows 11 (2021). Android e iOS publican una versión nueva cada año.']];
+ const i=+(S.hso??='0');
+ return title('Evolución de los sistemas operativos','Pulsa cada época')+`<div class="pick">${E.map((x,j)=>btn('hso',j,x[0])).join('')}</div>`+
+ card('',svg(760,60,rect(40,22,680,14,'rgba(127,127,127,.3)',7)+rect(40,22,170*(i+1),14,'var(--c)',7,'none','class="entra"')+E.map((x,j)=>circ(125+j*170,29,14,j<=i?'var(--c)':'var(--card)','var(--c)')).join(''),'Línea del tiempo'))+
+ `<div class="entra">${card(E[i][1],`<p>${E[i][2]}</p>`)}</div>`;
+};
+
+/* ---- 3. Funciones y componentes ---- */
+const sFun=()=>title('Funciones del sistema operativo')+
+ cols(card('🖱️ Interfaz','<p>Comunica al usuario con la máquina: ventanas y menús, o comandos escritos.</p>'),card('👥 Usuarios','<p>Quién entra y qué puede hacer: administrador, estándar, invitado.</p>'),card('⚙️ Procesos','<p>Reparte el procesador entre los programas.</p>'),card('📁 Archivos','<p>Organiza el almacenamiento en carpetas y archivos.</p>'),card('🔌 Hardware','<p>Reconoce y controla dispositivos con <i>drivers</i> y asigna prioridades.</p>'),card('🚀 Memoria y red','<p>Carga las aplicaciones en memoria y gestiona las comunicaciones.</p>'))+
+ card('🎮 ¿Qué función está haciendo?',juego('fs',[['Te pide la contraseña al arrancar',1,'Administra usuarios.'],['Reconoce una impresora que acabas de conectar',3,'Control del hardware.'],['Crea una carpeta «Trabajos»',2,'Gestión de archivos.'],['Muestra ventanas e iconos para que hagas clic',0,'Es la interfaz.'],['Impide que un invitado instale programas',1,'Permisos de usuario.']],['Interfaz','Usuarios','Archivos','Hardware']));
+const sCapas=()=>{
+ const [i,nav]=pasos('capas',7);
+ const L=[['Usuario','#ea580c'],['Aplicación','#16a34a'],['Sistema operativo','#2563eb'],['Hardware','#7f1d1d']];
+ const D=['Tú pulsas «Imprimir».','La aplicación (el procesador de textos) recibe tu orden.','El sistema operativo traduce la petición en instrucciones y usa el <i>driver</i>.','El hardware hace el trabajo físico: la impresora imprime.','El hardware avisa al sistema operativo: «terminado».','El sistema operativo se lo comunica a la aplicación.','La aplicación te muestra el mensaje: «Documento impreso».'];
+ const pos=[0,1,2,3,2,1,0][i];
+ return title('La pila tecnológica','Qué pasa cuando haces clic')+nav+
+ split(card('',svg(420,320,L.map(([t,c],j)=>caja(60,10+j*78,300,58,j===pos?c:'#64748b',t)).join('')+arrow(385,40,385,280,'#f59e0b')+arrow(35,280,35,40,'#16a34a')+`<circle class="late" cx="${i<4?385:35}" cy="${39+pos*78}" r="14" fill="#f59e0b"/>`,'Capas: usuario, aplicación, sistema operativo y hardware')),
+ `<div class="entra">${card(i<4?'⬇️ La orden baja':'⬆️ La respuesta sube',`<p class="big">${D[i]}</p>`)}</div>`);
+};
+const sComp=()=>title('Componentes de un sistema operativo')+
+ table(['Capa','Qué contiene'],[['Usuarios','Administrador, estándar, invitado'],['Aplicaciones','Juegos, multimedia, ofimática, desarrollo…'],['Sistema operativo','Interfaz gráfica (GUI), intérprete de comandos, llamadas al sistema'],['<b>Núcleo o kernel</b>','Procesos, memoria, archivos, comunicación, entrada/salida'],['Hardware','Procesador, RAM, almacenamiento, dispositivos']])+
+ cols(card('Dos sistemas en un equipo','<p><b>Arranque dual:</b> se particiona el disco y al encender eliges sistema.</p>'),card('Máquina virtual','<p>Un programa (como VirtualBox) ejecuta otro sistema operativo <b>dentro</b> del tuyo.</p>'),card('Configuración','<p>En «Configuración» o «Ajustes»: usuarios, periféricos, programas por defecto, conexiones, antivirus, notificaciones, bloqueo, pantalla, accesibilidad.</p>'));
+const sCmd=()=>{
+ const C={dir:['dir','Documentos   Fotos   Musica\n         apuntes.txt   juego.exe'],cd:['cd Documentos','(ahora estás dentro de C:\\Users\\alumno\\Documentos)'],mk:['mkdir Trabajos','Se ha creado la carpeta «Trabajos».'],date:['date /t','08/12/2026'],help:['help','CD     Cambia de carpeta\nCLS    Borra la pantalla\nDIR    Lista el contenido\nMKDIR  Crea una carpeta']};
+ const h=(S.cmd??='');const k=h?h.split(',').pop():'';
+ return title('El intérprete de comandos','Órdenes escritas en vez de clics (símbolo del sistema, consola o shell)')+
+ card('Simulador de Windows',`<div class="pick">${Object.entries(C).map(([id,[c]])=>`<button class="mono" data-set="cmd" data-val="${id}">${c}</button>`).join('')}<button data-set="cmd" data-val="">cls</button></div>
+ <div class="term-w">${k?`C:\\Users\\alumno&gt; <b>${C[k][0]}</b>\n<span class="entra" style="display:block">${C[k][1]}</span>`:''}C:\\Users\\alumno&gt; <span class="late">▮</span></div>`)+
+ table(['Windows','Linux','Hace'],[['dir','ls','Lista archivos'],['cd','cd','Cambia de carpeta'],['mkdir','mkdir','Crea carpeta'],['cls','clear','Limpia la pantalla']]);
+};
+const sInst=()=>{
+ const [i,nav]=pasos('ins',6);
+ const P=[['💾','Consigue el sistema','Descarga la imagen .iso desde la web oficial (o usa un disco con su licencia).'],['🔌','Crea un USB de arranque','Un programa graba la imagen en un pendrive para que el equipo pueda arrancar desde él. Haz antes copia de tus archivos.'],['⌨️','Entra en la BIOS/UEFI','Al encender, pulsa la tecla indicada (suele ser Supr, F2, F10, F12 o Esc).'],['🔀','Cambia el orden de arranque','Pon el USB (o DVD) en primer lugar.'],['🧹','Particiona y formatea','En el asistente se elige el disco. ¡Formatear borra los datos!'],['✅','Sigue el asistente','Idioma, usuario, contraseña… y listo.']];
+ return title('Instalar un sistema operativo')+nav+
+ card('',`<div class="entra"><p class="big" style="font-size:3em">${P[i][0]}</p><h3>${P[i][1]}</h3><p>${P[i][2]}</p></div><div class="bar"><i style="width:${(i+1)/6*100}%;animation:none"></i></div>`);
+};
+
+/* ---- 4. Sistemas para PC y móvil, y aplicaciones ---- */
+const sPC=()=>title('Sistemas operativos para PC')+
+ cols(card('🪟 Windows','<p>De Microsoft. El más usado en ordenadores personales. Propietario.</p>'),card('🍎 macOS','<p>De Apple, para sus ordenadores. Propietario. Escritorio y explorador de archivos (Finder).</p>'),card('🐧 Linux','<p>Software libre, muy personalizable. Base de muchos servidores y superordenadores. Se reparte en <b>distribuciones</b>: Ubuntu, Debian, Fedora, openSUSE…</p>'))+
+ card('Cuota en ordenadores de sobremesa (datos de 2019)',[['Windows',78],['macOS',14],['Linux',2],['Otros',6]].map(([n,v])=>`<p><b>${n}</b> ${v} %</p><div class="bar"><i style="width:${v}%"></i></div>`).join(''));
+const sMov=()=>title('Sistemas operativos para móvil','Casi todo el mercado se lo reparten dos')+
+ cols(card('🤖 Android (Google)',list(['Basado en <b>Linux</b> y de <b>código abierto</b>.','Se instala en muchas marcas: móviles, tabletas, televisores, relojes.','Tienda: Google Play.'])),card('🍏 iOS (Apple)',list(['Basado en <b>Unix</b> y <b>cerrado</b>.','Solo para iPhone (en iPad es iPadOS).','Capas: Core OS, Core Services, Media y Cocoa Touch.'])))+
+ card('PC y móvil: diferencias',table(['','PC','Móvil'],[['Prioridad','Potencia','Ahorrar batería'],['Se maneja con','Teclado y ratón','Pantalla táctil y sensores (GPS, acelerómetro)']]));
+const sApps=()=>title('Programas o aplicaciones')+
+ cols(card('🖥️ De escritorio','<p>Se <b>instala</b> y se ejecuta en tu ordenador, aunque use datos de Internet. Ej.: LibreOffice, GIMP, Spotify.</p>'),card('🌐 Web','<p>No se instala: se usa desde el <b>navegador</b>. Ej.: Gmail, Google Docs.</p>'),card('📱 Apps','<p>Abreviatura de <i>application</i>. Nació para móviles y hoy se usa para todo.</p>'))+
+ card('⚠️ Importante','<p>Descarga las aplicaciones solo desde <b>sitios oficiales</b>.</p>')+
+ table(['Tipo','Ejemplos'],[['Procesador de textos','Word, LibreOffice Writer'],['Hoja de cálculo','Excel, LibreOffice Calc'],['Presentaciones','PowerPoint, LibreOffice Impress'],['Bases de datos','Access, LibreOffice Base'],['Navegadores','Firefox, Chrome, Safari, Edge, Opera'],['Diseño gráfico','Photoshop, GIMP, Inkscape'],['Dibujo técnico','AutoCAD, QCAD, SketchUp'],['Utilidades','Antivirus, compresores (7-Zip)']]);
+
+/* ---- 5. Sistemas de archivos ---- */
+const sFS=()=>title('Sistemas de archivos','Normas para guardar, modificar y recuperar la información de un disco')+
+ card('','<p>Para usar un disco primero se crean <b>particiones</b> y después se <b>formatea</b> (se crea el sistema de archivos).</p>')+
+ table(['Sistema','Propio de','Características'],[['FAT32','Windows','El más compatible; archivo máximo de 4 GB'],['exFAT','Windows','Archivos muy grandes y válido en Windows y macOS: ideal para pendrives'],['NTFS','Windows','Archivos muy grandes; macOS lo lee pero no escribe en él'],['ext2, ext3, ext4','Linux','Propios de Linux'],['HFS+, APFS','macOS','Propios de Apple'],['UFS','BSD, Solaris','De UNIX']])+
+ card('¿Cabe este archivo en el pendrive?',`<div class="pick">${btn('fsf','FAT32','FAT32')}${btn('fsf','exFAT','exFAT')}${btn('fsf','NTFS','NTFS')}</div>`)+
+ inter(()=>{const f=(S.fsf??'FAT32'),g=S.tam,no=f==='FAT32'&&g>=4;
+  return svg(420,150,rect(250,35,120,80,'#334155',12)+rect(370,55,30,40,'#94a3b8',4)+sm(310,80,f,'#fff',800)+caja(30,45,120,60,'#2563eb','Vídeo',g+' GB')+arrow(155,75,243,75,no?'#dc2626':'#16a34a')+(no?sm(200,60,'✋','var(--ink)',800,30):bola('M150,75 L250,75','#16a34a',1.4)),'Copia de un archivo')+
+  `<p class="big" style="color:${no?'#dc2626':'#16a34a'}">${no?'❌ No cabe: FAT32 no admite archivos de 4 GB o más':'✅ Se puede copiar (si hay espacio libre)'}</p>`},slider('tam','Tamaño del archivo',1,10,1,'GB',6));
+const sRutas=()=>{
+ const R={Musica:{'cancion.mp3':0},Fotos:{'playa.jpg':0,'perro.png':0},Trabajos:{'redaccion.docx':0,'notas.xlsx':0}};
+ S.rf??='Musica';const f=S.rf;S.ra??='cancion.mp3';const a=R[f][S.ra]===0?S.ra:Object.keys(R[f])[0];
+ const [nom,ext]=a.split('.');
+ const E={mp3:'archivo de audio',jpg:'imagen (foto)',png:'imagen',docx:'documento de texto',xlsx:'hoja de cálculo'};
+ return title('Archivos, carpetas y rutas')+
+ card('','<p>Un <b>archivo</b> guarda información. Una <b>carpeta</b> (directorio) agrupa archivos. La <b>ruta</b> indica dónde está. La <b>extensión</b> (tras el punto) indica con qué programa se abre.</p>')+
+ split(card('Explora',`<p>📂 C: › Users › alumno</p><div class="pick">${Object.keys(R).map(k=>btn('rf',k,'📁 '+k)).join('')}</div><div class="pick">${Object.keys(R[f]).map(k=>`<button data-set="ra" data-val="${k}" aria-pressed="${k===a}">📄 ${k}</button>`).join('')}</div>`),
+ `<div class="entra">${card('Ruta completa',`<p class="mono big">C:\\Users\\alumno\\${f}\\<span style="color:var(--c)">${nom}.${ext}</span></p><p><b>Unidad:</b> C:<br><b>Carpetas:</b> Users, alumno, ${f}<br><b>Nombre:</b> ${nom}<br><b>Extensión:</b> .${ext} → ${E[ext]}</p>`)}</div>`)+
+ card('⚠️ Cuidado con los ejecutables','<p><b>.exe, .bat, .app</b> ejecutan programas: pueden esconder software malicioso.</p>')+
+ card('🎮 ¿Qué es cada extensión?',juego('ex',[['informe.pdf',0,'PDF es un formato de documento.'],['verano.jpg',1,'JPG es una imagen.'],['premio_gratis.exe',3,'Es un programa. ¡No lo abras si no sabes de dónde viene!'],['himno.mp3',2,'MP3 es audio.'],['foto.jpg.exe',3,'Lo que cuenta es la última extensión: es un programa disfrazado.']],['Documento','Imagen','Audio','Programa']));
+};
+
+/* ---- 6. Licencias ---- */
+const sLic=()=>title('Licencias de software','El contrato entre quien tiene los derechos y quien usa el programa')+
+ cols(card('🔓 Software libre','<p>Libertad para usar, estudiar, copiar, modificar y distribuir. El <b>código fuente</b> está disponible. Es como una receta compartida.</p>'),card('🔒 Software propietario','<p>Uso, copia y distribución restringidos. Código <b>cerrado</b>: una receta secreta.</p>'))+
+ card('⚠️ Libre no significa gratis','<p>El software libre puede venderse, y hay programas gratuitos que <b>no</b> son libres.</p>');
+const sLib=()=>{
+ const F=[['0','Usarlo','con cualquier propósito.','▶️'],['1','Estudiarlo y modificarlo','para adaptarlo (necesita el código fuente).','🔍'],['2','Distribuir copias','y así ayudar a otras personas.','📤'],['3','Mejorarlo y publicar las mejoras','para que se beneficie toda la comunidad.','🌍']];
+ return title('Las cuatro libertades','Según Richard Stallman')+cols(...F.map((f,i)=>`<div class="entra" style="animation-delay:${i*.5}s;animation-fill-mode:backwards">${card(`${f[3]} Libertad ${f[0]}`,`<p><b>${f[1]}</b> ${f[2]}</p>`)}</div>`));
+};
+const sTipos=()=>title('Tipos de licencia')+
+ table(['Tipo','¿Gratis?','¿Se puede modificar?','Ejemplo / nota'],[['Comercial (propietario)','No, normalmente','No','Microsoft Office, Windows'],['Freeware','Sí','No','Microsoft Edge'],['Shareware','Se prueba y luego se paga','No','WinRAR'],['Software libre / código abierto','Puede serlo o no','Sí','LibreOffice, GIMP, Audacity'],['Copyleft (p. ej. GNU GPL)','Puede serlo o no','Sí, manteniendo la misma licencia','Linux'],['Dominio público','Sí','Sí, si se tiene el código','Sin derechos reservados']])+
+ cols(card('Creative Commons','<p>Para obras (textos, fotos, música…). <b>CC BY:</b> se puede usar y modificar citando al autor. <b>CC0:</b> el autor renuncia a sus derechos.</p>'))+
+ card('🎮 ¿Qué licencia es?',juego('li',[['Un juego que puedes probar 30 días y luego pagas',2,'Eso es shareware.'],['Un programa gratuito cuyo código no se publica',1,'Freeware: gratis pero no libre.'],['Un programa que puedes modificar y repartir',3,'Software libre.'],['Un programa de pago con código cerrado',0,'Comercial propietario.']],['Comercial','Freeware','Shareware','Libre']));
+const CH=[
+ ['h1','1. Introducción al PC','#2563eb',[['¿Qué es?',hQue],['Funciones',hFun],['El ábaco',hAbaco]]],
+ ['h2','2. Evolución de los ordenadores','#b45309',[['Era mecánica',hMec],['Electrónica',hElec],['Generaciones',hGen]]],
+ ['h3','3. Codificación de la información','#7c3aed',[['Decimal y binario',hDec],['Bombillas',hBomb],['Conversión',hConv],['Hexadecimal',hHex]]],
+ ['h4','4. Placa base y procesador','#0f766e',[['Un vistazo',hVista],['Integración',hInt],['Cómo trabaja la CPU',hCpu],['Elegir CPU',hCpu2],['Placa base',hPlaca],['Puertos',hPuertos]]],
+ ['h5','5. Memoria y almacenamiento','#be185d',[['RAM',hRam],['Tipos',hAlm],['Unidades',hUni],['HDD y SSD',hDisco]]],
+ ['h6','6. Fuente, refrigeración y gráfica','#dc2626',[['Fuente y caja',hFuente],['Refrigeración',hRefri],['Gráfica',hGraf]]],
+ ['h7','7. Periféricos y comunicación','#0369a1',[['Periféricos',hPer],['Monitor e impresora',hSal],['Comunicación',hRed]]],
+ ['h8','8. Montaje de un ordenador','#4d7c0f',[['Montaje',hMontaje]]],
+ ['s1','1. Tipos de software','#7c3aed',[['Qué es',sQue],['Juego',sJuego]]],
+ ['s2','2. Sistemas operativos: tipos','#2563eb',[['Definición',sDef],['Clasificación',sClas],['Evolución',sHist]]],
+ ['s3','3. Funciones y componentes','#0f766e',[['Funciones',sFun],['La pila',sCapas],['Componentes',sComp],['Comandos',sCmd],['Instalación',sInst]]],
+ ['s4','4. Sistemas para PC y móvil','#b45309',[['PC',sPC],['Móvil',sMov],['Aplicaciones',sApps]]],
+ ['s5','5. Sistemas de archivos','#be185d',[['Formatos',sFS],['Rutas y extensiones',sRutas]]],
+ ['s6','6. Licencias de software','#15803d',[['Libre o propietario',sLic],['4 libertades',sLib],['Tipos',sTipos]]]
+];
+
+const EX=[
+ {id:'H1',t:'Entrada, proceso y salida',q:['Escribes 25 × 4 en la calculadora del ordenador y aparece 100 en la pantalla.','Indica qué es la entrada, el proceso y la salida, y qué dispositivo interviene en cada caso.'],r:['Entrada: los números y la operación, con el teclado (o el ratón).','Proceso: la multiplicación, en el microprocesador.','Salida: el resultado 100, en el monitor.']},
+ {id:'H2',t:'Ordena la historia',q:['Ordena de más antiguo a más moderno: microprocesador, ábaco, ENIAC, Pascalina, transistor, máquina analítica de Babbage.'],r:['Ábaco → Pascalina (1642) → máquina analítica (1834) → ENIAC (1945) → ordenadores de transistores (desde 1955) → microprocesador (1971).']},
+ {id:'H3',t:'De binario a decimal',q:['Pasa a decimal: a) 101₂   b) 1100₂   c) 10110₂   d) 11111₂'],r:['a) 4 + 1 = 5','b) 8 + 4 = 12','c) 16 + 4 + 2 = 22','d) 16 + 8 + 4 + 2 + 1 = 31']},
+ {id:'H4',t:'De decimal a binario',q:['Pasa a binario dividiendo entre 2: a) 6   b) 13   c) 28   d) 40'],r:['a) 110₂','b) 1101₂','c) 11100₂','d) 101000₂']},
+ {id:'H5',t:'Hexadecimal',q:['a) Pasa 10100101₂ a hexadecimal.   b) Pasa 1101011₂ a hexadecimal.   c) Pasa 3F₁₆ a binario.'],r:['a) 1010 0101 → A5','b) 0110 1011 → 6B','c) 0011 1111 → 111111₂']},
+ {id:'H6',t:'¿Qué componente es?',q:['Di qué componente: a) Se borra al apagar.   b) Hace las operaciones.   c) Conecta todo.   d) Evita que se queme el procesador.   e) Convierte la corriente del enchufe.'],r:['a) Memoria RAM','b) Microprocesador (CPU)','c) Placa base','d) Disipador y ventilador','e) Fuente de alimentación']},
+ {id:'H7',t:'Unidades',q:['a) ¿Cuántos bits son 4 bytes?   b) ¿Cuántos MB son 2 GB?   c) Tienes un pendrive de 8 GB. ¿Cuántas fotos de 4 MB caben?'],r:['a) 4 · 8 = 32 bits','b) 2 · 1024 = 2048 MB','c) 8 · 1024 = 8192 MB; 8192 / 4 = 2048 fotos']},
+ {id:'H8',t:'Tiempo de copia',q:['Copias un archivo de 3000 MB. ¿Cuánto tarda en un disco de 150 MB/s? ¿Y en un SSD de 500 MB/s?'],r:['Se usa t = D / v, con D en MB y v en MB/s.','Disco de 150 MB/s: 3000 / 150 = 20 s','SSD de 500 MB/s: 3000 / 500 = 6 s']},
+ {id:'H9',t:'Monta tu equipo',q:['Un compañero quiere un ordenador para editar vídeo. Elige y justifica: HDD o SSD, 8 GB o 32 GB de RAM, gráfica integrada o dedicada.'],r:['SSD: carga y guarda mucho más rápido (se puede añadir un HDD para archivar).','32 GB de RAM: la edición de vídeo usa mucha memoria.','Gráfica dedicada: acelera el procesado de la imagen.']},
+ {id:'S1',t:'Clasifica el software',q:['Clasifica en sistema, aplicación o programación: Android, WhatsApp, compilador, driver de la tarjeta de sonido, GIMP, editor de código.'],r:['Sistema: Android y el driver de sonido.','Aplicación: WhatsApp y GIMP.','Programación: compilador y editor de código.']},
+ {id:'S2',t:'Funciones del sistema operativo',q:['Escribe cuatro cosas que hace el sistema operativo mientras escribes un trabajo y escuchas música.'],r:['Por ejemplo: reparte el procesador entre los dos programas.','Asigna memoria RAM a cada uno.','Guarda el documento en una carpeta.','Controla teclado, pantalla y altavoces.']},
+ {id:'S3',t:'¿Qué tipo de sistema?',q:['a) El que controla el airbag de un coche.   b) Uno en el que varias personas trabajan a la vez en el mismo servidor.   c) Uno que solo ejecuta un programa cada vez.'],r:['a) De tiempo real.','b) Multiusuario.','c) Monotarea.']},
+ {id:'S4',t:'Escritorio o web',q:['Di si es de escritorio o web: Gmail en el navegador, GIMP, Google Docs, LibreOffice Writer.','¿Qué ventaja tiene una aplicación web?'],r:['Web: Gmail en el navegador y Google Docs.','Escritorio: GIMP y LibreOffice Writer.','Ventaja: no hay que instalarla y puedes usarla desde cualquier equipo con Internet.']},
+ {id:'S5',t:'Rutas',q:['En la ruta C:\\Users\\ana\\Fotos\\viaje.jpg indica: unidad, carpetas, nombre del archivo y extensión.'],r:['Unidad: C:','Carpetas: Users, ana y Fotos','Nombre: viaje','Extensión: .jpg (imagen)']},
+ {id:'S6',t:'Pendrive',q:['Quieres pasar un vídeo de 6 GB de un PC con Windows a un Mac con un pendrive. ¿Qué sistema de archivos usas? ¿Por qué no FAT32 ni NTFS?'],r:['exFAT.','FAT32 no admite archivos de 4 GB o más.','En NTFS el Mac puede leer, pero no escribir.']},
+ {id:'S7',t:'Licencias',q:['a) ¿Es lo mismo software libre que gratuito?   b) Pon un ejemplo de programa libre y otro propietario.   c) Nombra las cuatro libertades.'],r:['a) No. Libre se refiere a las libertades; un freeware es gratis pero no libre.','b) Libre: LibreOffice o GIMP. Propietario: Microsoft Office o Windows.','c) Usar, estudiar y modificar, distribuir copias, y mejorar publicando las mejoras.']}
+];
+
+const drawing=()=>annot||(mode=='tema'&&tab=='piz');
+const key=()=>mode=='ej'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${(mode=='tema'&&tab=='piz')?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=mode=='tema'&&tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight;
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+
+
+/* ===== Motor de la app (no editar) ===== */
+const EXS=typeof EX!='undefined'?EX:[];
+const BLQ=APP.bloques||null;
+const PLANT=APP.plantillas||{};
+const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];
+tab=CAPS[0][0];
+function viewPiz(){const T=[['blanco','En blanco'],['cuadro','Cuadrícula'],...Object.keys(PLANT).map(k=>[k,k])];
+  return `<div class="pick tplbar">${T.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${PLANT[tpl]?`<div style="width:min(80%,900px)">${PLANT[tpl]}</div>`:''}</div>`}
+function viewEx(){const e=EXS[exi],b=e.id[0];
+  const blocks=BLQ?`<div class="pick">${Object.entries(BLQ).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div>`:'';
+  const imgs=(e.img||[]).map(f=>`<div class="card fig"><img src="img/${f}" alt="Figura del ejercicio ${e.id}"></div>`).join('')+(e.fig?card('',e.fig):'');
+  const q=card('',[].concat(e.q).map(p=>`<p>${p}</p>`).join(''),'q');
+  return `${blocks}<div class="pick nums">${EXS.map((x,i)=>!BLQ||x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>${title('Ejercicio '+e.id+(e.t?' · '+e.t:''),'Hazlo en tu cuaderno.')}${imgs?split(q,imgs):q}
+<div class="pick"><button data-ex="${exi-1}" ${exi?'':'disabled'}>◀ Anterior</button>${e.r?`<button data-act="sol" class="solb">${sol?'Ocultar solución':'Ver solución'}</button>`:''}<button data-ex="${exi+1}" ${exi<EXS.length-1?'':'disabled'}>Siguiente ▶</button></div>${sol&&e.r?card('',list([].concat(e.r)),'sol'):''}`}
+function render(){
+  const ch=CAPS.find(c=>c[0]==tab),ej=mode=='ej';
+  document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>`<button role="tab" data-sec="${i}" aria-selected="${i==sec}" style="--t:${ch[2]}">${s[0]}</button>`).join(''):'';
+  const e=$('#sub'),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40;
+  if($('#bej'))$('#bej').setAttribute('aria-pressed',ej);
+  LIVE=null;
+  $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
+  board();
+}
+function go(t,s=0){mode='tema';tab=t;sec=s;sol=false;render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
+document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
+document.addEventListener('toggle',()=>board(),true);
+document.addEventListener('load',e=>{if(e.target.tagName=='IMG')board()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(d.sec)go(tab,+d.sec);
+  else if(d.ex){exi=+d.ex;sol=false;render()}
+  else if(d.bl){exi=EXS.findIndex(x=>x.id[0]==d.bl);sol=false;render()}
+  else if(d.act=='sol'){sol=!sol;render()}
+  else if(d.set){S[d.set]=d.val;render()}
+  else if(b.id=='blab'){const f=$('#lab iframe');if(!f.getAttribute('src'))f.src=APP.lab.url;$('#lab').hidden=false}
+  else if(b.id=='labx')$('#lab').hidden=true;
+  else if(b.id=='bej'){mode=mode=='ej'?'tema':'ej';sol=false;render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+const FLAT=CAPS.flatMap(c=>c[3].map((s,i)=>[c[0],i]));
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
+  if(mode=='ej'){const n=exi+d;if(EXS[n]){exi=n;sol=false;render()}return}
+  const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
+});
+document.title=APP.titulo;$('header h1').textContent=APP.titulo;
+$('.bigbar').innerHTML=(APP.lab?`<button id="blab">${APP.lab.texto}</button>`:'')+(EXS.length?`<button id="bej" aria-pressed="false">📝 Ejercicios (${EXS.length})</button>`:'');
+render();
+
+</script>
+</body>
+</html>
