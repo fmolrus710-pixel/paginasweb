@@ -501,7 +501,7 @@ const fill=(names,cur)=>{sel.innerHTML=(cur<0?'<option value="" selected disable
 const nav=document.getElementById('nav');
 const tabs=()=>[...nav.querySelectorAll('button:not(.ejb)')];
 const obs=new MutationObserver(sync),watch=()=>obs.observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});
-function sync(){obs.disconnect();const t=tabs();fill(t.map(b=>b.textContent.trim()),t.findIndex(b=>b.getAttribute('aria-selected')==='true'));if(box.parentNode!==nav)nav.prepend(box);nav.classList.add('con-desplegable');watch()}
+function sync(){obs.disconnect();const t=tabs();let n=0;fill(t.map(b=>{const s=b.textContent.trim();if(/pizarra|cuadernillo/i.test(s))return s;n++;return /^\d+\s*[.·]/.test(s)?s:n+'. '+s}),t.findIndex(b=>b.getAttribute('aria-selected')==='true'));if(box.parentNode!==nav)nav.prepend(box);nav.classList.add('con-desplegable');watch()}
 sel.addEventListener('change',()=>{const b=tabs()[+sel.value];sel.blur();if(b)b.click()});
 sync();
 })();
