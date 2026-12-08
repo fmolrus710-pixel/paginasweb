@@ -1,8 +1,10 @@
-# Sistemas automáticos (Tecnología e Ingeniería I, 1º Bachillerato)
+# Sistemas automáticos (1º Bachillerato)
 
-Aplicación para proyectar en clase. Un único archivo (`index.html`), sin instalación.
+Tecnología e Ingeniería I. Mismo formato que la app de puertas lógicas.
 
-- 8 capítulos: sistemas de control, componentes, tipos de control y estabilidad, sensores, actuadores, función de transferencia, Laplace y modelado.
-- En cada capítulo: explicación y ejercicios para el cuaderno (soluciones plegadas).
+- Pestañas por capítulo (8) y subpestañas por apartado.
+- Capítulo 1 con ejemplos interactivos (lazo abierto y cerrado con perturbación).
 - Simulador de control todo/nada, P, PI y PID.
-- Teclas: ← → cambian de pantalla, Esc vuelve al inicio.
+- «Ejercicios para el folio» en cada capítulo, con soluciones ocultas.
+- Pizarra con plantillas de diagramas de bloques y botón Anotar.
+- Flechas: pantalla anterior y siguiente.

@@ -74,21 +74,85 @@ svg .sm{font-size:13px;fill:var(--ink2)}
 .ctl input{width:100%}
 .scroll{overflow-x:auto}
 .warn{border:2px dashed var(--drive);border-radius:.6rem;padding:.5rem .9rem;margin:.7rem 0}
+:root{--paper:#f4f6fb;--card:#fff;--ink:#141a2e;--ink2:#55607a;--line:#d5dbea;--soft:#eef1f9;--c:#c2410c}
+:root[data-theme=dark]{--paper:#0f1424;--card:#1a2138;--ink:#f1f4ff;--ink2:#a9b3cf;--line:#313b5c;--soft:#222b47}
+html{font-size:calc(clamp(16px,1.35vw,24px)*var(--z,1))}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif;font-size:1rem;line-height:1.4}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1rem}
+header h1{font-size:1.4rem;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1rem}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+#sub:not(:empty){margin-top:.5em;font-size:.85rem}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+main{display:block;padding:1rem;max-width:none;margin:0}
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2rem;color:var(--c);margin:0}
+.big{font-size:1.2rem}
+.card,.slide>figure,.slide>.scroll,.cols>div{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em;min-width:0}
+.slide>figure,.slide>.scroll{margin:.8em 0}
+.cols>div{border-top:8px solid var(--c)}
+.cols>div>figure{margin:0}
+h3{color:var(--c);margin:.6em 0 .3em}
+.cols h3:first-child{margin-top:0}
+.slide>p:first-child,.note{background:var(--card);border:2px solid var(--line);border-left:10px solid var(--c);border-radius:1em;padding:.6em 1em;font-size:1.1rem;margin:0 0 .8em}
+.note{margin:.8em 0}
+.slide>ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:.8em}
+.slide>ul>li{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--c);border-radius:1em;padding:.6em .9em;margin:0}
+th{background:transparent;color:var(--c);border:0;border-bottom:4px solid var(--c)}
+td{border:0;border-bottom:1px solid var(--line)}
+.f{background:var(--card);border:3px solid var(--c);border-left-width:10px;font-size:1.3rem}
+svg .bx{fill:var(--card);stroke:var(--c);stroke-width:3.5}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true],.modes .b.on{background:var(--c);border-color:var(--c);color:#fff}
+.pick .warnb{border-color:#d97706}
+.pick .warnb[aria-pressed=true]{background:#f59e0b;border-color:#f59e0b;color:#1a1200}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.box{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:.8em}
+.box b{display:block;font-size:1.25rem;margin-top:.2em}
+.box.out{border:5px solid var(--c)}
+@media (max-width:850px){.tri{grid-template-columns:1fr}.ejb{margin-left:0}}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;font-size:1.05rem}
+.exl li{counter-increment:e;min-width:0}
+.exl li::before{content:counter(e) ". ";color:var(--c);font-size:1.3em;font-weight:800}
+.exl figure{margin-top:.5em}
+.exl figure svg{min-width:0!important}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:.6em;margin-top:1em}
+#wrap{position:relative}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:6em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+.tplbar{position:relative;z-index:2;font-size:.85rem;margin-top:0}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#sheet svg{width:100%;height:100%}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+section.slide{background:none;border:0;border-radius:0;padding:0;margin:0;box-shadow:none;min-height:0}
+#nav{font-size:.82rem}
+#sub:not(:empty){font-size:.76rem}
+#plot{max-height:42vh}
+.ctl{max-width:40rem}
+@media (max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.2em}nav button{white-space:nowrap;flex:none}.ejb{order:-1}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
 </defs></svg>
-<div class="top">
-  <button class="b" id="home">⌂ Inicio</button>
-  <div class="ttl" id="ttl">Sistemas automáticos</div>
-  <button class="b" id="minus" title="Letra más pequeña">A−</button>
-  <button class="b" id="plus" title="Letra más grande">A+</button>
-  <button class="b" id="theme" title="Claro / oscuro">◐</button>
-  <button class="b" id="full" title="Pantalla completa">⛶</button>
-</div>
-<main id="app"></main>
+<header><h1>Sistemas automáticos</h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="minus" title="Letra más pequeña">A−</button> <button id="plus" title="Letra más grande">A+</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<nav id="nav" role="tablist"></nav>
+<nav id="sub" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
 <script>
 /* ---------- utilidades ---------- */
 const Q=(a,b)=>`<span class="q"><span>${a}</span><span>${b}</span></span>`;
@@ -268,56 +332,168 @@ function pintarSim(){
   document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',+x.dataset.m===sim.m));
 }
 
+/* ---------- ejemplos interactivos (capítulo 1) ---------- */
+const EJEMPLOS=[
+['🌡️','Calefacción','Temperatura deseada: 21 °C','Habitación con radiadores','Temperatura real','Alguien abre la ventana','Sensor de temperatura','La temperatura baja y la caldera sigue su programa: no se entera.','El sensor detecta la bajada y la caldera calienta hasta volver a 21 °C.'],
+['🌱','Riego','Humedad deseada del suelo','Bomba y tierra del huerto','Humedad real','Se pone a llover','Sensor de humedad','El temporizador riega igual, aunque la tierra esté empapada.','El sensor detecta la humedad y la bomba no arranca.'],
+['🚗','Velocidad de crucero','Velocidad deseada: 90 km/h','Motor y coche','Velocidad real','Una cuesta arriba','Sensor de velocidad','El acelerador no cambia y el coche pierde velocidad.','El sensor detecta la pérdida y el control acelera más.'],
+['💡','Iluminación','Luz deseada en la mesa','Lámpara regulable','Luz real','Se nubla el día','LDR','La lámpara da lo mismo de siempre y la mesa queda oscura.','La LDR detecta menos luz y la lámpara sube su potencia.'],
+['🚿','Depósito de agua','Nivel deseado','Válvula y depósito','Nivel real','Alguien consume agua','Sensor de nivel','La válvula sigue su programa y el depósito puede vaciarse o rebosar.','El sensor detecta que baja el nivel y la válvula abre más.']];
+let ej=0,cerrado=false,pert=false;
+S[0].slides.unshift(['Con ejemplos',()=>{const e=EJEMPLOS[ej];
+  return `<p>Un sistema de control intenta que la <b>salida</b> sea la que queremos. Elige un ejemplo, provoca la perturbación y compara lazo abierto y cerrado.</p>
+<div class="pick">${EJEMPLOS.map((x,k)=>`<button data-ej="${k}" aria-pressed="${k===ej}">${x[0]} ${x[1]}</button>`).join('')}</div>
+<div class="tri"><div class="box"><span>Entrada</span><b>${e[2]}</b></div><div class="box"><span>Planta</span><b>${e[3]}</b></div><div class="box out"><span>Salida</span><b>${e[4]}</b></div></div>
+<div class="pick"><button data-lazo="0" aria-pressed="${!cerrado}">Lazo abierto</button><button data-lazo="1" aria-pressed="${cerrado}">Lazo cerrado</button><button class="warnb" data-pert="1" aria-pressed="${pert}">⚡ ${e[5]}</button></div>
+${cerrado?lazoCerrado()+`<p class="note"><b>Realimentación:</b> ${e[6]}.</p>`:lazoAbierto()}
+<div class="note big">${pert?(cerrado?'✅ '+e[8]:'❌ '+e[7]):'Pulsa la perturbación ⚡ y mira qué ocurre.'}</div>`}]);
+
 /* ---------- navegación ---------- */
-const app=document.getElementById('app'), ttl=document.getElementById('ttl'), $=id=>document.getElementById(id);
-let route={s:-1,mode:'t',i:0};
+const $=id=>document.getElementById(id);
+const TAB=[['Sistemas de control','#c2410c'],['Lazo cerrado','#475569'],['Tipos de control','#0369a1'],['Sensores','#2563eb'],['Actuadores','#7c3aed'],['Función de transferencia','#be123c'],['Laplace','#0f766e'],['Modelado','#a16207']];
+let route={s:0,i:0,mode:'t'}, sol=false;
 function parse(){
+  if(location.hash==='#piz') return {s:-1,i:0,mode:'p'};
   const m=location.hash.match(/^#(\d+)(?:\/(\d+|ej))?$/);
-  if(!m||!S[m[1]-1]) return {s:-1,mode:'t',i:0};
-  const s=m[1]-1, ex=m[2]==='ej';
-  return {s,mode:ex?'e':'t',i:ex?0:Math.min(Math.max((+m[2]||1)-1,0),S[s].slides.length-1)};
+  if(!m||!S[m[1]-1]) return {s:0,i:0,mode:'t'};
+  const s=m[1]-1, e=m[2]==='ej';
+  return {s,mode:e?'e':'t',i:e?0:Math.min(Math.max((+m[2]||1)-1,0),S[s].slides.length-1)};
 }
 const go=h=>{location.hash=h;};
-function render(){
-  route=parse(); const {s,mode,i}=route;
-  if(s<0){
-    ttl.textContent='Sistemas automáticos';
-    app.innerHTML=`<h1>Sistemas automáticos</h1><p class="lead">Tecnología e Ingeniería I · 1º de Bachillerato. Elige un capítulo.</p><div class="menu">${S.map((x,k)=>`<button data-go="${k+1}/1"><span class="n">${k+1}</span><strong>${x.t}</strong><small>${x.d}</small></button>`).join('')}</div>`;
-  }else{
-    const x=S[s], n=s+1;
-    ttl.textContent=`${n}. ${x.t}`;
-    let h=`<div class="modes"><button class="b ${mode==='t'?'on':''}" data-go="${n}/1">Explicación</button><button class="b ${mode==='e'?'on':''}" data-go="${n}/ej">✎ Ejercicios</button></div>`;
-    if(mode==='t'){
-      const [name,body]=x.slides[i];
-      h+=`<div class="chips">${x.slides.map((sl,k)=>`<button class="b ${k===i?'on':''}" data-go="${n}/${k+1}">${sl[0]}</button>`).join('')}</div>
-      <section class="slide"><h2>${name}</h2>${body()}</section>
-      <div class="nav"><button class="b" data-go="${n}/${i}" ${i===0?'disabled':''}>← Anterior</button><span>${i+1} / ${x.slides.length}</span>
-      ${i<x.slides.length-1?`<button class="b" data-go="${n}/${i+2}">Siguiente →</button>`:`<button class="b on" data-go="${n}/ej">Ejercicios →</button>`}</div>`;
-    }else{
-      h+=`<h2>Ejercicios para el cuaderno</h2><p class="lead">Copia el enunciado, anota los datos, dibuja el diagrama cuando proceda y justifica el resultado.</p>`+
-      x.ex.map((e,k)=>`<div class="ex"><div class="num">${k+1}</div><div style="min-width:0"><div>${e[0]}</div><details><summary>Ver solución</summary><div>${e[1]}</div></details></div></div>`).join('')+
-      (n<S.length?`<div class="nav"><span></span><button class="b" data-go="${n+1}/1">Siguiente capítulo →</button></div>`:'');
-    }
-    app.innerHTML=h;
-  }
-  window.scrollTo(0,0); pintarSim();
+
+/* ---------- pizarra y anotar ---------- */
+let annot=false,tpl='blanco',penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const caja=(x,y,w=120)=>`<rect class="bx" x="${x}" y="${y-25}" width="${w}" height="50" rx="6"/>`;
+const TPL={
+ blanco:['En blanco',''],cuadro:['Cuadrícula',''],
+ abierto:['Lazo abierto',W('20,100 150,100')+caja(150,100)+W('270,100 420,100')+caja(420,100)+W('540,100 680,100')],
+ cerrado:['Lazo cerrado',W('10,80 80,80')+O(94,80)+W('108,80 170,80')+caja(170,80)+W('290,80 400,80')+caja(400,80)+W('520,80 690,80')+DOT(600,80)+W('600,80 600,210 420,210')+caja(290,210,130)+W('290,210 94,210 94,94')],
+ serie:['Serie',W('40,100 160,100')+caja(160,100)+W('280,100 420,100')+caja(420,100)+W('540,100 660,100')],
+ paralelo:['Paralelo',W('40,150 160,150',0)+DOT(160,150)+W('160,150 160,70 270,70')+W('160,150 160,230 270,230')+caja(270,70)+caja(270,230)+W('390,70 520,70 520,136')+W('390,230 520,230 520,164')+O(520,150)+W('534,150 660,150')],
+ ejes:['Respuesta temporal',W('60,300 680,300')+W('60,300 60,20')+L(30,30,'y(t)')+L(670,325,'t')+'<path class="th" stroke-dasharray="7 5" d="M60 130H660"/>'+L(35,135,'ref')]};
+function viewPiz(){
+  return `<div class="pick tplbar">${Object.entries(TPL).map(([k,v])=>`<button data-tpl="${k}" aria-pressed="${k===tpl}">${v[0]}</button>`).join('')}</div><div id="sheet" class="${tpl==='cuadro'?'grid-bg':''}">${TPL[tpl][1]?`<svg viewBox="0 0 700 340" role="img" aria-label="Plantilla ${TPL[tpl][0]}">${TPL[tpl][1]}</svg>`:''}</div>`;
 }
+const drawing=()=>annot||route.mode==='p';
+const key=()=>route.mode==='p'?'piz-'+tpl:`${route.s}-${route.mode}-${route.i}`;
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color===c}"><i style="background:${c==='ink'?'var(--ink)':c}"></i></button>`;
+  $('tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size===4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size===10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${route.mode==='p'?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('ink');
+  document.body.classList.toggle('drawing',on);
+  $('tools').hidden=!on;
+  $('anot').hidden=route.mode==='p';
+  $('anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('tools').offsetHeight-30)+'px';
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const Wd=w.clientWidth,H=w.clientHeight;
+  c.style.width=Wd+'px';c.style.height=H+'px';
+  c.width=Wd*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color==='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length===1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=$('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='pen')penSeen=true;
+    if(!drawing()||cur||(penSeen&&e.pointerType==='touch'))return; // ignora la palma si hay lápiz
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button===5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!==cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId===cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+/* ---------- pintado ---------- */
+function view(){
+  const {s,i,mode}=route;
+  if(mode==='p') return viewPiz();
+  const x=S[s], n=s+1;
+  if(mode==='e') return `<div class="title"><h2>Ejercicios: ${x.t}</h2><span class="big">Hazlos en tu cuaderno.</span><button data-act="sol">${sol?'Ocultar soluciones':'Ver soluciones'}</button></div><ol class="exl">${x.ex.map(([q,a])=>`<li class="card">${q}${sol?`<div class="ans">${a}</div>`:''}</li>`).join('')}</ol>`;
+  const [name,body]=x.slides[i];
+  const prev=i?`${n}/${i}`:s?`${s}/${S[s-1].slides.length}`:null;
+  const next=i<x.slides.length-1?`${n}/${i+2}`:n<S.length?`${n+1}/1`:null;
+  return `<div class="title"><h2>${name}</h2><span class="big">${i===0?x.d:`${n}. ${x.t}`}</span></div><section class="slide">${body()}</section>
+<div class="pager"><button data-go="${prev}" ${prev?'':'disabled'}>← Anterior</button><span>${i+1} / ${x.slides.length}</span><button data-go="${next}" ${next?'':'disabled'}>Siguiente →</button></div>`;
+}
+function paintAll(){
+  const {s,i,mode}=route, c=mode==='p'?'#15803d':TAB[s][1];
+  document.documentElement.style.setProperty('--c',c);
+  const btn=(h,t,col,sel)=>`<button role="tab" data-go="${h}" aria-selected="${sel}" style="--t:${col}">${t}</button>`;
+  $('nav').innerHTML=TAB.map(([t,col],k)=>btn(`${k+1}/1`,t,col,k===s)).join('')+btn('piz','Pizarra','#15803d',mode==='p')+
+    (mode==='p'?'':`<button class="ejb" data-go="${s+1}/${mode==='e'?1:'ej'}">${mode==='e'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
+  $('sub').innerHTML=mode==='p'?'':S[s].slides.map((sl,k)=>btn(`${s+1}/${k+1}`,sl[0],c,mode==='t'&&k===i)).join('');
+  $('main').innerHTML=view();
+  for(const id of ["nav","sub"]){const n=$(id),a=n.querySelector("[aria-selected=true]");if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-40;}
+  pintarSim(); board();
+}
+function render(){route=parse();sol=false;pert=false;paintAll();window.scrollTo(0,0);}
 document.addEventListener('click',e=>{
-  const m=e.target.closest('[data-m]'); if(m){sim.m=+m.dataset.m;pintarSim();return;}
-  const b=e.target.closest('[data-go]'); if(b&&!b.disabled) go(b.dataset.go);
+  const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const d=b.dataset;
+  if(d.m){sim.m=+d.m;pintarSim();}
+  else if(d.go) go(d.go);
+  else if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool==='erase'){pen.erase=true;toolbar()}
+  else if(d.tool==='undo'){strokes().pop();paint()}
+  else if(d.tool==='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool==='close'){annot=false;board()}
+  else if(d.tpl){tpl=d.tpl;paintAll()}
+  else if(d.ej){ej=+d.ej;pert=false;paintAll()}
+  else if(d.lazo){cerrado=d.lazo==='1';paintAll()}
+  else if(d.pert){pert=!pert;paintAll()}
+  else if(d.act==='sol'){sol=!sol;paintAll()}
+  else if(b.id==='anot'){annot=!annot;board()}
+  else if(b.id==='plus'||b.id==='minus'){zoom=Math.min(1.5,Math.max(.7,zoom+(b.id==='plus'?.1:-.1)));document.documentElement.style.setProperty('--z',zoom);board()}
+  else if(b.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint()}
+  else if(b.id==='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
 });
+let zoom=1;
 document.addEventListener('input',e=>{if(['kp','ki','kd'].includes(e.target.id)){sim[e.target.id]=+e.target.value;pintarSim();}});
-$('home').onclick=()=>go('');
-let fs=20; const setFs=v=>{fs=Math.min(30,Math.max(14,v));document.documentElement.style.setProperty('--fs',fs+'px');};
-$('plus').onclick=()=>setFs(fs+2); $('minus').onclick=()=>setFs(fs-2);
-$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark';};
-$('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();};
 addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT') return;
-  if(e.key==='Escape'&&!document.fullscreenElement) return go('');
-  const {s,mode,i}=route; if(s<0||mode!=='t') return;
-  if((e.key==='ArrowRight'||e.key==='PageDown')&&i<S[s].slides.length-1){e.preventDefault();go(`${s+1}/${i+2}`);}
-  if((e.key==='ArrowLeft'||e.key==='PageUp')&&i>0){e.preventDefault();go(`${s+1}/${i}`);}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT'||route.mode!=='t') return;
+  const dir=['ArrowRight','PageDown'].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?0:null;
+  if(dir===null) return;
+  e.preventDefault();
+  const b=document.querySelectorAll('.pager button')[dir]; if(b&&!b.disabled) go(b.dataset.go);
 });
 addEventListener('hashchange',render);
 render();
