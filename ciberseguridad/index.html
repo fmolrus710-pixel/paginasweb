@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciberseguridad · 3º ESO</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<style>
+.bigbar{display:flex;gap:.7em;padding:0 1em .8em}.bigbar:empty{display:none}
+.bigbar button{flex:1;font-size:1.35em;font-weight:800;padding:.7em;color:#fff;border:0}
+#blab{background:#c2410c}#bej{background:#1d4ed8}#bej[aria-pressed=true]{outline:5px solid #f59e0b}
+#nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}#nav label{font-weight:800}
+#cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+main svg text{font-family:system-ui,sans-serif;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;margin:1em 0}
+.card h3{color:var(--c);margin-bottom:.35em}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.nums button{min-width:3.4em;font-weight:700}
+.sl{display:grid;gap:.1em;margin-bottom:.4em}.sl input{width:100%;accent-color:var(--c);height:2em}
+#live svg{max-height:45vh}
+.formula{font:700 1.5em Cambria,"Times New Roman",serif;background:var(--card);border-left:8px solid var(--c);border-radius:.3em;padding:.3em .7em;margin:.4em 0}
+.leg dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em;margin:.4em 0 0}.leg dt{font:700 1.2em Cambria,serif;color:var(--c)}.leg dd{margin:0}.leg em{color:var(--soft)}
+.tw{overflow-x:auto}table.res{width:100%;font:inherit;background:var(--card)}table.res th,table.res td{border:1px solid var(--line);padding:.5em;vertical-align:middle}table.res svg{width:7em;margin:auto}
+.fig{background:#fff}.fig img{display:block;max-width:100%;max-height:60vh;margin:auto}
+.q{font-size:1.15em}.solb{background:#15803d;border-color:#15803d;color:#fff;font-weight:800}.sol{font-size:1.15em;border-color:#15803d;margin-top:.6em}
+button:disabled{opacity:.4}
+@media (max-width:700px){.split{grid-template-columns:1fr}.bigbar button{font-size:1.05em}#sub{flex-wrap:nowrap;overflow-x:auto}#sub button{flex:0 0 auto}.title h2{font-size:1.5em}}
+#lab{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}#lab[hidden]{display:none}
+#lab button{margin:.4em;font-weight:800;background:#c2410c;color:#fff;border:0}#lab iframe{flex:1;border:0;width:100%}
+</style>
+</head>
+<body>
+<header><h1></h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<div class="bigbar"></div>
+<nav id="nav"></nav>
+<nav id="sub" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
+<div id="lab" hidden><div><button id="labx">← Volver al tema</button></div><iframe title="Laboratorio"></iframe></div>
+<script>
+
+/* ===== Ayudas para escribir el contenido ===== */
+const $=s=>document.querySelector(s);
+const S={};
+let tab,sec=0,mode='tema',sol=false,exi=0,LIVE=null;
+let annot=false,tpl='blanco',penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const nf=(v,d=2)=>(+v).toLocaleString('es-ES',{maximumFractionDigits:d});
+const rad=g=>g*Math.PI/180;
+const title=(h,t='')=>`<div class="title"><h2>${h}</h2><span>${t}</span></div>`;
+const card=(h,b,cls='')=>`<div class="card ${cls}">${h?`<h3>${h}</h3>`:''}${b}</div>`;
+const cols=(...c)=>`<div class="cols">${c.join('')}</div>`;
+const split=(a,b)=>`<div class="split"><div class="stack">${a}</div><div class="stack">${b}</div></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const formula=(fs,vars)=>[].concat(fs).map(f=>`<div class="formula">${f}</div>`).join('')+`<div class="card leg"><b>Qué es cada magnitud</b><dl>${vars.map(([s,m,u])=>`<dt>${s}</dt><dd>${m}${u?` <em>(${u})</em>`:''}</dd>`).join('')}</dl></div>`;
+const table=(head,rows)=>`<div class="tw"><table class="res"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const svg=(w,h,body,label='Dibujo')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=4,dash=0)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="8 6"':''} stroke-linecap="round"/>`;
+const tx=(x,y,t,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c}">${t}</text>`;
+const arrow=(x1,y1,x2,y2,c='#dc2626',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.8,p=d=>`${x2-h*Math.cos(a+d)},${y2-h*Math.sin(a+d)}`;return ln(x1,y1,x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a),c,w)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
+/* simuladores: inter(funcionQueDibuja, controles) */
+const slider=(k,label,min,max,step,unit,def)=>{S[k]??=def;return `<label class="sl"><span>${label}: <b id="v_${k}">${nf(S[k])} ${unit}</b></span><input type="range" data-s="${k}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`};
+const choice=(k,options,def)=>{S[k]??=def;return `<div class="pick">${options.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</div>`};
+const inter=(fn,controls)=>{LIVE=fn;return `<div class="card">${controls}<div id="live">${fn()}</div></div>`};
+
+/* ===== CONTENIDO ===== */
+const APP={
+  titulo:'Ciberseguridad · 3º ESO',
+  lab:null,
+  bloques:null,
+  plantillas:{}
+};
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.msg{border:2px solid var(--c);border-radius:14px;padding:.7em 1em;background:rgba(127,127,127,.08)}
+.msg .de{font-size:.85em;opacity:.8;border-bottom:1px solid rgba(127,127,127,.4);padding-bottom:.3em;margin-bottom:.4em;overflow-wrap:anywhere}
+.ok{border-left:8px solid #16a34a}.ko{border-left:8px solid #dc2626}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.6em}
+.file{border:2px solid rgba(127,127,127,.5);border-radius:12px;padding:.6em;text-align:center;overflow-wrap:anywhere}
+.file b{display:block;font-size:2em}
+.pw{width:100%;font:inherit;font-size:1.3em;padding:.4em .6em;border-radius:10px;border:2px solid var(--c);background:transparent;color:inherit;box-sizing:border-box}
+.bar{height:1em;border-radius:1em;background:rgba(127,127,127,.25);overflow:hidden}.bar i{display:block;height:100%}
+.big{font-size:1.7em;font-weight:800;text-align:center}
+.card>svg{max-height:52vh}
+#live>svg{max-height:110px}
+</style>`);
+
+/* ---------- utilidades ---------- */
+const rect=(x,y,w,h,f,r=8,s='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="3"/>`;
+const circ=(x,y,r,f,s='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="3"/>`;
+const sm=(x,y,t,c='var(--ink)',w=600,z=16)=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c};font-size:${z}px;font-weight:${w}">${t}</text>`;
+const btn=(k,v,t)=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]===String(v)}">${t}</button>`;
+
+/* Juego de clasificar: items = [enunciado, índice correcto, explicación] */
+function juego(k,items,opts){
+  const i=Math.min(+(S[k+'i']||0),items.length-1),[q,ok,why]=items[i],a=S[k+'a'+i];
+  const done=items.filter((_,j)=>S[k+'a'+j]!==undefined).length;
+  const hits=items.filter((x,j)=>S[k+'a'+j]===String(x[1])).length;
+  return `<div class="pick nums">${items.map((x,j)=>`<button data-set="${k}i" data-val="${j}" aria-pressed="${j===i}">${j+1}${S[k+'a'+j]===undefined?'':S[k+'a'+j]===String(x[1])?' ✓':' ✗'}</button>`).join('')}</div>
+  ${card('',q)}
+  <div class="pick">${opts.map((o,j)=>btn(k+'a'+i,j,o)).join('')}</div>
+  ${a===undefined?'':card(a===String(ok)?'✅ Correcto':`❌ No. Es: ${opts[ok]}`,`<p>${why}</p>`,a===String(ok)?'ok':'ko')}
+  <p><b>Aciertos: ${hits} de ${done}</b> contestadas (${items.length} en total)</p>`;
+}
+const msg=(de,t)=>`<div class="msg"><div class="de">${de}</div>${t}</div>`;
+
+/* ---------- 1. ¿Qué es? ---------- */
+const pDef=()=>title('¿Qué es la ciberseguridad?','Computación y Robótica')+
+ card('Definición','<p>Conjunto de <b>prácticas, herramientas y medidas</b> que protegen los <b>sistemas informáticos y los datos</b> contra amenazas, ataques y accesos no autorizados.</p>')+
+ cols(card('1 · Saber usar el dispositivo','<p>No usar a la ligera herramientas que no conocemos, sobre todo en Internet.</p>'),
+      card('2 · Conocer las herramientas de seguridad','<p>Saber si estamos protegidos frente a virus, ciberdelincuentes y páginas de contenido no deseado.</p>'),
+      card('3 · Aplicar normas básicas','<p>Normas de seguridad en nuestra relación con otras personas de la red.</p>'));
+
+const pPil=()=>title('Los tres pilares del bienestar digital','No es solo tener un antivirus')+
+ card('',svg(620,250,[['#2563eb','Dispositivos','💻',110],['#7c3aed','Datos','🔐',310],['#059669','Personas','🧑‍🤝‍🧑',510]].map(([c,t,e,x])=>rect(x-70,60,140,150,c)+sm(x,130,e,'#fff',400,52)+sm(x,190,t,'#fff',800,19)).join('')+
+   rect(30,20,560,30,'var(--c)')+sm(310,41,'BIENESTAR DIGITAL','#fff',800,17)+rect(20,215,580,20,'rgba(127,127,127,.5)',4),'Tres pilares que sostienen el bienestar digital'))+
+ cols(card('Dispositivos','<p>Proteger los equipos de intrusiones, daños y accesos no autorizados.</p>'),
+      card('Datos','<p>Cuidar la identidad, la reputación digital y el rastro que dejamos al navegar.</p>'),
+      card('Personas','<p>Evitar la dependencia tecnológica y el ciberacoso; hacer un uso sano.</p>'));
+
+const pEco=()=>title('El ecosistema digital','Tú eres el arquitecto')+
+ split(card('',svg(460,400,[[160,140,'#2563eb'],[300,140,'#059669'],[230,255,'#d97706']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="115" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="3"/>`).join('')+
+   sm(110,120,'Protección','var(--ink)',800)+sm(110,142,'técnica','var(--ink)',800)+sm(350,120,'Protección','var(--ink)',800)+sm(350,142,'humana','var(--ink)',800)+
+   sm(230,310,'Responsabilidad','var(--ink)',800)+sm(230,332,'ética','var(--ink)',800)+sm(230,188,'CIBER-','var(--ink)',800,15)+sm(230,206,'SEGURIDAD','var(--ink)',800,15),'Diagrama de Venn de la ciberseguridad')),
+ card('El escudo','<p>Hardware y software: cortafuegos, antimalware y copias de seguridad.</p>')+
+ card('La convivencia','<p>Interacción segura, defensa contra la ingeniería social, escepticismo activo y empatía.</p>')+
+ card('La ley','<p>Respeto a la propiedad intelectual, las licencias y la etiqueta digital.</p>'))+
+ card('','<p><b>Navegar seguro es un derecho; hacer de la red un lugar seguro es tu responsabilidad.</b></p>');
+
+/* ---------- 2. Peligros en internet ---------- */
+const DANG={
+ virus:['Virus','Programa que se instala en el dispositivo, se copia a sí mismo y puede borrar datos o estropear el sistema.'],
+ spam:['Spam','Correo o mensaje no deseado, enviado en masa, con publicidad o con engaños para conseguir tus datos.'],
+ fraude:['Fraudes','Actividades ilegales en Internet que engañan para quedarse con el dinero de la víctima.'],
+ supl:['Suplantación de identidad','Hacerse pasar por otra persona para engañar.'],
+ comu:['Comunidades peligrosas','Grupos o chats dedicados a actividades peligrosas o ilegales.'],
+ cont:['Contenidos inapropiados','Contenidos no aptos para tu edad o con consejos dañinos para la salud.'],
+ priv:['Privacidad','Empresas y delincuentes intentan conseguir tus datos: para publicidad personalizada o para robar.'],
+ tecno:['Tecnoadicción','Dedicar demasiado tiempo cada día a juegos, redes sociales o apuestas, quitándolo a lo demás.'],
+ acoso:['Ciberacoso','Acoso repetido a una persona a través de Internet, a menudo amparado en el anonimato.'],
+ groom:['Grooming','Un adulto se gana la confianza de un menor por Internet con fines sexuales.'],
+ sext:['Sexting','Envío de mensajes, fotos o vídeos de carácter sexual. Una vez enviado, pierdes el control.']
+};
+const pMapa=()=>{S.dg??='virus';return title('Peligros de Internet','Pulsa cada uno')+
+ `<div class="pick">${Object.entries(DANG).map(([k,v])=>btn('dg',k,v[0])).join('')}</div>`+card(DANG[S.dg][0],`<p class="big">${DANG[S.dg][1]}</p>`)+
+ card('Amenazas a las personas',list(['Suplantación de la identidad.','Pérdida de la intimidad.','Daño a nuestra identidad o imagen.','Acoso y agresiones en línea: ciberacoso, grooming, sexting.','Acceso involuntario a información ilegal o perjudicial.']))};
+
+const pMal=()=>title('Malware: software malicioso','Ataques por ingeniería técnica')+
+ split(card('',svg(460,380,ln(60,330,440,330)+ln(60,330,60,20)+sm(250,365,'Sigilo (cuánto se esconde) →')+`<g transform="translate(25,175) rotate(-90)">${sm(0,0,'Daño →')}</g>`+
+   [[130,280,'Adware','#16a34a'],[340,215,'Virus','#d97706'],[240,135,'Spyware','#ea580c'],[385,60,'Rootkit','#dc2626']].map(([x,y,t,c])=>circ(x,y,16,c)+sm(x,y+36,t)).join(''),'Esquema orientativo de daño y sigilo del malware')+'<p><em>Esquema orientativo: cada caso real puede ser distinto.</em></p>'),
+ table(['Tipo','Qué hace'],[['<b>Virus</b>','Se pega a archivos, se replica y ralentiza o daña el equipo.'],['<b>Troyano</b>','Se esconde en algo que parece inofensivo (una imagen, un juego gratis). Al abrirlo permite el control remoto.'],['<b>Spyware</b>','Recoge contraseñas, historial y datos sin permiso.'],['<b>Adware</b>','Muestra publicidad molesta y ralentiza el equipo.'],['<b>Rootkit</b>','Se oculta en lo profundo del sistema y da el control total a distancia.'],['<b>Ransomware</b>','Cifra tus archivos y pide un rescate.']]))+
+ card('','<p><b>Piratas informáticos</b> (<em>black hat hackers</em>): expertos que atacan sistemas para lucrarse. No todo <em>hacker</em> es un delincuente: los <em>hackers éticos</em> buscan fallos, con permiso, para arreglarlos.</p>');
+
+const pGMal=()=>title('Juego: ¿qué malware es?','Lee el caso y elige')+juego('gm',[
+ ['Descargas gratis un juego de pago desde una web rara. Funciona, pero por detrás alguien puede manejar tu ordenador.',1,'Parece algo útil e inofensivo y esconde una puerta de entrada: es un troyano.'],
+ ['Todos tus documentos tienen una extensión extraña y aparece un aviso: «Paga para recuperarlos».',3,'Cifrar y pedir rescate es ransomware. La mejor defensa es tener copias de seguridad.'],
+ ['De repente salen ventanas de publicidad aunque no estés navegando.',2,'Publicidad no deseada: adware.'],
+ ['Un programa oculto anota las contraseñas que escribes y las envía fuera.',4,'Espiar sin permiso es spyware.'],
+ ['Al copiar un programa a un USB, los demás ordenadores donde se abre empiezan a fallar igual.',0,'Se pega a archivos y se replica de equipo en equipo: virus.']
+],['Virus','Troyano','Adware','Ransomware','Spyware']);
+
+const pRan=()=>{S.bk??='no';S.rn??='0';
+ const hit=S.rn!=='0',rest=S.rn==='2';
+ const files=['trabajo_tecnologia.odt','fotos_verano.zip','apuntes.pdf','proyecto_microbit.hex'];
+ return title('Simulador: ataque de ransomware','Es una simulación: no pasa nada en tu equipo')+
+ card('Antes del ataque: ¿tenías copia de seguridad?',`<div class="pick">${btn('bk','no','No tengo copia')}${btn('bk','si','Copia en un disco externo desconectado')}</div>`)+
+ card('Tus archivos',`<div class="files">${files.map(f=>`<div class="file ${hit&&!rest?'ko':'ok'}"><b>${hit&&!rest?'🔒':'📄'}</b>${f}${hit&&!rest?'.cifrado':''}</div>`).join('')}</div>`)+
+ `<div class="pick">${btn('rn','1','📎 Abrir «factura_urgente.exe»')}${hit&&!rest&&S.bk==='si'?btn('rn','2','♻️ Limpiar el equipo y restaurar la copia'):''}${btn('rn','0','Reiniciar simulación')}</div>`+
+ (!hit?card('','<p>Llega un correo con un adjunto «urgente». ¿Qué pasa si se abre?</p>'):
+  rest?card('Recuperado','<p>Gracias a la copia de seguridad vuelves a tener tus archivos, sin pagar. Es <b>seguridad pasiva</b>: no evitó el ataque, pero redujo el daño.</p>','ok'):
+  card('Archivos secuestrados',`<p>El programa ha cifrado todo y pide un rescate. Pagar no garantiza recuperar nada.</p><p>${S.bk==='si'?'Tienes copia: puedes restaurarla.':'Sin copia de seguridad, lo más probable es que pierdas los archivos.'}</p>`,'ko'))};
+
+const pSoc=()=>title('Ingeniería técnica y social','Dos formas de atacar')+
+ cols(card('Ingeniería técnica',list(['<b>Objetivo:</b> el sistema operativo, la red o el equipo.','<b>Armas:</b> malware, rootkits, fallos de la red.','<b>Defensa:</b> cortafuegos, antivirus y actualizaciones automáticas.'])),
+      card('Ingeniería social',list(['<b>Objetivo:</b> la persona y sus emociones.','<b>Armas:</b> engaño; hacerse pasar por alguien de confianza.','<b>Defensa:</b> pensamiento crítico, comprobar el remitente y no ceder a las prisas.'])))+
+ card('Phishing','<p>Estafa para «pescar» datos (claves, datos bancarios) haciéndose pasar por una entidad de confianza. El nombre alude a <em>fishing</em>, pescar.</p>')+
+ card('Señales de alarma',list(['Te meten <b>prisa</b> o miedo.','Te piden <b>contraseñas, códigos o dinero</b>.','La dirección del remitente o del enlace <b>no es la oficial</b>.','Premios o regalos que no esperabas.','Faltas de ortografía o saludos genéricos (aunque un phishing puede estar muy bien escrito).']));
+
+const pGPh=()=>title('Juego: ¿fiable o phishing?','Todas las entidades y direcciones son inventadas')+juego('gp',[
+ [msg('De: seguridad@banco-ejemplo.verificar-cuenta.example<br>Asunto: ⚠️ URGENTE','<p>Estimado cliente: su cuenta se bloqueará en <b>2 horas</b>. Entre en este enlace y escriba su clave.</p>'),1,'Prisa, amenaza, pide la clave y el dominio real es «verificar-cuenta.example», no el del banco.'],
+ [msg('De: tu tutora, por la plataforma del instituto (has entrado tú escribiendo su dirección)','<p>Recordad que el viernes termina el plazo de entrega de la práctica. La tenéis en la unidad 3.</p>'),0,'No pide datos ni dinero, llega por el canal habitual y puedes comprobarlo en la propia plataforma.'],
+ [msg('SMS de: +00 000 000 000','<p>Tu paquete está retenido. Paga 1,99 € aquí para recibirlo: paquetes-ya.example/pago</p>'),1,'Número desconocido, enlace raro y un pago pequeño para que te confíes y des los datos de la tarjeta.'],
+ [msg('Mensaje de un «amigo» en un juego','<p>Pásame el código de 6 cifras que te acaba de llegar al móvil, es que me he equivocado de número.</p>'),1,'Ese código sirve para entrar en TU cuenta. Nunca se comparte. La cuenta de tu amigo puede estar robada.'],
+ [msg('De: premios@sorteo-movil.example','<p>¡¡Enhorabuena!! Has ganado un móvil. Rellena tus datos y tu dirección hoy mismo.</p>'),1,'Un premio de un sorteo en el que no participaste, con prisa y pidiendo datos.'],
+ [msg('Aviso en la app oficial que ya tenías instalada','<p>Hay una actualización disponible. Instálala desde la tienda oficial de aplicaciones.</p>'),0,'Actualizar desde la tienda oficial es seguridad activa. Si el aviso fuera una ventana de una web, desconfía.']
+],['✅ Parece fiable','🎣 Phishing o estafa']);
+
+/* ---------- 3. Redes sociales ---------- */
+const pLey=()=>title('Plataformas digitales','Seguridad y respeto')+
+ card('','<p>En Internet debemos cuidar nuestra <b>seguridad</b> y el <b>respeto</b> a los demás. La mayor protección somos nosotros mismos y los <b>adultos de confianza</b>: familia, profesorado y especialistas.</p>')+
+ cols(card('Ley Orgánica 1/1982','<p>Protege el derecho al <b>honor</b>, a la <b>intimidad</b> personal y familiar y a la <b>propia imagen</b>.</p>'),
+      card('Protección de datos','<p>RGPD europeo y Ley Orgánica 3/2018. En España, por debajo de los <b>14 años</b> hace falta el permiso de la familia para consentir el tratamiento de tus datos.</p>'),
+      card('Edad mínima de cada app','<p>Está en las condiciones de uso. Léelas antes de pulsar «Acepto»: pueden autorizar el uso de tus datos y fotos.</p>'));
+
+const pRie=()=>title('Riesgos al relacionarnos','Ciberacoso, grooming y sexting')+
+ cols(card('Ciberacoso','<p>Amenazar, chantajear, humillar o excluir a un igual de forma <b>repetida</b> por Internet, móvil o videojuegos.</p>'),
+      card('Grooming','<p>Un <b>adulto</b> se gana la confianza de un menor con fines sexuales. A menudo finge ser joven, pero no siempre.</p><p><b>Alerta:</b> pide secreto, hace regalos, quiere pasar a un chat privado o pide fotos.</p>'),
+      card('Sexting','<p>Enviar imágenes o vídeos de carácter sexual. Quien los recibe puede difundirlos o usarlos para chantajear.</p>'))+
+ card('Lo que dice la ley','<p><b>Difundir o reenviar imágenes íntimas de otra persona sin su permiso es delito</b> (art. 197.7 del Código Penal), y cuando aparece un menor es muy grave. A partir de los 14 años ya se tiene responsabilidad penal. Si te llega algo así: <b>no lo reenvíes</b> y avisa a un adulto.</p>')+
+ card('','<p>Si alguien te presiona o te amenaza, <b>la culpa no es tuya</b>. Cuéntalo.</p>');
+
+const FORM={
+ troll:['Trolling','Publicar mensajes provocativos u ofensivos a propósito para que la gente responda.'],
+ flam:['Flaming','Insultos y hostilidad dirigidos a una persona concreta para encender una discusión.'],
+ acos:['Acoso','Acciones dirigidas a una persona o grupo para molestar una y otra vez.'],
+ stalk:['Stalking','Vigilar y perseguir a alguien: espiar sus redes, buscar dónde está, enviar mensajes sin parar.'],
+ cat:['Catfishing','Robar o inventar un perfil para engañar y manipular a otras personas.'],
+ frap:['Fraping','Entrar en el perfil de otra persona y publicar haciéndose pasar por ella.'],
+ grief:['Griefing','Fastidiar a propósito a otros jugadores en un videojuego en línea.'],
+ out:['Outing','Publicar información, fotos o vídeos privados o vergonzosos de otra persona sin permiso.'],
+ roast:['Roasting','Meterse en grupo con alguien hasta hundirlo. Si no ha consentido, no es una broma.']
+};
+const pForm=()=>{S.fm??='troll';return title('Otras formas de ciberacoso','Pulsa cada término')+
+ `<div class="pick">${Object.entries(FORM).map(([k,v])=>btn('fm',k,v[0])).join('')}</div>`+card(FORM[S.fm][0],`<p class="big">${FORM[S.fm][1]}</p>`)};
+
+const pGRed=()=>title('Juego: ponle nombre','¿Qué está pasando?')+juego('gr',[
+ ['Alguien usa fotos de otra persona para crear un perfil falso y hacer «amigos».',0,'Perfil robado o inventado para engañar: catfishing.'],
+ ['Un compañero deja su sesión abierta y otro publica en su nombre.',1,'Escribir desde la cuenta de otro es fraping. No es una broma inocente.'],
+ ['En una partida, un jugador destruye una y otra vez lo que construyen los demás para fastidiar.',2,'Arruinar la partida a propósito: griefing.'],
+ ['Se publica en el grupo de clase una conversación privada de alguien sin su permiso.',3,'Exponer algo privado: outing.'],
+ ['Una cuenta escribe comentarios ofensivos en un vídeo solo para que la gente se enfade.',4,'Busca la reacción de cualquiera: trolling. No alimentes al troll.']
+],['Catfishing','Fraping','Griefing','Outing','Trolling']);
+
+const DEC=[
+ ['Un perfil que no conoces te escribe, es muy amable y te pide que no cuentes que habláis.',['Sigo hablando, parece buena persona','No respondo más, bloqueo y se lo cuento a un adulto','Le pido una foto para comprobar quién es'],1,'Pedir secreto es una gran señal de alarma. Bloquea, guarda capturas y cuéntalo.'],
+ ['En el grupo de clase se burlan de un compañero todos los días.',['Me río para no ser el siguiente','No es cosa mía','No participo, apoyo al compañero y aviso a un adulto'],2,'Quien mira y calla permite que siga. Avisar no es chivarse: es ayudar.'],
+ ['Alguien amenaza con publicar una foto tuya si no haces lo que pide.',['Hago lo que pide para que pare','Lo cuento ya a un adulto de confianza, guardo las pruebas y no accedo','Borro todo y me callo'],1,'Ceder suele traer más exigencias. No estás solo: familia, profesorado, 017 o Policía pueden ayudar.'],
+ ['Te insultan en un videojuego.',['Respondo con insultos','Silencio, bloqueo y reporto','Dejo mi número para discutirlo'],1,'Responder alimenta el conflicto. Usa las herramientas de bloqueo y denuncia.']
+];
+const pDec=()=>{const i=Math.min(+(S.di||0),DEC.length-1),[q,ops,ok,why]=DEC[i],a=S['da'+i];
+ return title('Simulador: ¿qué harías?','Decide en cada situación')+
+ `<div class="pick nums">${DEC.map((_,j)=>btn('di',j,'Situación '+(j+1))).join('')}</div>`+card('',`<p class="big">${q}</p>`)+
+ `<div class="pick">${ops.map((o,j)=>btn('da'+i,j,o)).join('')}</div>`+
+ (a===undefined?'':card(a===String(ok)?'✅ Buena decisión':'🤔 Piénsalo otra vez',`<p>${a===String(ok)?why:'Esa opción te deja más expuesto o permite que el problema continúe. Prueba otra.'}</p>`,a===String(ok)?'ok':'ko'))};
+
+const pAyu=()=>title('Si te pasa, pide ayuda','Bloquea, guarda pruebas y cuéntalo')+
+ cols(card('Adulto de confianza','<p class="big">Familia · Profesorado · Orientación</p>'),
+      card('INCIBE · Tu Ayuda en Ciberseguridad','<p class="big">017</p><p>Gratuito y confidencial, de 8:00 a 23:00 todos los días. WhatsApp 900 116 117 · Telegram @INCIBE017</p>'),
+      card('Emergencia','<p class="big">112</p><p>Si hay peligro inmediato. También Policía (091) o Guardia Civil (062).</p>'))+
+ card('Retirar contenido','<p>El <b>Canal Prioritario</b> de la Agencia Española de Protección de Datos (aepd.es) sirve para pedir la retirada urgente de fotos o vídeos sensibles publicados sin permiso.</p>')+
+ card('Vídeo recomendado','<p>«Así trabaja el ciberdelincuente ¿se lo vas a permitir?» (INCIBE, en YouTube).</p>');
+
+/* ---------- 4. Medidas de protección ---------- */
+const pAct=()=>title('Seguridad activa y pasiva','Antes y después del ataque')+
+ card('',svg(640,130,arrow(20,80,620,80)+circ(320,80,26,'#dc2626')+sm(320,88,'💥','#fff',400,24)+sm(320,125,'Ataque')+rect(40,15,220,45,'#2563eb')+sm(150,43,'ACTIVA: prevenir','#fff',800)+rect(380,15,220,45,'#059669')+sm(490,43,'PASIVA: reducir daño','#fff',800),'La seguridad activa actúa antes del ataque y la pasiva reduce su daño'))+
+ cols(card('Activa: prevenir y detectar',list(['<b>Actualizar</b> programas y sistema operativo.','<b>Antivirus</b>.','<b>Cortafuegos</b> (<em>firewall</em>).','<b>Vigilancia continua</b> de la red y los equipos.','<b>Contraseñas fuertes</b> y verificación en dos pasos.'])),
+      card('Pasiva: minimizar y recuperar',list(['<b>Copias de seguridad</b> (<em>backups</em>).','<b>Cifrado</b>: si roban los datos, no pueden leerlos sin la clave.','<b>Plan de respuesta</b> a incidentes.'])))+
+ card('','<p>Algunos libros ponen las contraseñas en la seguridad pasiva. Aquí van en la activa porque su función es <b>impedir</b> el acceso.</p>');
+
+const pGAct=()=>title('Juego: ¿activa o pasiva?','Clasifica la medida')+juego('ga',[
+ ['Instalar las actualizaciones del móvil.',0,'Cierra fallos antes de que los aprovechen.'],
+ ['Guardar una copia de las fotos en un disco externo.',1,'No evita el ataque, permite recuperarlas.'],
+ ['Activar el cortafuegos.',0,'Bloquea conexiones no autorizadas.'],
+ ['Tener escrito a quién avisar si roban una cuenta del centro.',1,'Es un plan de respuesta a incidentes.'],
+ ['Analizar un USB con el antivirus antes de abrirlo.',0,'Detecta la amenaza antes de que cause daño.']
+],['🛡️ Activa','🧯 Pasiva']);
+
+const PKT=[['Tu navegador pide una página web','sale',true],['Descarga de una actualización oficial','sale',true],['Un equipo desconocido intenta entrar en tu ordenador','entra',false],['Un programa oculto intenta enviar tus claves fuera','sale',false]];
+const pFw=()=>{S.fw??='no';const on=S.fw==='si';
+ return title('Simulador: el cortafuegos','Un guardián que decide qué entra y qué sale')+
+ `<div class="pick">${btn('fw','no','🔓 Cortafuegos apagado')}${btn('fw','si','🧱 Cortafuegos encendido')}</div>`+
+ card('',svg(640,300,rect(20,40,150,220,'#2563eb')+sm(95,150,'💻','#fff',400,60)+sm(95,200,'Tu equipo','#fff',800)+rect(470,40,150,220,'#6b7280')+sm(545,150,'🌐','#fff',400,60)+sm(545,200,'Internet','#fff',800)+
+  rect(305,20,30,260,on?'#ea580c':'none',4,on?'none':'#9ca3af')+
+  PKT.map(([t,d,good],i)=>{const y=75+i*55,pass=!on||good,a=d==='sale'?175:465,b=pass?(d==='sale'?465:175):(d==='sale'?300:340);return arrow(a,y,b,y)+circ((a+(d==='sale'?300:340))/2,y,14,good?'#16a34a':'#dc2626')+sm((a+(d==='sale'?300:340))/2,y+6,i+1,'#fff',800,15)+(pass?'':sm(b,y+8,'✋','#fff',400,24))}).join(''),'Conexiones que pasan o se bloquean en el cortafuegos'))+
+ table(['Nº','Conexión','Resultado'],PKT.map(([t,d,good],i)=>[i+1,t,!on||good?(good?'✅ Pasa':'⚠️ Pasa y es peligrosa'):'⛔ Bloqueada']))+
+ card('','<p>Modelo simplificado: un cortafuegos real aplica reglas y no siempre reconoce lo malicioso. Por eso se combina con antivirus y sentido común.</p>')};
+
+const CS={n:[10,'Solo números'],m:[26,'Minúsculas'],mM:[52,'Minúsculas y mayúsculas'],mMn:[62,'+ números'],all:[94,'+ símbolos']};
+const tiempo=s=>{if(s<1)return 'menos de 1 segundo';const u=[[31557600,'años'],[86400,'días'],[3600,'horas'],[60,'minutos'],[1,'segundos']];
+ for(const [d,n] of u)if(s>=d){const v=s/d;return v>=1e6?`${v.toExponential(1).replace('.',',').replace(/e\+(\d+)/,' × 10<sup>$1</sup>')} ${n}`:`${Math.round(v).toLocaleString('es-ES')} ${n}`}};
+const grande=x=>x<1e9?x.toLocaleString('es-ES'):x.toExponential(1).replace('.',',').replace(/e\+(\d+)/,' × 10<sup>$1</sup>');
+const pCalc=()=>title('Simulador: ¿cuánto resiste una contraseña?','Mueve la longitud y cambia los caracteres')+
+ inter(()=>{const N=CS[S.cs][0],L=+S.lg,C=Math.pow(N,L),t=C/1e10;
+   return `<p>Combinaciones posibles: <b>${N}<sup>${L}</sup> = ${grande(C)}</b></p><p class="big">Probarlas todas: ${tiempo(t)}</p><div class="bar"><i style="width:${Math.min(100,Math.log10(C)/24*100)}%;background:${t<86400?'#dc2626':t<31557600*100?'#d97706':'#16a34a'}"></i></div>`},
+  slider('lg','Longitud',4,16,1,'caracteres',8)+choice('cs',Object.entries(CS).map(([k,v])=>[k,v[1]]),'m'))+
+ formula(['C = N<sup>L</sup>','t = C / v'],[['C','Combinaciones posibles','sin unidad'],['N','Caracteres distintos que se pueden usar','caracteres'],['L','Longitud de la contraseña','caracteres'],['t','Tiempo en probarlas todas','s'],['v','Velocidad del atacante (aquí se supone 10<sup>10</sup>)','intentos/s']])+
+ card('','<p>Es el caso de una contraseña <b>al azar</b>. Si es una palabra, un nombre o una fecha, cae muchísimo antes. La velocidad real depende del ataque.</p>');
+
+const COMUN=['123456','12345678','123456789','password','qwerty','contraseña','111111','abc123','iloveyou','futbol','barcelona','realmadrid'];
+function medir(p){
+ if(!p)return '<p>Escribe una contraseña <b>inventada</b>.</p>';
+ const tests=[['Tiene 12 caracteres o más',p.length>=12],['Mezcla mayúsculas y minúsculas',/[a-zñ]/.test(p)&&/[A-ZÑ]/.test(p)],['Tiene números',/\d/.test(p)],['Tiene símbolos o espacios',/[^A-Za-zÑñ0-9]/.test(p)],['No es una de las típicas',!COMUN.includes(p.toLowerCase())],['Sin años ni repeticiones (aaa, 2012)',!/(19|20)\d\d|(.)\2\2/.test(p)]];
+ let n=tests.filter(t=>t[1]).length;if(COMUN.includes(p.toLowerCase())||p.length<8)n=Math.min(n,2);
+ const [txt,c]=n<=2?['Débil','#dc2626']:n<=4?['Mejorable','#d97706']:['Fuerte','#16a34a'];
+ return `<p class="big" style="color:${c}">${txt}</p><div class="bar"><i style="width:${n/6*100}%;background:${c}"></i></div>${list(tests.map(([t,v])=>(v?'✅ ':'⬜ ')+t))}`;
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-pw]'))$('#pwres').innerHTML=medir(e.target.value)});
+const pPwd=()=>title('Simulador: medidor de contraseñas','Nunca escribas una contraseña real')+
+ card('','<p>⚠️ Inventa una para practicar. Lo que escribas no se envía ni se guarda.</p><input class="pw" data-pw type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Contraseña inventada" aria-label="Contraseña inventada"><div id="pwres">'+medir('')+'</div>')+
+ cols(card('Buenas ideas',list(['Una <b>frase larga</b> fácil de recordar para ti.','Una contraseña <b>distinta</b> en cada sitio.','Un <b>gestor de contraseñas</b>.','Activar la <b>verificación en dos pasos</b>.'])),
+      card('Para saber más','<p>Hoy se recomienda cambiarla <b>cuando haya sospecha de robo o filtración</b>, más que obligar a cambiarla cada poco tiempo.</p>'));
+
+const pEmb=()=>{S.fl??='1';const F={1:['Tecnología y privacidad',['Perfiles de redes en <b>privado</b>.','Contraseñas fuertes.','Verificación en dos pasos.'],'#2563eb'],2:['Escepticismo activo',['Desconfiar de perfiles desconocidos.','Tapar la cámara cuando no se usa.','Comprobar antes de pulsar.'],'#7c3aed'],3:['Respuesta',['<b>Bloquear</b>.','<b>Denunciar</b> en la plataforma.','<b>Contarlo</b> a un adulto o a INCIBE (017).'],'#059669']};
+ return title('El embudo de defensa','Tres filtros: pulsa cada uno')+
+ split(card('',svg(460,340,[[1,20,420,30],[2,125,310,85],[3,230,200,140]].map(([i,y,w])=>`<path d="M${230-w/2} ${y}H${230+w/2}L${230+w/2-55} ${y+90}H${230-w/2+55}Z" fill="${F[i][2]}" opacity="${S.fl==i?1:.35}"/>`+sm(230,y+52,'Filtro '+i,'#fff',800,20)).join(''),'Embudo con tres filtros')),
+ `<div class="pick">${[1,2,3].map(i=>btn('fl',i,'Filtro '+i)).join('')}</div>`+card(F[S.fl][0],list(F[S.fl][1])))};
+
+const pRec=()=>title('Recomendaciones básicas','Un código para moverte por la red')+
+ table(['Nº','Recomendación'],[
+ [1,'<b>Habla con tu familia</b> sobre lo que haces en Internet. Si recibes algo raro o desagradable, cuéntalo y denúncialo.'],
+ [2,'<b>No des datos</b>: dirección, contraseñas, teléfono, instituto… Usa un alias sin tu fecha de nacimiento.'],
+ [3,'<b>No te relaciones con desconocidos</b>: no siempre son quienes dicen ser.'],
+ [4,'<b>Tapa la cámara</b> cuando no la uses: un programa malicioso puede manejarla.'],
+ [5,'<b>No publiques fotos a la ligera</b>, ni de otras personas sin su consentimiento.'],
+ [6,'<b>Mantente al día</b> y <b>limita el tiempo</b> de navegación.'],
+ [7,'<b>Respeta la edad mínima</b> y lee las condiciones antes de aceptar.'],
+ [8,'<b>Infórmate sobre cada sitio</b>: a veces no puedes borrar lo que subiste.']]);
+
+/* ---------- 5. Propiedad intelectual ---------- */
+const pPI=()=>title('Propiedad intelectual','Que esté en Internet no significa que sea tuyo')+
+ card('Derechos de autor','<p>Normas que regulan los derechos <b>morales</b> (reconocer la autoría, respetar la obra) y <b>patrimoniales</b> (explotarla: copiar, distribuir, traducir, vender) de quien crea una obra.</p>')+
+ card('','<p>Los tiene el autor <b>desde que crea la obra</b>, sin registrarla. Sin su permiso (o una excepción de la ley) no se puede copiar ni distribuir un videojuego, una canción, un programa o un libro.</p>')+
+ card('¿Cuánto duran?',svg(640,110,rect(20,40,150,34,'#2563eb')+rect(170,40,290,34,'#7c3aed')+rect(460,40,160,34,'#059669')+sm(95,63,'Vida del autor','#fff',800)+sm(315,63,'70 años tras su muerte','#fff',800)+sm(540,63,'Dominio público','#fff',800)+sm(320,100,'En España. Ley de Propiedad Intelectual (RDL 1/1996)','var(--ink)',400,13),'Línea del tiempo de los derechos de autor')+'<p>Para autores fallecidos antes del 7 de diciembre de 1987 son 80 años. Los derechos morales de autoría e integridad se siguen respetando.</p>');
+
+const pObr=()=>title('Obras protegidas','Originales y derivadas')+
+ table(['Obras originales','Ejemplos'],[['📝 Textos','Libros, folletos, discursos, conferencias'],['🎨 Obras plásticas','Pinturas, esculturas, dibujos, cómics'],['🎬 Audiovisuales','Películas y vídeos'],['🎭 Dramáticas','Teatro, coreografías, pantomimas'],['🎵 Musicales','Composiciones con o sin letra'],['💻 Programas informáticos','Software'],['📐 Arquitectura e ingeniería','Planos, maquetas, proyectos'],['🗺️ Gráficos y mapas','Mapas, diseños de topografía o ciencia'],['🗄️ Colecciones y bases de datos','Selecciones y disposiciones originales']])+
+ card('Obras derivadas','<p>Traducciones, adaptaciones, revisiones, actualizaciones, resúmenes, compendios y arreglos musicales. Para hacerlas hace falta permiso del autor original (o una licencia que lo dé).</p>');
+
+const pProt=()=>title('¿Quién protege nuestros derechos?','De más cerrado a más abierto')+
+ card('',svg(640,110,[['©','Copyright','#dc2626'],['🄯','Copyleft','#d97706'],['cc','Creative Commons','#2563eb'],['0','Dominio público','#059669']].map(([s,t,c],i)=>circ(80+i*160,45,32,c)+sm(80+i*160,54,s,'#fff',800,26)+sm(80+i*160,100,t)).join(''),'Cuatro formas de protección'))+
+ table(['Tipo','Qué permite'],[['<b>Copyright</b>','Todos los derechos reservados. Para usarla hay que llegar a un acuerdo con el autor.'],['<b>Copyleft</b>','Se puede usar y modificar, pero las versiones deben compartirse con la misma licencia.'],['<b>Creative Commons</b>','Algunos derechos reservados: se puede usar cumpliendo las condiciones que elige el autor.'],['<b>Dominio público</b>','Uso libre, respetando la autoría y la integridad de la obra.']])+
+ card('','<p>Creative Commons no es siempre «menos que copyleft»: según la licencia puede ser muy abierta (BY) o bastante restrictiva (BY-NC-ND).</p>');
+
+const MOD=[['BY','Reconocimiento','Hay que citar al autor. Está en las seis licencias CC.'],['NC','No comercial','No se puede usar para ganar dinero.'],['ND','Sin obra derivada','Se puede compartir tal cual, pero no modificarla para difundir otra versión.'],['SA','Compartir igual','Las obras derivadas se publican con la misma licencia (o una compatible).']];
+const LIC=[['CC BY',true,'sí'],['CC BY-SA',true,'igual'],['CC BY-ND',true,'no'],['CC BY-NC',false,'sí'],['CC BY-NC-SA',false,'igual'],['CC BY-NC-ND',false,'no']];
+const sello=(x,mods)=>['CC',...mods].map((m,i)=>circ(x+i*70,40,29,'none','var(--ink)')+sm(x+i*70,48,m,'var(--ink)',800,22)).join('');
+const pCC=()=>title('Licencias Creative Commons','Cuatro condiciones que se combinan')+
+ cols(...MOD.map(([s,n,d])=>card(`${s} · ${n}`,`<p>${d}</p>`)))+
+ table(['Licencia','¿Uso comercial?','¿Obras derivadas?'],LIC.map(([n,c,d])=>[`<b>${n}</b>`,c?'✅ Sí':'⛔ No',d==='sí'?'✅ Sí':d==='igual'?'🔁 Sí, con la misma licencia':'⛔ No']))+
+ card('Características',list(['<b>Gratuitas</b> para el autor y <b>sencillas</b> de usar.','<b>Legales</b>: se basan en los derechos de autor. <b>Reconocidas</b> internacionalmente.','<b>No exclusivas</b>: compatibles con otros acuerdos.','<b>Irrevocables</b>: aunque el autor la retire, las copias que ya circulan la conservan.']));
+
+const pSel=()=>title('Simulador: elige tu licencia','Has hecho una obra. ¿Qué permites?')+
+ inter(()=>{const c=S.com==='si',d=S.der,[n]=LIC.find(l=>l[1]===c&&l[2]===d),mods=n.replace('CC ','').split('-');
+   return svg(360,80,sello(40,mods),'Sello de la licencia '+n)+`<p class="big">${n}</p>`+list(['Pueden copiarla y compartirla citándote.',c?'Pueden usarla con fines comerciales.':'<b>No</b> pueden usarla con fines comerciales.',d==='sí'?'Pueden modificarla.':d==='igual'?'Pueden modificarla, pero con tu misma licencia.':'<b>No</b> pueden difundir versiones modificadas.'])},
+  '<p><b>¿Permites que ganen dinero con ella?</b></p>'+choice('com',[['si','Sí'],['no','No']],'si')+'<p><b>¿Permites que la modifiquen?</b></p>'+choice('der',[['sí','Sí'],['igual','Sí, con la misma licencia'],['no','No']],'sí'));
+
+const pGLic=()=>title('Juego: ¿puedo usarlo?','Decide si se puede')+juego('gl',[
+ ['Quiero vender camisetas con un dibujo con licencia <b>CC BY-NC</b>.',1,'NC prohíbe el uso comercial. Haría falta permiso expreso del autor.'],
+ ['Quiero poner en mi trabajo de clase una foto <b>CC BY</b> citando al autor.',0,'BY solo exige reconocer la autoría.'],
+ ['Quiero recortar y modificar una ilustración <b>CC BY-ND</b> y publicarla.',1,'ND no permite difundir obras derivadas.'],
+ ['Quiero remezclar una canción <b>CC BY-SA</b> y publicar mi versión con la misma licencia, citando al autor.',0,'Cumple BY y SA.'],
+ ['Quiero subir a mi canal una canción actual con © porque la he comprado.',1,'Comprarla te permite escucharla, no publicarla.'],
+ ['Quiero ilustrar un trabajo con un cuadro de un pintor muerto hace más de 100 años, citando quién lo pintó.',0,'La obra está en dominio público. Ojo: una fotografía reciente del cuadro puede tener sus propias condiciones.']
+],['✅ Sí puedo','⛔ No (sin permiso)']);
+
+const CH=[
+ ['que','1. ¿Qué es?','#2563eb',[['Definición',pDef],['Tres pilares',pPil],['Ecosistema',pEco]]],
+ ['int','2. Peligros en internet','#dc2626',[['Mapa de peligros',pMapa],['Malware',pMal],['Juego: malware',pGMal],['Simulador: ransomware',pRan],['Ingeniería social',pSoc],['Juego: phishing',pGPh]]],
+ ['red','3. Peligros en redes sociales','#7c3aed',[['Plataformas y leyes',pLey],['Principales riesgos',pRie],['Otras formas',pForm],['Juego: ponle nombre',pGRed],['Simulador: ¿qué harías?',pDec],['Pedir ayuda',pAyu]]],
+ ['med','4. Medidas de protección','#059669',[['Activa y pasiva',pAct],['Juego: activa o pasiva',pGAct],['Simulador: cortafuegos',pFw],['Simulador: fuerza bruta',pCalc],['Simulador: tu contraseña',pPwd],['Embudo de defensa',pEmb],['Recomendaciones',pRec]]],
+ ['pi','5. Propiedad intelectual','#b45309',[['Derechos de autor',pPI],['Obras protegidas',pObr],['Tipos de protección',pProt],['Creative Commons',pCC],['Simulador: tu licencia',pSel],['Juego: ¿puedo usarlo?',pGLic]]]
+];
+
+const EX=[
+ {id:'1',t:'Tres pilares',q:['Escribe un ejemplo de riesgo para cada pilar del bienestar digital (dispositivos, datos y personas) y una medida para evitarlo.'],
+  r:['Respuesta abierta. Ejemplo — Dispositivos: un virus; antivirus y actualizaciones.','Datos: robo de una cuenta; contraseña fuerte y verificación en dos pasos.','Personas: usar el móvil hasta muy tarde; poner un límite de tiempo.']},
+ {id:'2',t:'Diagnóstico informático',q:['El ordenador de tu casa va muy lento, aparecen anuncios continuamente y alguien ha entrado en tu correo.','¿Qué tipos de malware sospechas? ¿Qué harías, por orden?'],
+  r:['Adware (anuncios, lentitud) y spyware (robo de la contraseña).','1) Desconectar de Internet y avisar a un adulto. 2) Pasar un antivirus actualizado. 3) Desde otro dispositivo seguro, cambiar la contraseña y activar la verificación en dos pasos. 4) Actualizar el sistema y quitar programas desconocidos.']},
+ {id:'3',t:'Troyano o virus',q:['Explica la diferencia entre un virus y un troyano. ¿Por qué se llama «troyano»?'],
+  r:['El virus se pega a archivos y se copia a sí mismo. El troyano se disfraza de algo útil o inofensivo para que seas tú quien lo abra.','Por el caballo de Troya: un regalo que escondía soldados.']},
+ {id:'4',t:'Detective de phishing',q:['Analiza este mensaje <em>(inventado)</em> y escribe tres señales de alarma:',msg('De: soporte@tu-red-social.premios.example','<p>Hola usuario!! Tu cuenta sera eliminada HOY. Confirma tu contraseña aqui para evitarlo.</p>')],
+  r:['Urgencia y amenaza («HOY», «será eliminada»).','Pide la contraseña.','Dirección extraña: el dominio es premios.example.','Saludo genérico y faltas de ortografía.']},
+ {id:'5',t:'Activa o pasiva',q:['Clasifica: antivirus · copia en la nube · cortafuegos · cifrado del disco · actualizar el navegador · plan de respuesta.'],
+  r:['Activa: antivirus, cortafuegos, actualizar el navegador.','Pasiva: copia en la nube, cifrado del disco, plan de respuesta.']},
+ {id:'6',t:'Calcula combinaciones',q:['Un candado digital usa un código de 4 cifras (0-9).','a) ¿Cuántas combinaciones hay? b) ¿Y con 6 cifras? c) Si se prueban 2 códigos por segundo, ¿cuánto se tarda como máximo en cada caso?'],
+  r:['a) 10⁴ = 10 000 combinaciones.','b) 10⁶ = 1 000 000 combinaciones.','c) 4 cifras: 10 000 / 2 = 5 000 s ≈ 1 h 23 min. 6 cifras: 500 000 s ≈ 5,8 días.']},
+ {id:'7',t:'Longitud o variedad',q:['¿Qué tiene más combinaciones: una contraseña de 8 caracteres elegidos entre 94, o una de 12 letras minúsculas (26)? Calcúlalo y saca una conclusión.'],
+  r:['94⁸ ≈ 6,1 × 10¹⁵.','26¹² ≈ 9,5 × 10¹⁶.','La de 12 minúsculas tiene unas 16 veces más: la longitud pesa mucho (si es al azar).']},
+ {id:'8',t:'¿Qué término es?',q:['Pon nombre: a) insultar a una persona concreta para encender una discusión; b) vigilar sus redes y seguirla a todas partes; c) publicar algo privado suyo; d) un adulto que se gana la confianza de un menor con fines sexuales.'],
+  r:['a) Flaming.','b) Stalking.','c) Outing.','d) Grooming.']},
+ {id:'9',t:'Te llega una foto',q:['En un grupo envían una foto íntima o humillante de un compañero. ¿Qué haces y por qué?'],
+  r:['No reenviarla ni comentarla: difundirla hace más daño y puede ser delito.','Avisar a un adulto de confianza (familia, tutoría, orientación).','Apoyar al compañero. Si hace falta: 017, Canal Prioritario de la AEPD o Policía.']},
+ {id:'10',t:'Mi plan de seguridad',q:['Revisa mentalmente una app que uses y escribe cinco cambios para estar más protegido. <b>No escribas contraseñas ni datos personales.</b>'],
+  r:['Ejemplos: perfil privado, contraseña única, verificación en dos pasos, revisar permisos (ubicación, cámara, micrófono), quitar contactos desconocidos, actualizar la app.']},
+ {id:'11',t:'Elige la licencia',q:['a) Quieres que usen tus apuntes y los mejoren, pero sin venderlos y compartiéndolos igual.','b) Quieres que difundan tu foto incluso en anuncios, pero sin retocarla.'],
+  r:['a) CC BY-NC-SA.','b) CC BY-ND.']},
+ {id:'12',t:'Citar bien',q:['Busca una imagen con licencia Creative Commons (por ejemplo en Openverse o Wikimedia Commons) y cítala indicando título, autor, fuente y licencia.'],
+  r:['Formato: «Título», de Autor, en Fuente (enlace), licencia CC BY-SA 4.0 (enlace). Si la modificas, indícalo.']},
+ {id:'13',t:'Cartel de campaña',q:['En grupos, diseñad un cartel contra el ciberacoso con: un lema, dos consejos y a quién pedir ayuda. Publicadlo con la licencia CC que elijáis y justificad la elección.'],
+  r:['Criterios: mensaje claro y respetuoso; consejos correctos; incluye adulto de confianza y 017; imágenes propias o con licencia citada; licencia elegida y justificada.']}
+];
+
+const drawing=()=>annot||(mode=='tema'&&tab=='piz');
+const key=()=>mode=='ej'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${(mode=='tema'&&tab=='piz')?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=mode=='tema'&&tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight;
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+
+
+/* ===== Motor de la app (no editar) ===== */
+const EXS=typeof EX!='undefined'?EX:[];
+const BLQ=APP.bloques||null;
+const PLANT=APP.plantillas||{};
+const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];
+tab=CAPS[0][0];
+function viewPiz(){const T=[['blanco','En blanco'],['cuadro','Cuadrícula'],...Object.keys(PLANT).map(k=>[k,k])];
+  return `<div class="pick tplbar">${T.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${PLANT[tpl]?`<div style="width:min(80%,900px)">${PLANT[tpl]}</div>`:''}</div>`}
+function viewEx(){const e=EXS[exi],b=e.id[0];
+  const blocks=BLQ?`<div class="pick">${Object.entries(BLQ).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div>`:'';
+  const imgs=(e.img||[]).map(f=>`<div class="card fig"><img src="img/${f}" alt="Figura del ejercicio ${e.id}"></div>`).join('')+(e.fig?card('',e.fig):'');
+  const q=card('',[].concat(e.q).map(p=>`<p>${p}</p>`).join(''),'q');
+  return `${blocks}<div class="pick nums">${EXS.map((x,i)=>!BLQ||x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>${title('Ejercicio '+e.id+(e.t?' · '+e.t:''),'Hazlo en tu cuaderno.')}${imgs?split(q,imgs):q}
+<div class="pick"><button data-ex="${exi-1}" ${exi?'':'disabled'}>◀ Anterior</button>${e.r?`<button data-act="sol" class="solb">${sol?'Ocultar solución':'Ver solución'}</button>`:''}<button data-ex="${exi+1}" ${exi<EXS.length-1?'':'disabled'}>Siguiente ▶</button></div>${sol&&e.r?card('',list([].concat(e.r)),'sol'):''}`}
+function render(){
+  const ch=CAPS.find(c=>c[0]==tab),ej=mode=='ej';
+  document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>`<button role="tab" data-sec="${i}" aria-selected="${i==sec}" style="--t:${ch[2]}">${s[0]}</button>`).join(''):'';
+  const e=$('#sub'),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40;
+  if($('#bej'))$('#bej').setAttribute('aria-pressed',ej);
+  LIVE=null;
+  $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
+  board();
+}
+function go(t,s=0){mode='tema';tab=t;sec=s;sol=false;render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
+document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
+document.addEventListener('toggle',()=>board(),true);
+document.addEventListener('load',e=>{if(e.target.tagName=='IMG')board()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(d.sec)go(tab,+d.sec);
+  else if(d.ex){exi=+d.ex;sol=false;render()}
+  else if(d.bl){exi=EXS.findIndex(x=>x.id[0]==d.bl);sol=false;render()}
+  else if(d.act=='sol'){sol=!sol;render()}
+  else if(d.set){S[d.set]=d.val;render()}
+  else if(b.id=='blab'){const f=$('#lab iframe');if(!f.getAttribute('src'))f.src=APP.lab.url;$('#lab').hidden=false}
+  else if(b.id=='labx')$('#lab').hidden=true;
+  else if(b.id=='bej'){mode=mode=='ej'?'tema':'ej';sol=false;render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+const FLAT=CAPS.flatMap(c=>c[3].map((s,i)=>[c[0],i]));
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
+  if(mode=='ej'){const n=exi+d;if(EXS[n]){exi=n;sol=false;render()}return}
+  const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
+});
+document.title=APP.titulo;$('header h1').textContent=APP.titulo;
+$('.bigbar').innerHTML=(APP.lab?`<button id="blab">${APP.lab.texto}</button>`:'')+(EXS.length?`<button id="bej" aria-pressed="false">📝 Ejercicios (${EXS.length})</button>`:'');
+render();
+
+</script>
+</body>
+</html>
