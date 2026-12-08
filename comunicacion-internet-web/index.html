@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comunicación en Internet y páginas web · 4º ESO</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<style>
+.bigbar{display:flex;gap:.7em;padding:0 1em .8em}.bigbar:empty{display:none}
+.bigbar button{flex:1;font-size:1.35em;font-weight:800;padding:.7em;color:#fff;border:0}
+#blab{background:#c2410c}#bej{background:#1d4ed8}#bej[aria-pressed=true]{outline:5px solid #f59e0b}
+#nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}#nav label{font-weight:800}
+#cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+main svg text{font-family:system-ui,sans-serif;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;margin:1em 0}
+.card h3{color:var(--c);margin-bottom:.35em}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.nums button{min-width:3.4em;font-weight:700}
+.sl{display:grid;gap:.1em;margin-bottom:.4em}.sl input{width:100%;accent-color:var(--c);height:2em}
+#live svg{max-height:45vh}
+.formula{font:700 1.5em Cambria,"Times New Roman",serif;background:var(--card);border-left:8px solid var(--c);border-radius:.3em;padding:.3em .7em;margin:.4em 0}
+.leg dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em;margin:.4em 0 0}.leg dt{font:700 1.2em Cambria,serif;color:var(--c)}.leg dd{margin:0}.leg em{color:var(--soft)}
+.tw{overflow-x:auto}table.res{width:100%;font:inherit;background:var(--card)}table.res th,table.res td{border:1px solid var(--line);padding:.5em;vertical-align:middle}table.res svg{width:7em;margin:auto}
+.fig{background:#fff}.fig img{display:block;max-width:100%;max-height:60vh;margin:auto}
+.q{font-size:1.15em}.solb{background:#15803d;border-color:#15803d;color:#fff;font-weight:800}.sol{font-size:1.15em;border-color:#15803d;margin-top:.6em}
+button:disabled{opacity:.4}
+@media (max-width:700px){.split{grid-template-columns:1fr}.bigbar button{font-size:1.05em}#sub{flex-wrap:nowrap;overflow-x:auto}#sub button{flex:0 0 auto}.title h2{font-size:1.5em}}
+#lab{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}#lab[hidden]{display:none}
+#lab button{margin:.4em;font-weight:800;background:#c2410c;color:#fff;border:0}#lab iframe{flex:1;border:0;width:100%}
+</style>
+</head>
+<body>
+<header><h1></h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<div class="bigbar"></div>
+<nav id="nav"></nav>
+<nav id="sub" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
+<div id="lab" hidden><div><button id="labx">← Volver al tema</button></div><iframe title="Laboratorio"></iframe></div>
+<script>
+
+/* ===== Ayudas para escribir el contenido ===== */
+const $=s=>document.querySelector(s);
+const S={};
+let tab,sec=0,mode='tema',sol=false,exi=0,LIVE=null;
+let annot=false,tpl='blanco',penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const nf=(v,d=2)=>(+v).toLocaleString('es-ES',{maximumFractionDigits:d});
+const rad=g=>g*Math.PI/180;
+const title=(h,t='')=>`<div class="title"><h2>${h}</h2><span>${t}</span></div>`;
+const card=(h,b,cls='')=>`<div class="card ${cls}">${h?`<h3>${h}</h3>`:''}${b}</div>`;
+const cols=(...c)=>`<div class="cols">${c.join('')}</div>`;
+const split=(a,b)=>`<div class="split"><div class="stack">${a}</div><div class="stack">${b}</div></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const formula=(fs,vars)=>[].concat(fs).map(f=>`<div class="formula">${f}</div>`).join('')+`<div class="card leg"><b>Qué es cada magnitud</b><dl>${vars.map(([s,m,u])=>`<dt>${s}</dt><dd>${m}${u?` <em>(${u})</em>`:''}</dd>`).join('')}</dl></div>`;
+const table=(head,rows)=>`<div class="tw"><table class="res"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const svg=(w,h,body,label='Dibujo')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=4,dash=0)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="8 6"':''} stroke-linecap="round"/>`;
+const tx=(x,y,t,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c}">${t}</text>`;
+const arrow=(x1,y1,x2,y2,c='#dc2626',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.8,p=d=>`${x2-h*Math.cos(a+d)},${y2-h*Math.sin(a+d)}`;return ln(x1,y1,x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a),c,w)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
+/* simuladores: inter(funcionQueDibuja, controles) */
+const slider=(k,label,min,max,step,unit,def)=>{S[k]??=def;return `<label class="sl"><span>${label}: <b id="v_${k}">${nf(S[k])} ${unit}</b></span><input type="range" data-s="${k}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`};
+const choice=(k,options,def)=>{S[k]??=def;return `<div class="pick">${options.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</div>`};
+const inter=(fn,controls)=>{LIVE=fn;return `<div class="card">${controls}<div id="live">${fn()}</div></div>`};
+
+/* ===== CONTENIDO ===== */
+const APP={
+  titulo:'Comunicación en Internet y páginas web · 4º ESO',
+  lab:{texto:'🌐 Laboratorio: del navegador al servidor',url:'laboratorio/index.html'},
+  bloques:null,
+  plantillas:{}
+};
+const vid=(id,t)=>card(t,`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${t}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:.5em"></iframe><p><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" style="color:var(--c)">Abrir en YouTube ↗</a></p>`);
+const rule=t=>`<div class="card rule">${t}</div>`;
+const box=(x,y,w,t1,t2,c='var(--c)')=>`<rect x="${x}" y="${y}" width="${w}" height="70" rx="12" fill="var(--card)" stroke="${c}" stroke-width="4"/>`+tx(x+w/2,y+32,t1)+(t2?tx(x+w/2,y+56,t2,'var(--soft)'):'');
+
+/* --- paso a paso de la petición web --- */
+const PASOS=[
+ ['1. Escribes la URL','El navegador prepara una petición HTTP o HTTPS.'],
+ ['2. Sale hacia el router','El PC la envía a la puerta de enlace usando su IP privada y la MAC.'],
+ ['3. Consulta al DNS','El servidor DNS traduce el nombre (www.ejemplo.com) en una dirección IP.'],
+ ['4. Viaja en paquetes','TCP divide los datos en paquetes numerados e IP los guía hasta el destino.'],
+ ['5. Responde el servidor','El servidor web devuelve el código HTML y los archivos de la página.'],
+ ['6. Se dibuja la página','El navegador interpreta el HTML y muestra la web.']];
+function simPasos(){const p=+S.paso-1,N=['PC','Router','DNS','Internet','Servidor','Pantalla'];
+  return svg(940,110,N.map((n,i)=>box(10+i*155,20,130,n,'',i==p?'#f59e0b':'var(--line)')+(i<5?arrow(142+i*155,55,163+i*155,55,'var(--soft)',4):'')).join(''))+card(PASOS[p][0],`<p class="big">${PASOS[p][1]}</p>`);}
+
+/* --- phishing --- */
+const MAILS={
+ a:['De: seguridad@banc0-ejemplo.com','«Su cuenta se bloqueará HOY. Pulse aquí y escriba su contraseña.»',true,'Dominio imitado (un 0 en lugar de una o), prisa y amenaza, y te pide la contraseña.'],
+ b:['De: biblioteca@ies-ejemplo.es','«Recuerda devolver el libro antes del viernes en el mostrador.»',false,'No pide datos ni lleva enlaces extraños. Aun así, comprueba siempre el remitente.'],
+ c:['De: premios@regalos-gratis.example','«¡Has ganado un móvil! Paga 1 € de envío con tu tarjeta.»',true,'Premio que no has pedido y petición de datos de la tarjeta.'],
+ d:['SMS: «Paquete retenido»','«Abra http://correos-pago.example.net para liberarlo.»',true,'El enlace no es la web oficial de la empresa de envíos y busca que pagues.']};
+function viewPhish(){const k=S.mail||'a',m=MAILS[k],r=S.veredicto,ok=r&&r.slice(2)==(m[2]?'si':'no')&&r[0]==k,vis=r&&r[0]==k;
+  S.mail??='a';
+  return title('¿Es phishing?','Decide antes de pulsar la respuesta.')+choice('mail',[['a','Mensaje 1'],['b','Mensaje 2'],['c','Mensaje 3'],['d','Mensaje 4']],'a')+card(m[0],`<p class="big">${m[1]}</p>`)+choice('veredicto',[[k+'-si','🎣 Es un engaño'],[k+'-no','✅ Parece legítimo']],'')+(vis?rule((ok?'✔ Correcto. ':'✖ Revísalo. ')+m[3]):'');}
+
+/* --- casa IoT --- */
+const IOT=[['luz','💡 Bombilla','encendida','apagada'],['puerta','🚪 Cerradura','abierta','cerrada'],['calef','🌡️ Termostato','calentando','en reposo']];
+function viewCasa(){return title('Tu casa conectada','Pulsa como si usaras la app del móvil.')+cols(...IOT.map(([k,n,a,b])=>{const on=(S[k]??='no')=='si';return card(n,`<p class="big">${on?'🟢 '+a:'⚪ '+b}</p>`+choice(k,[['si','Activar'],['no','Desactivar']],'no'))}))+choice('red',[['si','Hay Internet'],['no','Se cae Internet']],'si')+(S.red=='no'?rule('⚠ Sin conexión no puedes controlar estos aparatos desde fuera: es uno de los inconvenientes del IoT.'):rule('Las órdenes viajan por la red: móvil → router/Internet → dispositivo.'));}
+
+/* --- URL --- */
+const URLP={p:['https://','Protocolo','Reglas que usa el navegador para pedir la página.'],s:['www.','Subdominio','Parte que va delante del dominio; www es el más habitual.'],d:['gcfaprendelibre.org','Dominio','Nombre del sitio web.'],c:['/imagenes/','Subdirectorio','Carpeta dentro del sitio.'],a:['logo.png','Archivo','Fichero o página que se muestra.']};
+function viewUrl(){S.u??='p';const x=URLP[S.u];
+  return title('Anatomía de una URL','Uniform Resource Locator. Pulsa cada parte.')+`<div class="pick" style="font-family:ui-monospace,monospace;gap:.1em">${Object.entries(URLP).map(([k,v])=>`<button data-set="u" data-val="${k}" aria-pressed="${S.u==k}">${v[0]}</button>`).join('')}</div>`+card(x[1],`<p class="big">${x[2]}</p>`);}
+
+/* --- HTML CSS JS --- */
+function viewCapas(){const css=(S.css??='no')=='si',js=(S.js??='no')=='si';S.clic??='0';
+  const st=css?'background:#1e3a8a;color:#fff;border-radius:12px;font-family:Georgia,serif':'background:#fff;color:#000;font-family:Times,serif';
+  const prev=`<div style="${st};padding:1em;border:1px solid var(--line)"><h3 style="color:inherit">Mi primera web</h3><p>Bienvenido a mi página.</p>${js?`<button data-set="clic" data-val="${+S.clic+1}" style="${css?'background:#f59e0b;color:#111;border:0':''}">Púlsame: ${S.clic}</button>`:'<button style="opacity:.6">Púlsame (no hace nada)</button>'}</div>`;
+  const code=`&lt;h1&gt;Mi primera web&lt;/h1&gt;\n&lt;p&gt;Bienvenido a mi página.&lt;/p&gt;\n&lt;button&gt;Púlsame&lt;/button&gt;`+(css?`\n\n/* CSS */\nbody { background:#1e3a8a; color:white;\n       font-family:Georgia; }`:'')+(js?`\n\n// JavaScript\nlet n = 0;\nboton.onclick = () =&gt; {\n  boton.textContent = "Púlsame: " + (++n);\n};`:'');
+  return title('Activa las capas','El HTML está siempre; añade CSS y JavaScript.')+`<div class="split"><div class="stack"><b>CSS (apariencia)</b>${choice('css',[['no','Sin CSS'],['si','Con CSS']],'no')}<b>JavaScript (comportamiento)</b>${choice('js',[['no','Sin JS'],['si','Con JS']],'no')}${prev}</div><div class="stack">${card('Código (resumido)',`<pre style="white-space:pre-wrap;font-size:.8em;margin:0">${code}</pre>`)}</div></div>`;}
+
+/* --- XR --- */
+function simXR(){const v=S.ocl,t=v==0?['Realidad física','El mundo real, sin añadidos.']:v<40?['Realidad aumentada (AR)','Objetos digitales superpuestos; sigues viendo tu entorno.']:v<80?['Realidad mixta (MR)','Los objetos digitales reaccionan con el espacio real (mesas, paredes).']:['Realidad virtual (VR)','Inmersión total: no ves el exterior.'];
+  return svg(600,220,`<rect x="0" y="0" width="600" height="220" rx="14" fill="#bae6fd"/><rect x="0" y="150" width="600" height="70" fill="#a3a380"/><rect x="60" y="95" width="110" height="55" fill="#92400e"/><circle cx="500" cy="55" r="30" fill="#facc15"/>`+(v>0?`<text x="115" y="88" text-anchor="middle" style="font-size:52px">🦖</text>`:'')+`<rect x="0" y="0" width="600" height="220" rx="14" fill="#1e1b4b" opacity="${v/100}"/>`+(v>=80?`<text x="300" y="130" text-anchor="middle" style="font-size:70px">🪐 🚀 ✨</text>`:''),'Escena según el nivel de oclusión')+card(t[0],`<p class="big">${t[1]}</p>`);}
+
+const CH=[
+ ['red','1. Redes e internet','#0369a1',[
+  ['Historia',()=>title('De ARPANET al Wi-Fi')+table(['Año','Hito'],[['1969','Nace ARPANET: primeras conexiones entre universidades de EE. UU. (UCLA y Stanford).'],['1983','ARPANET adopta el protocolo TCP/IP, base de Internet.'],['1989-1991','Tim Berners-Lee crea la World Wide Web: HTML, HTTP y los hipervínculos.'],['1999','Se populariza el Wi-Fi (802.11b).'],['2018','Llega WPA3, el protocolo de seguridad Wi-Fi más reciente.']])+rule('<b>Internet</b> es la red mundial de redes; la <b>Web</b> (WWW) es uno de los servicios que funcionan sobre ella.')],
+  ['Tipos de redes',()=>title('Redes según su alcance')+svg(900,240,[['PAN',45,'#0ea5e9'],['LAN',80,'#16a34a'],['MAN',130,'#d97706'],['WAN',200,'#7c3aed']].map(([n,h,c],i)=>`<rect x="${20+i*220}" y="${220-h}" width="200" height="${h}" rx="10" fill="${c}"/>`+tx(120+i*220,212-h,n)).join(''),'Cuatro redes de menor a mayor alcance')+table(['Red','Alcance aproximado','Ejemplo'],[['<b>PAN</b> (personal)','hasta unos 10 m','Móvil y auriculares Bluetooth'],['<b>LAN</b> (local)','una casa o un edificio','Red del aula'],['<b>MAN</b> (metropolitana)','una ciudad (decenas de km)','Red que une edificios municipales'],['<b>WAN</b> (extensa)','países y continentes','Internet, con cables submarinos y satélites']])],
+  ['Hardware',()=>title('Hardware esencial de red')+cols(card('📡 Router','Conecta redes distintas y elige la mejor ruta para los paquetes. Une tu red local con el exterior.'),card('🔀 Switch','Conecta equipos dentro de una LAN y envía cada trama solo a su destinatario.'),card('💳 Tarjeta de red (NIC)','Convierte la información del ordenador en señales para el medio de transmisión.'),card('📶 Punto de acceso (AP)','Amplía la red cableada con Wi-Fi.'))],
+  ['Medios',()=>title('La autopista de los datos')+cols(card('🔌 Medios guiados','La señal viaja por un cable: impulsos eléctricos (par trenzado con RJ-45, coaxial) o luz (fibra óptica).'+list(['Mucha velocidad y estabilidad','Poca movilidad'])),card('📡 Medios no guiados','Ondas de radio por el aire: Wi-Fi, Bluetooth, 4G/5G, satélite.'+list(['Movilidad total','Más interferencias y pérdida con la distancia'])))]
+ ]],
+ ['con','2. Conectividad en internet','#7c3aed',[
+  ['MAC e IP',()=>title('Identidad en la red: física y lógica')+table(['','Dirección MAC (el «DNI» del aparato)','Dirección IP (la «dirección postal»)'],[['Quién la pone','El fabricante, en la tarjeta de red. El sistema puede cambiarla (los móviles la aleatorizan en Wi-Fi)','La red a la que te conectas (puede cambiar)'],['Formato','48 bits en hexadecimal','IPv4: 32 bits, 4 números de 0 a 255 (IPv6: 128 bits)'],['Ejemplo','00:18:44:11:3A:87','192.168.1.44'],['Alcance','Solo la red local','Permite enviar datos a través de Internet']])],
+  ['Red de casa',()=>title('El camino físico en casa')+svg(900,110,box(10,20,190,'Roseta óptica','entra la fibra')+arrow(205,55,240,55)+box(245,20,190,'ONT','luz ⇄ eléctrica')+arrow(440,55,475,55)+box(480,20,190,'Router','reparte la red')+arrow(675,55,710,55)+box(715,20,175,'Equipos','cable o Wi-Fi'),'Roseta, ONT, router y equipos')+rule('En muchos equipos de las operadoras la ONT y el router vienen en un solo aparato.')+table(['Parte del router','Para qué sirve'],[['Puerto Internet / WAN','Entrada de la compañía (fibra o cable)'],['Puertos Ethernet (LAN)','Conectar por cable PCs o consolas: menor latencia que por Wi-Fi'],['Antenas Wi-Fi','Red inalámbrica (bandas de 2,4 y 5 GHz)'],['Puerto USB','Compartir en red un disco o una impresora']])],
+  ['Gateway y NAT',()=>title('El salto al exterior')+svg(900,230,box(10,20,250,'Portátil','192.168.1.20')+box(10,140,250,'Móvil','192.168.1.30')+arrow(265,55,375,100)+arrow(265,175,375,130)+box(380,80,230,'Router · NAT','192.168.1.1')+arrow(615,115,690,115)+box(695,80,195,'Internet','IP pública'),'Dos equipos con IP privada salen por el router')+cols(card('Puerta de enlace (gateway)','Es la IP del router dentro de tu red. Por ella salen los datos que van fuera.'),card('NAT','El router cambia la IP <b>privada</b> de cada equipo por la IP <b>pública</b> que da el proveedor, y recuerda a quién devolver cada respuesta.'))],
+  ['Petición web',()=>title('Cómo llega una página a tu pantalla')+choice('paso',PASOS.map((p,i)=>[String(i+1),'Paso '+(i+1)]),'1')+simPasos()],
+  ['Configurar IP',()=>title('Asignación práctica de direcciones')+table(['Campo','PC 1','PC 2','Qué indica'],[['Dirección IP','192.168.1.50','192.168.1.51','Identifica al equipo: no se puede repetir'],['Máscara de subred','255.255.255.0','255.255.255.0','Qué parte de la IP es la red'],['Puerta de enlace','192.168.1.1','192.168.1.1','El router'],['DNS principal','80.58.61.250','80.58.61.250','Traduce nombres a IP'],['DNS secundario','80.58.61.254','80.58.61.254','Reserva si falla el principal']])+rule('Normalmente el router reparte estos datos automáticamente (DHCP).')],
+  ['Comandos',()=>title('La consola de comandos','En Windows: abre «cmd».')+card('',`<pre style="white-space:pre-wrap;margin:0">C:\\> ipconfig\n  Dirección IPv4 . . . . . . . : 192.168.1.65     ← tu IP privada\n  Máscara de subred  . . . . . : 255.255.255.0    ← tamaño de la red\n  Puerta de enlace . . . . . . : 192.168.1.1      ← tu router</pre>`)+table(['Comando','Sirve para'],[['<code>ipconfig</code>','Ver tu configuración de red'],['<code>ping www.google.com</code>','Comprobar si responde y cuánto tarda (latencia)'],['<code>nslookup www.google.com</code>','Ver qué IP tiene una web']])]
+ ]],
+ ['lab','3. Del navegador al servidor','#0f766e',[
+  ['Laboratorio',()=>title('Simulador interactivo','Viaje, IP y máscara, DNS, NAT, protocolos, fallos y test.')+`<p><a href="laboratorio/index.html" target="_blank" rel="noopener" style="color:var(--c);font-weight:800">Abrir a pantalla completa en otra pestaña ↗</a></p><iframe src="laboratorio/index.html" title="Del navegador al servidor" style="width:100%;height:80vh;min-height:520px;border:2px solid var(--line);border-radius:1em"></iframe>`]
+ ]],
+ ['seg','4. Phishing y protocolos de seguridad','#b91c1c',[
+  ['Engaños',()=>title('Interceptando el viaje')+cols(card('🎣 Phishing','Mensajes o webs que <b>suplantan</b> a un banco, empresa o persona para que <b>tú</b> entregues contraseñas o dinero.'),card('🧭 Pharming (envenenamiento DNS)','El atacante manipula la traducción DNS: escribes bien la dirección, pero te lleva a la <b>IP de un servidor falso</b>.'))+table(['Escribes','El DNS debería dar','El DNS envenenado da'],[['banco.example','203.0.113.10 (banco real)','198.51.100.66 (servidor falso)']])+rule('Cuidado con las Wi-Fi públicas: un atacante en la misma red puede intentar redirigir tu tráfico. Si el navegador avisa de un certificado no válido, no continúes.')],
+  ['¿Es phishing?',viewPhish],
+  ['Protocolos',()=>title('Blindando el viaje')+cols(card('🔒 HTTPS','Cifra con <b>TLS</b> el contenido que va entre tu navegador y la web. Si lo interceptan, no pueden leerlo; sí se ve a qué IP te conectas.'),card('🛡️ WPA3','Cifra la comunicación Wi-Fi entre tu dispositivo y el router, y protege tu red local de intrusos.'))+rule('El candado indica que la conexión va cifrada, <b>no</b> que la web sea de fiar: también hay webs fraudulentas con HTTPS.')]
+ ]],
+ ['iot','5. Dispositivos IoT','#c2410c',[
+  ['Qué es',()=>title('Internet de las cosas (IoT)','El mundo físico se conecta.')+rule('El IoT dota a objetos cotidianos de <b>sensores y actuadores</b> para que transmitan datos y actúen a través de la red.')+table(['Sector','Ejemplos'],[['Hogar','Bombillas, termostatos, alarmas, electrodomésticos'],['Salud','Relojes y pulseras (wearables), control médico a distancia'],['Agricultura','Sensores de humedad que automatizan el riego'],['Industria','Control de máquinas y procesos en tiempo real'],['Transporte','Seguimiento de mercancías con etiquetas RFID']])+rule('Hay muchos más objetos conectados que personas en el planeta: cada uno es una posible puerta para un ciberataque.')],
+  ['Casa conectada',viewCasa],
+  ['Vídeos',()=>title('Para ver en clase')+cols(vid('qyE4XgS85Lc','Internet de las cosas'),vid('s2gmVFsiB64','¿Qué es un wearable?'),vid('Jkz9TUMHRO0','Bombillas inteligentes'))],
+  ['Pros y contras',()=>title('Ventajas e inconvenientes')+cols(card('✅ Ventajas',list(['<b>Control a distancia</b> desde cualquier lugar','<b>Sencillos</b> de instalar y configurar','Muchos son <b>baratos</b>'])),card('❌ Inconvenientes',list(['Necesitan <b>conexión</b> estable','<b>Seguridad y privacidad</b>: se pueden hackear','<b>Riesgo de accidentes</b> si el aparato falla'])))],
+  ['Protegerlos',()=>title('Protege tus dispositivos')+cols(card('Acceso y red',list(['Cambia el usuario y contraseña de fábrica (admin/admin)','Red Wi-Fi aparte para los IoT','Desactiva el acceso remoto si no lo usas','WPA2 o WPA3 y claves largas'])),card('Datos y privacidad',list(['Revisa los permisos de la app','Comprueba que los datos viajan cifrados','Lee qué datos recoge el fabricante','Filtra el tráfico si sabes hacerlo'])),card('Mantenimiento',list(['Actualiza el software y el firmware','Usa verificación en dos pasos si existe'])))]
+ ]],
+ ['web4','6. Web 4.0 y herramientas colaborativas','#4338ca',[
+  ['Evolución',()=>title('La línea evolutiva de la Web','Las fechas son orientativas.')+table(['Web','Época','Qué la define'],[['1.0','1990-2000','Solo lectura: pocos publican, muchos consultan'],['2.0','2000-2010','Lectura y escritura: redes sociales y colaboración'],['3.0','2010-2020','Web semántica: la máquina entiende mejor el contexto'],['4.0','2020-2030','Inteligente y móvil: IA, IoT y predicción']])],
+  ['1.0 frente a 2.0',()=>title('El salto a la interactividad')+table(['','Web 1.0','Web 2.0'],[['Estado','Estática, solo lectura','Dinámica e interactiva'],['Flujo','En un sentido: servidor → usuario','En los dos sentidos'],['Tu papel','Lector pasivo','Creador y protagonista'],['Ejemplos','Páginas de consulta','Redes sociales, blogs, álbumes de fotos']])],
+  ['Colaborar',()=>title('El ecosistema colaborativo','La información sale del disco duro y vive conectada.')+cols(card('📁 Repositorios de documentos','Sitios donde se almacenan y comparten archivos de casi cualquier tipo.'),card('🧰 Suites ofimáticas on-line','Documentos, hojas de cálculo y presentaciones desde cualquier lugar (p. ej., Google Docs, Sheets y Slides).'),card('📝 Blog','Entradas ordenadas de la más reciente a la más antigua, con comentarios (Blogger, WordPress).'),card('📚 Wiki','Páginas de construcción colectiva: quien tiene permiso añade, edita o borra (Wikipedia).'))+card('Contenidos que compartimos','Google Fotos · YouTube · Vimeo · Pinterest · SlideShare · Scribd · Spotify · Powtoon')+rule('Para pensar: ¿qué ventajas tienen las herramientas colaborativas? ¿Y qué riesgos?')],
+  ['Áreas emergentes',()=>title('Big Data e IoT')+cols(card('📊 Big Data','Conjuntos de datos tan grandes, rápidos y variados que necesitan herramientas especiales para analizarlos. Ejemplos: recomendaciones de series, predicción del tráfico.'),card('🔗 IoT','Objetos conectados que generan datos sin parar: una de las grandes fuentes del Big Data.'))]
+ ]],
+ ['intro','7. Introducción a las páginas web','#0e7490',[
+  ['Qué es',()=>title('Página web')+rule('Documento que puede tener texto, imágenes, sonido, vídeo, programas y <b>enlaces</b> (hipervínculos). Forma parte de la World Wide Web y se ve con un <b>navegador</b>.')+cols(card('Formato','Normalmente HTML, acompañado de hojas de estilo (CSS), scripts e imágenes.'),card('Dónde está','En un ordenador local o en un <b>servidor web</b> remoto, que la envía con el protocolo HTTP o HTTPS.'))+table(['Tipo','Cómo se comporta'],[['<b>Estática</b>','Muestra el mismo contenido a todos'],['<b>Dinámica</b>','Adapta el contenido según el usuario (usa lenguajes como PHP, Java o ASP.NET)']])],
+  ['URL',viewUrl],
+  ['Servidores',()=>title('Servidores web')+split(rule('Un servidor web es un ordenador preparado para estar encendido las <b>24 horas, los 365 días</b>, que guarda las páginas y las entrega a quien las pide.'),vid('AsJWIxh84No','¿Qué es un servidor?'))]
+ ]],
+ ['est','8. Estructura de una página web','#a21caf',[
+  ['Partes',()=>title('Cabecera, cuerpo y pie')+split(`<div style="max-width:17em;margin:auto;width:100%">`+svg(300,300,`<rect x="10" y="10" width="280" height="280" fill="var(--card)" stroke="var(--line)" stroke-width="4"/><rect x="25" y="25" width="70" height="40" rx="6" fill="#d946ef"/>`+ln(120,38,270,38,'var(--soft)')+ln(120,54,270,54,'var(--soft)')+ln(10,80,290,80,'var(--c)',3,1)+`<rect x="30" y="95" width="65" height="85" fill="#facc15"/><rect x="118" y="95" width="65" height="85" fill="#4ade80"/><rect x="206" y="95" width="65" height="85" fill="#f472b6"/><rect x="30" y="195" width="240" height="30" rx="6" fill="#2563eb"/>`+ln(10,240,290,240,'var(--c)',3,1)+tx(150,270,'pie · footer'),'Esquema de cabecera, cuerpo y pie')+'</div>',card('Cabecera (header)','Parte superior, igual en todo el sitio: logo, menú, buscador y una descripción breve.')+card('Cuerpo (body)','El contenido principal: cambia en cada página.')+card('Pie (footer)','Parte inferior, igual en todo el sitio: menú reducido, contacto, redes sociales, logo y política de privacidad.'))],
+  ['Las tres capas',()=>title('HTML, CSS y JavaScript')+table(['Lenguaje','Metáfora','Se ocupa de','Ejemplos'],[['<b>HTML</b> (marcado)','El esqueleto','Estructura y contenido','Párrafos, encabezados, listas, tablas, imágenes, enlaces'],['<b>CSS</b> (estilos)','La piel','Apariencia','Colores, tipografías, tamaños, fondos, columnas'],['<b>JavaScript</b> (programación)','El cerebro','Comportamiento','Efectos, validar formularios, mapas interactivos, juegos']])+rule('JavaScript responde a lo que haces <b>sin recargar</b> la página.')],
+  ['Pruébalas',viewCapas],
+  ['Herramientas',()=>title('Herramientas para crear webs')+table(['Herramienta','Para qué'],[['Gestor de contenidos (CMS)','Crear y editar la web con plantillas, sin apenas programar (WordPress, Joomla, Drupal)'],['Editor de código / WYSIWYG','Escribir HTML viendo el resultado'],['Repositorio de plantillas','Partir de un diseño hecho'],['Editor de paleta de colores','Elegir colores que combinen'],['Repositorio de tipografías','Fuentes de letra'],['Bancos de imágenes, iconos y vídeos','Recursos (revisa siempre la licencia)'],['Editor de imágenes','Recortar, girar, retocar, rotular'],['Creador de prototipos (mockup)','Hacer el boceto de la web'],['Maquetador visual (page builder)','Montar la página arrastrando bloques'],['Diseñador de logotipos','Crear el logo']])]
+ ]],
+ ['pub','9. Publicar las páginas HTML','#15803d',[
+  ['Hosting y dominio',()=>title('Para que todo el mundo la vea')+cols(card('🗄️ Alojamiento (hosting)','Espacio en un servidor web donde copias tus archivos. Los gratuitos suelen tener límites o publicidad.'),card('🏷️ Nombre de dominio','La dirección con la que te encuentran, como mozilla.org. Se alquila por años en un <b>registrador</b>.'))+rule('Si es de pago, tienes más control. Los dominios gratuitos suelen ser largos y difíciles de recordar.')],
+  ['Dominios',()=>title('Tipos de dominios')+split(table(['Genérico','Pensado para'],[['.com','Empresas comerciales'],['.org','Organizaciones, normalmente sin ánimo de lucro'],['.net','Redes y proveedores de servicios'],['.edu','Instituciones educativas (sobre todo de EE. UU.)'],['.gov','Gobierno de EE. UU.'],['.mil','Ejército de EE. UU.'],['.int','Organismos internacionales'],['.biz','Negocios']]),table(['De país','País'],[['.es','España'],['.pt','Portugal'],['.co','Colombia'],['.mx','México'],['.ca','Canadá'],['.us','Estados Unidos']])+card('Ejemplos','amnesty.org · greenpeace.org · europa.eu · unsystem.org'))],
+  ['Subir la web',()=>title('Publicar paso a paso')+table(['Paso','Qué haces'],[['1. Preparar en local','Organizas las carpetas y creas <b>index.html</b>, la página que se abre por defecto'],['2. Elegir hosting','Contratas o eliges un servidor (p. ej., GitHub Pages)'],['3. Subir archivos','Arrastrando en GitHub, o por FTP/SFTP con un programa como FileZilla'],['4. Visitar','El navegador pregunta al DNS, llega al servidor y recibe tu página']])+vid('un5WjcP027Q','Subir una página web gratis')]
+ ]],
+ ['xr','10. Realidad virtual y aumentada','#6d28d9',[
+  ['Espectro XR',()=>title('Realidad extendida (XR)','Mueve el nivel de oclusión del entorno.')+inter(simXR,slider('ocl','Oclusión del entorno',0,100,10,'%',0))],
+  ['Comparativa',()=>title('AR, MR y VR')+table(['','Aumentada (AR)','Mixta (MR)','Virtual (VR)'],[['Qué hace','Superpone elementos digitales','Une ambos mundos: lo digital respeta lo físico','Sustituye lo que ves y oyes'],['Aislamiento','Nulo','Intermedio','Total'],['Dispositivos','Móvil, tableta, gafas transparentes','Visores con cámaras y escáneres del espacio','Casco cerrado y auriculares'],['Ejemplos','Pokémon GO, probar muebles en casa','Formación médica y técnica, diseño','Videojuegos, visitas virtuales']])],
+  ['Hardware',()=>title('El equipo de la inmersión')+cols(card('🖥️ Monitor','Lejos: interacción en 2D.'),card('📱 Móvil','En la mano: ventana a la realidad aumentada.'),card('👓 Gafas transparentes','En la nariz: AR y MR sin tapar la visión.'),card('🥽 Casco cerrado','Sobre los ojos: VR. Sensores de giro de la cabeza y sonido direccional.'))+rule('Todos necesitan procesar gráficos 3D en tiempo real, en el propio aparato o en un ordenador conectado.')],
+  ['Síntesis',()=>title('El futuro de la interfaz persona-máquina')+cols(card('Web 4.0 · el cerebro',list(['Inteligencia artificial','Contexto y predicción','Big Data'])),card('Realidad mixta · el entorno',list(['Inmersión 3D','Interacción espacial','Mapeo del mundo físico'])))+rule('Empezamos con texto plano en una pantalla; ahora se puede «entrar» en la información.')]
+ ]]
+];
+const EX=[
+ {id:'1',t:'Tipos de red',q:['Clasifica en PAN, LAN, MAN o WAN: a) el reloj conectado a tu móvil; b) los ordenadores del aula TIC; c) la red que une los edificios de un ayuntamiento; d) Internet.'],r:['a) PAN','b) LAN','c) MAN','d) WAN']},
+ {id:'2',t:'MAC o IP',q:['Di qué es cada dirección y cuántos bits tiene: a) 3C:22:FB:4A:9D:01 b) 192.168.1.44'],r:['a) Dirección MAC: 6 parejas hexadecimales = <b>48 bits</b>','b) Dirección IPv4: 4 números = <b>32 bits</b>. Además es privada']},
+ {id:'3',t:'¿Válida? ¿Privada?',q:['Indica si cada IP es no válida, privada o pública: a) 192.168.1.256 b) 10.0.0.5 c) 172.20.3.4 d) 8.8.8.8'],r:['a) <b>No válida</b>: ningún número puede pasar de 255','b) Privada (10.x.x.x)','c) Privada (172.16 a 172.31)','d) Pública']},
+ {id:'4',t:'Segundo ordenador',q:['PC1: IP 192.168.1.50, máscara 255.255.255.0, puerta de enlace 192.168.1.1. Configura un PC2 en la misma sala y explica qué cambia.'],r:['IP: <b>192.168.1.51</b> (cualquier otra libre de 192.168.1.2 a 192.168.1.254)','Máscara y puerta de enlace: <b>iguales</b>','Si se repite la IP hay conflicto']},
+ {id:'5',t:'Ordena el viaje',q:['Ordena: a) el servidor responde con el HTML; b) el DNS devuelve la IP; c) escribes la URL; d) el navegador muestra la página; e) la petición viaja en paquetes hasta el servidor.'],r:['<b>c → b → e → a → d</b>']},
+ {id:'6',t:'Disecciona la URL',q:['Señala las partes de <span style="overflow-wrap:anywhere">https://www.iesejemplo.es/alumnado/horario.pdf</span>'],r:['Protocolo: https','Subdominio: www','Dominio: iesejemplo.es','Subdirectorio: /alumnado/','Archivo: horario.pdf']},
+ {id:'7',t:'Detecta el engaño',q:['Recibes: «Soy del soporte de tu plataforma. Envíame tu contraseña en 10 minutos o perderás las notas». Escribe tres señales de alarma y qué harías.'],r:['Señales: piden la contraseña, meten prisa, amenazan con perder algo','Qué hacer: no responder ni pulsar enlaces, avisar a un adulto o al profesorado y entrar solo por la web oficial']},
+ {id:'8',t:'Wi-Fi pública',q:['Estás en la Wi-Fi de una cafetería y entras en una web con HTTPS. ¿Qué puede ver alguien que intercepte tu tráfico y qué no?'],r:['Puede ver con qué IP (y normalmente con qué dominio) te conectas y cuántos datos pasan','No puede leer el contenido: contraseñas, mensajes ni la página concreta, porque van cifrados con TLS']},
+ {id:'9',t:'Cámara inteligente',q:['Instalas en casa una cámara IoT. Escribe cuatro medidas de seguridad.'],r:['Cambiar la contraseña de fábrica','Actualizar el firmware','Conectarla a una red separada (invitados/IoT) con WPA2 o WPA3','Revisar permisos y desactivar el acceso remoto si no se usa']},
+ {id:'10',t:'¿Qué Web es?',q:['Indica la etapa (1.0, 2.0, 3.0 o 4.0): a) una página que solo se puede leer; b) subir un vídeo y recibir comentarios; c) un buscador que entiende el sentido de tu pregunta; d) un asistente que se adelanta a lo que necesitas.'],r:['a) 1.0','b) 2.0','c) 3.0','d) 4.0']},
+ {id:'11',t:'HTML, CSS o JavaScript',q:['¿Con qué lenguaje harías cada cosa? a) poner un título; b) cambiar el fondo a azul; c) avisar si falta el correo en un formulario; d) insertar una imagen; e) cambiar la tipografía.'],r:['a) HTML','b) CSS','c) JavaScript (HTML también permite marcar un campo como obligatorio con <code>required</code>)','d) HTML','e) CSS']},
+ {id:'12',t:'Tu primera página',q:['Escribe el HTML de una página con un título, un párrafo y un enlace a es.wikipedia.org. ¿Qué nombre darías al archivo para publicarlo?'],r:['<code style="overflow-wrap:anywhere">&lt;!DOCTYPE html&gt;<br>&lt;html lang="es"&gt;<br>&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Mi web&lt;/title&gt;&lt;/head&gt;<br>&lt;body&gt;<br>&nbsp;&nbsp;&lt;h1&gt;Hola&lt;/h1&gt;<br>&nbsp;&nbsp;&lt;p&gt;Esta es mi página.&lt;/p&gt;<br>&nbsp;&nbsp;&lt;a href="https://es.wikipedia.org"&gt;Wikipedia&lt;/a&gt;<br>&lt;/body&gt;<br>&lt;/html&gt;</code>','Archivo: <b>index.html</b>']},
+ {id:'13',t:'Hosting y dominio',q:['Explica con tus palabras la diferencia entre hosting y dominio. Pon un ejemplo comparándolo con una vivienda.'],r:['El hosting es el espacio del servidor donde están los archivos: sería la <b>casa</b>','El dominio es el nombre con el que se encuentra: sería la <b>dirección postal</b>']},
+ {id:'14',t:'AR, MR o VR',q:['Clasifica: a) una app que coloca un sofá virtual en tu salón; b) un juego con casco cerrado; c) un visor con el que un holograma se apoya sobre tu mesa y la rodeas; d) un filtro de cara en el móvil.'],r:['a) AR','b) VR','c) MR','d) AR']}
+];
+
+const drawing=()=>annot||(mode=='tema'&&tab=='piz');
+const key=()=>mode=='ej'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${(mode=='tema'&&tab=='piz')?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=mode=='tema'&&tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight;
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+
+
+/* ===== Motor de la app (no editar) ===== */
+const EXS=typeof EX!='undefined'?EX:[];
+const BLQ=APP.bloques||null;
+const PLANT=APP.plantillas||{};
+const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];
+tab=CAPS[0][0];
+function viewPiz(){const T=[['blanco','En blanco'],['cuadro','Cuadrícula'],...Object.keys(PLANT).map(k=>[k,k])];
+  return `<div class="pick tplbar">${T.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${PLANT[tpl]?`<div style="width:min(80%,900px)">${PLANT[tpl]}</div>`:''}</div>`}
+function viewEx(){const e=EXS[exi],b=e.id[0];
+  const blocks=BLQ?`<div class="pick">${Object.entries(BLQ).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div>`:'';
+  const imgs=(e.img||[]).map(f=>`<div class="card fig"><img src="img/${f}" alt="Figura del ejercicio ${e.id}"></div>`).join('')+(e.fig?card('',e.fig):'');
+  const q=card('',[].concat(e.q).map(p=>`<p>${p}</p>`).join(''),'q');
+  return `${blocks}<div class="pick nums">${EXS.map((x,i)=>!BLQ||x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>${title('Ejercicio '+e.id+(e.t?' · '+e.t:''),'Hazlo en tu cuaderno.')}${imgs?split(q,imgs):q}
+<div class="pick"><button data-ex="${exi-1}" ${exi?'':'disabled'}>◀ Anterior</button>${e.r?`<button data-act="sol" class="solb">${sol?'Ocultar solución':'Ver solución'}</button>`:''}<button data-ex="${exi+1}" ${exi<EXS.length-1?'':'disabled'}>Siguiente ▶</button></div>${sol&&e.r?card('',list([].concat(e.r)),'sol'):''}`}
+function render(){
+  const ch=CAPS.find(c=>c[0]==tab),ej=mode=='ej';
+  document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>`<button role="tab" data-sec="${i}" aria-selected="${i==sec}" style="--t:${ch[2]}">${s[0]}</button>`).join(''):'';
+  const e=$('#sub'),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40;
+  if($('#bej'))$('#bej').setAttribute('aria-pressed',ej);
+  LIVE=null;
+  $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
+  board();
+}
+function go(t,s=0){mode='tema';tab=t;sec=s;sol=false;render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
+document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
+document.addEventListener('toggle',()=>board(),true);
+document.addEventListener('load',e=>{if(e.target.tagName=='IMG')board()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(d.sec)go(tab,+d.sec);
+  else if(d.ex){exi=+d.ex;sol=false;render()}
+  else if(d.bl){exi=EXS.findIndex(x=>x.id[0]==d.bl);sol=false;render()}
+  else if(d.act=='sol'){sol=!sol;render()}
+  else if(d.set){S[d.set]=d.val;render()}
+  else if(b.id=='blab'){const f=$('#lab iframe');if(!f.getAttribute('src'))f.src=APP.lab.url;$('#lab').hidden=false}
+  else if(b.id=='labx')$('#lab').hidden=true;
+  else if(b.id=='bej'){mode=mode=='ej'?'tema':'ej';sol=false;render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+const FLAT=CAPS.flatMap(c=>c[3].map((s,i)=>[c[0],i]));
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
+  if(mode=='ej'){const n=exi+d;if(EXS[n]){exi=n;sol=false;render()}return}
+  const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
+});
+document.title=APP.titulo;$('header h1').textContent=APP.titulo;
+$('.bigbar').innerHTML=(APP.lab?`<button id="blab">${APP.lab.texto}</button>`:'')+(EXS.length?`<button id="bej" aria-pressed="false">📝 Ejercicios (${EXS.length})</button>`:'');
+render();
+
+</script>
+</body>
+</html>

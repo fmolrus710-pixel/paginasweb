@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del navegador al servidor</title>
+<style>
+:root{--bg:#eef2f9;--card:#fff;--ink:#1b2440;--muted:#55627f;--line:#d7deee;--brand:#2447c5;--brand-d:#1a3596;--brand-l:#e6ecff;--priv:#0b6b4b;--priv-bg:#d9f3e7;--pub:#8f4b00;--pub-bg:#ffecc9;--esp:#5b3fa8;--esp-bg:#ece5ff;--ok:#0b6b4b;--ok-bg:#d9f3e7;--bad:#b42318;--bad-bg:#fde8e6;--net-bg:#d5e2ff;--host-bg:#fbd9ec;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.app{max-width:1040px;margin:0 auto;padding:12px}
+header{background:linear-gradient(135deg,#14204a,#2447c5);color:#fff;border-radius:16px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:1.5rem;line-height:1.2}
+header p{margin:4px 0 0;opacity:.9;font-size:.95rem}
+.hd-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:rgba(255,255,255,.15);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:#fff;padding:6px 14px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--brand-d);font-weight:600}
+.ghost{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;padding:6px 14px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+.ghost:hover{background:rgba(255,255,255,.15)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:thin}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;font:inherit;font-size:.92rem;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.panel[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:10px 0}
+.card h2{margin:0 0 6px;font-size:1.25rem}
+.card h3{margin:14px 0 6px;font-size:1.05rem}
+.lead{color:var(--muted);margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.grid2 .card{margin:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+label{font-weight:600;font-size:.92rem}
+input[type=text],select{font:inherit;padding:8px 10px;border:1px solid #b9c4e0;border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{font-family:var(--mono);font-size:.95rem}
+input[type=range]{accent-color:var(--brand);min-width:160px;flex:1}
+.btn{border:0;background:var(--brand);color:#fff;padding:9px 16px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--brand-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:var(--brand-l);color:var(--brand-d)}
+.btn.sec:hover{background:#d3defc}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:#f6f8fd;color:var(--ink);padding:4px 10px;border-radius:999px;font-size:.85rem;cursor:pointer;font-family:inherit}
+.chip:hover{background:var(--brand-l)}
+.err{color:var(--bad);font-size:.9rem;min-height:1.3em}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{background:#f1f4fb;padding:1px 6px;border-radius:5px}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.tag.priv{background:var(--priv-bg);color:var(--priv)}
+.tag.pub{background:var(--pub-bg);color:var(--pub)}
+.tag.esp{background:var(--esp-bg);color:var(--esp)}
+.adv-only{display:none}
+body.adv .adv-only{display:revert}
+.adv-badge{display:inline-block;background:#1b2440;color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;letter-spacing:.03em}
+.note{border-left:4px solid var(--brand);background:var(--brand-l);padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:.95rem}
+.note.adv-only{}
+table.calc{border-collapse:collapse;width:100%;font-size:.93rem;margin:6px 0}
+table.calc th,table.calc td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+table.calc th{background:#f1f4fb}
+/* viaje */
+.stagewrap{overflow-x:auto}
+#stage{width:100%;min-width:640px;height:auto;display:block}
+.zone-priv{fill:#eefaf4;stroke:#9ad4b8;stroke-width:2;stroke-dasharray:6 5}
+.zone-pub{fill:#fff8ea;stroke:#e6bf7a;stroke-width:2;stroke-dasharray:6 5}
+.zl{font-size:13px;font-weight:700}
+.zl.p{fill:#0b6b4b}.zl.u{fill:#8f4b00}
+.edge{stroke:#9fb0d6;stroke-width:4;stroke-linecap:round}
+.nc{fill:#fff;stroke:#2447c5;stroke-width:3}
+.nl{font-size:14px;font-weight:700;fill:#1b2440}
+.ni{font-size:12.5px;font-family:var(--mono)}
+.ni.p{fill:#0b6b4b}.ni.u{fill:#8f4b00}
+.ring{fill:none;stroke:#f59e0b;stroke-width:5;opacity:0;transform-box:fill-box;transform-origin:center}
+.ring.on{animation:pulse 1.1s ease-out 2}
+@keyframes pulse{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+@media (prefers-reduced-motion:reduce){.ring.on{animation:none;opacity:.9}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.stepchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.stepchips button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:#fff;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--ink)}
+.stepchips button.done{background:var(--brand-l);border-color:#9db4f2}
+.stepchips button[aria-current="step"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.legend{font-size:.85rem;color:var(--muted)}
+.infotitle{font-size:1.1rem;font-weight:700;margin:0 0 4px}
+.pktrow{display:grid;grid-template-columns:88px 1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--line);align-items:start}
+.pktrow:last-child{border-bottom:0}
+.pktrow>span:first-child{font-weight:600;color:var(--muted);font-size:.88rem}
+.pills{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.urlbar{display:flex;flex-wrap:wrap;font-family:var(--mono);font-size:1rem;margin:6px 0}
+.urlbar span{padding:3px 8px;border-radius:6px;margin-right:4px}
+.u1{background:#e6ecff}.u2{background:#d9f3e7}.u3{background:#ffecc9}
+.browser{border:1px solid #b9c4e0;border-radius:10px;overflow:hidden;margin-top:8px}
+.browser .bar{background:#eef2f9;padding:6px 10px;font-family:var(--mono);font-size:.85rem;border-bottom:1px solid #b9c4e0}
+.browser .page{padding:14px}
+/* bits */
+.bitrow{display:flex;align-items:center;gap:8px;margin:4px 0;flex-wrap:wrap}
+.bitrow .lb{width:150px;font-size:.85rem;font-weight:600;color:var(--muted)}
+.oct{display:inline-flex;font-family:var(--mono);margin-right:6px}
+.oct.dec{width:calc(8 * 1.05em);justify-content:center;font-weight:700}
+.bit{font-weight:400;width:1.05em;text-align:center;border-radius:3px;margin:0 .5px}
+.bit.n{background:var(--net-bg);color:#1a3596}
+.bit.h{background:var(--host-bg);color:#9d174d}
+.key{display:inline-block;width:1em;height:1em;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.stat{background:#f6f8fd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat small{display:block;color:var(--muted);font-size:.8rem;font-weight:600}
+.stat b{font-family:var(--mono);font-size:1.05rem}
+.bitsscroll{overflow-x:auto;padding-bottom:4px}
+/* net diagram */
+.netdiag{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.netbox{border:2px dashed #9db4f2;border-radius:12px;padding:8px 12px;background:#f6f8fd;min-width:190px}
+.netbox b{display:block;font-size:.85rem;margin-bottom:4px}
+.hostc{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;margin:4px 0;font-family:var(--mono);font-size:.88rem}
+.rtc{text-align:center;font-size:.85rem;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--pub-bg);color:var(--pub)}
+.verdict{border-radius:10px;padding:10px 14px;font-weight:600;margin:8px 0}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict.info{background:var(--brand-l);color:var(--brand-d)}
+/* dns */
+.dparts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.dparts div{text-align:center}
+.dparts span{display:block;font-family:var(--mono);padding:4px 10px;border-radius:8px;font-weight:700}
+.dparts small{font-size:.75rem;color:var(--muted)}
+.dstep{display:flex;gap:10px;align-items:flex-start;background:#f6f8fd;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
+.dstep .ic{font-size:1.4rem}
+.dstep p{margin:0}
+/* capas */
+.lay{border:2px solid;border-radius:8px;padding:6px 10px;margin:0}
+.lay small{display:block;font-size:.8rem}
+.lay i{font-style:normal;font-weight:700;font-size:.85rem}
+.l0{background:#fff;border-color:#2447c5}
+.l1{background:#e6ecff;border-color:#5a78e0}
+.l2{background:#d9f3e7;border-color:#4aa984}
+.l3{background:#ffecc9;border-color:#d99a2b}
+.layerlist{list-style:none;padding:0;margin:0}
+.layerlist li{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0;font-size:.92rem}
+.layerlist li.on{background:var(--brand-l);border-color:var(--brand);font-weight:600}
+.hs{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;margin:6px 0;align-items:center;text-align:center;font-size:.92rem}
+.hs .a{padding:6px;border-radius:8px;background:#f1f4fb;font-weight:700}
+.hs .arrow{padding:6px 8px;border-radius:8px;background:var(--brand-l);color:var(--brand-d)}
+/* quiz */
+.qbar{height:8px;background:#e3e9f7;border-radius:99px;overflow:hidden;margin:6px 0 10px}
+.qbar i{display:block;height:100%;background:var(--brand)}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--brand);background:#f6f8fd}
+.opt.good{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:600}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);font-weight:600}
+.opt:disabled{cursor:default}
+/* diagnostico */
+.chk{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.chk:last-child{border:0}
+.chk .st{font-size:1.1rem;font-weight:700}
+.chk.ok .st{color:var(--ok)}.chk.no .st{color:var(--bad)}.chk.na .st{color:var(--muted)}
+.errcard{border:1px solid #f1b5af;background:var(--bad-bg);border-radius:10px;padding:12px 14px;margin-top:8px}
+.okcard{border:1px solid #9ad4b8;background:var(--ok-bg);border-radius:10px;padding:12px 14px;margin-top:8px}
+.fgrid{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center}
+.checkline{display:flex;gap:8px;align-items:center;margin:4px 0}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,32,74,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal[hidden]{display:none}
+.dialog{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:88vh;display:flex;flex-direction:column;padding:16px 18px}
+.dialog .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dialog h2{margin:0;font-size:1.2rem}
+#glList{overflow:auto;margin-top:8px}
+#glList dt{font-weight:700;margin-top:10px;color:var(--brand-d)}
+#glList dd{margin:2px 0 0}
+footer{font-size:.82rem;color:var(--muted);padding:10px 4px 24px}
+@media (max-width:560px){.fgrid{grid-template-columns:1fr}.bitrow .lb{width:100%}}
+</style>
+</head>
+<body>
+<noscript>Esta actividad necesita JavaScript activado.</noscript>
+<div class="app">
+<header>
+  <div>
+    <h1>Del navegador al servidor</h1>
+    <p>Cómo viaja una petición web por la red: IP, máscara, DNS, puerta de enlace, NAT y protocolos.</p>
+  </div>
+  <div class="hd-actions">
+    <div class="seg" role="group" aria-label="Nivel de detalle">
+      <button id="lvlBasic" aria-pressed="true">Básico</button>
+      <button id="lvlAdv" aria-pressed="false">Avanzado</button>
+    </div>
+    <button class="ghost" id="btnGloss">Glosario</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Secciones">
+  <button role="tab" id="t-viaje" data-tab="viaje" aria-selected="true">1 · El viaje</button>
+  <button role="tab" id="t-ip" data-tab="ip" aria-selected="false" tabindex="-1">2 · IP y máscara</button>
+  <button role="tab" id="t-red" data-tab="red" aria-selected="false" tabindex="-1">3 · ¿Misma red?</button>
+  <button role="tab" id="t-dns" data-tab="dns" aria-selected="false" tabindex="-1">4 · DNS</button>
+  <button role="tab" id="t-nat" data-tab="nat" aria-selected="false" tabindex="-1">5 · Privada, pública y NAT</button>
+  <button role="tab" id="t-proto" data-tab="proto" aria-selected="false" tabindex="-1">6 · Protocolos</button>
+  <button role="tab" id="t-fallos" data-tab="fallos" aria-selected="false" tabindex="-1">7 · ¿Y si falla?</button>
+  <button role="tab" id="t-quiz" data-tab="quiz" aria-selected="false" tabindex="-1">8 · Autoevaluación</button>
+</nav>
+
+<main>
+<!-- ============ 1. VIAJE ============ -->
+<section class="panel" id="tab-viaje" role="tabpanel" aria-labelledby="t-viaje">
+  <div class="card">
+    <h2>¿Qué pasa cuando escribes una dirección web?</h2>
+    <p class="lead">Escribe una web (o elige una) y pulsa «Empezar». Avanza paso a paso y fíjate en el paquete que viaja y en sus direcciones.</p>
+    <div class="row">
+      <label for="jHost">Dirección web</label>
+      <input type="text" id="jHost" value="marca.es" size="26" autocomplete="off" spellcheck="false">
+      <button class="btn" id="jGo">Empezar</button>
+    </div>
+    <div class="chips" id="jChips"></div>
+    <div class="err" id="jErr" role="alert"></div>
+  </div>
+
+  <div class="card">
+    <div class="stagewrap"><svg id="stage" viewBox="0 0 800 320" role="img" aria-label="Esquema: tu PC, el router, Internet, un servidor DNS y el servidor web"></svg></div>
+    <div class="legend"><span class="tag priv">privada</span> = IP que solo vale dentro de tu red · <span class="tag pub">pública</span> = IP visible en Internet. Los círculos naranjas indican dónde ocurre algo importante.</div>
+    <div class="ctrl">
+      <button class="btn sec" id="jPrev">◀ Anterior</button>
+      <button class="btn" id="jNext">Siguiente ▶</button>
+      <button class="btn sec" id="jPlay">▶ Reproducir todo</button>
+      <label for="jSpeed" style="margin-left:8px">Velocidad</label>
+      <input type="range" id="jSpeed" min="0.5" max="2" step="0.25" value="1" style="max-width:150px">
+      <span id="jSpeedOut" class="mono">1×</span>
+    </div>
+    <div class="stepchips" id="jStepChips" aria-label="Pasos del viaje"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" id="jInfo" aria-live="polite"></div>
+    <div class="card" id="jPkt" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ 2. IP Y MASCARA ============ -->
+<section class="panel" id="tab-ip" role="tabpanel" aria-labelledby="t-ip" hidden>
+  <div class="card">
+    <h2>Una IP se divide en «red» y «equipo»</h2>
+    <p class="lead">Una dirección IPv4 son 32 bits (4 números de 8 bits). La <b>máscara de subred</b> indica cuántos bits sirven para identificar la <b>red</b> y cuántos para identificar al <b>equipo (host)</b>. Mueve el deslizador y observa cómo cambia la frontera.</p>
+    <div class="row">
+      <label for="ipIn">Dirección IP</label>
+      <input type="text" id="ipIn" value="192.168.1.35" size="16" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="row">
+      <label for="pfx">Bits de red</label>
+      <input type="range" id="pfx" min="8" max="30" value="24">
+      <span class="mono" id="pfxOut"></span>
+    </div>
+    <div class="chips" id="ipChips"></div>
+    <div class="err" id="ipErr" role="alert"></div>
+  </div>
+  <div class="card" id="ipOut">
+    <div class="bitsscroll" id="ipBits"></div>
+    <p class="legend"><span class="key" style="background:var(--net-bg)"></span>bits de <b>RED</b> (iguales para todos los equipos de la misma red) &nbsp; <span class="key" style="background:var(--host-bg)"></span>bits de <b>HOST</b> (distintos en cada equipo)</p>
+    <p id="ipSentence"></p>
+    <div class="grid3" id="ipStats"></div>
+    <div class="note adv-only"><span class="adv-badge">AVANZADO</span>La <b>dirección de red</b> se obtiene con la operación <b>IP AND máscara</b> (bit a bit). Si el host son todo ceros, es la dirección de la red; si son todo unos, es la de <b>difusión (broadcast)</b>. Por eso ninguna de las dos se puede asignar a un equipo y restamos 2 al total.</div>
+    <table class="calc adv-only">
+      <tr><th>Prefijo</th><th>Máscara</th><th>Equipos</th><th>Uso típico</th></tr>
+      <tr><td>/8</td><td>255.0.0.0</td><td>16 777 214</td><td>Redes enormes (10.0.0.0/8)</td></tr>
+      <tr><td>/16</td><td>255.255.0.0</td><td>65 534</td><td>Campus, empresas (172.16.0.0/16)</td></tr>
+      <tr><td>/24</td><td>255.255.255.0</td><td>254</td><td>Casa, aula, oficina pequeña</td></tr>
+      <tr><td>/26</td><td>255.255.255.192</td><td>62</td><td>Subredes pequeñas</td></tr>
+      <tr><td>/30</td><td>255.255.255.252</td><td>2</td><td>Enlace entre dos routers</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 3. MISMA RED ============ -->
+<section class="panel" id="tab-red" role="tabpanel" aria-labelledby="t-red" hidden>
+  <div class="card">
+    <h2>¿Hablan directamente o necesitan la puerta de enlace?</h2>
+    <p class="lead">Antes de enviar un paquete, el PC A compara <b>su red</b> con <b>la red del destino</b> usando su máscara. Si coinciden, entrega el paquete directamente. Si no, se lo entrega a la <b>puerta de enlace</b> (el router), que lo encaminará hacia otras redes.</p>
+    <div class="fgrid">
+      <label for="netA">IP del PC A</label><input type="text" id="netA" value="192.168.1.35" autocomplete="off" spellcheck="false">
+      <label for="netB">IP del destino B</label><input type="text" id="netB" value="192.168.2.10" autocomplete="off" spellcheck="false">
+      <label for="netMask">Máscara de A</label>
+      <select id="netMask">
+        <option value="8">/8 · 255.0.0.0</option>
+        <option value="16">/16 · 255.255.0.0</option>
+        <option value="24" selected>/24 · 255.255.255.0</option>
+        <option value="25">/25 · 255.255.255.128</option>
+        <option value="26">/26 · 255.255.255.192</option>
+        <option value="27">/27 · 255.255.255.224</option>
+        <option value="28">/28 · 255.255.255.240</option>
+      </select>
+      <label for="netG">Puerta de enlace de A</label><input type="text" id="netG" value="192.168.1.1" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="chips" id="netChips"></div>
+    <div class="err" id="netErr" role="alert"></div>
+  </div>
+  <div class="card" id="netOut"></div>
+</section>
+
+<!-- ============ 4. DNS ============ -->
+<section class="panel" id="tab-dns" role="tabpanel" aria-labelledby="t-dns" hidden>
+  <div class="card">
+    <h2>DNS: la «agenda» de Internet</h2>
+    <p class="lead">Las personas usamos nombres (<code>marca.es</code>) pero los equipos se comunican con números (IP). El <b>DNS</b> traduce uno en otro. Lanza una consulta y avanza por sus pasos.</p>
+    <div class="row">
+      <label for="dHost">Nombre de dominio</label>
+      <input type="text" id="dHost" value="www.marca.es" size="24" autocomplete="off" spellcheck="false">
+      <button class="btn" id="dGo">Consultar</button>
+    </div>
+    <div class="chips" id="dChips"></div>
+    <div class="err" id="dErr" role="alert"></div>
+    <div class="dparts" id="dParts"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Pasos de la consulta</h3>
+      <div id="dList" aria-live="polite"><p class="lead">Pulsa «Consultar» para empezar.</p></div>
+      <div class="ctrl">
+        <button class="btn" id="dNext" disabled>Siguiente paso ▶</button>
+        <button class="btn sec" id="dReset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Caché DNS de tu PC</h3>
+      <p class="lead">Si ya has preguntado por un dominio hace poco, tu PC recuerda la respuesta y no vuelve a preguntar. Prueba a consultar dos veces el mismo dominio.</p>
+      <div id="dCache"></div>
+      <div class="ctrl">
+        <button class="btn sec" id="dClear">Vaciar caché</button>
+        <button class="btn sec adv-only" id="dTime">Pasar 60 s</button>
+      </div>
+      <div class="adv-only">
+        <div class="row">
+          <label for="dTtl"><span class="adv-badge">AVANZADO</span>TTL</label>
+          <input type="range" id="dTtl" min="30" max="3600" step="30" value="300">
+          <span class="mono" id="dTtlOut">300 s</span>
+        </div>
+      </div>
+      <div class="note adv-only">El <b>TTL</b> (time to live) lo fija el dueño del dominio: indica cuántos segundos se puede guardar la respuesta. Un TTL bajo permite cambiar de servidor rápido; uno alto reduce consultas.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. NAT ============ -->
+<section class="panel" id="tab-nat" role="tabpanel" aria-labelledby="t-nat" hidden>
+  <div class="card">
+    <h2>¿IP privada o pública?</h2>
+    <p class="lead">Hay IPs reservadas para redes internas (casa, aula, empresa). Se pueden repetir en miles de redes distintas porque <b>no se enrutan por Internet</b>. Escribe una IP y clasifícala.</p>
+    <div class="row">
+      <label for="cIn">IP</label>
+      <input type="text" id="cIn" value="172.20.5.9" size="16" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="chips" id="cChips"></div>
+    <div id="cOut" aria-live="polite"></div>
+    <table class="calc">
+      <tr><th>Rango privado</th><th>Desde – hasta</th></tr>
+      <tr><td>10.0.0.0/8</td><td>10.0.0.0 – 10.255.255.255</td></tr>
+      <tr><td>172.16.0.0/12</td><td>172.16.0.0 – 172.31.255.255</td></tr>
+      <tr><td>192.168.0.0/16</td><td>192.168.0.0 – 192.168.255.255</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>NAT: muchos dispositivos, una sola IP pública</h2>
+    <p class="lead">Tu operador te da normalmente <b>una</b> IP pública. El router usa <b>NAT</b> para que todos los dispositivos de casa salgan con ella. Haz que varios dispositivos abran una web y mira la tabla del router.</p>
+    <div class="row">
+      <label for="nSite">Web de destino</label>
+      <select id="nSite"><option>marca.es</option><option>es.wikipedia.org</option><option>google.es</option></select>
+      <span>IP pública del router: <code>198.51.100.24</code> <span class="tag pub">pública</span></span>
+    </div>
+    <div class="row" id="nDevs"></div>
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">Tabla NAT del router</h3>
+        <div id="nTable"></div>
+        <div class="ctrl"><button class="btn sec" id="nClear">Vaciar tabla</button></div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Lo que ve el servidor</h3>
+        <div id="nServer" class="verdict info"></div>
+        <div class="note adv-only"><span class="adv-badge">AVANZADO</span>Lo que hace el router se llama <b>NAT con traducción de puertos (PAT)</b>: cambia la IP <i>y el puerto</i> de origen. Con la tabla sabe a qué dispositivo devolver cada respuesta. Además, muchos operadores usan <b>CG-NAT</b>: comparten una misma IP pública entre varios clientes (rango 100.64.0.0/10 entre tu router y su red), y por eso a veces no se puede abrir puertos hacia casa.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. PROTOCOLOS ============ -->
+<section class="panel" id="tab-proto" role="tabpanel" aria-labelledby="t-proto" hidden>
+  <div class="card">
+    <h2>Protocolos y capas: cada uno hace su trabajo</h2>
+    <p class="lead">Un <b>protocolo</b> es un conjunto de reglas para comunicarse. En redes se organizan en capas (modelo TCP/IP): al enviar, cada capa <b>añade su cabecera</b> (encapsula); al recibir, se van quitando en orden inverso.</p>
+    <div class="ctrl">
+      <button class="btn" id="eDown">Encapsular ▼</button>
+      <button class="btn sec" id="eUp">Desencapsular ▲</button>
+    </div>
+    <div class="grid2">
+      <div><ul class="layerlist" id="eLayers"></ul></div>
+      <div id="eBox" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>TCP: el «apretón de manos»</h2>
+      <p class="lead">Antes de enviar datos, cliente y servidor establecen la conexión en 3 pasos.</p>
+      <div id="hsBox" aria-live="polite"></div>
+      <div class="ctrl">
+        <button class="btn" id="hsNext">Siguiente ▶</button>
+        <button class="btn sec" id="hsReset">Reiniciar</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>TCP frente a UDP</h2>
+      <table class="calc">
+        <tr><th></th><th>TCP</th><th>UDP</th></tr>
+        <tr><td>Conexión previa</td><td>Sí (3 pasos)</td><td>No</td></tr>
+        <tr><td>Garantiza entrega y orden</td><td>Sí</td><td>No</td></tr>
+        <tr><td>Velocidad</td><td>Algo más lento</td><td>Muy rápido</td></tr>
+        <tr><td>Se usa en</td><td>Web, correo, descargas</td><td>DNS, videollamadas, juegos online</td></tr>
+      </table>
+      <h3>Puertos habituales</h3>
+      <table class="calc">
+        <tr><th>Puerto</th><th>Protocolo</th><th>Para qué sirve</th></tr>
+        <tr><td>53</td><td>DNS</td><td>Traducir nombres a IP</td></tr>
+        <tr><td>80</td><td>HTTP</td><td>Web sin cifrar</td></tr>
+        <tr><td>443</td><td>HTTPS</td><td>Web cifrada</td></tr>
+        <tr><td>25</td><td>SMTP</td><td>Envío de correo</td></tr>
+        <tr><td>22</td><td>SSH</td><td>Acceso remoto seguro</td></tr>
+        <tr><td>67/68</td><td>DHCP</td><td>Asignar IP automáticamente</td></tr>
+      </table>
+      <div class="note">La IP dice <b>a qué equipo</b> va el paquete; el puerto dice <b>a qué programa</b> de ese equipo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. FALLOS ============ -->
+<section class="panel" id="tab-fallos" role="tabpanel" aria-labelledby="t-fallos" hidden>
+  <div class="card">
+    <h2>¿Y si algo falla? Diagnostica la conexión</h2>
+    <p class="lead">Tu PC está en una red cuyo router es <code>192.168.1.1</code> (red <code>192.168.1.0/24</code>). Cambia la configuración o elige un problema y pulsa «Probar». El diagnóstico revisa los pasos <b>en orden</b> hasta encontrar el primero que falla.</p>
+    <div class="chips" id="fChips"></div>
+    <div class="grid2">
+      <div>
+        <div class="checkline"><input type="checkbox" id="fCable" checked><label for="fCable">Cable / Wi-Fi conectado</label></div>
+        <div class="checkline"><input type="checkbox" id="fInet" checked><label for="fInet">El router tiene Internet</label></div>
+        <div class="fgrid">
+          <label for="fIp">IP del PC</label><input type="text" id="fIp" value="192.168.1.35" autocomplete="off" spellcheck="false">
+          <label for="fMask">Máscara</label>
+          <select id="fMask">
+            <option value="16">255.255.0.0 (/16)</option>
+            <option value="24" selected>255.255.255.0 (/24)</option>
+            <option value="25">255.255.255.128 (/25)</option>
+            <option value="26">255.255.255.192 (/26)</option>
+          </select>
+          <label for="fGw">Puerta de enlace</label><input type="text" id="fGw" value="192.168.1.1" autocomplete="off" spellcheck="false">
+          <label for="fDns">Servidor DNS</label><input type="text" id="fDns" value="192.168.1.1" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="ctrl">
+          <button class="btn" id="fTest">Probar a abrir marca.es</button>
+          <button class="btn sec" id="fTestIp">Probar por IP directa</button>
+          <button class="btn sec" id="fRestore">Restaurar valores correctos</button>
+        </div>
+      </div>
+      <div id="fOut" aria-live="polite"><p class="lead">El resultado aparecerá aquí.</p></div>
+    </div>
+    <div class="note">Si por nombre falla pero <b>por IP funciona</b>, el problema está en el DNS. Es la pista más útil para separar «no hay conexión» de «no se traducen los nombres». Ojo: muchas webs reales no cargan escribiendo su IP (comparten servidor o el certificado no coincide); en la práctica compara <code>ping 8.8.8.8</code> con <code>nslookup marca.es</code>.</div>
+    <div class="note adv-only"><span class="adv-badge">AVANZADO</span>En Windows puedes comprobarlo con estos comandos en la consola (cmd): <code>ipconfig /all</code> (tu configuración), <code>ping 192.168.1.1</code> (llegas al router), <code>ping 8.8.8.8</code> (llegas a Internet), <code>nslookup marca.es</code> (funciona el DNS) y <code>tracert marca.es</code> (ruta hasta el servidor).</div>
+    <p class="legend">Simulación simplificada: los mensajes de error del navegador son los habituales pero pueden variar según el navegador y el caso real.</p>
+  </div>
+</section>
+
+<!-- ============ 8. QUIZ ============ -->
+<section class="panel" id="tab-quiz" role="tabpanel" aria-labelledby="t-quiz" hidden>
+  <div class="card">
+    <h2>Autoevaluación</h2>
+    <p class="lead">Preguntas de repaso con corrección inmediata. No se guarda nada: puedes repetirlo las veces que quieras. En modo <b>Avanzado</b> aparecen preguntas extra.</p>
+    <div id="quizBox"></div>
+  </div>
+</section>
+</main>
+
+<footer>Simulación didáctica. Las IPs «públicas» de los ejemplos pertenecen a rangos reservados para documentación (RFC 5737): no corresponden a los servidores reales, cuya IP real puede variar según tu ubicación y el operador.</footer>
+</div>
+
+<!-- Glosario -->
+<div class="modal" id="gloss" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="glTitle">
+    <div class="top"><h2 id="glTitle">Glosario</h2><button class="btn sec" id="glClose">Cerrar</button></div>
+    <div class="row"><label for="glSearch">Buscar</label><input type="text" id="glSearch" autocomplete="off" style="font-family:inherit"></div>
+    <dl id="glList"></dl>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =================== UTILIDADES =================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function parseIp(s){
+  s=String(s).trim();
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) return null;
+  const p=s.split('.').map(Number);
+  if(p.some(n=>n>255)) return null;
+  return ((p[0]*16777216)+(p[1]*65536)+(p[2]*256)+p[3])>>>0;
+}
+const ipStr=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+const maskOf=p=>p===0?0:((0xFFFFFFFF<<(32-p))>>>0);
+const bin32=n=>(n>>>0).toString(2).padStart(32,'0');
+const dotBin=n=>bin32(n).match(/.{8}/g).join('.');
+function classify(n){
+  const a=n>>>24,b=(n>>>16)&255,c=(n>>>8)&255;
+  if(a===10) return {t:'privada',why:'Rango privado 10.0.0.0/8.'};
+  if(a===172&&b>=16&&b<=31) return {t:'privada',why:'Rango privado 172.16.0.0 – 172.31.255.255 (el segundo número está entre 16 y 31).'};
+  if(a===192&&b===168) return {t:'privada',why:'Rango privado 192.168.0.0/16.'};
+  if(a===127) return {t:'especial',why:'Bucle local (127.0.0.0/8): es tu propio equipo («localhost»).'};
+  if(a===169&&b===254) return {t:'especial',why:'Dirección link-local (169.254.0.0/16): el equipo se la asigna solo cuando no consigue IP por DHCP. Suele indicar un problema.'};
+  if(a===100&&b>=64&&b<=127) return {t:'especial',why:'Espacio compartido CG-NAT (100.64.0.0/10): lo usan los operadores; no es una IP pública ni una privada de casa.'};
+  if(a>=224) return {t:'especial',why:'Dirección de multidifusión o reservada (224.0.0.0 en adelante).'};
+  if(a===0) return {t:'especial',why:'0.0.0.0/8: significa «esta red» o «sin especificar».'};
+  if((a===192&&b===0&&c===2)||(a===198&&b===51&&c===100)||(a===203&&b===0&&c===113)) return {t:'pública',why:'Rango reservado para documentación (RFC 5737): aquí lo usamos para simular IPs públicas.'};
+  return {t:'pública',why:'No está en ningún rango privado ni reservado: es enrutable en Internet.'};
+}
+function tag(t){
+  if(t==='privada') return '<span class="tag priv">privada</span>';
+  if(t==='pública') return '<span class="tag pub">pública</span>';
+  return '<span class="tag esp">especial</span>';
+}
+const tagIp=s=>{const n=parseIp(String(s).split(':')[0]);return n===null?'':tag(classify(n).t);};
+const KNOWN={'marca.es':'203.0.113.42','es.wikipedia.org':'198.51.100.77','google.es':'192.0.2.115','juntadeandalucia.es':'203.0.113.9'};
+function normHost(v){let s=String(v).trim().toLowerCase();s=s.replace(/^[a-z]+:\/\//,'');s=s.split(/[\/?#]/)[0];s=s.replace(/:\d+$/,'');return s;}
+const validHost=h=>/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(h);
+function hostIp(h){
+  const k=h.replace(/^www\./,'');
+  if(KNOWN[k]) return KNOWN[k];
+  let x=5381;for(const ch of k) x=((x*33)^ch.charCodeAt(0))>>>0;
+  const bl=['203.0.113','198.51.100','192.0.2'];
+  return bl[x%3]+'.'+(10+((x>>>3)%230));
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeChips(box,items,fn){box.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=it.label;b.addEventListener('click',()=>fn(it));box.appendChild(b);});}
+function onEnter(el,fn){el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn();}});}
+
+/* =================== NIVEL Y PESTAÑAS =================== */
+let adv=false;
+function setLevel(a){
+  adv=a;document.body.classList.toggle('adv',a);
+  $('#lvlBasic').setAttribute('aria-pressed',String(!a));
+  $('#lvlAdv').setAttribute('aria-pressed',String(a));
+  dnsReset();quizStart();ipRender();netRender();
+}
+$('#lvlBasic').addEventListener('click',()=>setLevel(false));
+$('#lvlAdv').addEventListener('click',()=>setLevel(true));
+
+const tabBtns=$$('.tabs [role=tab]');
+function showTab(id){
+  tabBtns.forEach(b=>{const on=b.dataset.tab===id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});
+  $$('.panel').forEach(p=>{p.hidden=p.id!=='tab-'+id;});
+}
+tabBtns.forEach((b,i)=>{
+  b.addEventListener('click',()=>showTab(b.dataset.tab));
+  b.addEventListener('keydown',e=>{
+    let j=null;
+    if(e.key==='ArrowRight') j=(i+1)%tabBtns.length;
+    if(e.key==='ArrowLeft') j=(i-1+tabBtns.length)%tabBtns.length;
+    if(j!==null){e.preventDefault();tabBtns[j].focus();showTab(tabBtns[j].dataset.tab);}
+  });
+});
+
+/* =================== 1. EL VIAJE =================== */
+const PC={ip:'192.168.1.35',mask:'255.255.255.0',gw:'192.168.1.1'};
+const ROUTER_PUB='198.51.100.24',DNS_IP='198.51.100.53';
+const P_PC=52814,P_NAT=40213,P_DNS_PC=50123,P_DNS_NAT=41877;
+const NODES={pc:{x:95,y:200},router:{x:290,y:200},internet:{x:480,y:200},server:{x:700,y:200},dns:{x:480,y:70}};
+const J={host:'marca.es',sip:'',steps:[],i:-1,token:0,playing:false,speed:1,leg:0};
+const onHostChange=[];
+
+function stageSVG(){
+  const n=NODES;
+  const node=(id,icon,label,ips)=>`<g><circle class="ring" id="ring-${id}" cx="${n[id].x}" cy="${n[id].y}" r="36"/><circle class="nc" cx="${n[id].x}" cy="${n[id].y}" r="34"/><text x="${n[id].x}" y="${n[id].y+10}" text-anchor="middle" font-size="30">${icon}</text><text class="nl" x="${n[id].x}" y="${n[id].y+56}" text-anchor="middle">${label}</text>${ips.map((t,k)=>`<text class="ni ${t.c}" x="${n[id].x}" y="${n[id].y+73+k*16}" text-anchor="middle">${t.t}</text>`).join('')}</g>`;
+  const line=(a,b)=>`<line class="edge" x1="${n[a].x}" y1="${n[a].y}" x2="${n[b].x}" y2="${n[b].y}"/>`;
+  return `<rect class="zone-priv" x="12" y="112" width="350" height="198" rx="18"/><text class="zl p" x="28" y="134">Tu red local (IPs privadas)</text>
+  <rect class="zone-pub" x="372" y="14" width="418" height="296" rx="18"/><text class="zl u" x="388" y="36">Internet (IPs públicas)</text>
+  ${line('pc','router')}${line('router','internet')}${line('internet','server')}${line('internet','dns')}
+  ${node('pc','💻','Tu PC',[{t:PC.ip,c:'p'}])}
+  ${node('router','📡','Router',[{t:'int. '+PC.gw,c:'p'},{t:'púb. '+ROUTER_PUB,c:'u'}])}
+  ${node('internet','☁️','Internet',[{t:'muchos routers',c:''}])}
+  ${node('server','🖥️','Servidor web',[{t:J.sip,c:'u'}])}
+  ${node('dns','📒','Servidor DNS',[{t:DNS_IP,c:'u'}])}
+  <g id="pktG" opacity="0"><circle r="14" fill="#f59e0b" stroke="#7a3d00" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15">✉</text></g>`;
+}
+
+function buildSteps(){
+  const h=esc(J.host),s=J.sip,url='https://'+h+'/';
+  const mInt=parseIp(PC.mask),ipI=parseIp(PC.ip),dI=parseIp(s);
+  const myNet=(ipI&mInt)>>>0,dstNet=(dI&mInt)>>>0;
+  const pcSock=PC.ip+':'+P_PC, natSock=ROUTER_PUB+':'+P_NAT;
+  const dnsQ=`¿Cuál es la IP de ${h}?`, dnsA=`${h} = ${s}`;
+  return [
+  {title:'Escribes la dirección',focus:'pc',
+   text:`Escribes <b>${h}</b> en el navegador. El navegador la convierte en una URL completa con tres partes importantes.`,
+   adv:'Si no indicas puerto, el navegador usa el habitual del protocolo: 443 para https y 80 para http.',
+   extra:`<div class="urlbar"><span class="u1">https://</span><span class="u2">${h}</span><span class="u3">/</span></div><div class="legend">protocolo · nombre de dominio · ruta</div>`},
+  {title:'¿Ya lo sabía?',focus:'pc',
+   text:`Antes de preguntar a nadie, el PC mira si ya conoce la IP de <b>${h}</b> (memoria caché). Es la primera vez, así que no la tiene.`,
+   adv:'Orden habitual: caché del navegador → caché del sistema → archivo <code>hosts</code> → servidor DNS. En Windows puedes ver la caché con <code>ipconfig /displaydns</code>.'},
+  {title:'Pregunta al DNS',
+   legs:[{path:['pc','router'],pkt:{src:PC.ip+':'+P_DNS_PC,dst:PC.gw+':53',proto:'UDP · DNS',data:dnsQ,note:'El DNS de tu PC es el router, que reenviará la pregunta.'}},
+         {path:['router','internet','dns'],pkt:{src:ROUTER_PUB+':'+P_DNS_NAT,dst:DNS_IP+':53',proto:'UDP · DNS',data:dnsQ,note:'El router actúa de intermediario: hace él la consulta desde su IP pública.'}}],
+   text:`El PC no conoce la IP, así que pregunta al <b>servidor DNS</b>. Pregunta al router y este reenvía la consulta al DNS de tu operador.`,
+   adv:'DNS usa normalmente UDP y el puerto 53 (TCP si la respuesta es muy grande). Aquí el router no hace NAT: es un reenviador DNS y lanza su propia consulta.'},
+  {title:'El DNS responde',
+   legs:[{path:['dns','internet','router'],pkt:{src:DNS_IP+':53',dst:ROUTER_PUB+':'+P_DNS_NAT,proto:'UDP · DNS',data:dnsA}},
+         {path:['router','pc'],pkt:{src:PC.gw+':53',dst:PC.ip+':'+P_DNS_PC,proto:'UDP · DNS',data:dnsA,note:'El router entrega la respuesta al PC que había preguntado.'}}],
+   text:`El DNS responde: <b>${h}</b> tiene la IP <b>${s}</b>. El PC la guarda en caché durante un tiempo para no volver a preguntar.`,
+   adv:'Ese «tiempo» es el TTL de la respuesta, que fija el dueño del dominio.'},
+  {title:'¿Está en mi red?',focus:'pc',
+   text:`Con la IP del servidor, el PC usa su <b>máscara</b> para decidir si el destino está en su misma red. Lo calcula con «IP AND máscara».`,
+   adv:'',
+   extra:`<table class="calc"><tr><th></th><th>IP</th><th>IP AND máscara (${PC.mask})</th></tr><tr><td>Mi PC</td><td class="mono">${PC.ip}</td><td class="mono">${ipStr(myNet)}</td></tr><tr><td>Destino</td><td class="mono">${s}</td><td class="mono">${ipStr(dstNet)}</td></tr></table>
+   <div class="verdict ${myNet===dstNet?'ok':'info'}">${myNet===dstNet?'Misma red: se enviaría directamente.':'Redes distintas → hay que entregar el paquete a la puerta de enlace ('+PC.gw+').'}</div>
+   <div class="adv-only"><span class="adv-badge">AVANZADO</span><div class="mono" style="font-size:.82rem;overflow-x:auto;white-space:pre">IP PC     ${dotBin(ipI)}\nMáscara   ${dotBin(mInt)}\nRed PC    ${dotBin(myNet)}\nDestino   ${dotBin(dI)}\nRed dest. ${dotBin(dstNet)}</div></div>`},
+  {title:'Hacia la puerta de enlace',
+   legs:[{path:['pc','router'],pkt:{src:pcSock,dst:s+':443',proto:'TCP · SYN',data:'Quiero abrir una conexión.',note:'Fíjate: la IP destino es la del servidor, no la del router. El router solo hace de «transportista».'}}],
+   text:`El PC no puede llegar solo al servidor, así que entrega el paquete a la <b>puerta de enlace</b> (el router). La dirección de destino sigue siendo la del servidor.`,
+   adv:'A nivel de enlace, la dirección MAC de destino sí es la del router (el PC la averigua con ARP). La IP destino no cambia en todo el viaje.'},
+  {title:'NAT en el router',focus:'router',
+   pkt:{src:natSock,dst:s+':443',proto:'TCP · SYN',data:'Quiero abrir una conexión.',note:'Origen ya traducido por el router.'},
+   text:`Tu IP <b>${PC.ip}</b> es privada: no vale en Internet. El router la sustituye por su IP pública y apunta el cambio en una tabla para saber a quién devolver la respuesta.`,
+   adv:'Se traduce también el puerto de origen (PAT), así el router distingue varias conexiones de dispositivos distintos con una sola IP pública.',
+   extra:`<table class="calc"><tr><th></th><th>Origen del paquete</th></tr><tr><td>Antes (tu red)</td><td><code>${pcSock}</code> ${tag('privada')}</td></tr><tr><td>Después (Internet)</td><td><code>${natSock}</code> ${tag('pública')}</td></tr></table>`},
+  {title:'Cruza Internet',
+   legs:[{path:['router','internet','server'],pkt:{src:natSock,dst:s+':443',proto:'TCP · SYN',data:'Quiero abrir una conexión.',note:'Cada router intermedio mira la IP destino y decide por dónde seguir.'}}],
+   text:`El paquete salta de router en router: cada uno mira la IP de destino y elige el siguiente salto hasta llegar al servidor. Puedes ver esa ruta con <code>tracert ${h}</code>.`,
+   adv:'Cada salto reduce el campo TTL del paquete IP; si llega a 0 se descarta (evita bucles infinitos).'},
+  {title:'Se abre la conexión TCP',
+   legs:[{path:['server','internet','router','pc'],pkt:{src:s+':443',dst:pcSock,proto:'TCP · SYN-ACK',data:'Recibido. ¿Empezamos?',note:'El router usa su tabla NAT para devolvérselo a tu PC.'}},
+         {path:['pc','router','internet','server'],pkt:{src:pcSock,dst:s+':443',proto:'TCP · ACK',data:'Recibido. Empezamos.',note:'Sale con NAT, igual que antes.'}}],
+   text:`El servidor contesta (SYN-ACK) y el PC confirma (ACK). Así acaba el «apretón de manos» de TCP: los dos saben que el otro está listo.`,
+   adv:'Con HTTPS, ahora hay un segundo saludo (TLS): el servidor envía su certificado y se acuerda una clave para cifrar.'},
+  {title:'Petición HTTP',
+   legs:[{path:['pc','router','internet','server'],pkt:{src:pcSock,dst:s+':443',proto:'TCP · HTTPS',data:`GET / · Host: ${h}`,note:'Con HTTPS este contenido viaja cifrado: los routers no pueden leerlo.'}}],
+   text:`Con la conexión abierta, el navegador pide la página. Con <b>HTTPS</b> el mensaje va cifrado: los routers ven a qué IP va, pero no qué contiene.`,
+   adv:'El método GET pide un recurso; el encabezado Host indica el dominio (un mismo servidor puede alojar muchas webs).'},
+  {title:'Respuesta del servidor',
+   legs:[{path:['server','internet','router','pc'],pkt:{src:s+':443',dst:pcSock,proto:'TCP · HTTPS',data:'200 OK + HTML, CSS, imágenes…',note:'El router sabe por su tabla NAT que esto es para 192.168.1.35.'}}],
+   text:`El servidor envía la web troceada en muchos paquetes. Pueden llegar desordenados: TCP los reordena y pide de nuevo los que se pierdan.`,
+   adv:'Cada trozo (segmento) va numerado; el tamaño máximo por paquete suele rondar los 1500 bytes (MTU).'},
+  {title:'Se muestra la página',focus:'pc',
+   text:`El navegador junta las piezas y dibuja la página. Suele tardar menos de un segundo, y la web todavía pedirá más recursos (imágenes, anuncios…) repitiendo parte del proceso.`,
+   adv:'',
+   extra:`<div class="browser"><div class="bar">🔒 https://${h}/</div><div class="page"><b>${h}</b><br>¡La página se ha cargado!</div></div>`}
+  ];
+}
+
+function setHost(h){
+  J.host=h;J.sip=hostIp(h);J.steps=buildSteps();J.leg=0;
+  $('#stage').innerHTML=stageSVG();
+  stopPlay();goStep(-1);
+  onHostChange.forEach(f=>f());
+}
+function showPkt(p,legIdx,total){
+  const box=$('#jPkt');
+  if(!p){box.innerHTML='<div class="infotitle">Contenido del paquete</div><p class="lead">Aquí verás las direcciones de origen y destino, el protocolo y el mensaje en cada momento.</p>';return;}
+  let pills='';
+  if(total>1){pills='<div class="pills">'+Array.from({length:total},(_,k)=>`<button class="chip" data-leg="${k}" ${k===legIdx?'style="background:#2447c5;color:#fff"':''}>Tramo ${k+1}</button>`).join('')+'</div>';}
+  box.innerHTML=`<div class="infotitle">Contenido del paquete</div>${pills}
+  <div class="pktrow"><span>Origen</span><span><code>${esc(p.src)}</code> ${tagIp(p.src)}</span></div>
+  <div class="pktrow"><span>Destino</span><span><code>${esc(p.dst)}</code> ${tagIp(p.dst)}</span></div>
+  <div class="pktrow"><span>Protocolo</span><span>${esc(p.proto)}</span></div>
+  <div class="pktrow"><span>Mensaje</span><span>${esc(p.data)}</span></div>
+  ${p.note?`<div class="note">${esc(p.note)}</div>`:''}`;
+  $$('[data-leg]',box).forEach(b=>b.addEventListener('click',()=>{const st=J.steps[J.i];showPkt(st.legs[+b.dataset.leg].pkt,+b.dataset.leg,st.legs.length);}));
+}
+function clearRings(){$$('.ring').forEach(r=>r.classList.remove('on'));}
+function pulse(id){clearRings();const r=$('#ring-'+id);if(r){void r.getBoundingClientRect();r.classList.add('on');}}
+function hidePkt(){const g=$('#pktG');if(g)g.setAttribute('opacity','0');}
+function runLeg(path,tok,done){
+  const pts=path.map(id=>NODES[id]);const lens=[];let total=0;
+  for(let k=1;k<pts.length;k++){const d=Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y);lens.push(d);total+=d;}
+  const dur=REDUCED?150:Math.max(500,total/(0.26*J.speed));
+  const g=$('#pktG');g.setAttribute('opacity','1');
+  const t0=performance.now();
+  const at=dist=>{let k=0;while(k<lens.length-1&&dist>lens[k]){dist-=lens[k];k++;}const f=lens[k]?Math.min(1,dist/lens[k]):1;return {x:pts[k].x+(pts[k+1].x-pts[k].x)*f,y:pts[k].y+(pts[k+1].y-pts[k].y)*f};};
+  const frame=now=>{
+    if(tok!==J.token) return;
+    const p=Math.min(1,(now-t0)/dur);const q=at(p*total);
+    g.setAttribute('transform',`translate(${q.x},${q.y})`);
+    if(p<1) requestAnimationFrame(frame); else setTimeout(()=>{if(tok===J.token)done();},REDUCED?50:300/J.speed);
+  };
+  requestAnimationFrame(frame);
+}
+function runStep(st,tok,onDone){
+  hidePkt();clearRings();
+  if(!st.legs){
+    if(st.focus) pulse(st.focus);
+    showPkt(st.pkt||null,0,1);
+    setTimeout(()=>{if(tok===J.token)onDone();},REDUCED?100:1300/J.speed);
+    return;
+  }
+  let k=0;
+  const next=()=>{
+    if(tok!==J.token) return;
+    if(k>=st.legs.length){hidePkt();onDone();return;}
+    showPkt(st.legs[k].pkt,k,st.legs.length);
+    runLeg(st.legs[k].path,tok,()=>{k++;next();});
+  };
+  next();
+}
+function updateJourneyUI(){
+  const i=J.i,st=J.steps[i];
+  $('#jPrev').disabled=i<0;
+  $('#jNext').disabled=i>=J.steps.length-1;
+  $$('#jStepChips button').forEach((b,k)=>{b.classList.toggle('done',k<i);if(k===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  const info=$('#jInfo');
+  if(i<0){
+    info.innerHTML=`<div class="infotitle">Antes de empezar</div><p>Vas a seguir el viaje de una petición web desde tu PC hasta el servidor y de vuelta, en ${J.steps.length} pasos. Pulsa <b>Siguiente</b> o <b>Reproducir todo</b>.</p><p class="lead">Tu PC tiene la IP <code>${PC.ip}</code>, máscara <code>${PC.mask}</code> y puerta de enlace <code>${PC.gw}</code>.</p>`;
+    showPkt(null,0,1);return;
+  }
+  info.innerHTML=`<div class="legend">Paso ${i+1} de ${J.steps.length}</div><div class="infotitle">${st.title}</div><p>${st.text}</p>${st.adv?`<div class="note adv-only"><span class="adv-badge">AVANZADO</span>${st.adv}</div>`:''}${st.extra||''}`;
+}
+function goStep(i){
+  J.token++;const tok=J.token;
+  i=Math.max(-1,Math.min(J.steps.length-1,i));J.i=i;
+  updateJourneyUI();
+  if(i<0){hidePkt();clearRings();return;}
+  runStep(J.steps[i],tok,()=>{
+    if(J.playing&&tok===J.token){
+      if(J.i<J.steps.length-1) setTimeout(()=>{if(J.playing&&tok===J.token)goStep(J.i+1);},1200/J.speed);
+      else stopPlay();
+    }
+  });
+}
+function stopPlay(){J.playing=false;$('#jPlay').textContent='▶ Reproducir todo';}
+function startPlay(){
+  J.playing=true;$('#jPlay').textContent='⏸ Pausar';
+  if(J.i>=J.steps.length-1) goStep(0); else goStep(J.i+1);
+}
+function journeyStart(){
+  const h=normHost($('#jHost').value);
+  if(!validHost(h)){$('#jErr').textContent='Escribe un dominio válido, por ejemplo marca.es o es.wikipedia.org';return;}
+  $('#jErr').textContent='';
+  $('#jHost').value=h;
+  setHost(h);goStep(0);
+}
+(function initJourney(){
+  makeChips($('#jChips'),['marca.es','es.wikipedia.org','www.google.es','www.juntadeandalucia.es'].map(x=>({label:x})),it=>{$('#jHost').value=it.label;journeyStart();});
+  const sc=$('#jStepChips');
+  for(let k=0;k<12;k++){const b=document.createElement('button');b.type='button';b.textContent=k+1;b.addEventListener('click',()=>{stopPlay();goStep(k);});sc.appendChild(b);}
+  $('#jGo').addEventListener('click',journeyStart);
+  onEnter($('#jHost'),journeyStart);
+  $('#jPrev').addEventListener('click',()=>{stopPlay();goStep(J.i-1);});
+  $('#jNext').addEventListener('click',()=>{stopPlay();goStep(J.i+1);});
+  $('#jPlay').addEventListener('click',()=>{if(J.playing)stopPlay();else startPlay();});
+  $('#jSpeed').addEventListener('input',e=>{J.speed=+e.target.value;$('#jSpeedOut').textContent=J.speed+'×';});
+  setHost('marca.es');
+  $$('#jStepChips button').forEach((b,k)=>b.title=J.steps[k].title);
+})();
+
+/* =================== 2. IP Y MASCARA =================== */
+function ipRender(){
+  const ip=parseIp($('#ipIn').value),p=+$('#pfx').value;
+  $('#pfxOut').textContent='/'+p+' = '+ipStr(maskOf(p));
+  const err=$('#ipErr');
+  if(ip===null){err.textContent='IP no válida: usa 4 números entre 0 y 255 separados por puntos (ej. 192.168.1.35).';$('#ipOut').hidden=true;return;}
+  err.textContent='';$('#ipOut').hidden=false;
+  const m=maskOf(p),net=(ip&m)>>>0,bc=(net|((~m)>>>0))>>>0,hosts=Math.pow(2,32-p)-2;
+  const octs=(n,kind)=>{
+    const s=bin32(n);let h='';
+    for(let g=0;g<4;g++){h+='<span class="oct">';for(let k=0;k<8;k++){const idx=g*8+k;h+=`<b class="bit ${idx<p?'n':'h'}">${s[idx]}</b>`;}h+='</span>';}
+    return h;
+  };
+  const dec=n=>[0,1,2,3].map(g=>`<span class="oct dec">${(n>>>(24-8*g))&255}</span>`).join('');
+  $('#ipBits').innerHTML=`
+   <div class="bitrow"><span class="lb">IP (decimal)</span><span>${dec(ip)}</span></div>
+   <div class="bitrow"><span class="lb">IP (binario)</span><span>${octs(ip)}</span></div>
+   <div class="bitrow"><span class="lb">Máscara (binario)</span><span>${octs(m)}</span></div>
+   <div class="bitrow"><span class="lb">Red = IP AND máscara</span><span>${octs(net)}</span></div>
+   <div class="bitrow"><span class="lb">Red (decimal)</span><span>${dec(net)}</span></div>`;
+  $('#ipSentence').innerHTML=`Con la máscara <b>${ipStr(m)}</b> (<b>/${p}</b>), los primeros <b>${p}</b> bits identifican la red y los últimos <b>${32-p}</b> bits identifican al equipo dentro de ella. Por eso en esta red caben <b>${hosts.toLocaleString('es-ES')}</b> equipos.`;
+  const c=classify(ip);
+  $('#ipStats').innerHTML=`
+   <div class="stat"><small>Dirección de red</small><b>${ipStr(net)}/${p}</b></div>
+   <div class="stat"><small>Máscara de subred</small><b>${ipStr(m)}</b></div>
+   <div class="stat"><small>Equipos posibles</small><b>${hosts.toLocaleString('es-ES')}</b></div>
+   <div class="stat"><small>Tipo de IP</small>${tag(c.t)}</div>
+   <div class="stat adv-only"><small>Broadcast (difusión)</small><b>${ipStr(bc)}</b></div>
+   <div class="stat adv-only"><small>Primer / último equipo</small><b>${ipStr(net+1)} – ${ipStr(bc-1)}</b></div>`;
+}
+(function initIp(){
+  makeChips($('#ipChips'),[
+    {label:'Casa: 192.168.1.35 /24',ip:'192.168.1.35',p:24},
+    {label:'Empresa: 10.0.0.5 /8',ip:'10.0.0.5',p:8},
+    {label:'Campus: 172.16.4.9 /16',ip:'172.16.4.9',p:16},
+    {label:'Subred pequeña: 192.168.1.200 /26',ip:'192.168.1.200',p:26},
+    {label:'Pública: 203.0.113.7 /24',ip:'203.0.113.7',p:24}
+  ],it=>{$('#ipIn').value=it.ip;$('#pfx').value=it.p;ipRender();});
+  $('#ipIn').addEventListener('input',ipRender);
+  $('#pfx').addEventListener('input',ipRender);
+  ipRender();
+})();
+
+/* =================== 3. MISMA RED =================== */
+function netRender(){
+  const a=parseIp($('#netA').value),b=parseIp($('#netB').value),g=parseIp($('#netG').value),p=+$('#netMask').value;
+  const err=$('#netErr'),out=$('#netOut');
+  if(a===null||b===null){err.textContent='Revisa las IPs de A y de B: deben tener 4 números entre 0 y 255.';out.hidden=true;return;}
+  err.textContent='';out.hidden=false;
+  const m=maskOf(p),na=(a&m)>>>0,nb=(b&m)>>>0,same=na===nb;
+  let gwMsg='';
+  if(g===null) gwMsg='<div class="verdict bad">La puerta de enlace no tiene un formato de IP válido.</div>';
+  else if(((g&m)>>>0)!==na) gwMsg=`<div class="verdict bad">⚠ La puerta de enlace ${esc($('#netG').value)} no está en la red de A (${ipStr(na)}/${p}). A no podría entregarle nada: la puerta de enlace siempre debe estar en la misma red que el equipo.</div>`;
+  const diag=same
+   ?`<div class="netdiag"><div class="netbox"><b>Red ${ipStr(na)}/${p}</b><span class="hostc">A ${ipStr(a)}</span><span class="hostc">B ${ipStr(b)}</span></div></div>`
+   :`<div class="netdiag"><div class="netbox"><b>Red ${ipStr(na)}/${p}</b><span class="hostc">A ${ipStr(a)}</span></div><div class="rtc">Router<br>(puerta de enlace)</div><div class="netbox"><b>Red ${ipStr(nb)}/${p}</b><span class="hostc">B ${ipStr(b)}</span></div></div>`;
+  out.innerHTML=`<h3 style="margin-top:0">Cálculo que hace el PC A</h3>
+   <table class="calc"><tr><th></th><th>IP</th><th>IP AND máscara</th></tr>
+   <tr><td>A (origen)</td><td class="mono">${ipStr(a)}</td><td class="mono">${ipStr(na)}</td></tr>
+   <tr><td>B (destino)</td><td class="mono">${ipStr(b)}</td><td class="mono">${ipStr(nb)}</td></tr></table>
+   <div class="adv-only"><span class="adv-badge">AVANZADO</span><div class="mono" style="font-size:.82rem;overflow-x:auto;white-space:pre">Máscara   ${dotBin(m)}\nA         ${dotBin(a)}\nRed de A  ${dotBin(na)}\nB         ${dotBin(b)}\nRed de B  ${dotBin(nb)}</div></div>
+   <div class="verdict ${same?'ok':'info'}">${same?'✔ Misma red: A envía el paquete directamente a B (a través del switch), sin pasar por el router.':'➜ Redes distintas: A entrega el paquete a su puerta de enlace y el router lo encamina hacia la red de B.'}</div>
+   ${diag}${gwMsg}`;
+}
+(function initNet(){
+  makeChips($('#netChips'),[
+    {label:'Mismo aula',a:'192.168.1.35',b:'192.168.1.80',p:24,g:'192.168.1.1'},
+    {label:'Otra subred',a:'192.168.1.35',b:'192.168.2.10',p:24,g:'192.168.1.1'},
+    {label:'Truco con /25',a:'192.168.1.10',b:'192.168.1.200',p:25,g:'192.168.1.1'},
+    {label:'Red grande /8',a:'10.0.0.5',b:'10.200.3.4',p:8,g:'10.0.0.1'},
+    {label:'Puerta de enlace mal puesta',a:'192.168.1.200',b:'192.168.1.10',p:25,g:'192.168.1.1'}
+  ],it=>{$('#netA').value=it.a;$('#netB').value=it.b;$('#netMask').value=it.p;$('#netG').value=it.g;netRender();});
+  ['#netA','#netB','#netG'].forEach(s=>$(s).addEventListener('input',netRender));
+  $('#netMask').addEventListener('change',netRender);
+  netRender();
+})();
+
+/* =================== 4. DNS =================== */
+const D={host:'',path:[],i:-1,cache:{},ttl:300};
+function domainParts(h){
+  const p=h.split('.');
+  if(p.length<=2) return [{t:p.slice(0,-1).join('.'),l:'dominio',c:'#d9f3e7'},{t:p[p.length-1],l:'TLD',c:'#ffecc9'}];
+  return [{t:p.slice(0,-2).join('.'),l:'subdominio',c:'#e6ecff'},{t:p[p.length-2],l:'dominio',c:'#d9f3e7'},{t:p[p.length-1],l:'TLD',c:'#ffecc9'}];
+}
+function dnsPath(h){
+  const p=h.split('.'),tld=p[p.length-1],dom=p.slice(-2).join('.'),ip=hostIp(h),e=esc(h);
+  if(D.cache[h]>0) return [{ic:'💻',who:'Tu PC',txt:`Mira su caché DNS: ya conoce <b>${e} = ${ip}</b> (${adv?'le quedan '+D.cache[h]+' s de vida (TTL)':'la respuesta sigue siendo válida'}). No pregunta a nadie: respuesta inmediata.`,fin:true}];
+  if(!adv) return [
+    {ic:'💻',who:'Tu PC',txt:`Busca <b>${e}</b> en su caché: no está.`},
+    {ic:'📒',who:'Servidor DNS',txt:`Recibe la pregunta «¿cuál es la IP de ${e}?» y busca la respuesta (si no la sabe, pregunta a otros servidores DNS).`},
+    {ic:'📒',who:'Servidor DNS',txt:`Responde: <b>${e} = ${ip}</b>.`},
+    {ic:'💻',who:'Tu PC',txt:`Guarda la respuesta en su caché y ya puede conectar con ${ip}.`,fin:true}];
+  return [
+    {ic:'💻',who:'Tu PC',txt:`Busca <b>${e}</b> en la caché del navegador, en la del sistema y en el archivo <code>hosts</code>: no está.`},
+    {ic:'📒',who:'Servidor DNS recursivo (el del router/operador)',txt:`Recibe la consulta de tu PC. Mira su propia caché: tampoco lo tiene. Tendrá que preguntar él por el árbol de DNS.`},
+    {ic:'🌳',who:'Servidor raíz («.»)',txt:`«No sé la IP de ${e}, pero los servidores del dominio de primer nivel <b>.${esc(tld)}</b> sí. Pregunta allí.»`},
+    {ic:'🏷️',who:`Servidor del TLD .${esc(tld)}`,txt:`«No sé la IP, pero los servidores <b>autoritativos</b> de <b>${esc(dom)}</b> sí. Pregunta a estos.»`},
+    {ic:'📗',who:`Servidor autoritativo de ${esc(dom)}`,txt:`Es quien manda sobre ese dominio: responde <b>${e} = ${ip}</b> con un TTL de ${D.ttl} s.`},
+    {ic:'📒',who:'Servidor DNS recursivo',txt:`Guarda la respuesta en su caché y se la devuelve a tu PC.`},
+    {ic:'💻',who:'Tu PC',txt:`Guarda la respuesta en su caché durante ${D.ttl} s y ya puede conectar con ${ip}.`,fin:true}];
+}
+function dnsRenderList(){
+  const box=$('#dList');
+  if(D.i<0){box.innerHTML='<p class="lead">Pulsa «Consultar» para empezar.</p>';$('#dNext').disabled=true;return;}
+  box.innerHTML=D.path.slice(0,D.i+1).map((s,k)=>`<div class="dstep"><span class="ic">${s.ic}</span><div><small class="legend">Paso ${k+1}</small><p><b>${s.who}</b></p><p>${s.txt}</p></div></div>`).join('');
+  $('#dNext').disabled=D.i>=D.path.length-1;
+}
+function dnsRenderCache(){
+  const ks=Object.keys(D.cache);
+  if(!ks.length){$('#dCache').innerHTML='<p class="lead">La caché está vacía.</p>';return;}
+  $('#dCache').innerHTML=`<table class="calc"><tr><th>Dominio</th><th>IP</th><th>${adv?'TTL restante':'Estado'}</th></tr>${ks.map(k=>`<tr><td class="mono">${esc(k)}</td><td class="mono">${hostIp(k)}</td><td>${adv?D.cache[k]+' s':'guardado'}</td></tr>`).join('')}</table>`;
+}
+function dnsReset(){D.i=-1;D.path=[];D.host='';$('#dParts').innerHTML='';dnsRenderList();dnsRenderCache();}
+function dnsGo(){
+  const h=normHost($('#dHost').value);
+  if(!validHost(h)){$('#dErr').textContent='Escribe un dominio válido, por ejemplo www.marca.es';return;}
+  $('#dErr').textContent='';$('#dHost').value=h;
+  D.host=h;D.path=dnsPath(h);D.i=0;
+  $('#dParts').innerHTML=domainParts(h).map(x=>`<div><span style="background:${x.c}">${esc(x.t)}</span><small>${x.l}</small></div>`).join('<div style="align-self:flex-start;font-weight:700;padding-top:4px">.</div>');
+  if(D.path[D.i].fin&&!(D.cache[h]>0)) D.cache[h]=D.ttl;
+  dnsRenderList();dnsRenderCache();
+}
+function dnsNext(){
+  if(D.i<D.path.length-1){D.i++;if(D.path[D.i].fin&&!(D.cache[D.host]>0))D.cache[D.host]=D.ttl;dnsRenderList();dnsRenderCache();}
+}
+(function initDns(){
+  makeChips($('#dChips'),['www.marca.es','es.wikipedia.org','www.google.es','www.juntadeandalucia.es'].map(x=>({label:x})),it=>{$('#dHost').value=it.label;dnsGo();});
+  $('#dGo').addEventListener('click',dnsGo);onEnter($('#dHost'),dnsGo);
+  $('#dNext').addEventListener('click',dnsNext);
+  $('#dReset').addEventListener('click',dnsReset);
+  $('#dClear').addEventListener('click',()=>{D.cache={};dnsReset();});
+  $('#dTime').addEventListener('click',()=>{Object.keys(D.cache).forEach(k=>{D.cache[k]-=60;if(D.cache[k]<=0)delete D.cache[k];});dnsRenderCache();});
+  $('#dTtl').addEventListener('input',e=>{D.ttl=+e.target.value;$('#dTtlOut').textContent=D.ttl+' s';});
+  dnsReset();
+})();
+
+/* =================== 5. NAT =================== */
+const NAT={rows:[],port:40213};
+const DEVS=[{n:'PC',ip:'192.168.1.35',ic:'💻'},{n:'Móvil',ip:'192.168.1.40',ic:'📱'},{n:'Consola',ip:'192.168.1.50',ic:'🎮'},{n:'Portátil',ip:'192.168.1.61',ic:'💼'}];
+function classRender(){
+  const raw=$('#cIn').value,n=parseIp(raw),out=$('#cOut');
+  if(n===null){out.innerHTML='<div class="verdict bad">IP no válida: usa 4 números entre 0 y 255.</div>';return;}
+  const c=classify(n);
+  out.innerHTML=`<div class="verdict ${c.t==='privada'?'ok':'info'}">${esc(ipStr(n))} → ${tag(c.t)} <span style="font-weight:400">${esc(c.why)}</span></div>`;
+}
+function natRender(){
+  const site=$('#nSite').value,sip=hostIp(site);
+  if(!NAT.rows.length) $('#nTable').innerHTML='<p class="lead">Aún no hay conexiones. Pulsa el botón de algún dispositivo.</p>';
+  else $('#nTable').innerHTML=`<table class="calc"><tr><th>Dispositivo</th><th>IP:puerto interno</th><th>IP:puerto público</th><th>Destino</th></tr>${NAT.rows.map(r=>`<tr><td>${r.ic} ${esc(r.n)}</td><td class="mono">${r.priv}</td><td class="mono">${r.pub}</td><td class="mono">${esc(r.dst)}</td></tr>`).join('')}</table>`;
+  const cnt=NAT.rows.length;
+  $('#nServer').innerHTML=cnt?`El servidor recibe <b>${cnt}</b> conexión(es), todas desde la IP <b>${ROUTER_PUB}</b> ${tag('pública')} con puertos distintos. No sabe cuántos dispositivos hay detrás ni cuáles son sus IPs privadas.`:'Sin conexiones todavía.';
+}
+(function initNat(){
+  makeChips($('#cChips'),['10.0.0.5','172.16.20.3','172.32.0.1','192.168.100.20','8.8.8.8','127.0.0.1','169.254.10.5','100.64.0.9'].map(x=>({label:x})),it=>{$('#cIn').value=it.label;classRender();});
+  $('#cIn').addEventListener('input',classRender);classRender();
+  const box=$('#nDevs');
+  DEVS.forEach((d,idx)=>{
+    const b=document.createElement('button');b.type='button';b.className='btn sec';b.textContent=d.ic+' '+d.n+' ('+d.ip+') abre la web';
+    b.addEventListener('click',()=>{
+      if(NAT.rows.length>=10){NAT.rows.shift();}
+      const site=$('#nSite').value,sport=50000+((NAT.rows.length+idx)*137)%9000;
+      NAT.rows.push({n:d.n,ic:d.ic,priv:d.ip+':'+sport,pub:ROUTER_PUB+':'+(NAT.port++),dst:hostIp(site)+':443'});
+      natRender();
+    });
+    box.appendChild(b);
+  });
+  $('#nClear').addEventListener('click',()=>{NAT.rows=[];NAT.port=40213;natRender();});
+  natRender();
+})();
+
+/* =================== 6. PROTOCOLOS =================== */
+const E={s:0};
+function encRender(){
+  const h=esc(J.host),s=J.sip;
+  const layers=[
+    {n:'Aplicación',p:'HTTP / HTTPS, DNS',d:'Es lo que dice el programa (el navegador): «dame la página».'},
+    {n:'Transporte',p:'TCP / UDP',d:'Añade los puertos (qué programa) y, con TCP, numera y controla que llegue todo.'},
+    {n:'Internet',p:'IP',d:'Añade las direcciones IP de origen y destino. Es lo que leen los routers.'},
+    {n:'Acceso a red',p:'Ethernet / Wi-Fi',d:'Prepara el envío por cable o por aire hasta el siguiente equipo (el router).'}];
+  $('#eLayers').innerHTML=layers.map((l,k)=>`<li class="${k===E.s?'on':''}"><b>${k+1}. ${l.n}</b> · ${l.p}<br><span style="font-weight:400">${l.d}</span></li>`).join('');
+  let inner=`<div class="lay l0"><i>Datos (capa de aplicación)</i><small>GET / HTTP/1.1 · Host: ${h}</small></div>`;
+  if(E.s>=1) inner=`<div class="lay l1"><i>Cabecera TCP</i><small>Puerto origen ${P_PC} · Puerto destino 443</small>${inner}</div>`;
+  if(E.s>=2) inner=`<div class="lay l2"><i>Cabecera IP</i><small>IP origen ${PC.ip} · IP destino ${s}</small>${inner}</div>`;
+  if(E.s>=3) inner=`<div class="lay l3"><i>Trama Ethernet / Wi-Fi</i><small>Se envía al router <span class="adv-inline">(MAC origen 02:00:00:aa:bb:01 · MAC destino 02:00:00:cc:dd:01)</span></small>${inner}</div>`;
+  const msgs=['Empieza solo el mensaje del programa. Pulsa «Encapsular» para bajar por las capas.','El transporte añade los puertos: así el mensaje llegará al programa correcto.','La capa de Internet añade las IPs: así los routers sabrán por dónde enviarlo.','La capa de acceso a red lo prepara para el cable o el Wi-Fi. Ya puede salir por la tarjeta de red.'];
+  $('#eBox').innerHTML=inner+`<div class="note">${msgs[E.s]}</div>`;
+  $('#eDown').disabled=E.s>=3;$('#eUp').disabled=E.s<=0;
+}
+const HS={s:0};
+function hsRender(){
+  const rows=[
+    {dir:'→',msg:'SYN',d:'«Hola, quiero conectar.»',a:'seq = 1000'},
+    {dir:'←',msg:'SYN-ACK',d:'«Recibido. Yo también quiero.»',a:'seq = 5000 · ack = 1001'},
+    {dir:'→',msg:'ACK',d:'«Recibido. Empezamos.»',a:'seq = 1001 · ack = 5001'}];
+  let h=`<div class="hs"><div class="a">💻 Cliente</div><div></div><div class="a">🖥️ Servidor</div></div>`;
+  for(let k=0;k<Math.min(HS.s,3);k++){
+    const r=rows[k];
+    h+=`<div class="hs"><div></div><div class="arrow">${r.dir==='→'?'—— '+r.msg+' ——▶':'◀—— '+r.msg+' ——'}<br><small>${r.d}</small><small class="adv-only">${r.a}</small></div><div></div></div>`;
+  }
+  if(HS.s>=4) h+=`<div class="verdict ok">✔ Conexión establecida: ya se pueden enviar datos (por ejemplo, el GET de la web).</div>`;
+  if(HS.s===0) h+='<p class="lead">Pulsa «Siguiente» para enviar el primer mensaje.</p>';
+  $('#hsBox').innerHTML=h;
+  $('#hsNext').disabled=HS.s>=4;
+}
+(function initProto(){
+  $('#eDown').addEventListener('click',()=>{if(E.s<3){E.s++;encRender();}});
+  $('#eUp').addEventListener('click',()=>{if(E.s>0){E.s--;encRender();}});
+  $('#hsNext').addEventListener('click',()=>{if(HS.s<4){HS.s++;hsRender();}});
+  $('#hsReset').addEventListener('click',()=>{HS.s=0;hsRender();});
+  // el texto MAC solo se ve en avanzado
+  const st=document.createElement('style');st.textContent='.adv-inline{display:none}body.adv .adv-inline{display:inline}';document.head.appendChild(st);
+  encRender();hsRender();
+  onHostChange.push(encRender);
+})();
+
+/* =================== 7. FALLOS =================== */
+const REAL={net:parseIp('192.168.1.0'),mask:maskOf(24),gw:'192.168.1.1',dns:['192.168.1.1','8.8.8.8','1.1.1.1','9.9.9.9'],others:['192.168.1.40','192.168.1.50']};
+const FOK={cable:true,inet:true,ip:'192.168.1.35',mask:24,gw:'192.168.1.1',dns:'192.168.1.1'};
+function fCfg(){return {cable:$('#fCable').checked,inet:$('#fInet').checked,ip:$('#fIp').value.trim(),mask:+$('#fMask').value,gw:$('#fGw').value.trim(),dns:$('#fDns').value.trim()};}
+function fSet(c){$('#fCable').checked=c.cable;$('#fInet').checked=c.inet;$('#fIp').value=c.ip;$('#fMask').value=c.mask;$('#fGw').value=c.gw;$('#fDns').value=c.dns;}
+function fTest(c,byIp){
+  const out=[];let stop=false;const sip=hostIp('marca.es');
+  const step=(name,fn)=>{
+    if(stop){out.push({name,ok:null,msg:'No se llega a probar (falla un paso anterior).'});return;}
+    const r=fn();out.push({name,ok:r.ok,msg:r.msg,err:r.err,skip:r.skip});
+    if(r.ok===false) stop=true;
+  };
+  const ip=parseIp(c.ip),gw=parseIp(c.gw),dns=parseIp(c.dns),m=maskOf(c.mask);
+  step('1. Conexión física (cable / Wi-Fi)',()=>c.cable?{ok:true,msg:'El PC detecta la red.'}:{ok:false,msg:'El PC no detecta ningún cable ni Wi-Fi: no hay enlace con el router.',err:'ERR_INTERNET_DISCONNECTED'});
+  step('2. Configuración con formato válido',()=>{
+    if(ip===null||gw===null||(!byIp&&dns===null)) return {ok:false,msg:'Alguna dirección tiene un formato incorrecto (deben ser 4 números de 0 a 255 separados por puntos).',err:'Sin conexión de red'};
+    return {ok:true,msg:'Los datos tienen formato correcto.'};
+  });
+  step('3. Mi IP pertenece a la red del router',()=>{
+    if(((ip&REAL.mask)>>>0)!==REAL.net) return {ok:false,msg:`Tu IP ${c.ip} no pertenece a la red del router (192.168.1.0/24). El router no puede «verte»: es como vivir en otra calle.`,err:'Sin acceso a Internet / tiempo de espera agotado'};
+    if(c.ip===REAL.gw||REAL.others.includes(c.ip)) return {ok:false,msg:`La IP ${c.ip} ya la usa otro equipo de la red (IP duplicada): habrá conflicto y la conexión será inestable.`,err:'Conflicto de dirección IP'};
+    if(ip===REAL.net||ip===((REAL.net|((~REAL.mask)>>>0))>>>0)) return {ok:false,msg:`${c.ip} es la dirección de red o de difusión (broadcast): no se puede asignar a un equipo.`,err:'Configuración IP no válida'};
+    return {ok:true,msg:`${c.ip} es una IP válida y libre dentro de 192.168.1.0/24.`};
+  });
+  step('4. Máscara y puerta de enlace coherentes',()=>{
+    if(((gw&m)>>>0)!==((ip&m)>>>0)) return {ok:false,msg:`Con la máscara ${ipStr(m)}, el PC calcula que la puerta de enlace ${c.gw} está en OTRA red distinta a la suya, así que no sabe cómo llegar a ella y no envía nada hacia Internet.`,err:'ERR_ADDRESS_UNREACHABLE (típico)'};
+    if(c.gw!==REAL.gw) return {ok:false,msg:`En ${c.gw} no hay ningún router: los paquetes destinados a Internet se pierden.`,err:'ERR_CONNECTION_TIMED_OUT (típico)'};
+    return {ok:true,msg:`El PC alcanza la puerta de enlace ${c.gw} (el router).`};
+  });
+  step('5. El router tiene salida a Internet',()=>c.inet?{ok:true,msg:'El router conecta con su operador.'}:{ok:false,msg:'Tu PC llega al router, pero el router no tiene conexión con el operador (problema de la línea o del proveedor).',err:'Tiempo de espera agotado o nombre no resuelto (según el caso)'});
+  step('6. El DNS traduce el nombre a IP',()=>{
+    if(byIp) return {ok:true,skip:true,msg:'Se salta: has escrito la IP directamente, no hace falta traducir ningún nombre.'};
+    if(REAL.dns.includes(c.dns)) return {ok:true,msg:`El DNS ${c.dns} responde: marca.es = ${sip}.`};
+    return {ok:false,msg:`El servidor DNS ${c.dns} no responde (en esta simulación solo funcionan 192.168.1.1, 8.8.8.8, 1.1.1.1 y 9.9.9.9). Sin la IP, el navegador no sabe adónde ir.`,err:'ERR_NAME_NOT_RESOLVED'};
+  });
+  step('7. El servidor responde',()=>({ok:true,msg:`El servidor ${sip} contesta y envía la página.`}));
+  return out;
+}
+function fRender(byIp){
+  const res=fTest(fCfg(),byIp),sip=hostIp('marca.es');
+  const failed=res.find(r=>r.ok===false);
+  const icon=r=>r.ok===true?(r.skip?'⏭':'✔'):(r.ok===false?'✖':'·');
+  const cls=r=>r.ok===true?'ok':(r.ok===false?'no':'na');
+  let h=`<h3 style="margin-top:0">${byIp?'Prueba con la IP directa (http://'+sip+')':'Prueba con el nombre (https://marca.es)'}</h3>`;
+  h+=res.map(r=>`<div class="chk ${cls(r)}"><span class="st" aria-hidden="true">${icon(r)}</span><div><b>${esc(r.name)}</b><br><span>${esc(r.msg)}</span></div></div>`).join('');
+  if(failed){
+    h+=`<div class="errcard"><b>El navegador muestra:</b> ${esc(failed.err||'No se puede acceder a este sitio')}<br><b>Causa:</b> ${esc(failed.name.replace(/^\d+\.\s*/,''))}.`;
+    if(!byIp&&failed.name.startsWith('6.')) h+=`<br><b>Pista:</b> pulsa «Probar por IP directa»: si así carga, el problema es el DNS y no la conexión.`;
+    h+='</div>';
+  } else {
+    h+=`<div class="okcard"><b>✔ La página carga correctamente.</b>${byIp?' Ojo: has entrado por IP, saltándote el DNS.':''}</div>`;
+  }
+  $('#fOut').innerHTML=h;
+}
+(function initFallos(){
+  const SC=[
+    {label:'Todo correcto',c:{}},
+    {label:'Sin cable',c:{cable:false}},
+    {label:'IP de otra red',c:{ip:'192.168.2.35'}},
+    {label:'Puerta de enlace equivocada',c:{gw:'192.168.1.254'}},
+    {label:'Máscara mal (192.168.1.200 con /25)',c:{ip:'192.168.1.200',mask:25}},
+    {label:'DNS mal',c:{dns:'10.10.10.10'}},
+    {label:'Router sin Internet',c:{inet:false}},
+    {label:'IP duplicada',c:{ip:'192.168.1.40'}}
+  ];
+  makeChips($('#fChips'),SC,it=>{fSet(Object.assign({},FOK,it.c));fRender(false);});
+  $('#fTest').addEventListener('click',()=>fRender(false));
+  $('#fTestIp').addEventListener('click',()=>fRender(true));
+  $('#fRestore').addEventListener('click',()=>{fSet(FOK);$('#fOut').innerHTML='<p class="lead">El resultado aparecerá aquí.</p>';});
+})();
+
+/* =================== 8. QUIZ =================== */
+/* En cada pregunta, la PRIMERA opción es la correcta (se barajan al mostrarlas) */
+const QUIZ=[
+ {q:'¿Para qué sirve el DNS?',o:['Para traducir nombres de dominio (marca.es) en direcciones IP','Para cifrar la conexión con el servidor','Para asignar una IP privada a cada equipo','Para conectar la red local con Internet'],why:'El DNS es la «agenda» de Internet: convierte nombres fáciles de recordar en las IP que necesitan los equipos.',tab:'4 · DNS'},
+ {q:'¿Qué tipo de IP es 192.168.1.35?',o:['Privada','Pública','Especial (localhost)','No es una IP válida'],why:'192.168.0.0/16 es uno de los tres rangos privados: solo vale dentro de tu red local.',tab:'5 · Privada, pública y NAT'},
+ {q:'Un PC tiene la IP 192.168.1.35 y máscara 255.255.255.0. ¿Cuál es su dirección de red?',o:['192.168.1.0','192.168.1.255','192.168.0.0','192.168.1.1'],why:'IP AND máscara: los 3 primeros octetos se mantienen y el último se pone a 0.',tab:'2 · IP y máscara'},
+ {q:'¿Cuántos equipos pueden tener IP en una red /24?',o:['254','255','256','24'],why:'Hay 8 bits de host: 2⁸ = 256 direcciones, menos la de red y la de difusión = 254.',tab:'2 · IP y máscara'},
+ {q:'El PC 192.168.1.35 (máscara /24) quiere enviar un paquete a 192.168.2.10. ¿Qué hace?',o:['Se lo entrega a su puerta de enlace (el router)','Lo envía directamente al destino','Lo descarta porque no puede llegar','Pregunta al DNS por la dirección MAC'],why:'Las redes son distintas (192.168.1.0 y 192.168.2.0), así que hay que pasar por el router.',tab:'3 · ¿Misma red?'},
+ {q:'¿Qué hace el NAT del router?',o:['Cambia la IP privada de origen por la IP pública del router','Traduce nombres de dominio a IP','Cifra los paquetes que salen a Internet','Asigna automáticamente una IP a cada dispositivo'],why:'Gracias al NAT, muchos dispositivos con IP privada comparten una sola IP pública.',tab:'5 · Privada, pública y NAT'},
+ {q:'¿Qué es la puerta de enlace (gateway) de un PC?',o:['El router al que entrega todo lo que no es de su propia red','El servidor que guarda la página web','El cable que conecta el PC con la pared','El programa que traduce nombres a IP'],why:'Es el «punto de salida» de la red local hacia otras redes, normalmente el router.',tab:'3 · ¿Misma red?'},
+ {q:'¿Qué puerto usa normalmente HTTPS?',o:['443','80','53','25'],why:'80 es HTTP (sin cifrar), 53 es DNS y 25 es correo SMTP.',tab:'6 · Protocolos'},
+ {q:'Puedes abrir http://203.0.113.42 pero no https://marca.es. ¿Dónde está probablemente el fallo?',o:['En el DNS','En el cable de red','En la máscara de subred','En la IP pública del servidor'],why:'Si por IP funciona, la conexión es buena; lo que falla es la traducción del nombre.',tab:'7 · ¿Y si falla?'},
+ {q:'¿Qué protocolo usa los mensajes SYN, SYN-ACK y ACK para abrir una conexión?',o:['TCP','UDP','DNS','DHCP'],why:'Es el «apretón de manos» de TCP: garantiza que ambos extremos están listos antes de enviar datos.',tab:'6 · Protocolos'},
+ {q:'¿Cuál de estas IP es privada?',o:['172.31.4.9','172.32.4.9','192.169.1.1','11.0.0.1'],why:'El rango privado 172.16.0.0/12 llega hasta 172.31.255.255; 172.32.x.x ya es pública.',tab:'5 · Privada, pública y NAT',adv:true},
+ {q:'¿Cuántos equipos caben en una red /26?',o:['62','64','30','126'],why:'Quedan 6 bits de host: 2⁶ = 64 direcciones, menos 2 reservadas = 62.',tab:'2 · IP y máscara',adv:true},
+ {q:'Un PC con IP 192.168.1.200 y máscara 255.255.255.128 (/25). ¿Cuál es su dirección de red?',o:['192.168.1.128','192.168.1.0','192.168.1.192','192.168.1.200'],why:'Con /25 el último octeto se divide en dos mitades: 0–127 y 128–255. El 200 está en la segunda, cuya red es la .128.',tab:'3 · ¿Misma red?',adv:true},
+ {q:'Con HTTPS, ¿qué puede ver un router intermedio?',o:['Las IPs de origen y destino y los puertos, pero no el contenido del mensaje','El contenido completo de la página','Solo el puerto de destino','Nada de nada, ni siquiera a qué IP va'],why:'Para encaminar el paquete el router necesita las IP; el contenido va cifrado con TLS.',tab:'6 · Protocolos',adv:true},
+ {q:'¿Qué protocolo de transporte usa normalmente una consulta DNS?',o:['UDP, puerto 53','TCP, puerto 80','TCP, puerto 443','UDP, puerto 25'],why:'DNS usa UDP por rapidez (y TCP solo si la respuesta es muy grande).',tab:'4 · DNS',adv:true}
+];
+const Q={list:[],i:0,score:0,wrong:[]};
+function quizStart(){Q.list=QUIZ.filter(x=>adv||!x.adv);Q.i=0;Q.score=0;Q.wrong=[];quizRender();}
+function quizRender(){
+  const box=$('#quizBox');
+  if(Q.i>=Q.list.length){
+    const pct=Math.round(Q.score/Q.list.length*100);
+    box.innerHTML=`<h3 style="margin-top:0">Resultado: ${Q.score} de ${Q.list.length} (${pct} %)</h3>
+     <div class="verdict ${pct>=80?'ok':'info'}">${pct>=80?'¡Muy bien! Dominas lo esencial.':pct>=50?'Vas por buen camino. Repasa los apartados indicados.':'Conviene repasar el tema con calma. Vuelve a recorrer las pestañas.'}</div>
+     ${Q.wrong.length?'<h3>Para repasar</h3>'+Q.wrong.map(q=>`<div class="dstep"><div><p><b>${esc(q.q)}</b></p><p>Respuesta correcta: ${esc(q.o[0])}</p><p class="legend">Repasa: ${esc(q.tab)}</p></div></div>`).join(''):''}
+     <div class="ctrl"><button class="btn" id="qAgain">Repetir</button></div>`;
+    $('#qAgain').addEventListener('click',quizStart);return;
+  }
+  const q=Q.list[Q.i],opts=shuffle(q.o.map((t,k)=>({t,ok:k===0})));
+  box.innerHTML=`<div class="legend">Pregunta ${Q.i+1} de ${Q.list.length}</div><div class="qbar"><i style="width:${Math.round(Q.i/Q.list.length*100)}%"></i></div>
+   <h3 style="margin-top:0">${esc(q.q)}</h3><div class="opts">${opts.map(o=>`<button class="opt" data-ok="${o.ok}">${esc(o.t)}</button>`).join('')}</div><div id="qfb" aria-live="polite"></div>`;
+  $$('.opt',box).forEach(b=>b.addEventListener('click',()=>{
+    const ok=b.dataset.ok==='true';
+    $$('.opt',box).forEach(x=>{x.disabled=true;if(x.dataset.ok==='true'){x.classList.add('good');x.textContent='✔ '+x.textContent;}});
+    if(ok) Q.score++; else {b.classList.add('bad');b.textContent='✖ '+b.textContent.replace(/^✔ /,'');Q.wrong.push(q);}
+    $('#qfb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'✔ Correcto.':'✖ No exactamente.'} <span style="font-weight:400">${esc(q.why)}</span></div><div class="ctrl"><button class="btn" id="qNext">${Q.i+1>=Q.list.length?'Ver resultado':'Siguiente ▶'}</button></div>`;
+    $('#qNext').addEventListener('click',()=>{Q.i++;quizRender();});
+    $('#qNext').focus();
+  }));
+}
+
+/* =================== GLOSARIO =================== */
+const GLOSS=[
+ ['ARP','Protocolo que permite averiguar la dirección MAC de un equipo de la red local a partir de su IP.'],
+ ['Broadcast (difusión)','Dirección con todos los bits de host a 1; un mensaje enviado a ella llega a todos los equipos de la red.'],
+ ['Caché DNS','Memoria donde el PC (o el servidor DNS) guarda respuestas recientes para no volver a preguntar.'],
+ ['Cliente','Equipo o programa que solicita un servicio (por ejemplo, tu navegador).'],
+ ['Dirección de red','Primera dirección de una subred (host a 0). Identifica a la red completa, no a un equipo.'],
+ ['DHCP','Servicio que asigna automáticamente IP, máscara, puerta de enlace y DNS a los equipos de la red.'],
+ ['DNS','Sistema de nombres de dominio: traduce nombres (marca.es) en direcciones IP.'],
+ ['Dominio','Nombre que identifica un sitio en Internet (marca.es). Se lee de derecha a izquierda: TLD, dominio, subdominio.'],
+ ['Host','Cualquier equipo conectado a una red. También, la parte de la IP que lo identifica dentro de su red.'],
+ ['HTTP / HTTPS','Protocolo para pedir y enviar páginas web. HTTPS es la versión cifrada.'],
+ ['IP (IPv4)','Dirección numérica de 32 bits (4 números de 0 a 255) que identifica un equipo en una red.'],
+ ['IP privada','IP de un rango reservado (10.x, 172.16-31.x, 192.168.x) que solo vale dentro de una red local.'],
+ ['IP pública','IP visible y enrutable en Internet. Suele ser la del router de tu casa.'],
+ ['MAC','Dirección física de la tarjeta de red (48 bits). Se usa dentro de la red local.'],
+ ['Máscara de subred','Número que indica qué parte de la IP es la red y cuál es el host (255.255.255.0 = /24).'],
+ ['MTU','Tamaño máximo de un paquete en un enlace. En Ethernet suele ser de 1500 bytes.'],
+ ['NAT','Traducción de direcciones: el router cambia la IP privada de origen por su IP pública (y apunta el cambio en una tabla).'],
+ ['Paquete','Trozo de información que viaja por la red con sus cabeceras (origen, destino, protocolo…).'],
+ ['Ping','Herramienta que envía un mensaje pequeño a otra IP para comprobar si responde y cuánto tarda.'],
+ ['Prefijo (/24)','Número de bits de red de una máscara. /24 equivale a 255.255.255.0.'],
+ ['Protocolo','Conjunto de reglas que dos equipos siguen para comunicarse.'],
+ ['Puerta de enlace (gateway)','Router al que un equipo entrega todo lo que no pertenece a su propia red.'],
+ ['Puerto','Número que identifica el programa dentro de un equipo (443 = HTTPS, 53 = DNS…).'],
+ ['Router','Dispositivo que conecta redes distintas y decide por dónde enviar cada paquete según su IP de destino.'],
+ ['Servidor','Equipo o programa que ofrece un servicio a otros (por ejemplo, una web).'],
+ ['Switch','Dispositivo que conecta equipos de una misma red local y reenvía las tramas usando las direcciones MAC.'],
+ ['TCP','Protocolo de transporte fiable: abre conexión (SYN, SYN-ACK, ACK), numera los datos y reenvía lo que se pierda.'],
+ ['TLD','Dominio de primer nivel: la última parte de un dominio (.es, .com, .org).'],
+ ['TLS','Protocolo que cifra la comunicación; es la base de HTTPS.'],
+ ['TTL','Tiempo de vida. En DNS, segundos que una respuesta puede guardarse en caché. En IP, número máximo de saltos que puede dar un paquete.'],
+ ['UDP','Protocolo de transporte rápido y sin conexión ni garantías. Lo usan DNS, videollamadas y juegos.'],
+ ['URL','Dirección completa de un recurso: protocolo + dominio + ruta (https://marca.es/).']
+];
+let lastFocus=null;
+function glRender(){
+  const q=$('#glSearch').value.trim().toLowerCase();
+  const items=GLOSS.filter(g=>!q||g[0].toLowerCase().includes(q)||g[1].toLowerCase().includes(q));
+  $('#glList').innerHTML=items.length?items.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join(''):'<dd>Sin resultados.</dd>';
+}
+function glOpen(){lastFocus=document.activeElement;$('#gloss').hidden=false;glRender();$('#glSearch').focus();}
+function glClose(){$('#gloss').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+$('#btnGloss').addEventListener('click',glOpen);
+$('#glClose').addEventListener('click',glClose);
+$('#glSearch').addEventListener('input',glRender);
+$('#gloss').addEventListener('click',e=>{if(e.target.id==='gloss')glClose();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gloss').hidden)glClose();});
+
+/* =================== ARRANQUE =================== */
+quizStart();
+</script>
+</body>
+</html>
