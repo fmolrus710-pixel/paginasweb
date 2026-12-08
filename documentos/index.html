@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentos · Digitalización 4º ESO</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<style>
+.bigbar{display:flex;gap:.7em;padding:0 1em .8em}.bigbar:empty{display:none}
+.bigbar button{flex:1;font-size:1.35em;font-weight:800;padding:.7em;color:#fff;border:0}
+#blab{background:#c2410c}#bej{background:#1d4ed8}#bej[aria-pressed=true]{outline:5px solid #f59e0b}
+#nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}#nav label{font-weight:800}
+#cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+main svg text{font-family:system-ui,sans-serif;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;margin:1em 0}
+.card h3{color:var(--c);margin-bottom:.35em}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.nums button{min-width:3.4em;font-weight:700}
+.sl{display:grid;gap:.1em;margin-bottom:.4em}.sl input{width:100%;accent-color:var(--c);height:2em}
+#live svg{max-height:45vh}
+.formula{font:700 1.5em Cambria,"Times New Roman",serif;background:var(--card);border-left:8px solid var(--c);border-radius:.3em;padding:.3em .7em;margin:.4em 0}
+.leg dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em;margin:.4em 0 0}.leg dt{font:700 1.2em Cambria,serif;color:var(--c)}.leg dd{margin:0}.leg em{color:var(--soft)}
+.tw{overflow-x:auto}table.res{width:100%;font:inherit;background:var(--card)}table.res th,table.res td{border:1px solid var(--line);padding:.5em;vertical-align:middle}table.res svg{width:7em;margin:auto}
+.fig{background:#fff}.fig img{display:block;max-width:100%;max-height:60vh;margin:auto}
+.q{font-size:1.15em}.solb{background:#15803d;border-color:#15803d;color:#fff;font-weight:800}.sol{font-size:1.15em;border-color:#15803d;margin-top:.6em}
+button:disabled{opacity:.4}
+@media (max-width:700px){.split{grid-template-columns:1fr}.bigbar button{font-size:1.05em}#sub{flex-wrap:nowrap;overflow-x:auto}#sub button{flex:0 0 auto}.title h2{font-size:1.5em}}
+#lab{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}#lab[hidden]{display:none}
+#lab button{margin:.4em;font-weight:800;background:#c2410c;color:#fff;border:0}#lab iframe{flex:1;border:0;width:100%}
+</style>
+</head>
+<body>
+<header><h1></h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<div class="bigbar"></div>
+<nav id="nav"></nav>
+<nav id="sub" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
+<div id="lab" hidden><div><button id="labx">← Volver al tema</button></div><iframe title="Laboratorio"></iframe></div>
+<script>
+
+/* ===== Ayudas para escribir el contenido ===== */
+const $=s=>document.querySelector(s);
+const S={};
+let tab,sec=0,mode='tema',sol=false,exi=0,LIVE=null;
+let annot=false,tpl='blanco',penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const nf=(v,d=2)=>(+v).toLocaleString('es-ES',{maximumFractionDigits:d});
+const rad=g=>g*Math.PI/180;
+const title=(h,t='')=>`<div class="title"><h2>${h}</h2><span>${t}</span></div>`;
+const card=(h,b,cls='')=>`<div class="card ${cls}">${h?`<h3>${h}</h3>`:''}${b}</div>`;
+const cols=(...c)=>`<div class="cols">${c.join('')}</div>`;
+const split=(a,b)=>`<div class="split"><div class="stack">${a}</div><div class="stack">${b}</div></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const formula=(fs,vars)=>[].concat(fs).map(f=>`<div class="formula">${f}</div>`).join('')+`<div class="card leg"><b>Qué es cada magnitud</b><dl>${vars.map(([s,m,u])=>`<dt>${s}</dt><dd>${m}${u?` <em>(${u})</em>`:''}</dd>`).join('')}</dl></div>`;
+const table=(head,rows)=>`<div class="tw"><table class="res"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const svg=(w,h,body,label='Dibujo')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=4,dash=0)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="8 6"':''} stroke-linecap="round"/>`;
+const tx=(x,y,t,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c}">${t}</text>`;
+const arrow=(x1,y1,x2,y2,c='#dc2626',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.8,p=d=>`${x2-h*Math.cos(a+d)},${y2-h*Math.sin(a+d)}`;return ln(x1,y1,x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a),c,w)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
+/* simuladores: inter(funcionQueDibuja, controles) */
+const slider=(k,label,min,max,step,unit,def)=>{S[k]??=def;return `<label class="sl"><span>${label}: <b id="v_${k}">${nf(S[k])} ${unit}</b></span><input type="range" data-s="${k}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`};
+const choice=(k,options,def)=>{S[k]??=def;return `<div class="pick">${options.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</div>`};
+const inter=(fn,controls)=>{LIVE=fn;return `<div class="card">${controls}<div id="live">${fn()}</div></div>`};
+
+/* ===== CONTENIDO ===== */
+const APP={titulo:'Documentos · Digitalización 4º ESO',lab:null,bloques:null,plantillas:{}};
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.paper{background:#fff;color:#111;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.18);padding:1em 1.2em;font-family:Georgia,serif;line-height:1.5;overflow:hidden}
+.paper p{margin:.3em 0}
+.win{background:#fff;color:#111;border:2px solid #94a3b8;border-radius:8px;overflow:hidden;font:600 .9em/1.4 system-ui,sans-serif}
+.win .z{display:flex;gap:.5em;align-items:center;flex-wrap:wrap;padding:.35em .6em;border-bottom:1px solid #cbd5e1;background:#f1f5f9;outline:0 solid transparent}
+.win .z.hl{outline:4px solid #f59e0b;outline-offset:-4px;background:#fef3c7;animation:lat 1s ease-in-out infinite}
+.win .z.bar{background:#1e3a8a;color:#fff}.win .z.bar.hl{background:#fef3c7;color:#111}
+.win .z.page{background:#e2e8f0;justify-content:center;padding:.8em}.win .z.page.hl{background:#fef3c7}
+.win .sheet{background:#fff;width:70%;min-height:7em;padding:1em;border:1px solid #cbd5e1}
+.k{display:inline-block;background:#fff;color:#111;border:2px solid #475569;border-bottom-width:6px;border-radius:.4em;padding:.1em .6em;font:800 1em system-ui,sans-serif}
+.keys{display:flex;gap:.5em;align-items:center;justify-content:center;font-size:1.5em;margin:.3em 0 .6em}
+.keys .k{animation:puls 1.1s ease 2}
+@keyframes lat{50%{outline-color:#dc2626}}
+@keyframes puls{40%{transform:translateY(4px);border-bottom-width:2px;background:#fde68a}}
+@keyframes sale{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes parp{50%{opacity:0}}
+@keyframes antes{0%,45%{opacity:1}55%,100%{opacity:0}}
+@keyframes despues{0%,45%{opacity:0}55%,100%{opacity:1}}
+.in{animation:sale .5s ease both}
+.cur{display:inline-block;width:3px;height:1.1em;background:#dc2626;vertical-align:text-bottom;margin:0 -1.5px;animation:parp .8s step-end infinite}
+.regla{position:relative;height:2.2em;background:#e2e8f0;border-radius:4px;color:#334155;font:700 .6em system-ui;margin-bottom:.4em}
+.regla i{position:absolute;top:0;bottom:0;border-left:1px solid #94a3b8;padding-left:2px;font-style:normal}
+.regla b{position:absolute;bottom:-.2em;transform:translateX(-50%);font-size:1.6em;color:#1d4ed8;line-height:1}
+.qz{display:grid;gap:.7em}
+.qz .pick{margin:.4em 0 0}
+.qz .pick button.ok{background:#15803d;border-color:#15803d;color:#fff}
+.qz .pick button.ko{background:#b91c1c;border-color:#b91c1c;color:#fff}
+#main .paper{font-size:1.2em}
+#main .keys .paper{font-size:.6em}
+details{margin-top:.5em}summary{cursor:pointer;font-weight:800;color:var(--c)}
+.gd{border-left:8px solid #1a73e8}
+</style>`);
+
+const gdocs=t=>card('📘 En Google Docs',t,'gd');
+
+/* ---------- Cuestionarios autocorregibles ---------- */
+function quiz(id,qs){
+  if(S['r_'+id]){qs.forEach((q,i)=>delete S[id+i]);delete S['r_'+id]}
+  let ok=0,done=0;
+  const html=qs.map(([q,ops,good,why],i)=>{const k=id+i,v=S[k];if(v!==undefined){done++;if(+v===good)ok++}
+    return `<div class="card"><b>${i+1}. ${q}</b><div class="pick">${ops.map((_,n)=>(n+i*2+id.charCodeAt(0))%ops.length).map(j=>[ops[j],j]).map(([o,j])=>`<button data-set="${k}" data-val="${j}" class="${v!==undefined&&+v===j?(j===good?'ok':'ko'):''}">${o}</button>`).join('')}</div>${v!==undefined?`<div class="ans">${+v===good?'✅ Correcto. '+why:'❌ Prueba otra vez.'}</div>`:''}</div>`}).join('');
+  return title('Comprueba lo que sabes',`Aciertos: <b>${ok} / ${qs.length}</b>`)+`<div class="qz">${html}</div>`+(done?`<div class="pick"><button data-set="r_${id}" data-val="1">↺ Empezar de nuevo</button></div>`:'');
+}
+
+/* ---------- 1. Ventanas ---------- */
+const WORD={rap:['Barra de acceso rápido','Botones que se usan a todas horas: guardar, deshacer, rehacer.'],
+ fic:['Fichas','Archivo, Inicio, Insertar… Cada ficha reúne todas las opciones de un tipo.'],
+ cin:['Cinta de opciones y grupos','Los botones de la ficha elegida, organizados en grupos: Fuente, Párrafo, Estilos… La flechita de la esquina de un grupo abre su cuadro de diálogo.'],
+ reg:['Regla','Muestra márgenes, sangrías y tabulaciones.'],
+ est:['Barra de estado','Página, número de palabras e idioma.'],
+ vis:['Visualización y zoom','Formas de ver el documento y acercar o alejar.']};
+const WRITER={tit:['Barra de título','Nombre del documento y del programa.'],
+ men:['Barra de menús','Archivo, Editar, Ver, Insertar, Formato…'],
+ sta:['Barra estándar','Nuevo, abrir, guardar, imprimir, copiar, pegar, tabla, imagen…'],
+ fmt:['Barra de formato','Estilo, tipo y tamaño de letra, negrita, alineación y color.'],
+ est:['Barra de estado','Página actual y total, estilo de página, idioma, forma de seleccionar y cambios sin guardar.'],
+ zoo:['Vistas y zoom','Ver una página, varias o como un libro, y cambiar el zoom.']};
+const Z=(sel,k,body,cls='')=>`<div class="z ${cls} ${S[sel]==k?'hl':''}">${body}</div>`;
+const PAGE='<div class="z page"><div class="sheet">Aquí escribes el documento<span class="cur"></span></div></div>';
+function ventana(sel,datos,def,html){
+  S[sel]??=def;const [n,d]=datos[S[sel]];
+  return choice(sel,Object.entries(datos).map(([k,v])=>[k,v[0]]),def)+split(`<div class="win">${html()}</div>`,`<div class="card rule in"><h3>${n}</h3>${d}</div>`);
+}
+const vWord=()=>title('Entorno de Microsoft Word','Pulsa una zona para localizarla.')+ventana('vw',WORD,'rap',()=>
+ Z('vw','rap','💾 ↶ ↷ &nbsp; Documento1 – Word','bar')+Z('vw','fic','Archivo · <u>Inicio</u> · Insertar · Diseño · Disposición · Referencias · Revisar · Vista')+
+ Z('vw','cin','📋 Pegar ┃ Calibri 11 <b>N</b> <i>K</i> <u>S</u> ┃ ≡ ≡ ≡ ┃ Normal · Título 1 ↘')+Z('vw','reg','⌐ · · 1 · · 2 · · 3 · · 4 · · 5 · · 6 · · 7 · ·')+PAGE+
+ `<div style="display:flex;justify-content:space-between">${Z('vw','est','Página 1 de 1 · 6 palabras · Español')}${Z('vw','vis','▤ ▥ ▦ ──●── 100 %')}</div>`);
+const vWriter=()=>title('Entorno de LibreOffice Writer','Pulsa una zona para localizarla.')+ventana('vr',WRITER,'tit',()=>
+ Z('vr','tit','Sin título 1 – LibreOffice Writer','bar')+Z('vr','men','Archivo · Editar · Ver · Insertar · Formato · Estilos · Tabla · Herramientas · Ayuda')+
+ Z('vr','sta','📄 📂 💾 🖨 ✂ 📋 ↶ ↷ ▦ 🖼')+Z('vr','fmt','Cuerpo de texto │ Liberation Serif │ 12 │ <b>N</b> <i>K</i> <u>S</u> ≡ ≡ A')+PAGE+
+ `<div style="display:flex;justify-content:space-between">${Z('vr','est','Página 1 de 1 · Español (España)')}${Z('vr','zoo','▤ ▥ ──●── 100 %')}</div>`);
+
+/* ---------- 1. Cursor ---------- */
+const TXT=['La portada es la carta de presentación.','El índice ayuda a localizar cada apartado.','La bibliografía muestra tus fuentes.'];
+const START=[1,14];
+const MOV={izq:['←',[1,13],'Un carácter a la izquierda'],der:['→',[1,15],'Un carácter a la derecha'],arr:['↑',[0,14],'Una línea arriba'],aba:['↓',[2,14],'Una línea abajo'],
+ ini:['Inicio',[1,0],'Al principio de la línea'],fin:['Fin',[1,TXT[1].length],'Al final de la línea'],
+ car:['Ctrl + ↑',[1,0],'Al principio del párrafo (si ya estás ahí, al párrafo anterior)'],cab:['Ctrl + ↓',[2,0],'Al principio del párrafo siguiente'],
+ doi:['Ctrl + Inicio',[0,0],'Al comienzo del documento'],dof:['Ctrl + Fin',[2,TXT[2].length],'Al final del documento']};
+function vCursor(){
+  S.mv??='ini';const [k,[l,c],d]=MOV[S.mv];
+  const cur=(anim)=>`<span style="display:inline-block;width:0;position:relative"><span style="position:absolute;left:-2px;bottom:-.2em;width:4px;height:1.2em;background:${anim=='antes'?'#94a3b8':'#dc2626'};animation:${anim} 2.4s infinite"></span></span>`;
+  const lines=TXT.map((t,i)=>{let h='';for(let j=0;j<=t.length;j++){if(i==START[0]&&j==START[1])h+=cur('antes');if(i==l&&j==c)h+=cur('despues');h+=t[j]??''}return `<p>${h}</p>`}).join('');
+  return title('Muévete con el teclado','El cursor salta desde la posición inicial (gris) a la nueva (rojo). Cada línea es un párrafo.')+
+   choice('mv',Object.entries(MOV).map(([v,m])=>[v,m[0]]),'ini')+`<div class="keys">${k.split(' + ').map(x=>`<span class="k">${x}</span>`).join('+')}</div><div class="paper">${lines}</div><div class="card rule">${d}. <br><small>Av Pág / Re Pág avanzan o retroceden una pantalla.</small></div>`;
+}
+
+/* ---------- 1. Atajos ---------- */
+const FRASE='Mi primer documento';
+const AT={neg:['Negrita','N','B',`<b>${FRASE}</b>`],cur:['Cursiva','K','I',`<i>${FRASE}</i>`],sub:['Subrayado','S','U',`<u>${FRASE}</u>`],
+ cen:['Centrar','T','Mayús + E',`<div style="text-align:center">${FRASE}</div>`],der:['Alinear derecha','D','Mayús + R',`<div style="text-align:right">${FRASE}</div>`],
+ may:['Aumentar letra',']','Mayús + .',`<span style="font-size:1.7em">${FRASE}</span>`],tod:['Seleccionar todo','E','A',`<span style="background:#93c5fd">${FRASE}</span>`],
+ cop:['Copiar y pegar','C → Ctrl + V','C → Ctrl + V',`${FRASE} ${FRASE}`]};
+function vAtajosDemo(){
+  S.prog??='word';S.at??='neg';const a=AT[S.at],docs=S.prog=='docs',combo='Ctrl + '+a[docs?2:1];
+  return title('Atajos en acción','Fíjate: cambian según el programa.')+choice('prog',[['word','Word (en español)'],['docs','Google Docs']],'word')+
+   choice('at',Object.entries(AT).map(([k,v])=>[k,v[0]]),'neg')+
+   `<div class="keys">${combo.split(' + ').map(x=>x.includes('→')?x.split(' → ').map(y=>`<span class="k">${y}</span>`).join(' → '):`<span class="k">${x}</span>`).join(' + ')}</div>`+
+   split(`<b>Antes</b><div class="paper">${FRASE}</div>`,`<b>Después</b><div class="paper in" style="animation-delay:.9s">${a[3]}</div>`);
+}
+const TABLA_AT=[['Abrir','Ctrl + A','Ctrl + O'],['Guardar','Ctrl + G','Automático'],['Cerrar','Ctrl + R','Ctrl + W (cierra la pestaña)'],
+ ['Cortar / Copiar / Pegar','Ctrl + X / C / V','Ctrl + X / C / V'],['Seleccionar todo','Ctrl + E','Ctrl + A'],['Deshacer','Ctrl + Z','Ctrl + Z'],['Rehacer','Ctrl + Y','Ctrl + Mayús + Z'],
+ ['Negrita','Ctrl + N','Ctrl + B'],['Cursiva','Ctrl + K','Ctrl + I'],['Subrayado','Ctrl + S','Ctrl + U'],['Reducir / aumentar letra 1 punto','Ctrl + [ / ]','Ctrl + Mayús + , / .'],
+ ['Alinear a la izquierda','Ctrl + Q','Ctrl + Mayús + L'],['Centrar','Ctrl + T','Ctrl + Mayús + E'],['Alinear a la derecha','Ctrl + D','Ctrl + Mayús + R'],['Justificar','Ctrl + J','Ctrl + Mayús + J'],
+ ['Principio / final de la línea','Inicio / Fin','Inicio / Fin'],['Principio / final del documento','Ctrl + Inicio / Fin','Ctrl + Inicio / Fin'],
+ ['Borrar a la derecha / izquierda del cursor','Supr / Retroceso','Supr / Retroceso'],['Cancelar','Esc','Esc']];
+
+/* ---------- 2. Diseño ---------- */
+const regla=(extra='')=>`<div class="regla">${[...Array(16)].map((_,i)=>`<i style="left:${i*100/16}%">${i}</i>`).join('')}${extra}</div>`;
+const PAR='Las sangrías determinan la anchura de los párrafos. Son algo así como márgenes temporales. Se usan para resaltar párrafos y hacer más fácil su lectura, y están presentes en los listados con numeración o viñetas.';
+function sangria(){
+  const p={nor:[0,0,0],pri:[0,0,1.5],izq:[2,0,0],der:[0,2,0],fra:[1.5,0,-1.5]}[S.sg];
+  const [i,d,f]=p;const x=v=>v*100/16;
+  return `<div class="paper" style="max-width:38em">${regla(`<b style="left:${x(i+f)}%;bottom:.55em">▼</b><b style="left:${x(i)}%">▲</b><b style="left:${100-x(d)}%">▲</b>`)}<p class="in" style="margin-left:${x(i)}%;margin-right:${x(d)}%;text-indent:${x(f)/(100-x(i)-x(d))*100}%">${PAR}</p></div>`+
+   `<div class="card rule">${{nor:'Sin sangría: todas las líneas van de margen a margen.',pri:'<b>Primera línea:</b> la primera empieza más adentro que las demás.',izq:'<b>Izquierda:</b> todas las líneas empiezan más adentro.',der:'<b>Derecha:</b> todas las líneas terminan antes del margen derecho.',fra:'<b>Francesa:</b> la primera línea queda más afuera que las demás. Típica de bibliografías y glosarios.'}[S.sg]}</div>`;
+}
+const vSangrias=()=>{S.sg??='pri';return title('Sangrías','Márgenes que solo afectan a un párrafo.')+choice('sg',[['nor','Sin sangría'],['pri','Primera línea'],['izq','Izquierda'],['der','Derecha'],['fra','Francesa']],'pri')+sangria()+gdocs('Formato → Alinear y sangrar → Opciones de sangría. También puedes arrastrar los marcadores azules de la regla.')};
+
+const FIL=[['Bocadillo','3,50'],['Zumo natural','12,75'],['Fruta','0,80'],['Menú del día','108,00']];
+function tabula(){
+  const t=S.tt,X=S.tp*40;
+  const rows=FIL.map(([n,p],i)=>{const y=80+i*38;let cifra;
+    if(t=='dec'){const [e,d]=p.split(',');cifra=`<text x="${X}" y="${y}" text-anchor="end" style="fill:#111">${e}</text><text x="${X}" y="${y}" style="fill:#111">,${d}</text>`}
+    else cifra=`<text x="${X}" y="${y}" text-anchor="${{izq:'start',cen:'middle',der:'end'}[t]}" style="fill:#111">${p}</text>`;
+    return `<g class="in" style="animation-delay:${i*.25}s"><text x="20" y="${y}" style="fill:#111">${n}</text>${ln(165,y-6,X-70,y-6,'#cbd5e1',2,1)}${cifra}</g>`}).join('');
+  const ticks=[...Array(16)].map((_,i)=>ln(i*40+0,8,i*40+0,20,'#64748b',2)+`<text x="${i*40+3}" y="36" style="fill:#475569;font-size:13px">${i}</text>`).join('');
+  const mark={izq:'└',cen:'┴',der:'┘',dec:'┴.'}[t];
+  return svg(640,230,`<rect width="640" height="230" fill="#fff"/><rect width="640" height="40" fill="#e2e8f0"/>${ticks}<text x="${X}" y="60" text-anchor="middle" style="fill:#1d4ed8;font-size:24px">${mark}</text>${ln(X,62,X,66,'#1d4ed8',2)}${ln(X,205,X,222,'#1d4ed8',2,1)}${rows}`,'Precios alineados con una tabulación');
+}
+const vTabs=()=>{S.tt??='dec';return title('Tabulaciones','Topes en la regla para alinear columnas de texto y números. Se salta con la tecla Tab ⇥.')+inter(tabula,choice('tt',[['izq','└ Izquierda'],['cen','┴ Centrada'],['der','┘ Derecha'],['dec','┴. Punto decimal']],'dec')+slider('tp','Posición del tope',8,13,.5,'cm',11))+gdocs('Haz clic en la regla y elige el tipo de tabulación. En Word también se puede abrir el cuadro Tabulaciones desde el grupo Párrafo.')};
+
+function colum(){
+  return `<div class="paper"><h3 style="color:#111;text-align:center;margin:0 0 .4em">LA GACETA DEL INSTITUTO</h3><div style="column-count:${S.nc};column-gap:1.5em;column-rule:1px solid #94a3b8;text-align:justify">`+
+   ['El alumnado de 4º ESO prepara este trimestre una publicación digital con noticias del centro, entrevistas y recomendaciones.','El equipo de redacción se reúne para elegir los temas, repartir el trabajo y revisar los textos antes de publicarlos.','La sección de deportes recoge los resultados de los recreos activos y la de cultura propone libros, series y música.'].map(p=>`<p class="in">${p}</p>`).join('')+'</div></div>';
+}
+const vCols=()=>{S.nc??='2';return title('Columnas','Habituales en periódicos y revistas.')+choice('nc',[['1','1 columna'],['2','2 columnas'],['3','3 columnas']],'2')+colum()+cols(card('En Word','Diseño de página (Disposición) → Columnas. Se pueden aplicar a todo el documento, a lo seleccionado o «de aquí en adelante» (Más columnas).'),gdocs('Formato → Columnas. Selecciona antes el texto si solo quieres repartir una parte.'))};
+
+function pagina(){
+  const v=S.or=='ver',W=v?210:297,H=v?297:210,{ms,mi,ml,md}=S;
+  const x=ml*10,y=ms*10,w=W-(ml+md)*10,h=H-(ms+mi)*10;
+  let lineas='';for(let k=y+8;k<y+h-2;k+=13)lineas+=ln(x+4,k,x+w-4,k,'#94a3b8',5);
+  return svg(420,310,`<g transform="translate(${(420-W)/2},${(310-H)/2})"><rect width="${W}" height="${H}" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>${lineas}</g>`,'Página con sus márgenes')+`<p style="text-align:center">A4 ${v?'vertical: 21 × 29,7 cm':'horizontal: 29,7 × 21 cm'} · Zona para escribir: <b>${nf(w/10,1)} × ${nf(h/10,1)} cm</b></p>`;
+}
+const vPagina=()=>{S.or??='ver';return title('Configurar una página','Mueve los márgenes y cambia la orientación.')+split(inter(pagina,choice('or',[['ver','Vertical'],['hor','Horizontal']],'ver')+slider('ms','Margen superior',0,6,.5,'cm',2.5)+slider('mi','Margen inferior',0,6,.5,'cm',2.5)+slider('ml','Margen izquierdo',0,6,.5,'cm',3)+slider('md','Margen derecho',0,6,.5,'cm',3)),
+ card('Opciones principales',list(['<b>Márgenes:</b> Word en español trae 2,5 cm arriba y abajo y 3 cm a los lados.','<b>Orientación:</b> vertical u horizontal.','<b>Tamaño:</b> A4, A3…','<b>Columnas</b> y <b>saltos</b> de página y de sección.','<b>Márgenes simétricos (reflejados):</b> para encuadernar a doble cara.']))+gdocs('Archivo → Configuración de página (por defecto, 2,54 cm en los cuatro lados). Encabezado, pie y números de página están en el menú Insertar.'))};
+
+const vPlantillas=()=>title('Trabajar con plantillas','Documentos con la estructura ya preparada: fax, carta, currículum…')+
+ cols(card('Qué son',list(['Al abrir un documento en blanco ya usas una plantilla: define márgenes, fuente y espaciado (en Word se llama <b>Normal</b>).','Puedes usar las que trae el programa o crear las tuyas.'])),card('Crear la tuya',list(['Configura márgenes, letra, encabezado…','<b>Guardar como</b> y elige <b>.dotx</b> (Word) o plantilla <b>.ott</b> (Writer).'])),gdocs('En la pantalla de inicio de Documentos, abre la galería de plantillas y elige un currículum o una carta.'))+
+ `<div class="card" style="text-align:center"><div class="keys"><span class="paper in" style="font-size:.7em">📄 Plantilla<br>CV vacío</span> ➜ <span class="paper in" style="font-size:.7em;animation-delay:.5s">🧑 CV de Ana</span> <span class="paper in" style="font-size:.7em;animation-delay:.9s">🧑 CV de Luis</span> <span class="paper in" style="font-size:.7em;animation-delay:1.3s">🧑 CV de Eva</span></div>Una plantilla, muchos documentos. La original no se modifica.</div>`;
+
+const EXT={docx:['Documento de Word (desde Office 2007).',['Word ✅','Writer ✅','Google Docs ✅'],'Para seguir editando en Word. Las versiones anteriores usaban .doc.'],
+ odt:['Documento de Writer. Es un formato abierto (OpenDocument).',['Writer ✅','Word ✅','Google Docs ✅'],'Para seguir editando con software libre.'],
+ pdf:['Portable Document Format. Lo creó Adobe y hoy es un estándar abierto (ISO).',['Navegador ✅','Móvil ✅','Lector PDF ✅'],'Para entregar: se ve igual en todas partes y no está pensado para editarlo.'],
+ rtf:['Rich Text Format: texto con formato básico.',['Casi cualquier procesador ✅'],'Cuando no sabes qué programa tiene la otra persona. Puede perder diseño.'],
+ dotx:['Plantilla de Word.',['Word ✅'],'Para crear muchos documentos con el mismo diseño.'],
+ ott:['Plantilla de Writer.',['Writer ✅'],'Lo mismo que .dotx, en Writer.']};
+const vFormatos=()=>{S.ex??='pdf';const [d,a,u]=EXT[S.ex];return title('Formatos de archivo','Elige bien: la otra persona tiene que poder abrirlo.')+choice('ex',Object.keys(EXT).map(k=>[k,'.'+k]),'pdf')+
+ split(`<div class="paper in" style="text-align:center;font-size:1.4em">📄<br><b>trabajo.${S.ex}</b></div>`,card('.'+S.ex,`<p>${d}</p><div class="pick">${a.map((x,i)=>`<span class="card in" style="padding:.2em .6em;animation-delay:${.2+i*.2}s">${x}</span>`).join('')}</div><p><b>Cuándo:</b> ${u}</p>`))+gdocs('Archivo → Descargar → .docx, .odt, .rtf o .pdf.')};
+
+/* ---------- 3. Presentación ---------- */
+function portada(){
+  const mala=S.pt=='mala',c=S.pc;
+  return mala?`<div class="paper in" style="aspect-ratio:21/29.7;max-height:62vh;margin:auto;font-family:'Comic Sans MS',cursive;text-align:center"><p style="color:#f0f">TRABAJO</p><p style="color:#0a0;font-size:1.6em"><u>LOS ORDENADORES</u></p><p style="font-size:4em">🖥️🌈⭐</p><p style="color:#f90">por: yo</p></div>`
+   :`<div class="paper in" style="aspect-ratio:21/29.7;max-height:62vh;margin:auto;border-left:2em solid ${c};font-family:system-ui;display:flex;flex-direction:column;justify-content:space-between"><small style="text-align:right">IES · Digitalización 4º ESO</small><div><div style="font-size:1.9em;font-weight:800;color:${c};line-height:1.1">Componentes internos del ordenador</div><div style="height:5px;width:40%;background:${c};margin-top:.5em"></div></div><div style="font-size:4em;text-align:center">🖥️</div><small>Nombre y apellidos<br>Curso 2026/27</small></div>`;
+}
+const vPortada=()=>{S.pt??='buena';S.pc??='#15803d';return title('1. La portada es fundamental','Es la primera impresión de quien recibe el documento.')+split(choice('pt',[['mala','❌ Portada descuidada'],['buena','✅ Portada trabajada']],'buena')+(S.pt=='buena'?choice('pc',[['#15803d','Verde'],['#1d4ed8','Azul'],['#b91c1c','Rojo'],['#7c3aed','Morado']],'#15803d'):'')+portada(),
+ card('Consejos',list(['Huye de las portadas básicas de la infancia.','Usa fuentes originales y acordes con el tema.','Elige un color y mantenlo en imágenes, letras y detalles.','Juega con imágenes superpuestas o efectos.','Al principio inspírate en portadas que te gusten; poco a poco crearás tu estilo.'])))};
+
+const vIndice=()=>title('2. No pueden faltar: índice y bibliografía')+split(
+ `<div class="paper"><b>Índice</b>${[['1. Introducción',3],['2. Componentes internos',4],['2.1. Procesador',4],['2.2. Memoria RAM',5],['3. Conclusiones',6],['Bibliografía y webgrafía',7]].map(([t,p],i)=>`<div class="in" style="display:flex;gap:.4em;animation-delay:${i*.35}s;padding-left:${/^2\./.test(t)&&t[2]!=' '?1.5:0}em"><span>${t}</span><span style="flex:1;border-bottom:2px dotted #94a3b8"></span><span>${p}</span></div>`).join('')}</div>`+
+ card('Índice',list(['Se llama <b>tabla de contenidos</b> en Word y <b>sumario</b> en Writer.','Se genera solo si usas los estilos <b>Título 1, Título 2…</b>','Colócalo al principio (página 2).','Dale un diseño acorde con el resto.'])),
+ card('Bibliografía (libros)',`<p>Apellidos, inicial. (año). <i>Título</i>. Editorial.</p><p class="paper" style="padding-left:2em;text-indent:-1.5em">García, M. (2024). <i>Aprende a maquetar</i>. Editorial Ejemplo.</p><small>Libro inventado, solo para ver el formato. Muchas normas antiguas añaden la ciudad antes de la editorial.</small>`)+
+ card('Webgrafía (páginas web)','<p>Autor o entidad. (año). <i>Título de la página</i>. Dirección web. Fecha de consulta.</p>Colócala en la última página. Cita bien: dice mucho de la calidad de tu búsqueda.')+gdocs('Aplica estilos de título y usa Insertar → Índice (según la versión, dentro de «Elementos de la página»).'));
+
+function interior(){
+  const on=k=>S[k]=='1';
+  return `<div class="paper" style="font-family:system-ui;min-height:16em">${on('i1')?'<div class="in" style="text-align:right;font-size:.7em;color:#64748b;border-bottom:1px solid #cbd5e1">Ana Pérez · Componentes internos</div>':''}
+  <div style="font-size:1.4em;font-weight:800;color:${on('i2')?'#15803d':'#111'}">El procesador</div><p>El procesador ejecuta las instrucciones de los programas.</p>
+  <div class="in" style="display:grid;grid-template-columns:2fr 1fr;gap:.6em">${`<div style="border:${on('i3')?'0':'2px solid #111'};padding:.3em">La tabla coloca texto e imagen en su sitio.</div><div style="border:${on('i3')?'0':'2px solid #111'};text-align:center;font-size:2.5em">🧠</div>`}</div>
+  ${on('i4')?'<div class="in" style="text-align:center;font-size:.8em;color:#64748b;margin-top:2em">2</div>':''}</div>`;
+}
+const vInterior=()=>{const b=(k,t)=>{S[k]??='0';return `<button data-set="${k}" data-val="${S[k]=='1'?'0':'1'}" aria-pressed="${S[k]=='1'}">${t}</button>`};
+ return title('3. Diseña y trabaja el interior','Activa las mejoras y observa cómo cambia la página.')+`<div class="pick">${b('i1','Encabezado')}${b('i2','Color en títulos')}${b('i3','Ocultar bordes')}${b('i4','Número de página')}</div>`+interior()+
+ card('',list(['Si elegiste un color, mantenlo en títulos, subtítulos y tablas.','Encabezado con tu nombre y el título, más pequeño que el texto.','Usa tablas para colocar texto e imágenes y oculta sus bordes.','Imágenes de calidad (sin pixelar) y relacionadas con el contenido.']))};
+
+const PASOS=[['🌐','Entra en una web de tipografías de confianza y elige una. Mira su licencia de uso.'],['⬇️','Descárgala: será un archivo .ttf (u .otf), a veces dentro de un .zip que hay que descomprimir.'],['🖱️','Clic derecho sobre el archivo → <b>Instalar</b> (Windows 10 y 11).'],['🔤','Abre el procesador de texto: la fuente aparece en la lista.']];
+const vFuentes=()=>{S.pf??='1';const n=+S.pf;return title('4. Cómo instalar nuevas fuentes','La tipografía ayuda a comunicar las ideas.')+choice('pf',[['1','Paso 1'],['2','Paso 2'],['3','Paso 3'],['4','Paso 4']],'1')+
+ `<div class="cols">${PASOS.slice(0,n).map(([i,t],k)=>`<div class="card ${k==n-1?'in':''}" style="text-align:center"><div style="font-size:2.5em">${i}</div><b>${k+1}.</b> ${t}</div>`).join('')}</div>`+
+ gdocs('No hace falta instalar nada: abre la lista de fuentes → <b>Más fuentes</b> y añade las que quieras.')+card('','⚠️ En los ordenadores del instituto no instales nada sin permiso.')};
+
+/* ---------- 4. Prácticas ---------- */
+const practica=(h,sub,pasos,pista)=>title(h,sub)+card('Qué tienes que conseguir',list(pasos),'rule')+`<div class="card"><details><summary>💡 Pista</summary>${pista}</details></div>`;
+
+const CH=[
+ ['con','1. Acciones y conceptos fundamentales','#1d4ed8',[
+  ['Procesador de texto',()=>title('¿Qué es un procesador de texto?')+card('','Una aplicación para <b>crear y dar formato a documentos</b>. Además permite insertar y editar imágenes, tablas, hojas de cálculo, etc.','rule')+cols(
+    card('Microsoft Word','Para Windows y macOS (también en web y móvil). Guarda por defecto en <b>.docx</b> y puede exportar a .pdf.'),
+    card('LibreOffice Writer','Software libre y gratuito. Guarda por defecto en <b>.odt</b> y puede exportar a .pdf.<br><small>LibreOffice nació en 2010 como bifurcación de OpenOffice.org, cuando este pasó a manos de Oracle. Descarga: es.libreoffice.org</small>'),
+    gdocs('Funciona en el navegador, guarda solo en Drive y permite trabajar varias personas a la vez.'))],
+  ['Ventana de Word',vWord],['Ventana de Writer',vWriter],['Mover el cursor',vCursor],['Atajos en acción',vAtajosDemo],
+  ['Tabla de atajos',()=>title('Atajos de teclado','Los de Word son los de la versión en español.')+table(['Acción','Word','Google Docs'],TABLA_AT)],
+  ['Comprueba',()=>quiz('a',[
+    ['¿Qué extensión guarda Writer por defecto?',['.docx','.odt','.pdf'],1,'.odt es el formato de Writer.'],
+    ['En Word en español, ¿qué hace Ctrl + G?',['Guardar','Pegar','Ir al final'],0,'G de Guardar.'],
+    ['¿Qué tecla lleva el cursor al principio de la línea?',['Re Pág','Inicio','Esc'],1,'Con Ctrl, va al principio del documento.'],
+    ['En Google Docs, ¿cómo se pone negrita?',['Ctrl + N','Ctrl + B','Ctrl + K'],1,'B de «bold». Ctrl + N es el de Word en español.'],
+    ['Has borrado un párrafo sin querer. ¿Qué pulsas?',['Ctrl + Z','Ctrl + X','Supr'],0,'Ctrl + Z deshace.']])]
+ ]],
+ ['dis','2. Diseño de documentos','#7c3aed',[
+  ['Sangrías',vSangrias],['Tabulaciones',vTabs],['Columnas',vCols],['Plantillas',vPlantillas],['Configurar página',vPagina],['Formatos de archivo',vFormatos],
+  ['Comprueba',()=>quiz('b',[
+    ['En una bibliografía, la primera línea queda más afuera que el resto. Es una sangría…',['De primera línea','Francesa','Derecha'],1,'La francesa «saca» la primera línea.'],
+    ['Quieres una lista de precios con las comas alineadas. ¿Qué tabulación usas?',['Izquierda','Centrada','Punto decimal'],2,'Alinea por el separador decimal.'],
+    ['¿Qué formato eliges para entregar un trabajo que no se mueva?',['.pdf','.dotx','.rtf'],0,'El PDF se ve igual en todas partes.'],
+    ['¿Qué es un archivo .dotx?',['Una imagen','Una plantilla de Word','Un documento de Writer'],1,'La de Writer es .ott.'],
+    ['Un A4 vertical (21 cm) con márgenes laterales de 3 cm deja un ancho de texto de…',['18 cm','15 cm','21 cm'],1,'21 − 3 − 3 = 15 cm.']])]
+ ]],
+ ['pre','3. Presentación de trabajos','#15803d',[
+  ['Portada',vPortada],['Índice y bibliografía',vIndice],['Interior',vInterior],['Fuentes',vFuentes],
+  ['Comprueba',()=>quiz('c',[
+    ['¿Qué necesitas para que el índice se genere solo?',['Escribir en mayúsculas','Usar estilos de título','Poner los puntos a mano'],1,'El programa lee los estilos Título 1, 2…'],
+    ['¿Dónde se coloca la bibliografía?',['En la portada','En la última página','En el encabezado'],1,'Al final del trabajo.'],
+    ['¿Cómo debe ser la letra del encabezado?',['Más pequeña que el texto','Más grande que el título','Igual que la portada'],0,'Informa sin distraer.'],
+    ['Para colocar texto junto a una imagen sin que se muevan, puedes usar…',['Muchos espacios','Una tabla sin bordes visibles','Muchos Intro'],1,'La tabla sujeta cada cosa en su sitio.']])]
+ ]],
+ ['pra','4. Prácticas en Google Docs','#c2410c',[
+  ['Carta',()=>practica('Práctica 1 · Una carta formal','Sangrías, alineación y atajos.',['Datos del remitente alineados a la derecha.','Cuerpo justificado y con sangría de primera línea.','Despedida y firma centradas.','Usa solo atajos para negrita, alineación y deshacer.'],'Formato → Alinear y sangrar → Opciones de sangría → Primera línea.')],
+  ['Lista de precios',()=>practica('Práctica 2 · La carta de una cafetería','Tabulaciones.',['Al menos 8 productos con su precio.','Nombres a la izquierda y precios alineados a la derecha con una sola tabulación.','Sin usar espacios repetidos ni tablas.'],'Selecciona todas las líneas antes de poner la tabulación en la regla y pulsa Tab una vez entre nombre y precio.')],
+  ['Folleto',()=>practica('Práctica 3 · Folleto a columnas','Página y columnas.',['Página en horizontal con márgenes de 1,5 cm.','Tres columnas sobre un viaje, un evento o un club.','Un título por columna y al menos dos imágenes.'],'Archivo → Configuración de página y después Formato → Columnas. Para saltar de columna: Insertar → Salto.')],
+  ['Trabajo completo',()=>practica('Práctica 4 · Un trabajo bien presentado','Todo lo aprendido.',['Portada trabajada.','Índice automático.','Dos apartados con estilos de título, encabezado y número de página.','Bibliografía o webgrafía bien citada.','Entrega en .pdf.'],'Antes de descargar, actualiza el índice y revisa que ningún título se quede solo al final de una página.')]
+ ]]
+];
+
+const EX=[
+ {id:'1',t:'Procesadores',q:['Nombra tres procesadores de texto e indica en cuál no hace falta instalar nada en el ordenador.'],r:['Microsoft Word, LibreOffice Writer y Documentos de Google.','Documentos de Google funciona en el navegador (Word también tiene versión web).']},
+ {id:'2',t:'Atajos',q:['Escribe el atajo de Word en español y el de Google Docs para: negrita, seleccionar todo y centrar.'],r:['Negrita: Word <b>Ctrl + N</b> · Docs <b>Ctrl + B</b>','Seleccionar todo: Word <b>Ctrl + E</b> · Docs <b>Ctrl + A</b>','Centrar: Word <b>Ctrl + T</b> · Docs <b>Ctrl + Mayús + E</b>']},
+ {id:'3',t:'Cursor',q:['Estás en mitad de la página 5. ¿Qué pulsas para: a) ir al principio del documento, b) ir al final de la línea, c) bajar una pantalla?'],r:['a) <b>Ctrl + Inicio</b>','b) <b>Fin</b>','c) <b>Av Pág</b>']},
+ {id:'4',t:'Sangrías',q:['Dibuja un párrafo de 4 líneas con sangría francesa, otro con sangría de primera línea y explica en qué se diferencian.'],r:['Francesa: la primera línea sobresale por la izquierda y las demás entran.','De primera línea: la primera entra y las demás quedan en el margen.']},
+ {id:'5',t:'Tabulaciones',q:['¿Qué tipo de tabulación pondrías en cada columna de una factura: nombre del artículo, cantidad y precio con decimales?'],r:['Nombre: <b>izquierda</b>.','Cantidad: <b>centrada</b> (o derecha).','Precio: <b>punto decimal</b> (o derecha si todos llevan dos decimales).']},
+ {id:'6',t:'Márgenes',q:['Un folio A4 mide 21 × 29,7 cm. Con márgenes de 2,5 cm arriba y abajo y 3 cm a los lados, ¿qué tamaño tiene la zona de escritura?'],r:['Ancho: 21 − 3 − 3 = <b>15 cm</b>','Alto: 29,7 − 2,5 − 2,5 = <b>24,7 cm</b>']},
+ {id:'7',t:'Formatos',q:['¿Qué extensión usarías para: a) entregar el trabajo definitivo, b) que un compañero lo siga editando en Writer, c) reutilizar el diseño de tu currículum en Word?'],r:['a) <b>.pdf</b>','b) <b>.odt</b>','c) <b>.dotx</b>']},
+ {id:'8',t:'Portada',q:['Haz un boceto de la portada de un trabajo sobre reciclaje. Indica color principal, tipo de letra y dónde va cada elemento.'],r:['Respuesta abierta. Debe tener: título destacado, un solo color principal, imagen relacionada y de calidad, y nombre y curso.']},
+ {id:'9',t:'Bibliografía',q:['Ordena y escribe correctamente esta referencia inventada: Editorial Norte · 2023 · <i>Redes para todos</i> · Laura Sánchez.'],r:['Sánchez, L. (2023). <i>Redes para todos</i>. Editorial Norte.']},
+ {id:'10',t:'Detecta errores',q:['Un trabajo tiene: precios alineados con espacios, índice escrito a mano, imágenes pixeladas y no tiene números de página. Propón la solución a cada fallo.'],r:['Precios: tabulaciones o tabla sin bordes.','Índice: estilos de título e índice automático.','Imágenes: usar otras con más resolución y no ampliarlas de más.','Números: Insertar → Números de página.']}
+];
+
+const drawing=()=>annot||(mode=='tema'&&tab=='piz');
+const key=()=>mode=='ej'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${(mode=='tema'&&tab=='piz')?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=mode=='tema'&&tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight;
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+
+
+/* ===== Motor de la app (no editar) ===== */
+const EXS=typeof EX!='undefined'?EX:[];
+const BLQ=APP.bloques||null;
+const PLANT=APP.plantillas||{};
+const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];
+tab=CAPS[0][0];
+function viewPiz(){const T=[['blanco','En blanco'],['cuadro','Cuadrícula'],...Object.keys(PLANT).map(k=>[k,k])];
+  return `<div class="pick tplbar">${T.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${PLANT[tpl]?`<div style="width:min(80%,900px)">${PLANT[tpl]}</div>`:''}</div>`}
+function viewEx(){const e=EXS[exi],b=e.id[0];
+  const blocks=BLQ?`<div class="pick">${Object.entries(BLQ).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div>`:'';
+  const imgs=(e.img||[]).map(f=>`<div class="card fig"><img src="img/${f}" alt="Figura del ejercicio ${e.id}"></div>`).join('')+(e.fig?card('',e.fig):'');
+  const q=card('',[].concat(e.q).map(p=>`<p>${p}</p>`).join(''),'q');
+  return `${blocks}<div class="pick nums">${EXS.map((x,i)=>!BLQ||x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>${title('Ejercicio '+e.id+(e.t?' · '+e.t:''),'Hazlo en tu cuaderno.')}${imgs?split(q,imgs):q}
+<div class="pick"><button data-ex="${exi-1}" ${exi?'':'disabled'}>◀ Anterior</button>${e.r?`<button data-act="sol" class="solb">${sol?'Ocultar solución':'Ver solución'}</button>`:''}<button data-ex="${exi+1}" ${exi<EXS.length-1?'':'disabled'}>Siguiente ▶</button></div>${sol&&e.r?card('',list([].concat(e.r)),'sol'):''}`}
+function render(){
+  const ch=CAPS.find(c=>c[0]==tab),ej=mode=='ej';
+  document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>`<button role="tab" data-sec="${i}" aria-selected="${i==sec}" style="--t:${ch[2]}">${s[0]}</button>`).join(''):'';
+  const e=$('#sub'),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40;
+  if($('#bej'))$('#bej').setAttribute('aria-pressed',ej);
+  LIVE=null;
+  $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
+  board();
+}
+function go(t,s=0){mode='tema';tab=t;sec=s;sol=false;render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
+document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
+document.addEventListener('toggle',()=>board(),true);
+document.addEventListener('load',e=>{if(e.target.tagName=='IMG')board()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(d.sec)go(tab,+d.sec);
+  else if(d.ex){exi=+d.ex;sol=false;render()}
+  else if(d.bl){exi=EXS.findIndex(x=>x.id[0]==d.bl);sol=false;render()}
+  else if(d.act=='sol'){sol=!sol;render()}
+  else if(d.set){S[d.set]=d.val;render()}
+  else if(b.id=='blab'){const f=$('#lab iframe');if(!f.getAttribute('src'))f.src=APP.lab.url;$('#lab').hidden=false}
+  else if(b.id=='labx')$('#lab').hidden=true;
+  else if(b.id=='bej'){mode=mode=='ej'?'tema':'ej';sol=false;render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+const FLAT=CAPS.flatMap(c=>c[3].map((s,i)=>[c[0],i]));
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
+  if(mode=='ej'){const n=exi+d;if(EXS[n]){exi=n;sol=false;render()}return}
+  const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
+});
+document.title=APP.titulo;$('header h1').textContent=APP.titulo;
+$('.bigbar').innerHTML=(APP.lab?`<button id="blab">${APP.lab.texto}</button>`:'')+(EXS.length?`<button id="bej" aria-pressed="false">📝 Ejercicios (${EXS.length})</button>`:'');
+render();
+
+</script>
+</body>
+</html>
