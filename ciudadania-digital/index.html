@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciudadanía digital y la IA · 4º ESO</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<style>
+.bigbar{display:flex;gap:.7em;padding:0 1em .8em}.bigbar:empty{display:none}
+.bigbar button{flex:1;font-size:1.35em;font-weight:800;padding:.7em;color:#fff;border:0}
+#blab{background:#c2410c}#bej{background:#1d4ed8}#bej[aria-pressed=true]{outline:5px solid #f59e0b}
+#nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}#nav label{font-weight:800}
+#cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+main svg text{font-family:system-ui,sans-serif;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;margin:1em 0}
+.card h3{color:var(--c);margin-bottom:.35em}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.nums button{min-width:3.4em;font-weight:700}
+.sl{display:grid;gap:.1em;margin-bottom:.4em}.sl input{width:100%;accent-color:var(--c);height:2em}
+#live svg{max-height:45vh}
+.formula{font:700 1.5em Cambria,"Times New Roman",serif;background:var(--card);border-left:8px solid var(--c);border-radius:.3em;padding:.3em .7em;margin:.4em 0}
+.leg dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em;margin:.4em 0 0}.leg dt{font:700 1.2em Cambria,serif;color:var(--c)}.leg dd{margin:0}.leg em{color:var(--soft)}
+.tw{overflow-x:auto}table.res{width:100%;font:inherit;background:var(--card)}table.res th,table.res td{border:1px solid var(--line);padding:.5em;vertical-align:middle}table.res svg{width:7em;margin:auto}
+.fig{background:#fff}.fig img{display:block;max-width:100%;max-height:60vh;margin:auto}
+.q{font-size:1.15em}.solb{background:#15803d;border-color:#15803d;color:#fff;font-weight:800}.sol{font-size:1.15em;border-color:#15803d;margin-top:.6em}
+button:disabled{opacity:.4}
+@media (max-width:700px){.split{grid-template-columns:1fr}.bigbar button{font-size:1.05em}#sub{flex-wrap:nowrap;overflow-x:auto}#sub button{flex:0 0 auto}.title h2{font-size:1.5em}}
+#lab{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}#lab[hidden]{display:none}
+#lab button{margin:.4em;font-weight:800;background:#c2410c;color:#fff;border:0}#lab iframe{flex:1;border:0;width:100%}
+</style>
+</head>
+<body>
+<header><h1></h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<div class="bigbar"></div>
+<nav id="nav"></nav>
+<nav id="sub" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
+<div id="lab" hidden><div><button id="labx">← Volver al tema</button></div><iframe title="Laboratorio"></iframe></div>
+<script>
+
+/* ===== Ayudas para escribir el contenido ===== */
+const $=s=>document.querySelector(s);
+const S={};
+let tab,sec=0,mode='tema',sol=false,exi=0,LIVE=null;
+let annot=false,tpl='blanco',penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const nf=(v,d=2)=>(+v).toLocaleString('es-ES',{maximumFractionDigits:d});
+const rad=g=>g*Math.PI/180;
+const title=(h,t='')=>`<div class="title"><h2>${h}</h2><span>${t}</span></div>`;
+const card=(h,b,cls='')=>`<div class="card ${cls}">${h?`<h3>${h}</h3>`:''}${b}</div>`;
+const cols=(...c)=>`<div class="cols">${c.join('')}</div>`;
+const split=(a,b)=>`<div class="split"><div class="stack">${a}</div><div class="stack">${b}</div></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const formula=(fs,vars)=>[].concat(fs).map(f=>`<div class="formula">${f}</div>`).join('')+`<div class="card leg"><b>Qué es cada magnitud</b><dl>${vars.map(([s,m,u])=>`<dt>${s}</dt><dd>${m}${u?` <em>(${u})</em>`:''}</dd>`).join('')}</dl></div>`;
+const table=(head,rows)=>`<div class="tw"><table class="res"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const svg=(w,h,body,label='Dibujo')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=4,dash=0)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="8 6"':''} stroke-linecap="round"/>`;
+const tx=(x,y,t,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c}">${t}</text>`;
+const arrow=(x1,y1,x2,y2,c='#dc2626',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.8,p=d=>`${x2-h*Math.cos(a+d)},${y2-h*Math.sin(a+d)}`;return ln(x1,y1,x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a),c,w)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
+/* simuladores: inter(funcionQueDibuja, controles) */
+const slider=(k,label,min,max,step,unit,def)=>{S[k]??=def;return `<label class="sl"><span>${label}: <b id="v_${k}">${nf(S[k])} ${unit}</b></span><input type="range" data-s="${k}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`};
+const choice=(k,options,def)=>{S[k]??=def;return `<div class="pick">${options.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</div>`};
+const inter=(fn,controls)=>{LIVE=fn;return `<div class="card">${controls}<div id="live">${fn()}</div></div>`};
+
+/* ===== CONTENIDO ===== */
+const APP={titulo:'Ciudadanía digital y la IA · 4º ESO',lab:{texto:'🧪 Práctica interactiva',url:'interactivo.html'},bloques:null,plantillas:{}};
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+@keyframes sale{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:sale .5s ease both}
+.qz{display:grid;gap:.7em}.qz .pick{margin:.4em 0 0}
+.qz .pick button.ok{background:#15803d;border-color:#15803d;color:#fff}
+.qz .pick button.ko{background:#b91c1c;border-color:#b91c1c;color:#fff}
+details{margin-top:.5em}summary{cursor:pointer;font-weight:800;color:var(--c)}
+.steps{display:flex;flex-wrap:wrap;gap:.6em;align-items:stretch}
+.steps>div{flex:1 1 11em;border:3px solid var(--c);border-radius:14px;padding:.6em .8em}
+.url{font:800 1.25em ui-monospace,monospace;word-break:break-all;text-align:center;margin:.6em 0}
+.url span{padding:.1em .15em;border-radius:6px}.url span.on{background:#fde047;color:#111}
+.mail{background:#fff;color:#111;border:2px solid #94a3b8;border-radius:10px;padding:.8em 1em}
+.mail mark{background:#fecaca;color:#111;border-radius:4px;outline:3px solid #dc2626;animation:lat 1s ease-in-out infinite}
+@keyframes lat{50%{outline-color:#f59e0b}}
+.code{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:.8em;font:600 .95em/1.5 ui-monospace,monospace;white-space:pre-wrap}
+.web{background:#fff;color:#111;border:2px solid #94a3b8;border-radius:10px;padding:.8em;font-family:Georgia,serif}
+.tok{display:inline-block;border:2px solid var(--c);border-radius:8px;padding:.1em .45em;margin:.15em;font-weight:800;animation:sale .4s ease both}
+.bars{display:grid;gap:.45em}.bars>div{display:grid;grid-template-columns:8em 1fr 3.5em;gap:.5em;align-items:center}
+.bars i{display:block;height:1.2em;border-radius:6px;background:var(--c);transform-origin:left;animation:crece .9s ease both}
+@keyframes crece{from{transform:scaleX(0)}}
+.pto{animation:viaja 1.6s ease both}
+@keyframes viaja{from{transform:translate(var(--x),var(--y))}}
+.rob{animation:ruta 4.5s steps(1,end) infinite}
+.red line{stroke:#94a3b8;stroke-width:2;stroke-dasharray:7 9;animation:flujo 1s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-32}}
+.red circle{animation:brilla 2.4s ease-in-out infinite}
+@keyframes brilla{50%{fill:#f59e0b}}
+main svg{max-height:44vh}
+.code{word-break:break-word;min-width:0}.web{min-width:0;word-break:break-word}
+@media(max-width:600px){table.res{font-size:.72em}table.res th,table.res td{padding:.3em .2em}}
+</style>`);
+
+function quiz(id,qs){
+  if(S['r_'+id]){qs.forEach((q,i)=>delete S[id+i]);delete S['r_'+id]}
+  let ok=0,done=0;
+  const html=qs.map(([q,ops,good,why],i)=>{const k=id+i,v=S[k];if(v!==undefined){done++;if(+v===good)ok++}
+    return `<div class="card"><b>${i+1}. ${q}</b><div class="pick">${ops.map((_,n)=>(n+i*2+id.charCodeAt(0))%ops.length).map(j=>[ops[j],j]).map(([o,j])=>`<button data-set="${k}" data-val="${j}" class="${v!==undefined&&+v===j?(j===good?'ok':'ko'):''}">${o}</button>`).join('')}</div>${v!==undefined?`<div class="ans">${+v===good?'✅ Correcto. '+why:'❌ Prueba otra vez.'}</div>`:''}</div>`}).join('');
+  return title('Comprueba lo que sabes',`Aciertos: <b>${ok} / ${qs.length}</b>`)+`<div class="qz">${html}</div>`+(done?`<div class="pick"><button data-set="r_${id}" data-val="1">↺ Empezar de nuevo</button></div>`:'');
+}
+const seq=a=>`<div class="steps">${a.map((s,i)=>`<div class="in" style="animation-delay:${i*.35}s"><b>${s[0]}</b><br>${s[1]}</div>`).join('')}</div>`;
+const sel=(k,def)=>S[k]===undefined?def:S[k];
+const pick=(k,ops,def)=>choice(k,ops,def);
+
+/* ===== 1. Internet ===== */
+const URLP=[['https://','Protocolo','Las reglas de la comunicación. La <b>s</b> de https indica que va cifrada.'],['www.museoreinasofia.es','Dominio','El nombre del servidor. <b>.es</b> es el dominio de España (no significa que el servidor esté físicamente aquí). .com: comercial. .org: organizaciones.'],['/exposiciones','Carpeta','La carpeta del servidor donde está el archivo.'],['/actuales.html','Archivo','La página concreta que se pide.']];
+function simUrl(){const k=+sel('url',0);return `<div class="url">${URLP.map((p,i)=>`<span class="${i===k?'on':''}">${p[0]}</span>`).join('')}</div>`+pick('url',URLP.map((p,i)=>[String(i),p[1]]),'0')+`<div class="card in"><b>${URLP[k][1]}</b><br>${URLP[k][2]}</div>`}
+const DNS=[['1. Escribes el nombre','Tu navegador quiere abrir <b>ejemplo.es</b>, pero los equipos se localizan por números.'],['2. Preguntas al DNS','El navegador pregunta al servidor DNS: «¿qué IP tiene ejemplo.es?»'],['3. El DNS responde','«Su IP es 203.0.113.25» (una dirección reservada para ejemplos).'],['4. Pides la página','El navegador envía la petición a esa IP.'],['5. Llega la web','El servidor responde con el HTML y el navegador lo dibuja.']];
+function simDns(){const k=+sel('dns',0);
+  const box=(x,y,t,c)=>`<rect x="${x}" y="${y}" width="170" height="60" rx="14" fill="${c}"/>`+`<text x="${x+85}" y="${y+37}" text-anchor="middle" style="fill:#fff;font-size:19px;font-weight:700">${t}</text>`;
+  const rutas=[null,[185,150,480,60],[480,60,185,150],[185,165,480,240],[480,240,185,165]];
+  let m='';if(rutas[k]){const[a,b,c,d]=rutas[k];m=ln(a,b,c,d)+`<circle class="pto" cx="${c}" cy="${d}" r="13" fill="#f59e0b" style="--x:${a-c}px;--y:${b-d}px"/>`}
+  return pick('dns',DNS.map((d,i)=>[String(i),String(i+1)]),'0')+svg(660,300,box(10,128,'💻 Tu equipo','#1d4ed8')+box(480,30,'📖 DNS','#7c3aed')+box(480,210,'🗄️ Servidor web','#15803d')+m,'Recorrido de una petición web')+`<div class="card in"><b>${DNS[k][0]}</b><br>${DNS[k][1]}</div>`}
+function simHtml(){const k=sel('tag','h1');
+  const T={h1:['<h1>Mi página</h1>','<h1 style="margin:0">Mi página</h1>','h1: un título principal.'],p:['<p>Un párrafo con <b>negrita</b>.</p>','<p>Un párrafo con <b>negrita</b>.</p>','p: un párrafo. b: negrita.'],a:['<a href="https://www.juntadeandalucia.es">Ir a la Junta</a>','<p><u style="color:#1d4ed8">Ir a la Junta</u></p>','a: un hipervínculo. href indica el destino.']};
+  const esc=s=>s.replace(/</g,'&lt;');
+  return pick('tag',[['h1','Título'],['p','Párrafo'],['a','Enlace']],'h1')+split(`<div class="code">${esc('<!DOCTYPE html>\n<html>\n<body>\n  '+T[k][0]+'\n</body>\n</html>')}</div>`,`<div class="web in">${T[k][1]}</div>`)+`<p>${T[k][2]}</p>`}
+
+/* ===== 2. Historia ===== */
+const HIT=[['1969','ARPANET','El 29 de octubre se envía el primer mensaje entre UCLA y el Stanford Research Institute. Querían escribir «login» y el sistema se cayó tras «lo».'],['1971','Correo electrónico','Nace el correo en red. El programa se llamaba SNDMSG.'],['1983','TCP/IP','ARPANET adopta el protocolo TCP/IP, diseñado en los años 70 por Robert Kahn y Vinton Cerf.'],['1990-91','La web','Tim Berners-Lee crea HTML, HTTP y las URL. La World Wide Web se presenta en 1991.'],['1996','Hotmail','Uno de los primeros correos web gratuitos.'],['1998','Google','Larry Page y Sergey Brin fundan Google.'],['2004-06','Redes sociales','Facebook nace en 2004 y se abre a todo el público en 2006. YouTube nace en 2005.']];
+function simHist(){const k=+sel('hit',0);
+  return pick('hit',HIT.map((h,i)=>[String(i),h[0]]),'0')+svg(700,90,ln(30,45,670,45)+HIT.map((h,i)=>`<circle cx="${40+i*103}" cy="45" r="${i===k?20:10}" fill="${i<=k?'#7c3aed':'#94a3b8'}"/>`).join(''),'Línea del tiempo')+`<div class="card in"><h3>${HIT[k][0]} · ${HIT[k][1]}</h3>${HIT[k][2]}</div>`}
+
+/* ===== 3. Seguridad ===== */
+function simPass(){const k=sel('pw','1');
+  const P={1:['laura2011','Segundos','#b91c1c','Un nombre y un año: es lo primero que se prueba.'],2:['L4ur@2011!','Poco','#b45309','Tiene símbolos, pero sigue el patrón nombre + año.'],3:['gato-Tren-nube-42-Lima','Muchísimo','#15803d','Larga, de palabras sin relación. Fácil de recordar y difícil de adivinar.']};
+  const p=P[k];return pick('pw',[['1','Ejemplo A'],['2','Ejemplo B'],['3','Ejemplo C']],'1')+`<div class="url">${p[0]}</div><div class="card in" style="border:4px solid ${p[2]}"><b>Aguanta: ${p[1]}</b><br>${p[3]}</div><p>No uses estos ejemplos: ya son públicos. Y no repitas contraseña entre servicios.</p>`}
+const TIPS=[['Sitios confiables','Tiendas conocidas. El https y el candado indican que la conexión va cifrada, <b>no</b> que la tienda sea honrada.'],['Lee reseñas','Mira opiniones del producto y del vendedor.'],['Software actualizado','Sistema, navegador y antivirus al día.'],['Contraseñas seguras','Largas y distintas en cada sitio.'],['No des de más','Nunca envíes tu contraseña ni datos bancarios por mensaje.'],['Privacidad y devoluciones','Léelas antes de pagar.'],['Pago seguro','Tarjeta virtual o pasarela reconocida.'],['Chollos imposibles','Un precio demasiado bajo suele ser una trampa.'],['Red segura','No pagues desde una wifi pública.'],['Desistimiento: 14 días','Sin dar explicaciones. Te devuelven el precio y el envío estándar de ida; el envío de <b>vuelta</b> puede ser a tu cargo si te avisaron. Hay excepciones (productos personalizados, contenido digital ya descargado…). La garantía por defectos sí es sin coste.']];
+
+/* ===== 4. Licencias ===== */
+const CC={BY:['si','si','no'],'BY-SA':['si','si','si'],'BY-NC':['no','si','no'],'BY-NC-SA':['no','si','si'],'BY-ND':['si','no','no'],'BY-NC-ND':['no','no','no']};
+function simCC(){const c=sel('com','si'),m=sel('mod','si');
+  let lic,txt;
+  if(m==='no'){lic=c==='si'?'BY-ND':'BY-NC-ND'}else{const s=sel('sa','no');lic='BY'+(c==='no'?'-NC':'')+(s==='si'?'-SA':'')}
+  return `<p><b>¿Permites uso comercial?</b></p>`+pick('com',[['si','Sí'],['no','No']],'si')+`<p><b>¿Permites modificar tu obra?</b></p>`+pick('mod',[['si','Sí'],['no','No']],'si')+(m==='si'?`<p><b>¿Obligas a compartir las versiones con la misma licencia?</b></p>`+pick('sa',[['si','Sí'],['no','No']],'no'):'')+`<div class="card in" style="text-align:center"><div class="url">CC ${lic}</div>Siempre: citar al autor (BY).</div>`}
+
+/* ===== 5. Comercio ===== */
+const FRA={rem:['De: <MK>avisos@banc0-seguro.xyz</MK>','El remitente imita al banco (un cero en lugar de una o) y usa un dominio raro.'],urg:['Asunto: <MK>¡Su cuenta se bloqueará en 24 horas!</MK>','Meten prisa para que no pienses.'],sal:['<MK>Estimado cliente</MK>:','Saludo genérico: no saben cómo te llamas.'],lin:['<MK>http://bit.ly/entra-aqui</MK>','Enlace acortado que oculta el destino. No lo abras.'],dat:['Introduzca <MK>su usuario y contraseña</MK>.','Ningún banco te pide la contraseña por correo.']};
+function simPhish(){const k=sel('ph','');const t=id=>FRA[id][0].replace('<MK>',k===id?'<mark>':'<span>').replace('</MK>',k===id?'</mark>':'</span>');
+  return `<div class="mail">${t('rem')}<br>${t('urg')}<hr>${t('sal')}<br>Hemos detectado un acceso extraño. ${t('dat')}<br>${t('lin')}</div><p><b>Descubre las 5 pistas:</b></p>`+pick('ph',[['rem','Remitente'],['urg','Urgencia'],['sal','Saludo'],['dat','Qué piden'],['lin','Enlace']],'')+(k?`<div class="ans in">${FRA[k][1]}</div>`:'')}
+function simPay(){const k=sel('pay','card');
+  const P={card:[['Tú','Escribes número, caducidad y código'],['Tienda','Envía el cobro al banco'],['Banco','Comprueba (y te pide confirmar en tu app)'],['Pagado','Débito: se descuenta ya. Crédito: se paga más tarde']],pp:[['Tú','Entras en tu cuenta PayPal'],['PayPal','Cobra de tu tarjeta o saldo'],['Tienda','Recibe el dinero, no tus datos de tarjeta']],virt:[['Banco','Te genera un número de tarjeta solo para internet'],['Tú','Recargas justo lo que vas a gastar'],['Tienda','Cobra esa cantidad'],['Si roban los datos','En la tarjeta no queda casi nada']]};
+  return pick('pay',[['card','Tarjeta'],['pp','PayPal'],['virt','Tarjeta virtual']],'card')+seq(P[k])}
+/* ===== 7. IA ===== */
+function netSvg(){const L=[[60,150,250],[40,110,190,260],[40,110,190,260],[110,190]],X=[80,250,420,590];let s='';
+  L.slice(0,3).forEach((a,i)=>a.forEach(y=>L[i+1].forEach(z=>s+=`<line x1="${X[i]}" y1="${y}" x2="${X[i+1]}" y2="${z}"/>`)));
+  L.forEach((a,i)=>a.forEach(y=>s+=`<circle cx="${X[i]}" cy="${y}" r="17" fill="#6366f1" style="animation-delay:${i*.6}s"/>`));
+  return svg(670,300,`<g class="red">${s}</g>`,'Red neuronal artificial con señales que avanzan')}
+function simSup(){const n=S.nej===undefined?2:S.nej;
+  const ac=Math.round(50+47*(1-Math.exp(-n/18)));
+  const em=['😄','😭','😀','😢','😁','😞','😊','😿'];
+  const grid=Array.from({length:Math.min(40,n)},(_,i)=>`<span class="tok" style="animation-delay:${i*.03}s">${em[i%8]} ${i%2?'triste':'feliz'}</span>`).join('');
+  return `<div>${grid}</div><div class="url">Aciertos con emojis nuevos: ${ac} %</div><div class="bars"><div><b>Aciertos</b><span><i style="width:${ac}%"></i></span><span>${ac} %</span></div></div>`}
+const PTS=[[70,60,'❤️',0],[600,240,'🍕',1],[300,150,'😂',2],[130,110,'💕',0],[520,200,'🍔',1],[360,60,'🤣',2],[95,150,'😍',0],[580,150,'🍎',1],[300,240,'😆',2],[180,80,'💘',0],[500,260,'🍩',1],[390,200,'😹',2]];
+function simUns(){const g=sel('clu','0')==='1';
+  const dest=[[130,90],[530,90],[330,220]],n=[0,0,0];
+  const s=PTS.map(([x,y,e,c],i)=>{const sx=40+(i*167)%600,sy=45+(i*97)%230;let X=sx,Y=sy;if(g){const k=n[c]++;X=dest[c][0]+(k%2)*60-30;Y=dest[c][1]+Math.floor(k/2)*52-20}
+    return `<g class="pto" style="--x:${g?sx-X:0}px;--y:${g?sy-Y:0}px"><text x="${X}" y="${Y}" text-anchor="middle" style="font-size:36px">${e}</text></g>`}).join('');
+  const circ=g?dest.map((d,i)=>`<circle cx="${d[0]}" cy="${d[1]+15}" r="88" fill="none" stroke="${['#db2777','#ca8a04','#2563eb'][i]}" stroke-width="4" stroke-dasharray="9 7"/>`).join(''):'';
+  return pick('clu',[['0','Datos sin etiquetas'],['1','▶ Agrupar']],'0')+svg(660,330,circ+s,'Agrupamiento de emojis')+(g?'<div class="ans">Ha hecho 3 grupos por parecido. No sabe que se llaman «amor», «comida» o «risa».</div>':'')}
+function simRef(){const k=sel('ref','1');
+  const C=80,pos=(c,f)=>`${c*C+40}px,${f*C+40}px`;
+  const R={1:[[0,2],[1,2],[1,1],[1,2],[0,2]],2:[[0,2],[0,1],[1,1],[2,1],[2,2]],3:[[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0]]};
+  const path=R[k];
+  const kf=`@keyframes ruta{${path.map(([c,f],i)=>`${Math.round(i*100/path.length)}%{transform:translate(${pos(c,f)})}`).join('')}100%{transform:translate(${pos(...path[path.length-1])})}}`;
+  let g='';for(let c=0;c<5;c++)for(let f=0;f<3;f++){const w=(c===2&&f===2)||(c===3&&f===1);g+=`<rect x="${c*C}" y="${f*C}" width="${C}" height="${C}" fill="${w?'#475569':'none'}" stroke="#94a3b8"/>`}
+  const info={1:['Intento 1','Da vueltas sin rumbo. Recompensa: <b>−3</b>.'],2:['Intento 20','Choca con un muro. Recompensa: <b>−10</b>.'],3:['Intento 500','Ha aprendido el camino a la meta. Recompensa: <b>+10</b>.']}[k];
+  return `<style>${kf}</style>`+pick('ref',[['1','Intento 1'],['2','Intento 20'],['3','Intento 500']],'1')+svg(400,240,g+`<text x="360" y="52" text-anchor="middle" style="font-size:38px">🏁</text><g class="rob"><text y="13" text-anchor="middle" style="font-size:38px">🤖</text></g>`,'Robot en un laberinto')+`<div class="card"><b>${info[0]}</b>: ${info[1]}</div>`}
+const GEN=[['El',[['gato',46],['perro',31],['cielo',23]]],['gato',[['duerme',52],['come',33],['vuela',15]]],['duerme',[['en',71],['mucho',24],['azul',5]]],['en',[['el',64],['su',32],['ayer',4]]],['el',[['sofá',58],['tejado',34],['martes',8]]]];
+function simGen(){const n=+sel('gen','0');
+  const words=['El',...GEN.slice(1,n+1).map(g=>g[0])];if(n>=GEN.length)words.push('sofá');
+  const ops=n<GEN.length?GEN[n][1]:null;
+  return `<div style="font-size:1.4em">${words.map(w=>`<span class="tok">${w}</span>`).join('')}${ops?'<span class="tok">❓</span>':''}</div>`+(ops?`<p><b>¿Qué palabra viene ahora?</b></p><div class="bars">${ops.map(([w,p],i)=>`<div><b>${i?w:'⭐ '+w}</b><span><i style="width:${p}%;animation-delay:${i*.2}s"></i></span><span>${p} %</span></div>`).join('')}</div><div class="pick"><button data-set="gen" data-val="${n+1}">▶ Elegir la más probable</button></div>`:`<div class="ans">Ha escrito una frase eligiendo una pieza detrás de otra. No ha comprobado si es verdad.</div><div class="pick"><button data-set="gen" data-val="0">↺ Repetir</button></div>`)}
+function simBias(){const p=S.mez===undefined?90:S.mez;
+  const acc=x=>Math.round(55+40*(1-Math.exp(-x/22)));
+  const a=acc(p),b=acc(100-p);
+  return `<p>Entrenamos un reconocedor de caras con <b>${p} %</b> de fotos del grupo A y <b>${100-p} %</b> del grupo B.</p><div class="bars"><div><b>Acierta en A</b><span><i style="width:${a}%"></i></span><span>${a} %</span></div><div><b>Acierta en B</b><span><i style="width:${b}%;background:#db2777"></i></span><span>${b} %</span></div></div>`+(Math.abs(a-b)>8?'<div class="ans">⚠️ Hay sesgo: falla mucho más con un grupo porque casi no lo ha visto.</div>':'<div class="ans">Con datos equilibrados, el trato es parecido.</div>')}
+function simPrompt(){const k=S.pr===undefined?'1':S.pr;
+  const P={1:['Háblame de internet.','Respuesta larga, genérica y quizá fuera de tu nivel.'],2:['Explica qué es el DNS.','Ya sabe el tema, pero no para quién ni cómo.'],3:['Eres profesor de 4º de ESO. Explica el DNS a un alumno que no lo conoce, con una comparación de la vida diaria, en 5 líneas.','Tiene papel, tarea, destinatario, ejemplo y formato: la respuesta será mucho más útil.']};
+  return pick('pr',[['1','Flojo'],['2','Mejor'],['3','Completo']],'1')+`<div class="code in">${P[k][0]}</div><div class="ans">${P[k][1]}</div>`}
+const CH=[
+['int','1. Fundamentos de internet','#0369a1',[
+ ['Qué es',()=>title('¿Qué es internet?')+card('Definición','Una <b>red mundial de ordenadores, descentralizada</b>, que se conectan entre sí mediante <b>protocolos</b> de comunicación, por cable de cobre, fibra, conexiones inalámbricas y otros medios.')+cols(card('🌐 Web (WWW)','Documentos y archivos enlazados.'),card('✉️ Comunicación','Correo, foros, mensajería.'),card('📁 Archivos','FTP y redes P2P.'),card('🎧 Tiempo real','Voz sobre IP, videollamada, streaming.'),card('🛒 Vida práctica','Compras, formación, banca, empleo.'))+'<p><b>Ojo:</b> internet es la red; la web es solo uno de sus servicios.</p>'],
+ ['Piezas',()=>title('El motor de la red')+seq([['🧩 HTML','El lenguaje de marcas con el que se escriben las páginas.'],['🧭 Navegador','Programa que interpreta el HTML y lo muestra: Chrome, Firefox, Safari, Edge, Opera.'],['🗄️ Servidor','Equipo siempre conectado donde se alojan las páginas.']])],
+ ['HTML',()=>title('HTML','HyperText Markup Language: lenguaje de marcas de hipertexto')+simHtml()],
+ ['URL',()=>title('Anatomía de una URL','Pulsa cada parte')+simUrl()],
+ ['DNS e IP',()=>title('Del nombre al número','El DNS traduce nombres en direcciones IP')+simDns()],
+ ['La IP',()=>title('Dirección IP')+cols(card('IPv4','4 números de 0 a 255 separados por puntos: <b>154.58.18.91</b>'),card('IPv6','Más larga. Se creó porque las IPv4 se agotaban.'),card('Pública y privada','En tu casa, cada aparato tiene una IP privada y todos salen a internet con la IP pública del router.'))+card('Pruébalo en Windows (símbolo del sistema)','<b>ipconfig</b>: muestra la IP de tu equipo.<br><b>nslookup dominio</b>: muestra la IP de una web.')],
+ ['Quiz',()=>quiz('a',[['¿Qué hace el DNS?',['Traduce nombres de dominio en direcciones IP','Cifra las contraseñas','Dibuja las páginas'],0,'Es como la agenda de contactos de internet.'],['En https://www.ejemplo.es/fotos/gato.html, el archivo es…',['gato.html','fotos','www.ejemplo.es'],0,'Va al final de la ruta.'],['¿Cuál puede ser una IPv4?',['192.168.1.20','300.12.4.1','www.12.es'],0,'Cada grupo va de 0 a 255.'],['El programa que interpreta el HTML es el…',['Navegador','Servidor','Router'],0,'Chrome, Firefox, Edge…']])]
+]],
+['his','2. Evolución histórica','#7c3aed',[
+ ['Línea del tiempo',()=>title('Hitos de internet','Pulsa cada año')+simHist()],
+ ['Personas',()=>title('Personas importantes')+cols(card('Alan Turing','Matemático británico. Sentó las bases teóricas de la computación y se preguntó si las máquinas pueden pensar.'),card('Bill Gates','Cofundador de Microsoft.'),card('Steve Jobs','Cofundador de Apple.'),card('Mark Zuckerberg','Cofundador de Facebook (Meta).'),card('Elon Musk','Empresario: Tesla, SpaceX y propietario de X (antes Twitter).'),card('Tim Berners-Lee','Creador de la World Wide Web.'))+'<details><summary>Para investigar: ¿qué mujeres faltan en esta lista?</summary><p>Por ejemplo, Ada Lovelace, Grace Hopper, Hedy Lamarr o Margaret Hamilton.</p></details>'],
+ ['Quiz',()=>quiz('b',[['La red antecesora de internet fue…',['ARPANET','Hotmail','WWW'],0,'1969.'],['¿Quién creó la World Wide Web?',['Tim Berners-Lee','Bill Gates','Alan Turing'],0,'En el CERN.'],['¿Qué se adoptó en 1983?',['El protocolo TCP/IP','El correo web','Google'],0,'Es el idioma común de la red.']])]
+]],
+['seg','3. Seguridad en internet','#b91c1c',[
+ ['Redes sociales',()=>title('Redes sociales')+card('Qué son','Estructuras que permiten intercambios de distintos tipos entre personas y se basan en la relación entre sus miembros.')+cols(card('Ejemplos','TikTok, Instagram, X, YouTube, Facebook, LinkedIn.'),card('Antes de publicar','¿Lo enseñarías en clase? ¿Sale otra persona sin permiso? ¿Se ve dónde estás?'),card('Si alguien te acosa','No respondas, guarda pruebas, bloquea, denuncia y cuéntalo a un adulto. Ayuda: <b>017</b> (INCIBE, gratuito).'))],
+ ['Tus datos',()=>title('Protección de datos')+cols(card('Datos personales','Nombre, dirección, teléfono, correo, foto… todo lo que te identifica.'),card('🙅 Desconocidos','No les des información personal, por amables que parezcan.'),card('🔒 Perfil privado','Solo ven tus publicaciones quienes tú aceptas.'),card('🔑 Contraseñas','Fuertes y sin nombres ni fechas. Activa la verificación en dos pasos.'))],
+ ['Contraseñas',()=>title('¿Cuánto aguanta?','Comparación orientativa')+simPass()],
+ ['10 consejos',()=>title('Compra segura','Pulsa para abrir cada consejo')+`<div class="grid">${TIPS.map((t,i)=>`<div class="card in" style="animation-delay:${i*.08}s"><details><summary>${i+1}. ${t[0]}</summary><p>${t[1]}</p></details></div>`).join('')}</div>`],
+ ['Quiz',()=>quiz('c',[['El candado del navegador garantiza que…',['La conexión va cifrada','La tienda es de fiar','El producto es original'],0,'Una web fraudulenta también puede tener candado.'],['¿Cuál es la mejor contraseña?',['Una frase larga de palabras sin relación','Tu nombre y tu año','123456'],0,'La longitud es lo que más protege.'],['Plazo general para desistir de una compra online:',['14 días naturales','48 horas','Un año'],0,'Con excepciones.'],['Teléfono de ayuda en ciberseguridad de INCIBE:',['017','091','112'],0,'Gratuito y confidencial.']])]
+]],
+['lic','4. Licencias','#15803d',[
+ ['Quién protege',()=>title('¿Quién protege nuestros derechos?')+cols(card('© Copyright','Derechos reservados al autor durante un tiempo. Para usar la obra hace falta su permiso.'),card('🄯 Copyleft','Puedes usarla y cambiarla, si tus versiones mantienen la misma licencia.'),card('🆑 Creative Commons','El autor elige las condiciones con las que se puede usar.'),card('Dominio público','Sin derechos de explotación: uso libre.'))],
+ ['Creative Commons',()=>title('Licencias Creative Commons')+table(['Licencia','Comercial','Modificar','Condición'],[['CC BY','Sí','Sí','Citar'],['CC BY-SA','Sí','Sí','Citar y compartir igual'],['CC BY-ND','Sí','No','Citar'],['CC BY-NC','No','Sí','Citar'],['CC BY-NC-SA','No','Sí','Citar y compartir igual'],['CC BY-NC-ND','No','No','Citar']])+'<p>BY: reconocimiento · SA: compartir igual · NC: no comercial · ND: sin obras derivadas</p>'],
+ ['Elige licencia',()=>title('Tu obra, tus condiciones')+simCC()+'<p>Herramienta oficial: <a href="https://creativecommons.org/chooser/" target="_blank" rel="noopener">creativecommons.org/chooser</a></p>'],
+ ['Propiedad intelectual',()=>title('Propiedad intelectual')+card('Qué es','Derechos legales sobre las creaciones: obras literarias, artísticas o musicales, invenciones, símbolos, nombres e imágenes comerciales.')+cols(card('No piratees','No descargues ni compartas obras protegidas sin permiso.'),card('Software legal','Respeta las licencias de uso.'),card('Cita al autor','Copiar y presentarlo como tuyo es plagio.'),card('Respeta las normas','Condiciones de servicio de cada plataforma.'))],
+ ['Software libre',()=>title('Las 4 libertades del software libre','Libre no significa gratis')+seq([['0 · Usar','Ejecutarlo con cualquier fin.'],['1 · Estudiar','Ver cómo funciona y adaptarlo (requiere el código).'],['2 · Distribuir','Compartir copias.'],['3 · Mejorar','Modificarlo y publicar las mejoras.']])],
+ ['Tipos de software',()=>title('Tipos según su licencia')+table(['Tipo','Qué significa','Ejemplo'],[['Libre / código abierto','Permite ver, cambiar y redistribuir el código','Firefox, LibreOffice'],['Con copyleft','Las versiones modificadas deben seguir siendo libres','Linux (GPL)'],['Freeware','Gratis, pero sin derecho a modificar','Adobe Acrobat Reader'],['Shareware','Periodo de prueba; luego se paga','WinRAR'],['Privativo','Uso y copia limitados por su dueño','Microsoft Office'],['Comercial','Hecho para ganar dinero (puede ser libre o no)','Photoshop']])],
+ ['Netiqueta',()=>title('Convivir en la red')+cols(card('Libertad de expresión','Puedes opinar. No puedes amenazar, humillar ni mentir sobre alguien.'),card('Netiqueta','Saluda, no escribas todo en MAYÚSCULAS, no reenvíes bulos.'),card('Antes de enviar','¿Se lo dirías a la cara?'))+card('Idea final','En internet cada acción cuenta y tiene un efecto real en otras personas.')],
+ ['Quiz',()=>quiz('d',[['Una foto con licencia CC BY-NC permite…',['Usarla en un trabajo de clase citando al autor','Venderla en camisetas','Usarla sin citar'],0,'NC prohíbe el uso comercial.'],['¿Qué distingue al software libre?',['Da las cuatro libertades','Siempre es gratis','No tiene licencia'],0,'La clave es la libertad, no el precio.'],['WinRAR es un ejemplo de…',['Shareware','Software libre','Dominio público'],0,'Prueba y después licencia de pago.'],['Copiar un texto y firmarlo como tuyo es…',['Plagio','Copyleft','Netiqueta'],0,'Cita siempre.']])]
+]],
+['com','5. Comercio electrónico','#b45309',[
+ ['Qué es',()=>title('Comercio electrónico (e-commerce)','Compra y venta de bienes o servicios por internet')+seq([['Años 60','Transferencias electrónicas de fondos.'],['Años 90','Auge con internet y la seguridad en línea.'],['Hoy','Móvil, grandes plataformas y dropshipping (el vendedor no tiene stock: envía el proveedor).']])+cols(card('🌍 Alcance','Mercado sin fronteras.'),card('🕓 24/7','Siempre abierto.'),card('💶 Costes','Menos infraestructura.'),card('📊 Datos','Publicidad personalizada con lo que haces.'))],
+ ['Modelos',()=>title('¿Quién vende a quién?','B = empresa (business) · C = consumidor · 2 = a')+table(['Modelo','Vende → compra','Ejemplo'],[['B2C','Empresa → consumidor','Amazon, PcComponentes, Zara'],['B2B','Empresa → empresa','Alibaba'],['C2C','Consumidor → consumidor','Wallapop'],['C2B','Particular → empresa','Freelancer.com']])+'<p>Una misma plataforma puede combinar varios modelos.</p>'],
+ ['Pagos',()=>title('Métodos de pago','Sigue el dinero')+simPay()],
+ ['Estafas',()=>title('Estafas frecuentes')+cols(card('🎣 Phishing','Correos o SMS que se hacen pasar por una empresa para robar datos.'),card('🕸️ Webs falsas','Imitan tiendas reales para quedarse con tu pago.'),card('💳 Fraude con tarjeta','Datos robados usados para comprar. Revisa tus movimientos.'))+card('Regla de oro','<b>Investiga antes de comprar.</b>')],
+ ['Caza el phishing',()=>title('Caza el phishing','Correo inventado')+simPhish()],
+ ['Quiz',()=>quiz('e',[['Vendes tu bici a otra persona en una app. Es…',['C2C','B2C','B2B'],0,'Entre consumidores.'],['Te llega un SMS: «paquete retenido, paga 1,99 € aquí». Haces…',['No pulsar y comprobarlo en la web oficial','Pagar: es poco','Reenviarlo a la clase'],0,'Buscan tu tarjeta, no 1,99 €.'],['¿Qué ventaja tiene la tarjeta virtual?',['Solo arriesgas lo que recargas','Da dinero gratis','No necesita banco'],0,'Limita el daño.']])]
+]],
+['adm','6. Administración en línea','#0f766e',[
+ ['Ventajas',()=>title('Gestión administrativa en línea')+split(card('🏛️ Presencial','Desplazamiento, colas y horario limitado.'),card('💻 En línea','<b>Comodidad</b> (desde cualquier lugar), <b>agilidad</b> (sin esperas) y <b>disponibilidad</b> 24/7.'))],
+ ['Servicios',()=>title('Servicios públicos en línea')+list(['Solicitud y renovación de documentos (DNI, pasaporte).','Inscripción en registros (civil, propiedad, vehículos).','Información fiscal y declaración de la renta.','Ayudas y subvenciones (por ejemplo, becas).','Educación, salud y seguridad social (en Andalucía: Séneca/iPasen y ClicSalud+).'])+'<p>Algunos trámites, como expedir el DNI, siguen exigiendo ir en persona: en línea pides la cita.</p>'],
+ ['Registros',()=>title('Registros digitales','Plataformas donde se guarda y gestiona información de registros públicos')+table(['Registro','Qué guarda'],[['Civil','Nacimientos, matrimonios, defunciones'],['Mercantil','Sociedades y actos de comercio'],['De la Propiedad','Titularidad y derechos sobre inmuebles']])+seq([['Acceso','Por la sede electrónica.'],['Consulta','Datos y certificados.'],['Seguridad','Confidencialidad e integridad.']])],
+ ['Certificados',()=>title('Certificados oficiales','Documentos de una autoridad que acreditan que un dato es cierto')+seq([['1. Identificarte','Con certificado, DNIe o Cl@ve.'],['2. Solicitar','Y pagar la tasa, si la hay.'],['3. Recibirlo','En PDF con firma electrónica.']])+table(['Certificado','Acredita'],[['Empadronamiento','Dónde resides'],['Antecedentes penales','Si existen o no antecedentes'],['Vida laboral','Tu situación en la Seguridad Social']])],
+ ['Tus llaves',()=>title('Certificado electrónico y DNI')+table(['','Certificado electrónico','DNI electrónico (DNIe)','App MiDNI'],[['Qué es','Archivo instalado en el equipo o móvil','Tarjeta con chip','DNI en el móvil'],['Lo emite','FNMT y otras entidades','Policía Nacional','Policía Nacional'],['Identificarte por internet','Sí','Sí (lector o NFC y PIN)','No'],['Firmar documentos','Sí','Sí','No'],['Identificarte en persona','No','Sí','Sí, en España']])+'<p><a href="https://www.sede.fnmt.gob.es/certificados/persona-fisica" target="_blank" rel="noopener">Certificado FNMT</a> · <a href="https://www.dnielectronico.es/PortalDNIe/" target="_blank" rel="noopener">Portal del DNIe</a></p>'],
+ ['Quiz',()=>quiz('f',[['¿Qué acredita el empadronamiento?',['Dónde resides','Que tienes trabajo','Que no tienes multas'],0,'Lo emite el ayuntamiento.'],['Para firmar un documento por internet puedes usar…',['Certificado electrónico','Una foto del DNI','La app MiDNI'],0,'MiDNI sirve para identificarte en persona.'],['La clave privada del certificado…',['Solo debe tenerla su titular','Se comparte con la tienda','Se publica'],0,'Con ella se firma en tu nombre.']])]
+]],
+['ia','7. Inteligencia artificial','#4338ca',[
+ ['Qué es',()=>title('¿Qué es la inteligencia artificial?')+card('Idea','Sistemas informáticos que realizan tareas que asociamos a la inteligencia humana: reconocer, predecir, recomendar, generar textos o imágenes y apoyar decisiones.')+split(card('Programa clásico','Una persona escribe las <b>reglas</b>: «si pasa esto, haz aquello».'),card('Aprendizaje automático (machine learning)','Se le dan <b>datos</b> y el sistema ajusta un modelo que encuentra patrones.'))+cols(card('Ya la usas','Filtro de spam, desbloqueo facial, recomendaciones, traductor, mapas, asistentes de voz.'))],
+ ['Redes neuronales',()=>title('Red neuronal artificial','Entradas → capas intermedias → respuesta')+netSvg()+'<p>Cada conexión tiene un «peso». <b>Entrenar</b> es ajustar millones de pesos hasta que se equivoque poco. No es un cerebro: son cálculos.</p>'],
+ ['Supervisado',()=>title('Aprendizaje supervisado','Aprende con ejemplos que ya traen la respuesta')+inter(simSup,slider('nej','Ejemplos etiquetados',0,80,2,'',2))+'<p>Ejemplo real: el filtro de spam. <i>Simulación: los porcentajes son inventados.</i></p>'],
+ ['No supervisado',()=>title('Aprendizaje no supervisado','Busca grupos sin que nadie le diga qué es cada cosa')+simUns()+'<p>Se usa, por ejemplo, para juntar usuarios con gustos parecidos y recomendarles contenido.</p>'],
+ ['Por refuerzo',()=>title('Aprendizaje por refuerzo','Prueba y error con premios y castigos')+simRef()+'<p>Se usa en videojuegos y robótica.</p>'],
+ ['IA generativa',()=>title('¿Cómo escribe un chatbot?','Predice el siguiente trozo de texto (token)')+simGen()+'<p><i>Probabilidades inventadas y simplificadas: un token puede ser parte de una palabra.</i></p>'],
+ ['Prompts',()=>title('Pedir bien','Persona · tarea · contexto · ejemplos · formato · tono')+simPrompt()],
+ ['Sesgos',()=>title('Sesgos','Si los datos están desequilibrados, la IA también')+inter(simBias,slider('mez','Fotos del grupo A',50,98,2,' %',90))+'<p><i>Simulación con cifras inventadas.</i></p>'],
+ ['Ética',()=>title('Pros y riesgos')+split(card('✅ Ayuda',list(['Accesibilidad: describir imágenes, leer textos, subtitular.','Más productividad y precisión.','Apoyo a la creación y a la búsqueda.'])),card('⚠️ Riesgos',list(['Uso indebido de datos personales.','Fotos, voces y vídeos falsos (deepfakes).','Cambios en el empleo.','Errores, sesgos e invenciones («alucinaciones»).','Dudas sobre derechos de autor.','Gasto de energía y agua en los centros de datos.'])))],
+ ['La ley',()=>title('Reglamento europeo de IA','Clasifica los usos según su riesgo')+table(['Riesgo','Ejemplo','Qué pasa'],[['Inaceptable','Puntuar a la gente por su conducta','Prohibido'],['Alto','IA que corrige exámenes o selecciona personal','Requisitos estrictos (a partir de diciembre de 2027)'],['Transparencia','Chatbots y deepfakes','Hay que avisar de que es IA'],['Mínimo','Filtro de spam, videojuegos','Sin obligaciones especiales']])],
+ ['Uso responsable',()=>title('Antes de usar una IA')+seq([['🔍 Verifica','Contrasta datos y fuentes: puede inventar con mucha seguridad.'],['🔒 Protege','No metas nombres, fotos ni datos tuyos o de otros.'],['✍️ Sé honesto','Di cuándo la has usado y sigue las normas de clase.'],['🧠 Piensa tú','Úsala para aprender, no para saltarte el aprendizaje.'],['🚫 No dañes','Nunca crees ni difundas imágenes o audios falsos de otra persona.']])],
+ ['Quiz',()=>quiz('g',[['Enseñar con miles de fotos etiquetadas «gato» o «perro» es aprendizaje…',['Supervisado','No supervisado','Por refuerzo'],0,'Tiene las respuestas.'],['Un robot que aprende un laberinto con premios y castigos usa aprendizaje…',['Por refuerzo','Supervisado','No supervisado'],0,'Prueba y error.'],['Un chatbot genera texto…',['Prediciendo el siguiente token','Copiando siempre de una enciclopedia','Pensando como una persona'],0,'Por eso puede equivocarse.'],['Una IA falla más con un grupo poco representado en sus datos. Es un…',['Sesgo','Virus','Token'],0,'El problema viene de los datos.'],['Si un chatbot te da una cita de un libro, debes…',['Comprobar que existe','Copiarla sin mirar','Darla por buena'],0,'Puede inventarla.']])]
+]]
+];
+const EX=[
+{id:'1',t:'Anatomía de una URL',q:['Separa e identifica las partes de <b style="word-break:break-all">https://www.juntadeandalucia.es/educacion/portals/index.html</b>'],r:['Protocolo: https · Dominio: www.juntadeandalucia.es · Carpetas: /educacion/portals · Archivo: index.html']},
+{id:'2',t:'¿IP válida?',q:['Indica cuáles son IPv4 válidas: 10.0.0.1 · 192.168.300.4 · 8.8.8.8 · 172.16.5'],r:['Válidas: 10.0.0.1 y 8.8.8.8. La segunda tiene un grupo mayor que 255 y la cuarta solo tiene tres grupos.']},
+{id:'3',t:'El viaje de una web',q:['Explica en 4 pasos qué ocurre desde que escribes una dirección hasta que ves la página.'],r:['1. El navegador pregunta al DNS la IP. 2. El DNS responde. 3. El navegador pide la página a ese servidor. 4. El servidor envía el HTML y el navegador lo muestra.']},
+{id:'4',t:'Huella digital',q:['Escribe tres datos tuyos que alguien podría averiguar mirando una foto subida a una red social y cómo evitarlo.'],r:['Por ejemplo: instituto (uniforme o fachada), dirección (portal o calle) y rutina (hora y lugar). Se evita revisando el fondo, quitando la ubicación y limitando quién la ve.']},
+{id:'5',t:'Elige licencia',q:['Quieres que usen tu canción gratis, citándote, sin ganar dinero con ella y que sus versiones lleven la misma licencia. ¿Cuál eliges?'],r:['<b>CC BY-NC-SA</b>']},
+{id:'6',t:'Devolución',q:['Compras unas zapatillas por 40 € más 4 € de envío estándar. Desistes a los 10 días y la tienda avisó de que la devolución la pagas tú (cuesta 5 €). ¿Cuánto te devuelven y cuánto has perdido?'],r:['Te devuelven 40 + 4 = <b>44 €</b>. Has perdido los <b>5 €</b> del envío de vuelta.']},
+{id:'7',t:'Modelo de negocio',q:['Clasifica: a) un fabricante vende tornillos a una constructora; b) una tienda te vende un móvil; c) vendes un libro usado a otra persona; d) ofreces tus diseños a una empresa.'],r:['a) B2B · b) B2C · c) C2C · d) C2B']},
+{id:'8',t:'Trámite',q:['Necesitas un certificado de empadronamiento. Escribe los pasos para pedirlo en línea y qué necesitas para identificarte.'],r:['Entrar en la sede electrónica del ayuntamiento, identificarse (certificado, DNIe o Cl@ve), solicitarlo y descargar el PDF firmado. Un menor normalmente necesita que lo haga su padre, madre o tutor.']},
+{id:'9',t:'Tipo de aprendizaje',q:['Di qué tipo de aprendizaje usarías: a) detectar fruta podrida con fotos ya clasificadas; b) agrupar clientes parecidos; c) enseñar a una IA a jugar a un videojuego.'],r:['a) Supervisado · b) No supervisado · c) Por refuerzo']},
+{id:'10',t:'Mejora el prompt',q:['Mejora «dame ideas para el trabajo» para que la respuesta sea útil.'],r:['Ejemplo: «Soy alumno de 4º de ESO. Dame 5 ideas para un trabajo de Digitalización sobre seguridad en redes, que pueda hacer en dos sesiones, en una lista y con una frase por idea».']},
+{id:'11',t:'Debate',q:['Un instituto quiere usar una IA para poner las notas. Escribe un argumento a favor, dos en contra y una condición que exigirías.'],r:['Respuesta abierta. A favor: rapidez. En contra: errores y sesgos; el alumnado no sabe por qué tiene esa nota. Condición: que un profesor revise y decida, y que se pueda reclamar.']}
+];
+
+const drawing=()=>annot||(mode=='tema'&&tab=='piz');
+const key=()=>mode=='ej'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${(mode=='tema'&&tab=='piz')?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=mode=='tema'&&tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight;
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+
+
+/* ===== Motor de la app (no editar) ===== */
+const EXS=typeof EX!='undefined'?EX:[];
+const BLQ=APP.bloques||null;
+const PLANT=APP.plantillas||{};
+const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];
+tab=CAPS[0][0];
+function viewPiz(){const T=[['blanco','En blanco'],['cuadro','Cuadrícula'],...Object.keys(PLANT).map(k=>[k,k])];
+  return `<div class="pick tplbar">${T.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${PLANT[tpl]?`<div style="width:min(80%,900px)">${PLANT[tpl]}</div>`:''}</div>`}
+function viewEx(){const e=EXS[exi],b=e.id[0];
+  const blocks=BLQ?`<div class="pick">${Object.entries(BLQ).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div>`:'';
+  const imgs=(e.img||[]).map(f=>`<div class="card fig"><img src="img/${f}" alt="Figura del ejercicio ${e.id}"></div>`).join('')+(e.fig?card('',e.fig):'');
+  const q=card('',[].concat(e.q).map(p=>`<p>${p}</p>`).join(''),'q');
+  return `${blocks}<div class="pick nums">${EXS.map((x,i)=>!BLQ||x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>${title('Ejercicio '+e.id+(e.t?' · '+e.t:''),'Hazlo en tu cuaderno.')}${imgs?split(q,imgs):q}
+<div class="pick"><button data-ex="${exi-1}" ${exi?'':'disabled'}>◀ Anterior</button>${e.r?`<button data-act="sol" class="solb">${sol?'Ocultar solución':'Ver solución'}</button>`:''}<button data-ex="${exi+1}" ${exi<EXS.length-1?'':'disabled'}>Siguiente ▶</button></div>${sol&&e.r?card('',list([].concat(e.r)),'sol'):''}`}
+function render(){
+  const ch=CAPS.find(c=>c[0]==tab),ej=mode=='ej';
+  document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>`<button role="tab" data-sec="${i}" aria-selected="${i==sec}" style="--t:${ch[2]}">${s[0]}</button>`).join(''):'';
+  const e=$('#sub'),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40;
+  if($('#bej'))$('#bej').setAttribute('aria-pressed',ej);
+  LIVE=null;
+  $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
+  board();
+}
+function go(t,s=0){mode='tema';tab=t;sec=s;sol=false;render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
+document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
+document.addEventListener('toggle',()=>board(),true);
+document.addEventListener('load',e=>{if(e.target.tagName=='IMG')board()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(d.sec)go(tab,+d.sec);
+  else if(d.ex){exi=+d.ex;sol=false;render()}
+  else if(d.bl){exi=EXS.findIndex(x=>x.id[0]==d.bl);sol=false;render()}
+  else if(d.act=='sol'){sol=!sol;render()}
+  else if(d.set){S[d.set]=d.val;render()}
+  else if(b.id=='blab'){const f=$('#lab iframe');if(!f.getAttribute('src'))f.src=APP.lab.url;$('#lab').hidden=false}
+  else if(b.id=='labx')$('#lab').hidden=true;
+  else if(b.id=='bej'){mode=mode=='ej'?'tema':'ej';sol=false;render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+const FLAT=CAPS.flatMap(c=>c[3].map((s,i)=>[c[0],i]));
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
+  if(mode=='ej'){const n=exi+d;if(EXS[n]){exi=n;sol=false;render()}return}
+  const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
+});
+document.title=APP.titulo;$('header h1').textContent=APP.titulo;
+$('.bigbar').innerHTML=(APP.lab?`<button id="blab">${APP.lab.texto}</button>`:'')+(EXS.length?`<button id="bej" aria-pressed="false">📝 Ejercicios (${EXS.length})</button>`:'');
+render();
+
+</script>
+</body>
+</html>
