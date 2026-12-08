@@ -42,6 +42,14 @@ svg{fill:none;stroke:#111;stroke-width:2;stroke-linejoin:round}
 svg text{stroke:none;fill:#111;font:14px system-ui,sans-serif}
 svg .k{fill:#111}
 .big{max-width:640px;margin:.6rem auto}
+.sim{background:#fff;color:#111;border:2px solid var(--ac);border-radius:12px;padding:.6rem;margin:.5rem 0;text-align:center}
+.sim .stage{cursor:pointer}.sim svg{max-width:560px;width:100%;height:auto}
+.sim .row{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.4rem 0}.sim .col{display:grid;gap:.4rem}
+.sim button{background:#fff;color:#111;border:2px solid #b9c8c2}.sim button.on{background:#17754a;border-color:#17754a;color:#fff}.sim button.main{font-weight:700;padding:.6rem 1.2rem}
+.sim button.right{background:#c9efd8;border-color:#17754a}.sim button.wrong{background:#ffd9d6;border-color:#e0352b}
+.sim [hidden]{display:none}
+.sim .say{font-weight:600;min-height:3em;margin:.4rem 0}.sim .leg{font-size:.8rem;margin:0}.sim label{display:block;font-size:.9rem}.sim input[type=range]{width:100%;max-width:420px;display:block;margin:.3rem auto}
+.sim .f{background:#e4f2ea;color:#111}.sim td,.sim th{text-align:center;border-color:#cdd8d4}.sim th{background:#e4f2ea}.sim tr.sel td{background:#fff3b0;font-weight:700}
 dialog{border:0;border-radius:12px;padding:.5rem;width:min(97vw,1300px);background:#fff;color:#111}
 dialog img{width:100%}
 @media(max-width:600px){html{font-size:16px}header b{font-size:.8rem}header button{padding:.3rem .45rem}}
@@ -69,7 +77,7 @@ const svg=(w,h,body,label)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" role="img
 const fig=(s,c)=>`<figure>${s}${c?`<figcaption>${c}</figcaption>`:''}</figure>`;
 
 /* Válvula distribuidora. (x,y)=esquina superior izquierda; cada posición mide 60x50 */
-function valve(x,y,type,left,right){
+function valve(x,y,type,left,right,noStubs){
  const ports={'2/2':[[30],[30]],'3/2':[[20],[20,44]],'4/2':[[18,42],[18,42]],'5/2':[[20,40],[12,30,48]],'5/3':[[20,40],[12,30,48]]}[type];
  const [top,bot]=ports, n=type==='5/3'?3:2, rest=1;
  let s='';
@@ -85,7 +93,7 @@ function valve(x,y,type,left,right){
   if(type[0]==='5') s+=W?arrow(b+30,B,b+20,T)+arrow(b+40,T,b+48,B)+block(b,12,false):arrow(b+30,B,b+40,T)+arrow(b+20,T,b+12,B)+block(b,48,false);
  }
  const rb=x+60*rest;
- top.forEach(p=>s+=L(rb+p,y-8,rb+p,y));bot.forEach(p=>s+=L(rb+p,y+50,rb+p,y+58));
+ if(!noStubs){top.forEach(p=>s+=L(rb+p,y-8,rb+p,y));bot.forEach(p=>s+=L(rb+p,y+50,rb+p,y+58));}
  return s+actuator(x,y+25,left,-1)+actuator(x+60*n,y+25,right,1);
 }
 /* Accionamiento pegado al lado x; d=-1 izquierda, 1 derecha */
@@ -133,6 +141,103 @@ const circuitDE=svg(260,240,cylD(40,10)+P('M52 60 V110 H118 V147')+P('M196 60 V1
 const box=(x,y,w,t,s)=>R(x,y,w,44,'rx="6"')+TX(x+w/2,y+19,t)+TX(x+w/2,y+36,s);
 const numbering=svg(540,370,box(190,10,160,'Actuador','1.0')+box(30,85,160,'Regulación avance','1.02')+box(350,85,160,'Regulación retroceso','1.01')+box(190,160,160,'Gobierno','1.1')+box(30,240,160,'Señal de avance','1.2')+box(350,240,160,'Señal de retroceso','1.3')+box(190,315,160,'Alimentación','0.1')+L(270,54,270,160)+P('M270 70 H110 V85 M270 70 H430 V85')+P('M110 284 V300 H430 V284 M270 204 V315')+P('M110 240 V182 H190',D)+P('M430 240 V182 H350',D),'Esquema de numeración de elementos');
 
+/* ===== Simuladores ===== */
+const RED='#e0352b',BLUE='#2f86d6',TRAP='#e8960f',OFF='#9aa5a1';
+const col=(d,c)=>P(d,`style="stroke:${c};stroke-width:4"`);
+const PORTS={'2/2':{2:[30,0],1:[30,1]},'3/2':{2:[20,0],1:[20,1],3:[44,1]},'4/2':{4:[18,0],2:[42,0],1:[18,1],3:[42,1]},'5/2':{4:[20,0],2:[40,0],5:[12,1],1:[30,1],3:[48,1]}};
+PORTS['5/3']=PORTS['5/2'];
+const conns=(t,s)=>t==='2/2'?(s?[[1,2]]:[]):t==='3/2'?(s?[[1,2]]:[[2,3]]):t==='4/2'?(s?[[1,4],[2,3]]:[[1,2],[4,3]]):s===0&&t==='5/3'?[]:s===1?[[1,4],[2,3]]:[[1,2],[4,5]];
+/* Posiciones que se deslizan; los tubos quedan fijos */
+function body(x0,y,t,pos,l,r){const bx=x0-60+60*pos;return valve(bx,y,t,l,r,true)}
+function cylinder(x,y,simple,p){const px=x+28+90*p;let s=R(x,y,170,50)+R(px,y,10,50,'class="k"')+R(px+10,y+21,162,8,'style="fill:#fff"');
+ if(simple){const w=(x+170-px-10)/8;s+=P(`M${px+10} ${y+4} `+[1,2,3,4,5,6,7,8].map(i=>`L${px+10+i*w} ${y+(i%2?46:4)}`).join(' '))}return s}
+const near=(a,b,step)=>Math.abs(b-a)<=step?b:a+Math.sign(b-a)*step;
+function loop(el,frame){const tick=()=>{if(!el.isConnected)return;frame();requestAnimationFrame(tick)};tick()}
+
+const INFO={
+ '2/2':{l:'pulsador',r:'muelle',txt:{0:'Reposo: paso cerrado. No sale aire.',1:'Accionada: 1 → 2. El aire pasa.'}},
+ '3/2':{l:'pulsador',r:'muelle',txt:{0:'Reposo: 1 cerrada y 2 → 3 (escape). El muelle recoge el vástago.',1:'Accionada: 1 → 2. El aire empuja el émbolo y el vástago sale.'}},
+ '4/2':{l:'palanca',r:'muelle',txt:{0:'Reposo: 1 → 2 y 4 → 3. El vástago está dentro.',1:'Accionada: 1 → 4 y 2 → 3. El vástago sale.'}},
+ '5/2':{l:'palanca',r:'muelle',txt:{0:'Reposo: 1 → 2 y 4 → 5. El vástago está dentro.',1:'Accionada: 1 → 4 y 2 → 3. El vástago sale.'}},
+ '5/3':{l:'palanca',r:'palanca',txt:{0:'Centro cerrado: ninguna vía comunica. El cilindro se queda donde está.',1:'Posición izquierda: 1 → 4 y 2 → 3. El vástago sale.','-1':'Posición derecha: 1 → 2 y 4 → 5. El vástago entra.'}}
+};
+function valveSim(el){
+ const fixed=el.dataset.type;let t=fixed||'3/2',s=0,pos=0,p=0,speed=100,last='';
+ el.innerHTML=(fixed?'':`<div class="row">${Object.keys(INFO).map(k=>`<button data-t="${k}">${k}</button>`).join('')}</div>`)+
+  `<div class="stage" title="Toca para accionar"></div><div class="row acts"></div><p class="say" aria-live="polite"></p>`+
+  (fixed?'':`<label class="reg">Regulador de caudal: velocidad de avance (🐢 ↔ 🐇)<input type="range" min="15" max="100" value="100"></label>`)+
+  `<p class="leg"><b style="color:${RED}">■</b> presión <b style="color:${BLUE}">■</b> escape <b style="color:${TRAP}">■</b> aire atrapado</p>`;
+ const stage=el.querySelector('.stage'),acts=el.querySelector('.acts'),say=el.querySelector('.say');
+ const ui=()=>{
+  acts.innerHTML=t==='5/3'?[[1,'◀ Avance'],[0,'⏸ Centro'],[-1,'Retroceso ▶']].map(([v,n])=>`<button data-s="${v}" class="${s===v?'on':''}">${n}</button>`).join(''):`<button data-s="${s?0:1}" class="main ${s?'on':''}">${s?'✋ Soltar':'👉 Accionar válvula'}</button>`;
+  say.textContent=INFO[t].txt[s];el.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const reg=el.querySelector('.reg');if(reg)reg.hidden=t==='2/2';};
+ el.onclick=e=>{const b=e.target.closest('button');
+  if(b&&b.dataset.t){t=b.dataset.t;s=0;pos=0;p=0}else if(b&&b.dataset.s!==undefined)s=+b.dataset.s;
+  else if(e.target.closest('.stage')&&t!=='5/3')s=s?0:1;else return;ui()};
+ el.oninput=e=>{speed=+e.target.value};
+ ui();
+ loop(el,()=>{
+  pos=near(pos,s,.09);const ok=pos===s,c=ok?conns(t,s):[],x0=150,y=170,P0=PORTS[t];
+  const has=(a,b)=>c.some(([m,n])=>(m===a&&n===b)||(m===b&&n===a));
+  const colour=n=>n===1?RED:has(1,n)?RED:c.some(q=>q.includes(n))?BLUE:TRAP;
+  const cap=t==='3/2'?2:4,simple=t==='3/2';
+  if(ok&&t!=='2/2'){if(has(1,cap))p=near(p,1,.025*speed/100);else if(simple?has(2,3):has(1,2))p=near(p,0,.025)}
+  const key=[t,pos,p].join();if(key===last)return;last=key;
+  const X=n=>x0+P0[n][0];let g='';
+  if(t==='2/2')g+=col(`M${X(2)} 162 V60`,ok&&s?RED:OFF)+TX(X(2),48,'2 · salida')+(ok&&s?arrow(X(2)+16,110,X(2)+16,70):'');
+  else{g+=cylinder(40,20,simple,p)+col(`M${X(cap)} 162 V115 H52 V70`,colour(cap));if(!simple)g+=col(`M${X(2)} 162 V132 H196 V70`,colour(2));}
+  Object.entries(P0).forEach(([n,[px,bottom]])=>{n=+n;const x=x0+px;if(bottom){g+=col(`M${x} 220 V${n===1?244:232}`,n===1?RED:colour(n)===TRAP?OFF:BLUE);g+=n===1?source(x,253):exhaust(x,232);g+=P0[5]&&n!==3?TX(x+(n===1?-14:-9),n===1?268:244,n):TX(x+(n===1?-14:8),n===1?258:256,n)}else if(t!=='2/2')g+=TX(x+9,158,n)});
+  g+=body(x0,y,t,pos,INFO[t].l,INFO[t].r);
+  c.forEach(([a,b])=>{const pt=n=>[x0+P0[n][0],P0[n][1]?y+50:y];const [x1,y1]=pt(a),[x2,y2]=pt(b);g+=col(`M${x1} ${y1} L${x2} ${y2}`,a===1||b===1?RED:BLUE)});
+  stage.innerHTML=svg(380,274,g,'Simulación de válvula '+t);
+ });
+}
+function logicSim(el){
+ const and=el.dataset.kind==='and';let m=[0,0],pos=[0,0],p=0,last='';
+ el.innerHTML=`<div class="stage"></div><div class="row"><button data-m="0">👉 M1</button><button data-m="1">👉 M2</button></div><p class="say" aria-live="polite"></p><table><tr><th>M1</th><th>M2</th><th>Sale aire</th></tr>${[[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>`<tr data-r="${a}${b}"><td>${a}</td><td>${b}</td><td>${+(and?a&&b:a||b)}</td></tr>`).join('')}</table>`;
+ const stage=el.querySelector('.stage');
+ const ui=()=>{const out=and?m[0]&&m[1]:m[0]||m[1];el.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',!!m[b.dataset.m]));
+  el.querySelectorAll('[data-r]').forEach(r=>r.classList.toggle('sel',r.dataset.r===m.join('')));
+  el.querySelector('.say').textContent=out?'Sale aire por 2: el vástago avanza.':and&&(m[0]||m[1])?'Falta el otro pulsador: la válvula de simultaneidad no deja pasar.':'Sin salida: el muelle mantiene el vástago dentro.'};
+ el.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;m[b.dataset.m]^=1;ui()};
+ ui();
+ loop(el,()=>{
+  pos=pos.map((v,i)=>near(v,m[i],.09));const a=pos.map((v,i)=>v===1&&m[i]===1);const out=and?a[0]&&a[1]:a[0]||a[1];
+  p=near(p,out?1:0,.025);const key=[...pos,p].join();if(key===last)return;last=key;
+  let g=cylinder(125,10,true,p)+col('M210 110 V90 H137 V60',out?RED:BLUE);
+  g+=col('M90 252 V152 H150',a[0]?RED:BLUE)+col('M330 252 V152 H270',a[1]?RED:BLUE);
+  g+=`<g transform="translate(140,100)">${(and?SY.simultaneidad:SY.selectora).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
+  [70,310].forEach((x0,i)=>{g+=col(`M${x0+20} 310 V322`,RED)+source(x0+20,331)+exhaust(x0+44,310)+body(x0,260,'3/2',pos[i],'pulsador','muelle')+col(`M${x0+20} 252 V260`,a[i]?RED:BLUE)+TX(x0-30,340,'M'+(i+1));if(a[i])g+=col(`M${x0+20} 310 V260`,RED)});
+  stage.innerHTML=svg(470,350,g,and?'Circuito con válvula de simultaneidad':'Circuito con válvula selectora');
+ });
+}
+function quizSim(el){
+ const NAMES={manual:'mando manual',pulsador:'pulsador',palanca:'palanca',rodillo:'rodillo',electrico:'eléctrico',neumatico:'neumático'};
+ const T=['2/2','3/2','4/2','5/2'],A=Object.keys(NAMES),pick=a=>a[Math.floor(Math.random()*a.length)];
+ let ok=0,n=0,good,done;
+ const name=([t,a])=>`${t} · ${NAMES[a]} · retorno por muelle`;
+ const next=()=>{good=[pick(T),pick(A)];done=false;const set=new Set([name(good)]);set.add(name([pick(T.filter(t=>t!==good[0])),good[1]]));set.add(name([good[0],pick(A.filter(a=>a!==good[1]))]));while(set.size<4)set.add(name([pick(T),pick(A)]));
+  el.innerHTML=`<div class="stage">${V(good[0],good[1],'muelle')}</div><div class="col">${[...set].sort(()=>Math.random()-.5).map(x=>`<button data-a="${x}">${x}</button>`).join('')}</div><p class="say" aria-live="polite">Aciertos: ${ok} de ${n}</p><div class="row"><button data-next>Otra válvula →</button></div>`};
+ el.onclick=e=>{if(e.target.closest('[data-next]'))return next();const b=e.target.closest('[data-a]');if(!b||done)return;done=true;n++;const right=b.dataset.a===name(good);if(right)ok++;
+  el.querySelectorAll('[data-a]').forEach(x=>{if(x.dataset.a===name(good))x.classList.add('right')});if(!right)b.classList.add('wrong');
+  el.querySelector('.say').textContent=`${right?'✅ Correcto.':'❌ No. La correcta está en verde.'} Aciertos: ${ok} de ${n}`};
+ next();
+}
+function pascalSim(el){
+ el.innerHTML=`<label>Fuerza F₁: <b></b> N<input type="range" min="10" max="500" step="10" value="100"></label><label>S₂ es <b></b> veces S₁<input type="range" min="2" max="100" value="50"></label><p class="f"></p>`;
+ const [a,b]=el.querySelectorAll('input'),o=el.querySelectorAll('b');
+ (el.oninput=()=>{o[0].textContent=a.value;o[1].textContent=b.value;el.querySelector('.f').textContent=`F₂ = ${(a.value*b.value).toLocaleString('es-ES')} N`})();
+}
+function contSim(el){
+ el.innerHTML=`<label>Sección estrecha S₂: <b></b> cm² (S₁ = 12 cm², v₁ = 4 m/s)<input type="range" min="2" max="12" value="6"></label><div class="stage"></div><p class="f"></p>`;
+ const i=el.querySelector('input');
+ (el.oninput=()=>{const h=+i.value*7,v=48/i.value;el.querySelector('b').textContent=i.value;el.querySelector('.f').textContent=`v₂ = ${v.toLocaleString('es-ES',{maximumFractionDigits:1})} m/s`;
+  el.querySelector('.stage').innerHTML=svg(360,130,P(`M20 23 H150 C190 23 190 ${65-h/2} 230 ${65-h/2} H340 M20 107 H150 C190 107 190 ${65+h/2} 230 ${65+h/2} H340`)+arrow(50,65,90,65)+arrow(235,65,235+Math.min(100,v*8),65),'Tubería')})();
+}
+const SIMS={valve:valveSim,logic:logicSim,quiz:quizSim,pascal:pascalSim,cont:contSim};
+const sim=(k,attr='')=>`<div class="sim" data-sim="${k}" ${attr}></div>`;
+
 /* ===== Contenido ===== */
 const video=t=>`<p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t)}">▶ Buscar vídeo: ${t}</a></p>`;
 const gallery=(base,n,name)=>`<div class="grid gal">${Array.from({length:n},(_,i)=>fig(`<img src="img/${base}-${i+1}.png" alt="${name} ${i+1}" loading="lazy">`,`${name} ${i+1}`)).join('')}</div>`;
@@ -149,11 +254,11 @@ const CH=[
  e:['¿Qué es un fluido? Pon dos ejemplos de líquidos y dos de gases.','Indica dos diferencias entre neumática e hidráulica.','Nombra las dos magnitudes principales de los circuitos neumáticos y di qué crees que mide cada una.','Una jeringa tapada contiene 20 cm³ de aire a 1 bar (presión absoluta). Si empujas hasta dejar 5 cm³ a temperatura constante, ¿qué presión tendrá?']},
 {t:'Presión y principio de Pascal',c:()=>
  card('Presión',`<p><mark>La presión es la fuerza aplicada por unidad de superficie.</mark></p><div class="f">p = F / S</div><p>En el Sistema Internacional se mide en <b>pascales</b>: 1 Pa = 1 N/m².</p><table><tr><th>Unidad</th><th>Equivalencia</th></tr><tr><td>1 atmósfera</td><td>101 325 Pa = 1,01325 bar = 760 mm de Hg</td></tr><tr><td>1 bar</td><td>100 000 Pa</td></tr></table><p>En clase aproximamos: <b>1 atm ≈ 1 bar ≈ 10⁵ Pa</b></p>`)+
- card('Principio de Pascal',`<p>La presión aplicada a un fluido encerrado se transmite <b>con el mismo valor en todas las direcciones</b>.</p><div class="f">F₁ / S₁ = F₂ / S₂</div>`+fig(svg(360,170,P('M40 30 V150 H320 V70 H220 V130 H90 V30')+R(40,60,50,10)+R(220,90,100,10)+L(65,60,65,25)+arrow(65,5,65,55)+L(270,90,270,60)+arrow(270,58,270,15)+TX(100,25,'F₁')+TX(300,30,'F₂')+TX(65,90,'S₁')+TX(270,115,'S₂'),'Prensa de dos émbolos'),'Con poca fuerza en el émbolo pequeño se consigue mucha en el grande'))+video('Presión Cienciabit'),
+ card('Principio de Pascal',`<p>La presión aplicada a un fluido encerrado se transmite <b>con el mismo valor en todas las direcciones</b>.</p><div class="f">F₁ / S₁ = F₂ / S₂</div>`+fig(svg(360,170,P('M40 30 V150 H320 V70 H220 V130 H90 V30')+R(40,60,50,10)+R(220,90,100,10)+L(65,60,65,25)+arrow(65,5,65,55)+L(270,90,270,60)+arrow(270,58,270,15)+TX(100,25,'F₁')+TX(300,30,'F₂')+TX(65,90,'S₁')+TX(270,115,'S₂'),'Prensa de dos émbolos'),'Con poca fuerza en el émbolo pequeño se consigue mucha en el grande'))+card('🎚️ Prueba la prensa',sim('pascal'))+video('Presión Cienciabit'),
  e:['Convierte: a) 6 bar a Pa · b) 2,5 atm a Pa · c) 350 000 Pa a bar · d) 800 N/m² a Pa.','Una fuerza de 500 N se aplica sobre 0,02 m². Calcula la presión en Pa y en bar.','Un cilindro tiene un émbolo de 50 mm de diámetro y trabaja a 6 bar. ¿Qué fuerza hace?','En una prensa, S₁ = 10 cm² y S₂ = 500 cm². Si aplicas 100 N en el émbolo pequeño, ¿qué fuerza obtienes en el grande?','Queremos levantar un coche de 1 200 kg (g = 9,8 m/s²) con una prensa de S₁ = 0,001 m² y S₂ = 0,08 m². ¿Qué fuerza hay que hacer?']},
 {t:'Caudal y continuidad',c:()=>
  card('Caudal',`<p><mark>El caudal es el volumen de fluido que atraviesa una sección por unidad de tiempo.</mark></p><div class="f">Q = V / t = S · v</div><p>Se mide en <b>m³/s</b>. También se usa L/min.<br>1 m³ = 1 000 L</p>`)+
- card('Ecuación de continuidad',`<p>Si el fluido no se comprime ni hay fugas, el caudal es el mismo en toda la tubería:</p><div class="f">S₁ · v₁ = S₂ · v₂</div><p>Donde la tubería se estrecha, el fluido va <b>más rápido</b>.</p>`+fig(svg(360,130,P('M20 20 H150 C190 20 190 45 230 45 H340 M20 110 H150 C190 110 190 85 230 85 H340')+arrow(50,65,100,65)+arrow(240,65,330,65)+TX(75,50,'v₁')+TX(75,95,'S₁')+TX(285,60,'v₂')+TX(285,105,'S₂'),'Tubería que se estrecha'))+`<p><small>En el aire es una aproximación válida solo si la densidad apenas cambia.</small></p>`),
+ card('Ecuación de continuidad',`<p>Si el fluido no se comprime ni hay fugas, el caudal es el mismo en toda la tubería:</p><div class="f">S₁ · v₁ = S₂ · v₂</div><p>Donde la tubería se estrecha, el fluido va <b>más rápido</b>.</p>`+fig(svg(360,130,P('M20 20 H150 C190 20 190 45 230 45 H340 M20 110 H150 C190 110 190 85 230 85 H340')+arrow(50,65,100,65)+arrow(240,65,330,65)+TX(75,50,'v₁')+TX(75,95,'S₁')+TX(285,60,'v₂')+TX(285,105,'S₂'),'Tubería que se estrecha'))+`<p><small>En el aire es una aproximación válida solo si la densidad apenas cambia.</small></p>`)+card('🎚️ Estrecha la tubería',sim('cont')),
  e:['Por una tubería pasan 0,6 m³ de aire en 2 minutos. Calcula el caudal en m³/s y en L/min.','Una tubería de 20 mm de diámetro interior lleva aire a 10 m/s. Calcula el caudal en L/min.','Una tubería pasa de 12 cm² a 3 cm² de sección. Si en la parte ancha v₁ = 4 m/s, ¿cuánto vale v₂?','Si el diámetro de una tubería se reduce a la mitad, ¿qué le ocurre a la velocidad? Demuéstralo con d₁ = 40 mm, d₂ = 20 mm y v₁ = 3 m/s.']},
 {t:'Componentes neumáticos',c:()=>
  card('Las tres fases de una instalación',`<table><tr><th>1. Producción y almacenamiento</th><td>El compresor aumenta la presión del aire y el depósito lo guarda.</td></tr><tr><th>2. Acondicionamiento</th><td>El aire se seca, se filtra, se regula y se lubrica.</td></tr><tr><th>3. Utilización</th><td>Las válvulas dirigen el aire a los actuadores, que hacen el trabajo.</td></tr></table><div class="f">Compresor → Depósito → Tratamiento → Válvulas → Actuadores</div><p>La <b>unidad de mantenimiento (FRL)</b> reúne Filtro, Regulador y Lubricador.</p>`),
@@ -166,12 +271,14 @@ const CH=[
  e:['Dibuja una red de distribución con depósito, tubería principal, dos derivaciones y sus purgas.','¿Por qué las tuberías se colocan inclinadas? ¿Qué es purgar?','Una tubería de 12 m tiene una inclinación del 2 %. ¿Cuántos centímetros baja de un extremo a otro?','Por una tubería de 30 mm de diámetro circulan 0,01 m³/s. Calcula la velocidad y comprueba si está en el rango recomendado.']},
 {t:'Actuadores',c:()=>
  card('Cilindros y motores',`<p><mark>Los actuadores transforman la energía del aire comprimido en movimiento.</mark></p><p><b>Motores neumáticos:</b> movimiento de giro. <b>Cilindros:</b> movimiento en línea recta, con un <b>émbolo</b> unido a un <b>vástago</b>.</p>`)+
- `<div class="grid">${card('Simple efecto',fig(SY.cs)+'<p>Una sola entrada de aire. El aire hace la carrera de avance y un <b>muelle</b> produce el retorno. Solo trabaja en un sentido.</p>')}${card('Doble efecto',fig(SY.cd)+'<p>Dos entradas de aire. Necesita aire para <b>avanzar</b> y para <b>retroceder</b>, y trabaja en los dos sentidos.</p>')}</div>`+`<div class="syms">${fig(SY.motor,'Motor neumático')}</div>`+video('Cilindros neumáticos FESTO'),
+ `<div class="grid">${card('Simple efecto',fig(SY.cs)+sim('valve','data-type="3/2"')+'<p>Una sola entrada de aire. El aire hace la carrera de avance y un <b>muelle</b> produce el retorno. Solo trabaja en un sentido.</p>')}${card('Doble efecto',fig(SY.cd)+sim('valve','data-type="4/2"')+'<p>Dos entradas de aire. Necesita aire para <b>avanzar</b> y para <b>retroceder</b>, y trabaja en los dos sentidos.</p>')}</div>`+`<div class="syms">${fig(SY.motor,'Motor neumático')}</div>`+video('Cilindros neumáticos FESTO'),
  e:['Dibuja un cilindro de simple efecto y rotula émbolo, vástago, muelle y entrada de aire.','Haz una tabla con tres diferencias entre cilindro de simple y de doble efecto.','¿Qué cilindro usarías para a) expulsar una pieza y volver solo, b) abrir y cerrar la puerta de un autobús? Justifica.','Cilindro de doble efecto: émbolo de 63 mm, vástago de 20 mm, 6 bar. Calcula la fuerza de avance y la de retroceso. ¿Por qué son distintas?']},
 {t:'Válvulas',c:()=>
+ card('🕹️ Simulador: pulsa la válvula','<p>Elige un tipo y acciónala (o toca el dibujo). Observa qué casilla queda frente a los tubos.</p>'+sim('valve'))+
  card('Tipos',`<p><mark>Las válvulas regulan y controlan el circuito.</mark></p>${ul(['<b>Distribuidoras:</b> deciden el camino del aire','<b>De bloqueo:</b> antirretorno, selectora (O), simultaneidad (Y), cierre','<b>De regulación:</b> controlan el caudal (velocidad) o la presión','<b>De escape rápido:</b> vacían el aire con rapidez'])}`)+
  card('Cómo se nombran las distribuidoras',`<p>Se indica <b>nº de vías / nº de posiciones</b>, el <b>accionamiento</b> y el <b>retorno</b>. Cada cuadrado es una posición; las flechas indican paso y la T, vía cerrada.</p><div class="grid">${fig(V('2/2','manual','muelle'),'2/2, mando manual y retorno por muelle')}${fig(V('3/2','pulsador','muelle'),'3/2, pulsador y muelle (normalmente cerrada)')}${fig(V('4/2','palanca','muelle'),'4/2, palanca y muelle')}${fig(V('5/2','neumatico','muelle'),'5/2, pilotaje neumático y muelle')}</div><p><b>Vías:</b> 1 = presión · 2 y 4 = utilización · 3 y 5 = escape.</p>`)+
- card('Lógica con válvulas',`<table><tr><th>Selectora (O)</th><td>Sale aire si entra por una entrada <b>o</b> por la otra.</td></tr><tr><th>Simultaneidad (Y)</th><td>Solo sale aire si entra por <b>las dos</b>.</td></tr></table>`)+video('Válvulas distribuidoras FESTO'),
+ card('Lógica con válvulas',`<table><tr><th>Selectora (O)</th><td>Sale aire si entra por una entrada <b>o</b> por la otra.</td></tr><tr><th>Simultaneidad (Y)</th><td>Solo sale aire si entra por <b>las dos</b>.</td></tr></table><div class="grid"><div><h2>Selectora (O)</h2>${sim('logic','data-kind="or"')}</div><div><h2>Simultaneidad (Y)</h2>${sim('logic','data-kind="and"')}</div></div>`)+
+ card('🎯 Reto: ¿qué válvula es?',sim('quiz'))+video('Válvulas distribuidoras FESTO'),
  e:['Explica qué es una válvula distribuidora y qué indican los números en «válvula 3/2».',()=>`Nombra las siguientes válvulas (vías/posiciones, accionamiento y retorno):<div class="grid">${fig(V('3/2','rodillo','muelle'),'a)')}${fig(V('4/2','pulsador','muelle'),'b)')}${fig(V('5/2','electrico','electrico'),'c)')}${fig(V('5/3','palanca'),'d)')}${fig(V('2/2','palanca','muelle'),'e)')}</div>`,'Dibuja: a) una 3/2 con pedal o palanca y retorno por muelle, b) una 5/2 con doble pilotaje neumático.','¿Para qué sirven la válvula antirretorno, la reguladora unidireccional y la de cierre? Dibuja sus símbolos.','Una prensa solo debe bajar si el operario pulsa dos botones a la vez. ¿Qué válvula lógica usarías? ¿Por qué es más segura?']},
 {t:'Simbología',c:()=>
  card('Producción y tratamiento',`<div class="syms">${[['compresor','Compresor'],['deposito','Depósito'],['secador','Secador'],['filtro','Filtro'],['regulador','Regulador de presión'],['lubricador','Lubricador'],['frl','Unidad de mantenimiento'],['manometro','Manómetro'],['fuente','Fuente de presión']].map(([k,n])=>fig(SY[k],n)).join('')}</div>`)+
@@ -181,7 +288,7 @@ const CH=[
  e:['Dibuja los símbolos de: compresor, depósito, filtro, secador, regulador, lubricador y unidad de mantenimiento.',()=>`Identifica estos símbolos:<div class="syms">${['simultaneidad','secador','antirretorno','motor','estranguladora','selectora'].map((k,i)=>fig(SY[k],'abcdef'[i]+')')).join('')}</div>`,'Dibuja los accionamientos por pulsador, rodillo, palanca y neumático, y el retorno por muelle.','Inventa un «dominó»: dibuja seis símbolos en una columna y sus nombres desordenados en otra. Intercámbialo con un compañero.']},
 {t:'Esquemas neumáticos',c:()=>
  card('Cómo se lee un esquema',`<p>Se dibuja de <b>abajo arriba</b>: alimentación, válvulas de señal, válvula de gobierno, regulación y actuadores. Las líneas continuas son tuberías de trabajo y las discontinuas, de pilotaje. El triángulo vacío es un escape.</p>`)+
- `<div class="grid">${card('Simple efecto con 3/2',fig(circuitSE)+'<p>Al accionar, entra aire y el vástago sale. Al soltar, la válvula vuelve, el aire escapa y el muelle recoge el vástago. Sirve para estampar, prensar o remachar.</p>')}${card('Doble efecto con 4/2',fig(circuitDE)+'<p>En reposo el aire mantiene el vástago dentro. Al pulsar, se cruzan los caminos y sale. Sirve para abrir puertas o empujar piezas.</p>')}</div>`+
+ `<div class="grid">${card('Simple efecto con 3/2',sim('valve','data-type="3/2"')+'<p>Al accionar, entra aire y el vástago sale. Al soltar, la válvula vuelve, el aire escapa y el muelle recoge el vástago. Sirve para estampar, prensar o remachar.</p>')}${card('Doble efecto con 4/2',sim('valve','data-type="4/2"')+'<p>En reposo el aire mantiene el vástago dentro. Al pulsar, se cruzan los caminos y sale. Sirve para abrir puertas o empujar piezas.</p>')}</div>`+
  card('Circuitos para analizar',gallery('circuito',7,'Circuito')+'<p>Toca un esquema para ampliarlo.</p>')+`<p><a class="btn" target="_blank" rel="noopener" href="https://fmolrus710-pixel.github.io/paginasweb/neumatica/">🔬 Abrir el simulador de circuitos</a></p>`+video('Fundamentos de neumática circuitos neumáticos'),
  e:['Dibuja el circuito de un cilindro de simple efecto gobernado por una 3/2 con pulsador y muelle, y explica su funcionamiento.','Circuito 1: nombra todos sus elementos y explica qué pasa al accionar la válvula y al soltarla.','Compara los circuitos 2 y 3. ¿Qué hay que pulsar en cada uno para que avance el cilindro? Haz la tabla de verdad de cada caso.','Circuitos 5 y 6: ¿qué hacen las válvulas de rodillo? ¿Cuál de los dos repite el movimiento una y otra vez?','Reto: en el circuito 7, escribe la secuencia de movimientos de los cilindros A y B (A+, A−, B+, B−).']},
 {t:'Numeración de elementos',c:()=>
@@ -198,11 +305,12 @@ function render(){
  else{const ex=!!m[2];app.innerHTML=`<h1>${i+1}. ${c.t}</h1><div class="tabs" role="tablist"><button role="tab" aria-selected="${!ex}" data-go="${i+1}">📖 Contenido</button><button role="tab" aria-selected="${ex}" data-go="${i+1}/ej">✏️ Ejercicios</button></div>`+
   (ex?`<div class="card"><p>📓 Hazlos en tu cuaderno. Copia el enunciado y escribe fórmulas y unidades.</p><ol class="ex">${c.e.map(x=>`<li>${typeof x==='function'?x():x}</li>`).join('')}</ol></div>`:c.c())+
   `<div class="nav"><button data-go="${i||''}">← ${i?'Anterior':'Inicio'}</button><button data-go="${i<CH.length-1?i+2:''}">${i<CH.length-1?'Siguiente':'Inicio'} →</button></div>`;}
+ app.querySelectorAll('[data-sim]').forEach(el=>SIMS[el.dataset.sim](el));
  scrollTo(0,0);
 }
 addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);const im=e.target.closest('figure img');if(im){const d=document.getElementById('zoom');d.querySelector('img').src=im.src;d.showModal()}});
 addEventListener('hashchange',render);
-addEventListener('keydown',e=>{if(document.getElementById('zoom').open)return;const n=+(location.hash.match(/\d+/)||[0])[0];if(e.key==='ArrowRight'&&n<CH.length)go(n+1);if(e.key==='ArrowLeft'&&n)go(n-1||'');if(e.key==='Escape')go('')});
+addEventListener('keydown',e=>{if(document.getElementById('zoom').open||e.target.tagName==='INPUT')return;const n=+(location.hash.match(/\d+/)||[0])[0];if(e.key==='ArrowRight'&&n<CH.length)go(n+1);if(e.key==='ArrowLeft'&&n)go(n-1||'');if(e.key==='Escape')go('')});
 let fs=0;const size=d=>{fs=Math.max(-3,Math.min(10,fs+d));document.documentElement.style.fontSize=fs?(18+fs*1.5)+'px':''};
 const $=id=>document.getElementById(id);
 $('home').onclick=()=>go('');$('more').onclick=()=>size(1);$('less').onclick=()=>size(-1);
