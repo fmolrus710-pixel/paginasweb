@@ -142,7 +142,7 @@ button:disabled{opacity:.4}
 </head>
 <body>
 <header><h1></h1><div>
-<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="bpiz" aria-pressed="false" title="Abrir la pizarra en blanco">✏️ Pizarra</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <div class="bigbar"></div>
 <nav id="nav"></nav>
 <nav id="sub" role="tablist"></nav>
@@ -506,6 +506,7 @@ function board(){
   $('#tools').hidden=!on;
   $('#anot').hidden=mode=='tema'&&tab=='piz';
   $('#anot').setAttribute('aria-pressed',annot);
+  {const z=mode=='tema'&&tab=='piz',B=$('#bpiz');B.setAttribute('aria-pressed',z);B.textContent=z?'↩ Volver':'✏️ Pizarra'}
   if(on)toolbar();
   const sh=$('#sheet');
   if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
@@ -568,7 +569,7 @@ function paint(){
 const EXS=typeof EX!='undefined'?EX:[];
 const BLQ=APP.bloques||null;
 const PLANT=APP.plantillas||{};
-const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];
+const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];let PREV=null;
 tab=CAPS[0][0];
 function viewPiz(){const T=[['blanco','En blanco'],['cuadro','Cuadrícula'],...Object.keys(PLANT).map(k=>[k,k])];
   return `<div class="pick tplbar">${T.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${PLANT[tpl]?`<div style="width:min(80%,900px)">${PLANT[tpl]}</div>`:''}</div>`}
@@ -581,7 +582,7 @@ function viewEx(){const e=EXS[exi],b=e.id[0];
 function render(){
   const ch=CAPS.find(c=>c[0]==tab),ej=mode=='ej';
   document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
-  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej||tab=='piz'?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.filter(c=>c[0]!='piz').map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
   $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>`<button role="tab" data-sec="${i}" aria-selected="${i==sec}" style="--t:${ch[2]}">${s[0]}</button>`).join(''):'';
   const e=$('#sub'),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40;
   if($('#bej'))$('#bej').setAttribute('aria-pressed',ej);
@@ -602,6 +603,7 @@ document.addEventListener('click',e=>{
   else if(d.tool=='undo'){strokes().pop();paint()}
   else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
   else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='bpiz'){if(mode=='tema'&&tab=='piz'){const r=PREV||['tema',CAPS[0][0],0];go(r[1],r[2]);if(r[0]=='ej'){mode='ej';render()}}else{PREV=[mode,tab,sec];annot=false;go('piz')}}
   else if(b.id=='anot'){annot=!annot;board()}
   else if(d.tpl){tpl=d.tpl;render()}
   else if(d.sec)go(tab,+d.sec);
@@ -620,6 +622,7 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
   const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
   if(mode=='ej'){const n=exi+d;if(EXS[n]){exi=n;sol=false;render()}return}
+  if(tab=='piz'&&mode!='ej')return;
   const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
 });
 document.title=APP.titulo;$('header h1').textContent=APP.titulo;

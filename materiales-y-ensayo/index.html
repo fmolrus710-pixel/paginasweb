@@ -136,7 +136,7 @@ nav button{font-size:.9em}
 .foot{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;padding:0 1em 1.5em}.foot .cuad{font-size:1.3em;padding:.4em 1.5em}
 </style>
 <header><h1>Materiales y ensayo</h1><div>
-<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="bpiz" aria-pressed="false" title="Abrir la pizarra en blanco">✏️ Pizarra</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <nav id="nav" role="tablist" aria-label="Capítulos"></nav>
 <nav id="sub" role="tablist" aria-label="Apartados"></nav>
 <div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
@@ -486,6 +486,7 @@ function view(){
   const mode=`<div class="mode"><button data-mode="0" aria-pressed="${!sim}">📖 Explicación</button><button data-mode="1" aria-pressed="${sim}">▶ Simulación</button>${sim?`<a href="sim/${s[0]}" target="_blank" rel="noopener" style="color:var(--c)">Abrir en otra pestaña</a>`:''}</div>`;
   return mode+(sim?`<iframe class="simf" src="sim/${s[0]}" title="Simulación: ${name}"></iframe>`:html);
 }
+let PREV=null;
 const drawing=()=>annot||tab=='piz';
 const key=()=>[tab,si,exo,sim,tab=='cuad'?blq+(todos?'t':num):'',tab=='piz'?tpl:''].join('-');
 const strokes=()=>ST[key()]||(ST[key()]=[]);
@@ -500,6 +501,7 @@ function board(){
   $('#tools').hidden=!on;
   $('#anot').hidden=tab=='piz';
   $('#anot').setAttribute('aria-pressed',annot);
+  {const z=tab=='piz',B=$('#bpiz');B.setAttribute('aria-pressed',z);B.textContent=z?'↩ Volver':'✏️ Pizarra'}
   if(on)toolbar();
   const sh=$('#sheet');
   if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
@@ -560,16 +562,16 @@ function render(){
   const c=chap()||(tab=='piz'?PIZ:CUA);
   document.documentElement.style.setProperty('--c',c.c);
   const btn=x=>`<button role="tab" data-tab="${x.id}" aria-selected="${x.id==tab}" style="--t:${x.c}" class="${x.id=='cuad'?'cuad':''}">${x.n}</button>`;
-  $('#nav').innerHTML=[...CH,PIZ,CUA].map(btn).join('');
+  $('#nav').innerHTML=[...CH,CUA].map(btn).join('');
   const sb=(attr,t,sel)=>`<button role="tab" ${attr} aria-selected="${sel}" style="--t:${c.c}">${t}</button>`;
   $('#sub').innerHTML=tab=='cuad'?LET.map(l=>sb(`data-blq="${l}"`,l+' · '+CUAD.blocks[l],l==blq)).join(''):
     chap()?c.subs.map((s,i)=>sb(`data-sub="${i}"`,s[0],!exo&&i==si)).join('')+`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ EJERCICIOS'}</button>`:'';
   $('#main').innerHTML=view();
   const i=FLAT.findIndex(f=>f[0]==tab&&f[1]==(tab=='cuad'?0:si));
-  $('#foot').innerHTML=(i>0?'<button data-act="prev">← Anterior</button>':'<span></span>')+(tab=='cuad'?'':'<button class="cuad" data-tab="cuad">📘 CUADERNILLO</button>')+(tab!='cuad'&&i<FLAT.length-1?'<button data-act="next">Siguiente →</button>':'<span></span>');
+  $('#foot').innerHTML=tab=='piz'?'':(i>0?'<button data-act="prev">← Anterior</button>':'<span></span>')+(tab=='cuad'?'':'<button class="cuad" data-tab="cuad">📘 CUADERNILLO</button>')+(tab!='cuad'&&i<FLAT.length-1?'<button data-act="next">Siguiente →</button>':'<span></span>');
   board();
 }
-const FLAT=[...CH.flatMap(c=>c.subs.map((s,i)=>[c.id,i])),['piz',0],['cuad',0]];
+const FLAT=[...CH.flatMap(c=>c.subs.map((s,i)=>[c.id,i])),['cuad',0]];
 function go(t,i=0){tab=t;si=i;exo=sol=sim=false;num=0;render()}
 function move(d){
   if(tab=='cuad'&&!todos){const n=CUAD.ex.filter(e=>e.id[0]==blq).length;if(num+d>=0&&num+d<n){num+=d;render();return}}
@@ -585,6 +587,7 @@ document.addEventListener('click',e=>{
   else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
   else if(d.tool=='close'){annot=false;board()}
   else if(d.tpl){tpl=d.tpl;render()}
+  else if(b.id=='bpiz'){if(tab=='piz')go(...(PREV||[CH[0].id,0]));else{PREV=[tab,si];annot=false;go('piz')}}
   else if(b.id=='anot'){annot=!annot;board()}
   else if(d.tab){go(d.tab);scrollTo(0,0)}
   else if(d.sub)go(tab,+d.sub);

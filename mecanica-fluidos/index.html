@@ -119,7 +119,7 @@ body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
 </defs></svg>
 
 <header><h1>Mecánica de fluidos y energía</h1><div>
-<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="aMinus" aria-label="Letra más pequeña">A−</button> <button id="aPlus" aria-label="Letra más grande">A+</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="bpiz" aria-pressed="false" title="Abrir la pizarra en blanco">✏️ Pizarra</button> <button id="aMinus" aria-label="Letra más pequeña">A−</button> <button id="aPlus" aria-label="Letra más grande">A+</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <nav class="tabsbar" id="nav" role="tablist"></nav>
 <nav class="tabsbar" id="sub" role="tablist"></nav>
 <nav class="tabsbar" id="sub3" role="tablist"></nav>
@@ -764,12 +764,13 @@ function open(k,t){cur=k;tab=SECS[k].cuad?'ejer':(t||'teoria');piz=false;allSol=
 const NAVC=BLOCKS.map(b=>b[1]);
 function bars(){
  const b=SECS[cur].block,btn=(attr,label,sel,col)=>`<button ${attr} role="tab" aria-selected="${sel}" style="--t:${col}">${label}</button>`;
- $('nav').innerHTML=BLOCKS.map((x,i)=>btn(`data-sec="${SECS.findIndex(s=>s.block===i)}"`,x[0],!piz&&i===b,x[1])).join('')+btn('data-piz="1"','Pizarra',piz,'#15803d')+(piz||SECS[cur].cuad?'':`<button class="ejb" data-tab="${tab==='ejer'?'teoria':'ejer'}">${tab==='ejer'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
+ $('nav').innerHTML=BLOCKS.map((x,i)=>btn(`data-sec="${SECS.findIndex(s=>s.block===i)}"`,x[0],!piz&&i===b,x[1])).join('')+(piz||SECS[cur].cuad?'':`<button class="ejb" data-tab="${tab==='ejer'?'teoria':'ejer'}">${tab==='ejer'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
  $('sub').innerHTML=piz?'':SECS.map((s,k)=>s.block===b?btn(`data-sec="${k}"`,s.title,k===cur,NAVC[b]):'').join('');
  $('sub3').innerHTML=piz||tab==='ejer'||SECS[cur].cuad?'':[['teoria','📘 Teoría'],['sim','🎛️ Simulador']].map(t=>btn(`data-tab="${t[0]}"`,t[1],tab===t[0],NAVC[b])).join('');
 }
 function render(){
  const m=$('main');C=null;document.documentElement.style.setProperty('--c',BLOCKS[SECS[cur].block][1]);bars();
+ {const B=$('bpiz');B.setAttribute('aria-pressed',piz);B.textContent=piz?'↩ Volver':'✏️ Pizarra'}
  if(piz){m.innerHTML=PZ.view();PZ.sync('piz',true);return;}
  const s=SECS[cur];
  let h=tab==='sim'?`<div class="title"><h2>${s.title}</h2></div>`:tab==='ejer'?`<div class="title${s.cuad?' cuhead':''}">${s.cuad?`<div><div class="parte">${s.parte}</div><h2>${s.full}</h2></div>`:`<h2>Ejercicios: ${s.title}</h2>`}<button class="solb" data-all="1">${allSol?'Ocultar soluciones':'Ver soluciones'}</button></div>`:`<div class="title"><h2>${s.title}</h2></div>`;
@@ -788,7 +789,7 @@ function update(){const s=SECS[cur].sim;s.ctl.forEach(c=>{const o=$('o_'+c.k);if
 function paint(dt){C.clearRect(0,0,900,450);C.lineCap='butt';SECS[cur].sim.draw(P,ST,time,dt);}
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;time+=dt;if(C&&!piz&&tab==='sim')paint(dt);requestAnimationFrame(loop);}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.piz){piz=true;render();}else if(d.all){allSol=!allSol;render();}else if(d.sec!==undefined)open(+d.sec);else if(d.go!==undefined)open(+d.go);else if(d.tab){tab=d.tab;allSol=false;render();}
+ if(b.id==='bpiz'){piz=!piz;render();}else if(d.all){allSol=!allSol;render();}else if(d.sec!==undefined)open(+d.sec);else if(d.go!==undefined)open(+d.go);else if(d.tab){tab=d.tab;allSol=false;render();}
  else if(d.btn){SECS[cur].sim.ctl.find(c=>c.k===d.btn).fn(ST);}
  else if(d.sol!==undefined){const on=$('sol'+d.sol).classList.toggle('on');b.textContent=on?'Ocultar resultado':'Ver resultado';}
  else if(d.opt!==undefined){const q=SECS[cur].quiz,ok=+d.opt===q.ok;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('good','bad'));b.classList.add(ok?'good':'bad');$('why').textContent=ok?'✓ Correcto. '+q.why:'✗ No es esa. Inténtalo otra vez.';}

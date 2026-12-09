@@ -28,7 +28,7 @@ nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(-
 main{padding:1em}
 </style>
 <header><h1>Estructuras · 1º Bachillerato</h1><div>
-<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="bpiz" aria-pressed="false" title="Abrir la pizarra en blanco">✏️ Pizarra</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <div class="bigbar"><button id="blab">🧮 Laboratorio de estructuras</button></div>
 <nav id="nav" role="tablist"></nav>
 <nav id="sub" role="tablist"></nav>
@@ -355,6 +355,7 @@ const TPL=[['blanco','En blanco'],['cuadro','Cuadrícula'],['viga','Viga biapoya
 function viewPiz(){const T={viga:viga(6,[]),mensula:svg(480,230,wall(60,110)+bar(60,110,420,110)),portico:svg(480,320,bar(110,70,370,70)+bar(110,70,110,260)+bar(370,70,370,260)+pin(110,260)+roll(370,260)),ejes:svg(480,320,arrow(40,160,450,160,'var(--ink)',3)+arrow(240,305,240,15,'var(--ink)',3)+tx(455,190,'X')+tx(265,25,'Y'))};
   return `<div class="pick tplbar">${TPL.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${T[tpl]?`<div style="width:min(80%,900px)">${T[tpl]}</div>`:''}</div>`}
 
+let PREV=null;
 const drawing=()=>annot||(mode=='tema'&&tab=='piz');
 const key=()=>mode=='ej'||tab=='cua'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
 const strokes=()=>ST[key()]||(ST[key()]=[]);
@@ -369,6 +370,7 @@ function board(){
   $('#tools').hidden=!on;
   $('#anot').hidden=mode=='tema'&&tab=='piz';
   $('#anot').setAttribute('aria-pressed',annot);
+  {const z=mode=='tema'&&tab=='piz',B=$('#bpiz');B.setAttribute('aria-pressed',z);B.textContent=z?'↩ Volver':'✏️ Pizarra'}
   if(on)toolbar();
   const sh=$('#sheet');
   if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
@@ -432,7 +434,7 @@ function render(){
   document.body.classList.toggle('ej',ej);
   document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
   const btn=(attr,n,c,sel)=>`<button role="tab" ${attr} aria-selected="${sel}" style="--t:${c}">${n}</button>`;
-  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CH.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej||tab=='piz'?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CH.filter(c=>c[0]!='piz').map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
   $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>btn(`data-sec="${i}"`,s[0],ch[2],i==sec)).join(''):'';
   LIVE=null;
   for(const n of ['#sub']){const e=$(n),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40}
@@ -456,6 +458,7 @@ document.addEventListener('click',e=>{
   else if(d.tool=='undo'){strokes().pop();paint()}
   else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
   else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='bpiz'){if(mode=='tema'&&tab=='piz'){const r=PREV||['tema',CH[0][0],0];go(r[1],r[2]);if(r[0]=='ej'){mode='ej';render()}}else{PREV=[mode,tab,sec];annot=false;go('piz')}}
   else if(b.id=='anot'){annot=!annot;board()}
   else if(d.tpl){tpl=d.tpl;render()}
   else if(d.tab)go(d.tab);
@@ -477,6 +480,7 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
   const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
   if(mode=='ej'||tab=='cua'){const n=exi+d;if(EX[n]){exi=n;sol=false;if(tab=='cua')sec='ABCDE'.indexOf(EX[n].id[0]);render()}return}
+  if(tab=='piz'&&mode!='ej')return;
   const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
 });
 render();

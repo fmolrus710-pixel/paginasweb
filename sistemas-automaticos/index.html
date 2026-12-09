@@ -148,7 +148,7 @@ section.slide{background:none;border:0;border-radius:0;padding:0;margin:0;box-sh
 <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
 </defs></svg>
 <header><h1>Sistemas automáticos</h1><div>
-<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="minus" title="Letra más pequeña">A−</button> <button id="plus" title="Letra más grande">A+</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="bpiz" aria-pressed="false" title="Abrir la pizarra en blanco">✏️ Pizarra</button> <button id="minus" title="Letra más pequeña">A−</button> <button id="plus" title="Letra más grande">A+</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <nav id="nav" role="tablist"></nav>
 <nav id="sub" role="tablist"></nav>
 <div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
@@ -457,7 +457,7 @@ function paintAll(){
   const {s,i,mode}=route, c=mode==='p'?'#15803d':TAB[s][1];
   document.documentElement.style.setProperty('--c',c);
   const btn=(h,t,col,sel)=>`<button role="tab" data-go="${h}" aria-selected="${sel}" style="--t:${col}">${t}</button>`;
-  $('nav').innerHTML=TAB.map(([t,col],k)=>btn(`${k+1}/1`,t,col,k===s)).join('')+btn('piz','Pizarra','#15803d',mode==='p')+
+  $('nav').innerHTML=TAB.map(([t,col],k)=>btn(`${k+1}/1`,t,col,k===s)).join('')+
     (mode==='p'?'':`<button class="ejb" data-go="${s+1}/${mode==='e'?1:'ej'}">${mode==='e'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
   $('sub').innerHTML=mode==='p'?'':S[s].slides.map((sl,k)=>btn(`${s+1}/${k+1}`,sl[0],c,mode==='t'&&k===i)).join('');
   $('main').innerHTML=view();
@@ -554,6 +554,16 @@ obs.observe(tools,{childList:true});
 obs.observe(ink,{attributes:true,attributeFilter:['style']});
 obs.observe(document.body,{attributes:true,attributeFilter:['class']});
 sync();
+})();
+</script>
+<!-- boton-pizarra -->
+<script>
+(function(){
+const B=document.getElementById('bpiz');if(!B)return;
+let prev='';
+const upd=()=>{const p=location.hash==='#piz';B.textContent=p?'↩ Volver':'✏️ Pizarra';B.setAttribute('aria-pressed',p)};
+B.addEventListener('click',e=>{e.stopPropagation();if(location.hash==='#piz')location.hash=prev||'#1/1';else{prev=location.hash;location.hash='#piz'}});
+addEventListener('hashchange',upd);upd();
 })();
 </script>
 </body>

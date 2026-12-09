@@ -88,7 +88,7 @@ body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
 <marker id="ah2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--driven)"/></marker>
 </defs></svg>
 <header><h1>Sistemas mecánicos</h1><div>
-<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="play" title="Pausar o reanudar animaciones (tecla P)">⏸ Animación</button> <button id="aMinus" aria-label="Letra más pequeña">A−</button> <button id="aPlus" aria-label="Letra más grande">A+</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="bpiz" aria-pressed="false" title="Abrir la pizarra en blanco">✏️ Pizarra</button> <button id="play" title="Pausar o reanudar animaciones (tecla P)">⏸ Animación</button> <button id="aMinus" aria-label="Letra más pequeña">A−</button> <button id="aPlus" aria-label="Letra más grande">A+</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <nav class="tabsbar" id="nav" role="tablist"></nav>
 <nav class="tabsbar" id="sub" role="tablist"></nav>
 <div id="wrap"><main id="app"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
@@ -571,7 +571,7 @@ function render(){
   route=parse(); const {s,mode,i}=route, n=s+1, x=S[s];
   const btn=(h,label,sel,col)=>`<button data-go="${h}" role="tab" aria-selected="${sel}" style="--t:${col}">${label}</button>`;
   document.documentElement.style.setProperty('--c',COL[s]);
-  $('nav').innerHTML=S.map((y,k)=>btn(`${k+1}/1`,SHORT[k]||y.t,mode!=='p'&&k===s,COL[k])).join('')+btn('piz','Pizarra',mode==='p','#15803d')+(mode==='p'?'':`<button class="ejb" data-go="${mode==='e'?n+'/1':n+'/ej'}">${mode==='e'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
+  $('nav').innerHTML=S.map((y,k)=>btn(`${k+1}/1`,SHORT[k]||y.t,mode!=='p'&&k===s,COL[k])).join('')+(mode==='p'?'':`<button class="ejb" data-go="${mode==='e'?n+'/1':n+'/ej'}">${mode==='e'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
   $('sub').innerHTML=mode==='t'?x.slides.map((sl,k)=>btn(`${n}/${k+1}`,sl[0],k===i,COL[s])).join(''):'';
   if(mode==='p') app.innerHTML=PZ.view();
   else if(mode==='t'){
@@ -716,6 +716,16 @@ obs.observe(tools,{childList:true});
 obs.observe(ink,{attributes:true,attributeFilter:['style']});
 obs.observe(document.body,{attributes:true,attributeFilter:['class']});
 sync();
+})();
+</script>
+<!-- boton-pizarra -->
+<script>
+(function(){
+const B=document.getElementById('bpiz');if(!B)return;
+let prev='';
+const upd=()=>{const p=location.hash==='#piz';B.textContent=p?'↩ Volver':'✏️ Pizarra';B.setAttribute('aria-pressed',p)};
+B.addEventListener('click',e=>{e.stopPropagation();if(location.hash==='#piz')location.hash=prev||'#1/1';else{prev=location.hash;location.hash='#piz'}});
+addEventListener('hashchange',upd);upd();
 })();
 </script>
 </body>

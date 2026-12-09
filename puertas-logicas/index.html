@@ -17,6 +17,7 @@ svg{display:block;width:100%;height:auto}
 .ov{text-decoration:overline;text-decoration-thickness:.1em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style>#bpiz{font-weight:800;border:2px solid #15803d}#bpiz[aria-pressed=true]{background:#15803d;color:#fff}</style>
 </head>
 <body>
 <style>
@@ -28,7 +29,7 @@ nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(-
 main{padding:1em}
 </style>
 <header><h1>Álgebra de Boole y puertas lógicas</h1><div>
-<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="sym">Símbolos: ANSI</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="bpiz" aria-pressed="false" title="Abrir la pizarra en blanco">✏️ Pizarra</button> <button id="sym">Símbolos: ANSI</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
 <nav id="nav" role="tablist"></nav>
 <nav id="sub" role="tablist"></nav>
 <div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
@@ -186,7 +187,7 @@ let ex=0,seen=new Set();
 const GATES=[...KEYS,'res','reto'];
 const BOOLE=['ctx','boole','func'];
 const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],['tv3','Ejemplos con 3 variables','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2'],['piz','Pizarra','#15803d']];
-const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2'],['piz','Pizarra','#15803d']];
+const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2']];
 let tab='num',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
 const rows=k=>G[k].k==1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
@@ -538,6 +539,7 @@ function viewPiz(){
     inner=`<table class="blank kb" style="--h:${n==4?'3.2em':'5em'}"><tr><th>${VN.slice(0,nr)} \\ ${VN.slice(nr,n)}</th>${g(nc).map(c=>`<th>${c}</th>`).join('')}</tr>${g(nr).map(r=>`<tr><th>${r}</th>${g(nc).map(()=>'<td></td>').join('')}</tr>`).join('')}</table>`}
   return `<div class="pick tplbar">${TPL.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}${tpl[0]=='t'&&n?`<button data-fill="1" aria-pressed="${fill}">${fill?'Vaciar':'Rellenar'} combinaciones</button>`:''}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${inner}</div>`;
 }
+let PREV=null;
 const drawing=()=>annot||tab=='piz';
 const key=()=>tab+(exo?'-ej':'')+(tab=='piz'?'-'+tpl:'');
 const strokes=()=>ST[key()]||(ST[key()]=[]);
@@ -552,6 +554,7 @@ function board(){
   $('#tools').hidden=!on;
   $('#anot').hidden=tab=='piz';
   $('#anot').setAttribute('aria-pressed',annot);
+  {const z=tab=='piz',B=$('#bpiz');B.setAttribute('aria-pressed',z);B.textContent=z?'↩ Volver':'✏️ Pizarra'}
   if(on)toolbar();
   const sh=$('#sheet');
   if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
@@ -951,6 +954,7 @@ document.addEventListener('click',e=>{
   else if(d.tool=='close'){annot=false;board()}
   else if(d.tpl){tpl=d.tpl;render()}
   else if(d.fill){fill=!fill;render()}
+  else if(b.id=='bpiz'){if(tab=='piz')go(PREV||'num');else{PREV=tab;annot=false;go('piz')}}
   else if(b.id=='anot'){annot=!annot;board()}
   else if(d.tab)go(d.tab);
   else if(d.step){step=+d.step;render()}
@@ -973,7 +977,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase(),i=TABS.findIndex(x=>x[0]==tab);
   if(tab=='tv3'&&k.length==1&&'abc'.includes(k)){const i='abc'.indexOf(k);V3[i]^=1;render();$(`[data-v3="${i}"]`).focus()}
   else if(k=='a'||k=='b')toggle(k.toUpperCase());
-  else if(k=='arrowright'&&i<TABS.length-1)go(TABS[i+1][0]);
+  else if(k=='arrowright'&&TABS[i+1]&&TABS[i+1][0]!='piz')go(TABS[i+1][0]);
   else if(k=='arrowleft'&&i>0)go(TABS[i-1][0]);
 });
 render();
