@@ -600,5 +600,39 @@ $('.bigbar').innerHTML=(APP.lab?`<button id="blab">${APP.lab.texto}</button>`:''
 render();
 
 </script>
+<!-- boton-mover -->
+<style>#tools button[data-mover]{font-weight:700}</style>
+<script>
+(function(){
+const tools=document.getElementById('tools'),ink=document.getElementById('ink');
+if(!tools||!ink)return;
+let mover=false;
+const drawing=()=>document.body.classList.contains('drawing');
+function sync(){
+  if(!drawing())mover=false;
+  const want=drawing()&&!mover?'auto':'none';
+  if(ink.style.pointerEvents!==want)ink.style.pointerEvents=want;
+  let b=tools.querySelector('[data-mover]');
+  if(!b&&tools.children.length){
+    b=document.createElement('button');b.dataset.mover='1';b.textContent='✋ Mover';
+    b.title='Activa Mover para bajar o subir la página con el dedo. Desactívalo para volver a escribir.';
+    const u=tools.querySelector('[data-tool="undo"]');
+    u?tools.insertBefore(b,u):tools.appendChild(b);
+  }
+  if(b&&b.getAttribute('aria-pressed')!==String(mover))b.setAttribute('aria-pressed',mover);
+}
+tools.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mover){e.stopPropagation();mover=!mover;sync();return}
+  const d=b.dataset;
+  if(mover&&(d.color||d.size||d.tool=='erase')){mover=false;setTimeout(sync,0)}
+});
+const obs=new MutationObserver(sync);
+obs.observe(tools,{childList:true});
+obs.observe(ink,{attributes:true,attributeFilter:['style']});
+obs.observe(document.body,{attributes:true,attributeFilter:['class']});
+sync();
+})();
+</script>
 </body>
 </html>
