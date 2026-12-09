@@ -29,7 +29,7 @@ main{padding:1em}
 </style>
 <header><h1>Estructuras · 1º Bachillerato</h1><div>
 <button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
-<div class="bigbar"><button id="blab">🧮 Laboratorio de estructuras</button><button id="bej" aria-pressed="false">📝 Ejercicios (48)</button></div>
+<div class="bigbar"><button id="blab">🧮 Laboratorio de estructuras</button></div>
 <nav id="nav" role="tablist"></nav>
 <nav id="sub" role="tablist"></nav>
 <div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
@@ -126,11 +126,9 @@ table.mini td,table.mini th{padding:0}
 @media (max-width:850px){.three,.two{grid-template-columns:1fr}}
 </style>
 <style>
-.bigbar{display:grid;grid-template-columns:1fr 1fr;gap:.7em;padding:0 1em .8em}
-.bigbar button{font-size:1.35em;font-weight:800;padding:.7em;color:#fff;border:0}
-#blab{background:#c2410c}#bej{background:#1d4ed8}
-#bej[aria-pressed=true]{outline:5px solid #f59e0b}
-@media (max-width:600px){.bigbar button{font-size:1.05em}}
+.bigbar{display:flex;gap:.7em;padding:0 1em .8em}
+.bigbar button{font-size:1em;font-weight:800;padding:.4em 1em;color:#fff;border:0}
+#blab{background:#c2410c}
 #nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}
 #nav label{font-weight:800}
 #cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
@@ -342,12 +340,13 @@ const CH=[
 ['Resuelto paso a paso',viewPaso]]],
 ['ret','9. Ejercicios del tema','#4338ca',[
 ['Resuelto',R1],['Reto 1: marquesina',T1],['Reto 2: semáforo',T2],['Reto 3: puente grúa',T3]]],
+['cua','10. Cuadernillo de ejercicios','#1d4ed8',[['A · Vigas biapoyadas',()=>viewEx(1)],['B · Ménsulas',()=>viewEx(1)],['C · Pórticos',()=>viewEx(1)],['D · Contextualizados',()=>viewEx(1)],['E · Cables y barras',()=>viewEx(1)]]],
 ['piz','Pizarra','#15803d',[['Pizarra',()=>viewPiz()]]]];
 
 /* ---------- cuadernillo ---------- */
 const BL={A:'Vigas biapoyadas',B:'Ménsulas',C:'Pórticos',D:'Contextualizados',E:'Cables y barras'};
-function viewEx(){const e=EX[exi],b=e.id[0];
-  return `<div class="pick">${Object.entries(BL).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div><div class="pick nums">${EX.map((x,i)=>x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>
+function viewEx(h){const e=EX[exi],b=e.id[0];
+  return `${h?'':`<div class="pick">${Object.entries(BL).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div>`}<div class="pick nums">${EX.map((x,i)=>x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>
 ${title('Ejercicio '+e.id+(e.t?' · '+e.t:''),'Hazlo en tu folio.')}<div class="split ex"><div class="card q">${e.q.map(p=>`<p>${p}</p>`).join('')}</div><div class="stack">${e.img.map(f=>`<div class="card fig"><img src="img/${f}" alt="Figura del ejercicio ${e.id}"></div>`).join('')}</div></div>
 <div class="pick"><button data-ex="${exi-1}" ${exi?'':'disabled'}>◀ Anterior</button><button data-act="sol" class="solb">${sol?'Ocultar solución':'Ver solución'}</button><button data-ex="${exi+1}" ${exi<EX.length-1?'':'disabled'}>Siguiente ▶</button></div>
 ${sol?`<div class="card sol"><ul>${e.r.map(x=>`<li>${x}</li>`).join('')}</ul>${e.d?`<div class="dg">${e.d}</div>`:''}</div>`:''}`}
@@ -357,7 +356,7 @@ function viewPiz(){const T={viga:viga(6,[]),mensula:svg(480,230,wall(60,110)+bar
   return `<div class="pick tplbar">${TPL.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${T[tpl]?`<div style="width:min(80%,900px)">${T[tpl]}</div>`:''}</div>`}
 
 const drawing=()=>annot||(mode=='tema'&&tab=='piz');
-const key=()=>mode=='ej'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
+const key=()=>mode=='ej'||tab=='cua'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
 const strokes=()=>ST[key()]||(ST[key()]=[]);
 function toolbar(){
   const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
@@ -435,7 +434,6 @@ function render(){
   const btn=(attr,n,c,sel)=>`<button role="tab" ${attr} aria-selected="${sel}" style="--t:${c}">${n}</button>`;
   $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CH.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
   $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>btn(`data-sec="${i}"`,s[0],ch[2],i==sec)).join(''):'';
-  $('#bej').setAttribute('aria-pressed',ej);
   LIVE=null;
   for(const n of ['#sub']){const e=$(n),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40}
   $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
@@ -444,7 +442,7 @@ function render(){
 }
 function goEsf(v){go('esf',1+EFV.findIndex(x=>x[1]==v))}
 function openCalc(){const f=$('#lab iframe'),run=()=>{f.onload=null;const w=f.contentWindow;w.location.hash='';w.loadPreset(5);w.document.getElementById('preset').value='5';w.document.querySelector('#views [data-v="M"]').click();w.scrollTo(0,0)};const ready=f.getAttribute('src')&&f.contentDocument&&f.contentDocument.getElementById('preset');if(!ready)f.onload=run;lab('');if(ready)run()}
-function go(t,s=0){mode='tema';tab=t;sec=s;step=0;sol=false;render();scrollTo(0,0)}
+function go(t,s=0){mode='tema';tab=t;sec=s;step=0;sol=false;if(t=='cua')exi=EX.findIndex(x=>x.id[0]=='ABCDE'[s]);render();scrollTo(0,0)}
 function lab(h){const f=$('#lab iframe'),u='../laboratorio-estructuras/index.html'+h;if(f.getAttribute('src')!=u)f.src=u;$('#lab').hidden=false}
 document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
 document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
@@ -463,7 +461,7 @@ document.addEventListener('click',e=>{
   else if(d.tab)go(d.tab);
   else if(d.sec)go(tab,+d.sec);
   else if(d.step){step=+d.step;render()}
-  else if(d.ex){exi=+d.ex;sol=false;render()}
+  else if(d.ex){exi=+d.ex;sol=false;if(tab=='cua')sec='ABCDE'.indexOf(EX[exi].id[0]);render()}
   else if(d.bl){exi=EX.findIndex(x=>x.id[0]==d.bl);sol=false;render()}
   else if(d.act=='sol'){sol=!sol;render()}
   else if(d.apo){S.apo=d.apo;render()}
@@ -471,7 +469,6 @@ document.addEventListener('click',e=>{
   else if(d.lab!==undefined)lab(d.lab);
   else if(b.id=='blab')lab('');
   else if(b.id=='labx')$('#lab').hidden=true;
-  else if(b.id=='bej'){mode=mode=='ej'?'tema':'ej';sol=false;render()}
   else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
   else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
 });
@@ -479,7 +476,7 @@ const FLAT=CH.flatMap(c=>c[3].map((s,i)=>[c[0],i]));
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
   const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
-  if(mode=='ej'){const n=exi+d;if(EX[n]){exi=n;sol=false;render()}return}
+  if(mode=='ej'||tab=='cua'){const n=exi+d;if(EX[n]){exi=n;sol=false;if(tab=='cua')sec='ABCDE'.indexOf(EX[n].id[0]);render()}return}
   const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
 });
 render();
