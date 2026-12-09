@@ -1080,7 +1080,7 @@ const E={
     return who(105,1)+who(495,-1)+glow('M133 185H467',BLUE,k,6)+R(m-6,170,12,46,'#e03131')+A(120,60,40-20*k,60)+A(480,60,560+20*k,60)+ground(40,560,292);}]
  ]},
  compresion:{n:'Compresión y pandeo',c:RED,short:'Fuerzas que aprietan; si la pieza es esbelta, se pandea.',
-  def:'Fuerzas en la dirección del eje que <b>aprietan</b>. La pieza se acorta y se ensancha. Si es <b>esbelta</b> (larga y delgada) puede doblarse de golpe hacia un lado antes de romper: <b>pandeo</b>.',f:['σ = F / A','P<sub>cr</sub> = π²·E·I / (K·L)²'],
+  def:'Fuerzas en la dirección del eje que <b>aprietan</b>. La pieza se acorta y se ensancha. Si es <b>esbelta</b> (larga y delgada) puede doblarse de golpe hacia un lado antes de romper: <b>pandeo</b>.',f:['σ = F / A','P<sub>cr</sub> [N] = π²·E [Pa]·I [m⁴] / (K·L [m])²'],
   ex:[
   ['Pilares de un edificio','Cada pilar recibe el peso de los forjados que tiene encima y lo lleva a la cimentación.',k=>{
     const d=12*k;let s=ground(60,540,320);[150,300,450].forEach(x=>s+=R(x-14-k*3,120+d,28+k*6,200-d,'#ffc9a8',RED));
@@ -1149,7 +1149,7 @@ function shaft(x1,x2,y,r,tw,fill='#c5d4e8'){
   return s;
 }
 /* leyenda de las fórmulas: [símbolo, significado, unidad] */
-const VARS={"traccion":[["σ","tensión normal: fuerza que soporta cada mm² de sección","MPa = N/mm²"],["F","fuerza que tira de la pieza, en la dirección de su eje","N"],["A","área de la sección transversal","mm²"],["ΔL","alargamiento (lo que se estira)","mm"],["L","longitud inicial de la pieza","mm"],["E","módulo de elasticidad o de Young, propio del material (acero ≈ 210 000)","MPa"]],"compresion":[["σ","tensión normal: fuerza que soporta cada mm² de sección","MPa = N/mm²"],["F","fuerza que aprieta la pieza, en la dirección de su eje","N"],["A","área de la sección transversal","mm²"],["P<sub>cr</sub>","carga crítica: a partir de ella la pieza pandea","N"],["π","número pi ≈ 3,1416","sin unidad"],["E","módulo de elasticidad o de Young del material","MPa"],["I","momento de inercia mínimo de la sección (ver tabla)","mm⁴"],["K","coeficiente según los apoyos de los extremos (ver tabla)","sin unidad"],["L","longitud de la pieza (K·L es la longitud de pandeo)","mm"]],"cortadura":[["τ","tensión tangencial o cortante","MPa = N/mm²"],["F","fuerza cortante, perpendicular al eje","N"],["A","área que resiste el corte (si trabajan dos secciones, se usa 2·A)","mm²"]],"torsion":[["M<sub>t</sub>","momento torsor (el giro que retuerce la pieza)","N·m en la 1.ª fórmula; N·mm en la 2.ª"],["F","cada una de las dos fuerzas iguales y opuestas del par","N"],["d","distancia entre esas dos fuerzas","m"],["τ<sub>máx</sub>","tensión tangencial máxima, en la superficie del eje","MPa = N/mm²"],["D","diámetro del eje","mm"],["π","número pi ≈ 3,1416","sin unidad"]],"flexion":[["σ<sub>máx</sub>","tensión normal máxima, en las fibras más alejadas de la fibra neutra","MPa = N/mm²"],["M","momento flector máximo","N·mm"],["W","módulo resistente de la sección: cuanto mayor, más aguanta a flexión","mm³"],["b","ancho de la sección","mm"],["h","canto: altura de la sección en la dirección de la carga","mm"]]};
+const VARS={"traccion":[["σ","tensión normal: fuerza que soporta cada mm² de sección","MPa = N/mm²"],["F","fuerza que tira de la pieza, en la dirección de su eje","N"],["A","área de la sección transversal","mm²"],["ΔL","alargamiento (lo que se estira)","mm"],["L","longitud inicial de la pieza","mm"],["E","módulo de elasticidad o de Young, propio del material (acero ≈ 210 000)","MPa"]],"compresion":[["σ","tensión normal: fuerza que soporta cada mm² de sección","MPa = N/mm²"],["F","fuerza que aprieta la pieza, en la dirección de su eje","N"],["A","área de la sección transversal","mm²"],["P<sub>cr</sub>","carga crítica: a partir de ella la pieza pandea","N"],["π","número pi ≈ 3,1416","sin unidad"],["E","módulo de elasticidad o de Young del material (acero ≈ 210·10⁹ Pa; 1 GPa = 10⁹ Pa)","Pa = N/m²"],["I","momento de inercia mínimo de la sección (ver tabla)","m⁴"],["K","coeficiente según los apoyos de los extremos (ver tabla)","sin unidad"],["L","longitud de la pieza (K·L es la longitud de pandeo)","m"]],"cortadura":[["τ","tensión tangencial o cortante","MPa = N/mm²"],["F","fuerza cortante, perpendicular al eje","N"],["A","área que resiste el corte (si trabajan dos secciones, se usa 2·A)","mm²"]],"torsion":[["M<sub>t</sub>","momento torsor (el giro que retuerce la pieza)","N·m en la 1.ª fórmula; N·mm en la 2.ª"],["F","cada una de las dos fuerzas iguales y opuestas del par","N"],["d","distancia entre esas dos fuerzas","m"],["τ<sub>máx</sub>","tensión tangencial máxima, en la superficie del eje","MPa = N/mm²"],["D","diámetro del eje","mm"],["π","número pi ≈ 3,1416","sin unidad"]],"flexion":[["σ<sub>máx</sub>","tensión normal máxima, en las fibras más alejadas de la fibra neutra","MPa = N/mm²"],["M","momento flector máximo","N·mm"],["W","módulo resistente de la sección: cuanto mayor, más aguanta a flexión","mm³"],["b","ancho de la sección","mm"],["h","canto: altura de la sección en la dirección de la carga","mm"]]};
 const keys=Object.keys(E);
 /* tablas de pandeo: coeficiente K según los apoyos y momentos de inercia */
 function kIcon(K){
@@ -1162,9 +1162,9 @@ function bucklingTables(){
   const ks=[[1,'Articulado – articulado','1'],[2,'Empotrado – libre','2'],[0.7,'Empotrado – articulado','0,7'],[0.5,'Empotrado – empotrado','0,5']];
   const sec=(body)=>`<svg viewBox="0 0 80 80" aria-hidden="true">${body}</svg>`;
   return `<div class="ef-tabs"><div class="ef-box ef-tab"><strong>Coeficiente K según los apoyos</strong><table><tr><th>Forma</th><th>Apoyos de los extremos</th><th>K</th></tr>${ks.map(k=>`<tr><td>${kIcon(k[0])}</td><td>${k[1]}</td><td class="v">${k[2]}</td></tr>`).join('')}</table><p class="note">Valores teóricos. Cuanto menor es K, mayor es la carga que aguanta antes de pandear.</p></div>
-  <div class="ef-box ef-tab"><strong>Momento de inercia de la sección</strong><table><tr><th>Sección</th><th>Medida</th><th>I (mm⁴)</th></tr>
-  <tr><td>${sec(C(40,40,30,STEEL)+L(10,40,70,40,INK,1.5))}Círculo</td><td>d = diámetro (mm)</td><td class="v">I = π·d⁴ / 64</td></tr>
-  <tr><td>${sec(R(12,12,56,56,STEEL,INK,0)+L(12,40,68,40,INK,1.5))}Cuadrado</td><td>a = lado (mm)</td><td class="v">I = a⁴ / 12</td></tr></table></div></div>`;
+  <div class="ef-box ef-tab"><strong>Momento de inercia de la sección</strong><table><tr><th>Sección</th><th>Medida</th><th>I (m⁴)</th></tr>
+  <tr><td>${sec(C(40,40,30,STEEL)+L(10,40,70,40,INK,1.5))}Círculo</td><td>d = diámetro (m)</td><td class="v">I = π·d⁴ / 64</td></tr>
+  <tr><td>${sec(R(12,12,56,56,STEEL,INK,0)+L(12,40,68,40,INK,1.5))}Cuadrado</td><td>a = lado (m)</td><td class="v">I = a⁴ / 12</td></tr></table></div></div>`;
 }
 const scene=(key,i,k,t)=>`<svg viewBox="0 0 600 360" role="img" aria-label="${E[key].ex[i][0]}">${E[key].ex[i][2](k,t)}</svg>`;
 
@@ -1264,7 +1264,7 @@ const LABS={
    ctl:[rng('F','Carga F',0,200,1,40,'kN'),rng('l','Longitud L',1,6,0.1,3,'m'),rng('a','Lado de la sección cuadrada',30,120,5,50,'mm'),
      {id:'K',n:'Sujeción de los extremos',opts:[['1','Articulado – articulado (K = 1)'],['2','Empotrado – libre (K = 2)'],['0.7','Empotrado – articulado (K = 0,7)'],['0.5','Empotrado – empotrado (K = 0,5)']],val:'1'},matSel],
    run(v){const m=MAT[v.m],K=+v.K,I=Math.pow(v.a,4)/12,pcr=Math.PI**2*m[1]*1000*I/Math.pow(K*v.l*1000,2)/1000,s=v.F*1000/(v.a*v.a),r=v.F/pcr,sr=s/m[3];
-     return {out:[['Carga crítica de Euler P<sub>cr</sub>',fm(pcr,1)+' kN'],['F / P<sub>cr</sub>',fm(r*100,0)+' %'],['Tensión σ = F/A',fm(s,1)+' MPa']],
+     return {out:[['Carga crítica de Euler P<sub>cr</sub>',fm(pcr*1000,0)+' N'],['F / P<sub>cr</sub>',fm(r*100,0)+' %'],['Tensión σ = F/A',fm(s,1)+' MPa']],
        flag:r>=1?['b','✖ ¡PANDEO! F supera la carga crítica']:sr>1?['b','✖ Rompe por aplastamiento antes de pandear']:r>.7||sr>.7?['w','⚠ Cerca del límite']:['','✔ Estable'],q:Math.min(1.5,r),K,l:v.l,a:v.a};},
    draw(q,res,k){const H=90+res.l*35,y0=330,y1=y0-H,K=res.K,b=q>=1?Math.min(1,.55+(q-1)*1.5):0,amp=b*70*(.9+.1*k),w=Math.max(5,res.a/6);let d='';
      for(let i=0;i<=40;i++){const u=i/40;let f;
@@ -1308,8 +1308,8 @@ const EX={
   ['Calcula el diámetro mínimo de un tirante que debe soportar <b>40 kN</b> sin superar <b>140 MPa</b>.','A ≥ 285,7 mm² → d ≥ 19,1 mm. Se elige 20 mm.']],
  compresion:[
   ['Un pilar de hormigón de <b>30 × 30 cm</b> recibe <b>900 kN</b>. Calcula la tensión de compresión.','σ = 900 000 / 90 000 = 10 MPa.'],
-  ['Un puntal de madera de <b>8 × 8 cm</b> y <b>3 m</b>, articulado en ambos extremos (E = 11 GPa). Calcula la carga crítica de pandeo.','I = 3,41·10⁶ mm⁴; P<sub>cr</sub> = 41,2 kN.'],
-  ['Si el puntal anterior mide <b>1,5 m</b>, ¿cuánto vale P<sub>cr</sub>? Calcula la tensión y razona si romperá antes por aplastamiento (resistencia 20 MPa).','P<sub>cr</sub> = 165 kN (4 veces más); σ = 25,7 MPa > 20 MPa: se aplasta antes, con unos 128 kN.'],
+  ['Un puntal de madera de <b>8 × 8 cm</b> y <b>3 m</b>, articulado en ambos extremos (E = 11 GPa). Calcula la carga crítica de pandeo.','I = a⁴/12 = 0,08⁴/12 = 3,41·10⁻⁶ m⁴; E = 11·10⁹ Pa; P<sub>cr</sub> = π²·11·10⁹·3,41·10⁻⁶ / (1·3)² ≈ 41 200 N.'],
+  ['Si el puntal anterior mide <b>1,5 m</b>, ¿cuánto vale P<sub>cr</sub>? Calcula la tensión y razona si romperá antes por aplastamiento (resistencia 20 MPa).','P<sub>cr</sub> ≈ 164 700 N (4 veces más); σ = 25,7 MPa > 20 MPa: se aplasta antes, con unos 128 000 N.'],
   ['Aprieta una regla de plástico por sus extremos. Dibuja lo que ocurre y explica cómo cambiaría con una regla de la mitad de longitud.','Pandea hacia el lado de menor inercia. Con la mitad de longitud hace falta unas 4 veces más fuerza.']],
  cortadura:[
   ['Un remache de <b>8 mm</b> une dos chapas que tiran con <b>5 kN</b>. Calcula τ. ¿Y si trabajara a cortadura doble?','A = 50,3 mm²; τ = 99,5 MPa. Doble: 49,7 MPa.'],
