@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciberseguridad · 1º ESO</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--soft:#55607a;--line:#d5dbea;--on:#f59e0b;--off:#8b93a7;--c:#2563eb}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--soft:#a9b3cf;--line:#313b5c;--off:#6b7494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.35vw,24px)/1.4 system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.35em .8em}
+button:focus-visible{outline:4px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1em;padding:1em}
+svg{display:block;width:100%;height:auto}
+.ov{text-decoration:overline;text-decoration-thickness:.1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between;padding:.7em 1em}
+header h1{font-size:1.4em}
+nav{display:flex;flex-wrap:wrap;gap:.4em;padding:0 1em}
+nav button{font-weight:700;border-bottom:6px solid var(--t)}
+nav button[aria-selected=true]{background:var(--t);color:#fff;border-color:var(--t)}
+main{padding:1em}
+</style>
+<style>
+.title{display:flex;flex-wrap:wrap;gap:.8em;align-items:baseline;margin-bottom:.7em}
+.title h2{font-size:2em;color:var(--c)}
+.eq{font:800 1.8em/1.3 ui-monospace,monospace;background:var(--card);border:3px solid var(--c);border-radius:.5em;padding:.1em .6em}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start}
+.grid>*{min-width:0;display:grid;gap:1em}
+@media (max-width:850px){.grid{grid-template-columns:1fr}}
+.sw{display:flex;gap:1em;justify-content:center;flex-wrap:wrap}
+.sw button{font:800 1.5em ui-monospace,monospace;min-width:6em;border-width:4px}
+.sw button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1a1200}
+table{width:100%;border-collapse:collapse;text-align:center;font:800 1.35em ui-monospace,monospace}
+th{color:var(--c);border-bottom:4px solid var(--c);padding:.2em}
+td{padding:.2em;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--c);color:#fff}
+.w{stroke:var(--off);stroke-width:6;fill:none;stroke-linecap:round}
+.w.on{stroke:var(--on)}
+.body{fill:var(--card);stroke:var(--c);stroke-width:6;stroke-linejoin:round}
+text{fill:var(--ink);font:800 22px ui-monospace,monospace}
+.rule{font-size:1.2em;font-weight:700;border-left:10px solid var(--c)}
+.ans{margin-top:.5em;font-weight:700;color:var(--c)}
+.big{font-size:1.3em}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em}
+.all h3{color:var(--c)}
+#sub:not(:empty){margin-top:.4em;font-size:.85em}
+.ejb{margin-left:auto;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1em;align-items:start}
+.split>*{min-width:0}
+.stack{display:grid;gap:.7em}
+table.tv{font-size:1.15em}
+table.tv td,table.tv th{padding:0 .2em}
+tr.hit td{background:rgba(245,158,11,.22)}
+.term{color:var(--c);min-width:7em}
+.cellb{font:inherit;padding:0 .8em;border-width:1px}
+.stepb{text-align:left}
+.nw{white-space:nowrap}
+#wrap{position:relative}
+.tplbar{position:relative;z-index:2;font-size:.85em;margin-top:0}
+#ink{position:absolute;left:0;top:0;touch-action:auto}
+body.drawing #ink{touch-action:none;cursor:crosshair}
+body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
+#anot[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}
+#tools{position:fixed;left:50%;bottom:.5em;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;width:max-content;max-width:98%;background:var(--card);border:3px solid #15803d;border-radius:1em;padding:.4em;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:5}
+#tools[hidden]{display:none}
+#tools button[aria-pressed=true]{border-color:#15803d;border-width:4px;background:rgba(21,128,61,.15)}
+#tools i{display:block;width:1.3em;height:1.3em;border-radius:50%}
+#sheet{background:var(--card);border:2px solid var(--line);border-radius:1em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)!important;background-size:40px 40px!important}
+table.blank{width:auto;table-layout:fixed}
+table.blank th,table.blank td{border:2px solid var(--ink);width:3.6em;height:var(--h);padding:0}
+table.kb th,table.kb td{width:5em}
+.key{margin:.6em 0;padding:.5em 1em}
+mark{background:#fde68a;color:#1a1200;padding:0 .2em;box-decoration-break:clone}
+svg.wave{max-height:6em}
+.stepb[aria-pressed=true]{border-color:var(--c);border-width:4px}
+.eqbig{font:800 1.3em/1.8 ui-monospace,monospace;margin:.4em 0}
+table.kmap{table-layout:fixed;max-width:26em;margin:auto}
+.kmap td{border:0;padding:2px}
+.kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.kc span{display:flex;gap:3px;height:6px;margin-top:3px}
+.kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
+.gterm{font:inherit;border-width:4px}
+.stack ol{margin:.3em 0;padding-left:1.2em}
+.exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
+.exl li{counter-increment:e}
+.exl li>b::before{content:counter(e) ". ";color:var(--c);font-size:1.3em}
+table.exT{width:auto;margin:.4em auto 0;font-size:1em}
+table.exT td,table.exT th{padding:0 .7em}
+@media (max-width:850px){.split{grid-template-columns:1fr}}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;font-size:.9em}
+.ops .card{border-top:8px solid var(--c);padding:.6em .8em}
+.ops h3{color:var(--c)}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.7em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.play{display:grid;grid-template-columns:3fr 1fr;gap:.8em;margin-top:.7em}
+.play>*{min-width:0}
+.play .card:has(table){padding:.3em .8em}
+.decide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;text-align:center}
+.decide b{display:block;font-size:1.7em;margin-top:.2em}
+.decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
+.decide .out{border-width:5px;border-color:var(--c)}
+table.mini{font-size:1.1em}
+table.mini td,table.mini th{padding:0}
+@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+.top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
+.top .rule{flex:1;min-width:14em;padding:.5em 1em}
+.three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1em;align-items:start}
+.three>*,.two>*{min-width:0}
+@media (max-width:850px){.three,.two{grid-template-columns:1fr}}
+</style>
+<style>
+.bigbar{display:flex;gap:.7em;padding:0 1em .8em}.bigbar:empty{display:none}
+.bigbar button{flex:1;font-size:1.35em;font-weight:800;padding:.7em;color:#fff;border:0}
+#blab{background:#c2410c}#bej{background:#1d4ed8}#bej[aria-pressed=true]{outline:5px solid #f59e0b}
+#nav{display:flex;align-items:center;gap:.6em;flex-wrap:nowrap}#nav label{font-weight:800}
+#cap{flex:1;min-width:0;max-width:28em;font-family:inherit;font-size:1.1em;font-weight:800;padding:.55em .7em;border-radius:12px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer}
+main svg text{font-family:system-ui,sans-serif;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;margin:1em 0}
+.card h3{color:var(--c);margin-bottom:.35em}
+.pick{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+.pick button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.nums button{min-width:3.4em;font-weight:700}
+.sl{display:grid;gap:.1em;margin-bottom:.4em}.sl input{width:100%;accent-color:var(--c);height:2em}
+#live svg{max-height:45vh}
+.formula{font:700 1.5em Cambria,"Times New Roman",serif;background:var(--card);border-left:8px solid var(--c);border-radius:.3em;padding:.3em .7em;margin:.4em 0}
+.leg dl{display:grid;grid-template-columns:auto 1fr;gap:.35em .8em;margin:.4em 0 0}.leg dt{font:700 1.2em Cambria,serif;color:var(--c)}.leg dd{margin:0}.leg em{color:var(--soft)}
+.tw{overflow-x:auto}table.res{width:100%;font:inherit;background:var(--card)}table.res th,table.res td{border:1px solid var(--line);padding:.5em;vertical-align:middle}table.res svg{width:7em;margin:auto}
+.fig{background:#fff}.fig img{display:block;max-width:100%;max-height:60vh;margin:auto}
+.q{font-size:1.15em}.solb{background:#15803d;border-color:#15803d;color:#fff;font-weight:800}.sol{font-size:1.15em;border-color:#15803d;margin-top:.6em}
+button:disabled{opacity:.4}
+@media (max-width:700px){.split{grid-template-columns:1fr}.bigbar button{font-size:1.05em}#sub{flex-wrap:nowrap;overflow-x:auto}#sub button{flex:0 0 auto}.title h2{font-size:1.5em}}
+#lab{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}#lab[hidden]{display:none}
+#lab button{margin:.4em;font-weight:800;background:#c2410c;color:#fff;border:0}#lab iframe{flex:1;border:0;width:100%}
+</style>
+</head>
+<body>
+<header><h1></h1><div>
+<button id="anot" aria-pressed="false">✍️ Anotar</button> <button id="theme">Claro / oscuro</button> <button id="full">Pantalla completa</button></div></header>
+<div class="bigbar"></div>
+<nav id="nav"></nav>
+<nav id="sub" role="tablist"></nav>
+<div id="wrap"><main id="main"></main><canvas id="ink" aria-label="Zona para escribir con el lápiz"></canvas></div>
+<div id="tools" role="toolbar" aria-label="Herramientas de escritura" hidden></div>
+<div id="lab" hidden><div><button id="labx">← Volver al tema</button></div><iframe title="Laboratorio"></iframe></div>
+<script>
+
+/* ===== Ayudas para escribir el contenido ===== */
+const $=s=>document.querySelector(s);
+const S={};
+let tab,sec=0,mode='tema',sol=false,exi=0,LIVE=null;
+let annot=false,tpl='blanco',penSeen=false,cur=null;
+const pen={color:'ink',size:4,erase:false},ST={};
+const nf=(v,d=2)=>(+v).toLocaleString('es-ES',{maximumFractionDigits:d});
+const rad=g=>g*Math.PI/180;
+const title=(h,t='')=>`<div class="title"><h2>${h}</h2><span>${t}</span></div>`;
+const card=(h,b,cls='')=>`<div class="card ${cls}">${h?`<h3>${h}</h3>`:''}${b}</div>`;
+const cols=(...c)=>`<div class="cols">${c.join('')}</div>`;
+const split=(a,b)=>`<div class="split"><div class="stack">${a}</div><div class="stack">${b}</div></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const formula=(fs,vars)=>[].concat(fs).map(f=>`<div class="formula">${f}</div>`).join('')+`<div class="card leg"><b>Qué es cada magnitud</b><dl>${vars.map(([s,m,u])=>`<dt>${s}</dt><dd>${m}${u?` <em>(${u})</em>`:''}</dd>`).join('')}</dl></div>`;
+const table=(head,rows)=>`<div class="tw"><table class="res"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const svg=(w,h,body,label='Dibujo')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=4,dash=0)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="8 6"':''} stroke-linecap="round"/>`;
+const tx=(x,y,t,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c}">${t}</text>`;
+const arrow=(x1,y1,x2,y2,c='#dc2626',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.8,p=d=>`${x2-h*Math.cos(a+d)},${y2-h*Math.sin(a+d)}`;return ln(x1,y1,x2-h*.6*Math.cos(a),y2-h*.6*Math.sin(a),c,w)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
+/* simuladores: inter(funcionQueDibuja, controles) */
+const slider=(k,label,min,max,step,unit,def)=>{S[k]??=def;return `<label class="sl"><span>${label}: <b id="v_${k}">${nf(S[k])} ${unit}</b></span><input type="range" data-s="${k}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`};
+const choice=(k,options,def)=>{S[k]??=def;return `<div class="pick">${options.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${S[k]==v}">${t}</button>`).join('')}</div>`};
+const inter=(fn,controls)=>{LIVE=fn;return `<div class="card">${controls}<div id="live">${fn()}</div></div>`};
+
+/* ===== CONTENIDO ===== */
+const APP={
+  titulo:'Ciberseguridad · 1º ESO',
+  lab:null,
+  bloques:{A:'Qué es',B:'Peligros',C:'Redes',D:'Protección',E:'Autores'},
+  plantillas:{}
+};
+
+/* ---------- Estilos de las animaciones ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.peq{font-size:1.15em}
+.ico{font-size:2.6em;line-height:1.2}
+.anim{max-width:760px;margin:.6em auto}
+.an svg{max-height:46vh}
+#live svg{max-height:34vh}
+main svg text.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.an g,.an circle,.an path,.an text,#live g,#live circle,#live text{transform-box:fill-box;transform-origin:center}
+.bajo svg{max-height:17vh!important}
+#live p{margin:.3em 0}
+#live .pick{margin:.3em 0}
+@keyframes choca{0%{transform:translate(0,0);opacity:0}15%{opacity:1}60%{transform:translate(var(--dx),var(--dy));opacity:1}100%{transform:translate(0,0) rotate(200deg);opacity:0}}
+@keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes sale{0%,25%{transform:translate(0,0) scale(.2);opacity:0}55%,90%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}100%{opacity:0}}
+@keyframes cae{0%,20%{transform:translateY(-70px);opacity:0}45%,92%{transform:translateY(0);opacity:1}100%{opacity:0}}
+@keyframes pesca{0%,100%{transform:translateY(-14px)}50%{transform:translateY(22px)}}
+@keyframes entra{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes careta{0%,42%{transform:translateX(0)}58%,90%{transform:translateX(150px)}100%{transform:translateX(0)}}
+.choca{animation:choca 2.6s ease-in infinite}
+.late{animation:late 1.6s ease-in-out infinite}
+.flota{animation:flota 2.4s ease-in-out infinite}
+.sale{animation:sale 3.6s ease-out infinite}
+.cae{animation:cae 4s ease-in infinite}
+.pesca{animation:pesca 2.4s ease-in-out infinite}
+.entra{animation:entra .6s ease-out both}
+.careta{animation:careta 5s ease-in-out infinite}
+.chips{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center}
+.chip{background:var(--card);border:3px solid var(--c);border-radius:2em;padding:.4em 1em;font-weight:800}
+.msg{max-width:30em;margin:.5em auto;border:3px solid var(--line);border-radius:1em;padding:.7em 1em;background:var(--bg)}
+.verd{text-align:center;font-weight:800;font-size:1.25em;margin-top:.4em}
+</style>`);
+
+/* ---------- Ayudas de dibujo ---------- */
+const em=(x,y,e,s=40)=>`<text class="em" x="${x}" y="${y}" text-anchor="middle" style="font-size:${s}px">${e}</text>`;
+const mov=(cls,x,y,e,s,st='')=>`<g class="${cls}" style="${st}">${em(x,y,e,s)}</g>`;
+const caja=(x,y,w,h,c='var(--c)',f='var(--card)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${f}" stroke="${c}" stroke-width="4"/>`;
+const anim=(body,h=240,label='Animación')=>`<div class="card anim an">${svg(520,h,body,label)}</div>`;
+const regla=t=>`<div class="card rule">${t}</div>`;
+const ico=(e,h,t)=>card('',`<div class="ico">${e}</div><h3>${h}</h3>${t}`);
+
+/* ---------- 1. Qué es ---------- */
+const escudo=()=>anim(
+  `<circle cx="260" cy="125" r="98" fill="none" stroke="#16a34a" stroke-width="6" stroke-dasharray="14 9" class="late"/>`+
+  mov('late',260,150,'💻',80)+em(260,68,'🛡️',40)+
+  mov('choca',40,50,'🦠',40,'--dx:110px;--dy:40px')+
+  mov('choca',480,60,'👾',40,'--dx:-110px;--dy:35px;animation-delay:.6s')+
+  mov('choca',50,215,'🎣',40,'--dx:105px;--dy:-45px;animation-delay:1.2s')+
+  mov('choca',475,210,'🕵️',40,'--dx:-105px;--dy:-45px;animation-delay:1.8s'),250,'Un escudo protege el ordenador de los ataques');
+
+const casa=()=>{const p=S.puerta||'no';
+  const ok=p=='si';
+  return anim(caja(150,70,220,150)+`<path d="M135 80 L260 12 L385 80 Z" fill="var(--c)"/>`+
+  em(260,175,ok?'🔒':'🚪',70)+em(200,130,'💾',34)+em(320,130,'📷',34)+
+  (ok?mov('flota',70,170,'🥷',56)+tx(70,215,'¡No puede!','#16a34a'):mov('late',260,205,'🥷',46)+tx(75,150,'¡Entró!','#dc2626')),235,'Una casa con la puerta abierta o cerrada')};
+
+/* ---------- 2. Peligros en internet ---------- */
+const VIRUS=[
+ ['1. Descargas','Te bajas un juego «gratis» de una web rara.'],
+ ['2. Abres','Lo abres. El virus se despierta.'],
+ ['3. Se copia','El virus se pega a otros archivos.'],
+ ['4. Daña','El ordenador va lento y se pierden fotos.']];
+const simVirus=()=>{const n=+(S.vp||1);
+  const arch=[0,1,2,3,4,5].map(i=>{const x=250+(i%3)*95,y=70+Math.floor(i/3)*95;const mal=n>=3||(n==2&&i==0);
+    return caja(x-35,y-40,70,75,mal?'#dc2626':'#16a34a')+em(x,y+8,n==4&&i>2?'💥':'📄',36)+(mal?mov('entra late',x+24,y-24,'🦠',30):'')}).join('');
+  return svg(520,230,mov(n==1?'flota':'',80,110,n==1?'🎁':n==4?'🐌':'💻',70)+(n==1?mov('late',80,175,'⬇️',34):'')+arrow(140,95,195,95,'var(--c)',6)+arch,'El virus se contagia de archivo en archivo')+
+  `<div class="verd">${VIRUS[n-1][1]}</div>`};
+
+const troyano=()=>anim(
+  mov('late',130,150,'🎁',100)+tx(130,205,'«Juego gratis»')+
+  mov('sale',130,140,'👾',52,'--dx:130px;--dy:-60px')+
+  mov('sale',130,140,'🕵️',52,'--dx:200px;--dy:10px;animation-delay:.3s')+
+  mov('sale',130,140,'🔑',52,'--dx:120px;--dy:65px;animation-delay:.6s')+
+  em(450,140,'💻',70),225,'De un regalo salen programas malos');
+
+const secuestro=()=>anim(
+  [0,1,2,3].map(i=>{const x=80+i*120;return caja(x-45,90,90,100)+em(x,155,['📷','🎵','📝','🎮'][i],46)+
+    mov('cae',x,105,'🔒',48,`animation-delay:${i*.25}s`)}).join('')+tx(260,225,'«Paga si quieres tus cosas»','#dc2626'),240,'Candados que bloquean los archivos');
+
+const pez=()=>anim(
+  `<g class="pesca">${ln(260,0,260,100,'var(--soft)',3)}${em(260,135,'🪝',46)}${em(260,175,'🎁',36)}</g>`+
+  `<rect x="0" y="150" width="520" height="90" fill="#38bdf8" opacity=".22"/>`+
+  mov('flota',140,205,'🐟',52)+mov('flota',390,215,'🐠',46,'animation-delay:.8s')+tx(110,60,'¡Has ganado un móvil!','var(--c)'),240,'Un anzuelo con un regalo falso');
+
+const MENSAJES={
+ a:['📩 De: premios-gratis@regal0s.xyz','¡¡FELICIDADES!! Has ganado un móvil. Pincha AQUÍ en 5 minutos o lo pierdes. Escribe tu contraseña.',true,['Premio que no esperabas','Dirección rarísima (regal<b>0</b>s con un cero)','Mete prisa','Pide tu contraseña']],
+ b:['📩 De: tu profe (correo del instituto)','Recordad traer el cuaderno el jueves. Un saludo.',false,['Conoces a quien lo envía','No pide datos ni dinero','No mete prisa']],
+ c:['💬 Número desconocido','Hola, soy mamá. Se me ha roto el móvil. Mándame YA el código que te ha llegado.',true,['Número que no conoces','Mete prisa','Pide un código secreto','Llama a tu familia a su número de siempre']],
+};
+const detective=()=>{const k=S.msg||'a',m=MENSAJES[k],v=S.ver==k;
+  return `<div class="msg"><b>${m[0]}</b><p>${m[1]}</p></div><div class="pick" style="justify-content:center"><button data-set="ver" data-val="${k}">🔍 Descubrir la verdad</button></div>`+
+  (v?`<div class="verd entra" style="color:${m[2]?'#dc2626':'#16a34a'}">${m[2]?'🚨 ¡Es una trampa!':'✅ Parece normal'}</div><div class="chips">${m[3].map(x=>`<span class="chip entra">${x}</span>`).join('')}</div>`:'<div class="verd">¿Trampa o normal? Votad en clase.</div>')};
+
+/* ---------- 3. Redes sociales ---------- */
+const foto=()=>{const n=+S.pasos;let tot=0,body='';const R=[0,48,88,125,158];
+  for(let k=1;k<=n;k++){const q=3**k;tot+=q;const m=Math.min(q,36);
+    for(let i=0;i<m;i++){const a=i/m*2*Math.PI+k*.4;body+=`<circle class="entra" style="animation-delay:${k*.25}s" cx="${260+R[k]*1.45*Math.cos(a)}" cy="${170+R[k]*Math.sin(a)}" r="${10-k}" fill="${['#2563eb','#7c3aed','#db2777','#dc2626'][k-1]}"/>`}}
+  return svg(520,335,body+em(260,184,'🤳',42),'La foto llega cada vez a más personas')+`<div class="verd">Ya tienen tu foto <span style="color:#dc2626">${tot}</span> personas. Y no puedes borrarla de sus móviles.</div>`};
+
+const mascara=()=>anim(
+  em(150,140,'🧔',90)+`<g class="careta">${caja(95,50,115,120,'var(--c)')}${em(152,135,'👦',70)}</g>`+
+  tx(390,90,'«Tengo 12 años»','var(--c)')+tx(390,130,'¿Seguro?','#dc2626')+tx(150,205,'Detrás puede haber un adulto'),225,'Un perfil falso es una careta');
+
+const PASOS=[['🤐','No contestes','No respondas con insultos. Es lo que quiere.'],['📸','Guarda pruebas','Haz capturas. No las borres.'],['🚫','Bloquea y denuncia','Usa el botón de la red o del juego.'],['🗣️','Cuéntalo','A tu familia o a un profe. No es chivarse: es pedir ayuda.']];
+const acoso=()=>{const n=+(S.ac||1);
+  return svg(520,150,PASOS.map((p,i)=>{const x=70+i*127,on=i<n;return (i?arrow(x-82,70,x-46,70,on?'#16a34a':'var(--off)',6):'')+`<g class="${i==n-1?'late':''}">${caja(x-42,28,84,84,on?'#16a34a':'var(--off)')}${em(x,88,p[0],44)}</g>`+tx(x,140,'Paso '+(i+1),on?'var(--ink)':'var(--off)')}).join(''),'Cuatro pasos contra el ciberacoso')+
+  `<div class="verd">${PASOS[n-1][1]}</div><p style="text-align:center">${PASOS[n-1][2]}</p>`};
+
+const reloj=()=>{const h=+S.horas,dias=Math.round(h*365/24);
+  const cara=h<=1?['😄','Bien. Te queda tiempo para todo.','#16a34a']:h<=3?['😐','Ojo. Quita tiempo al deporte y a los amigos.','#d97706']:['😵','Demasiado. Pide ayuda a tu familia para poner un horario.','#dc2626'];
+  return svg(520,130,`<rect x="20" y="75" width="480" height="30" rx="15" fill="var(--line)"/><rect x="20" y="75" width="${480*h/8}" height="30" rx="15" fill="${cara[2]}"/>`+mov('flota',260,60,cara[0],54),'Barra de tiempo de pantalla')+
+  `<div class="verd">En un año son <span style="color:${cara[2]}">${dias} días enteros</span> mirando la pantalla.</div><p style="text-align:center">${cara[1]}</p>`};
+
+/* ---------- 4. Protección ---------- */
+const clave=()=>{const L=+S.largo,mez=S.mezcla||'a',nom=(S.nombre||'no')=='si';
+  let p=Math.min(L,16)*5+{a:0,b:12,c:25}[mez];if(nom)p=Math.min(p,25);if(L<8)p=Math.min(p,30);p=Math.min(100,p);
+  const [e,t,c]=p<45?['😱','Débil: se adivina enseguida','#dc2626']:p<75?['🤔','Regular: puedes mejorarla','#d97706']:['💪','¡Fuerte!','#16a34a'];
+  return '<div class="bajo">'+svg(520,130,`<rect x="20" y="78" width="480" height="34" rx="17" fill="var(--line)"/><rect x="20" y="78" width="${Math.max(34,480*p/100)}" height="34" rx="17" fill="${c}"/>`+mov('late',260,62,e,54),'Medidor de contraseña')+`</div><div class="verd" style="color:${c}">${t}</div>`};
+
+const copia=()=>anim(
+  em(80,130,'💻',80)+em(440,130,'☁️',80)+arrow(150,105,360,105,'#16a34a',5)+
+  [0,1,2].map(i=>`<g style="animation:careta 5s ease-in-out ${i*.4}s infinite">${em(165+i*20,90-i*8,['📄','📷','🎵'][i],34)}</g>`).join('')+
+  tx(80,185,'Tu equipo')+tx(440,185,'Copia'),200,'Los archivos viajan a la copia de seguridad');
+
+const secreto=()=>{const on=(S.cif||'no')=='si';
+  return anim(em(60,110,'🧒',60)+em(460,110,'👧',60)+caja(150,55,220,60)+tx(260,93,on?'KROD':'HOLA')+
+  mov('flota',260,185,'🕵️',56)+tx(260,225,on?'No entiendo nada…':'¡Lo he leído!',on?'#16a34a':'#dc2626'),240,'Un espía intenta leer un mensaje')};
+
+/* ---------- 5. Propiedad intelectual ---------- */
+const semaforo=()=>{const k=S.sem||'c';
+  const D={c:['#dc2626','©','Copyright','Todo reservado. Pide permiso al autor.',0],cc:['#d97706','CC','Creative Commons','Puedes usarla si cumples sus condiciones.',1],pd:['#16a34a','PD','Dominio público','Libre. Di siempre quién la hizo.',2]}[k];
+  return svg(520,250,caja(30,10,110,230,'var(--ink)')+['#dc2626','#d97706','#16a34a'].map((c,i)=>`<circle class="${i==D[4]?'late':''}" cx="85" cy="${50+i*75}" r="30" fill="${c}" opacity="${i==D[4]?1:.18}"/>`).join('')+
+  `<circle class="entra" cx="330" cy="105" r="80" fill="none" stroke="${D[0]}" stroke-width="12"/>`+`<text x="330" y="125" text-anchor="middle" style="font-size:56px;fill:${D[0]}">${D[1]}</text>`+tx(330,225,D[2],D[0]),'Semáforo de licencias')+`<div class="verd">${D[3]}</div>`};
+
+const licencia=()=>{const din=S.din||'si',cam=S.cam||'si';
+  const piezas=['BY'];if(din=='no')piezas.push('NC');if(cam=='igual')piezas.push('SA');if(cam=='no')piezas.push('ND');
+  const col={BY:'#2563eb',NC:'#d97706',SA:'#16a34a',ND:'#dc2626'},dib={BY:'👤',NC:'🚫💰',SA:'🔄',ND:'🟰'},txt={BY:'Di quién es el autor',NC:'Sin ganar dinero',SA:'Comparte igual',ND:'No la cambies'};
+  const x0=260-piezas.length*65;
+  return '<div class="bajo">'+svg(520,160,piezas.map((p,i)=>{const x=x0+i*130;return `<g class="entra" style="animation-delay:${i*.2}s">`+[30,80].map(d=>`<rect x="${x+d-8}" y="18" width="34" height="18" rx="5" fill="${col[p]}"/>`).join('')+`<rect x="${x+8}" y="32" width="114" height="105" rx="8" fill="${col[p]}"/>`+em(x+65,82,dib[p],34)+tx(x+65,122,p,'#fff')+'</g>'}).join(''),'Piezas de la licencia')+
+  `</div><div class="verd">Tu licencia es CC ${piezas.join('-')}</div><div class="chips">${piezas.map(p=>`<span class="chip">${txt[p]}</span>`).join('')}</div>`};
+
+/* ---------- Capítulos ---------- */
+const CH=[
+ ['que','1. Qué es la ciberseguridad','#0369a1',[
+  ['Un escudo',()=>title('¿Qué es la ciberseguridad?')+regla('Es <b>cuidar</b> tus aparatos, tus datos y a ti cuando usas internet.')+escudo()],
+  ['Tres cosas que cuidar',()=>title('¿Qué protegemos?')+cols(ico('📱','Los aparatos','Móvil, tablet, ordenador y consola.'),ico('🔑','Los datos','Tu nombre, fotos, dirección y contraseñas.'),ico('🧒','Las personas','¡Tú y tus amigos! Que nadie os haga daño.'))],
+  ['Como una casa',()=>title('Tu móvil es como tu casa','Pulsa y mira qué pasa.')+inter(casa,choice('puerta',[['no','🚪 Puerta abierta'],['si','🔒 Puerta cerrada']],'no'))],
+  ['3 reglas',()=>title('Para empezar')+cols(ico('1️⃣','Aprende a usarlo','No toques a lo loco lo que no conoces.'),ico('2️⃣','Usa protección','Antivirus, contraseña y actualizaciones.'),ico('3️⃣','Respeta las normas','Trata a los demás como en persona.'))]
+ ]],
+ ['int','2. Peligros en internet','#b91c1c',[
+  ['Programas malos',()=>title('El malware','Son programas hechos para hacer daño.')+cols(ico('🦠','Virus','Se copia y estropea cosas.'),ico('🎁','Troyano','Parece un regalo. Esconde una trampa.'),ico('🕵️','Programa espía','Mira lo que haces sin permiso.'),ico('📢','Adware','Te llena de anuncios molestos.'))+regla('Quien los usa para robar o dañar es un <b>ciberdelincuente</b>.')],
+  ['Virus',()=>title('Así actúa un virus','Pulsa los pasos en orden.')+inter(simVirus,choice('vp',VIRUS.map((v,i)=>[String(i+1),v[0]]),'1'))],
+  ['Troyano',()=>title('El troyano','Se llama así por el caballo de Troya.')+troyano()+regla('Si algo es «gratis» y viene de una web rara, <b>desconfía</b>.')],
+  ['Secuestro',()=>title('Ransomware: el secuestrador','Bloquea tus archivos y pide dinero.')+secuestro()+regla('Lo que te salva: tener una <b>copia de seguridad</b>.')],
+  ['Phishing',()=>title('Phishing: ir de pesca','Te ponen un cebo para que des tus datos.')+pez()+regla('Se hacen pasar por alguien de confianza: tu banco, un juego, un familiar…')],
+  ['Detective',()=>title('Juego del detective','Lee el mensaje y decide.')+inter(detective,choice('msg',[['a','Mensaje 1'],['b','Mensaje 2'],['c','Mensaje 3']],'a'))]
+ ]],
+ ['red','3. Peligros en redes sociales','#7c3aed',[
+  ['Mapa',()=>title('¿Qué peligros hay?')+cols(ico('😢','Ciberacoso','Molestar o reírse de alguien una y otra vez.'),ico('🎭','Perfiles falsos','Alguien finge ser otra persona.'),ico('⏰','Enganche','No poder parar de mirar la pantalla.'),ico('🔓','Privacidad','Que otros sepan demasiado de ti.'),ico('💸','Estafas','Engaños para quitar dinero.'),ico('⚠️','Contenidos dañinos','Retos peligrosos o vídeos que no son para tu edad.'))],
+  ['Tu foto vuela',()=>title('Antes de enviar, piensa','Cada persona la reenvía a 3 más. Mueve la barra.')+inter(foto,slider('pasos','Veces que se reenvía',1,4,1,'',1))],
+  ['Grooming',()=>title('Grooming','Un adulto engaña a un menor para ganarse su confianza.')+mascara()+card('🚨 Señales de alarma',list(['Te pide que guardes un <b>secreto</b>.','Te hace regalos o te da monedas de un juego.','Te pide fotos, o quedar a solas.','Si pasa algo de esto: <b>cuéntalo ya</b>. Tú no tienes la culpa.']),'peq')],
+  ['Fotos íntimas',()=>title('Tu cuerpo es privado','A enviar fotos íntimas se le llama «sexting».')+cols(ico('🚫','Nunca','No te hagas ni envíes fotos sin ropa. Aunque te lo pida alguien que te gusta.'),ico('🗑️','No reenvíes','Si te llega una de otra persona, no la pases. Es muy grave y puede ser delito.'),ico('🗣️','Pide ayuda','Díselo a un adulto. Si ya la enviaste, también: se puede ayudar y no estás solo.'))],
+  ['Ciberacoso',()=>title('Si alguien te acosa','4 pasos. Púlsalos.')+inter(acoso,choice('ac',[['1','Paso 1'],['2','Paso 2'],['3','Paso 3'],['4','Paso 4']],'1'))+regla('Si ves que acosan a otro, <b>no te rías ni lo compartas</b>. Avisa.')],
+  ['Palabras raras',()=>title('Pequeño diccionario')+table(['Palabra','Qué significa'],[['😈 Trolling','Escribir cosas para enfadar a la gente.'],['🔥 Flaming','Insultar a alguien en una discusión.'],['👀 Stalking','Vigilar a alguien todo el rato.'],['🎭 Catfishing','Usar un perfil falso para engañar.'],['📤 Outing','Contar o enseñar algo privado de otra persona.'],['🎮 Griefing','Fastidiar a propósito en un juego.'],['📨 Spam','Mensajes de publicidad o engaño que no has pedido.']])],
+  ['Mi tiempo',()=>title('¿Cuántas horas de pantalla?','Pon tus horas de un día.')+inter(reloj,slider('horas','Horas al día',0,8,1,'h',2))]
+ ]],
+ ['pro','4. Cómo protegernos','#15803d',[
+  ['Dos defensas',()=>title('Seguridad activa y pasiva')+cols(card('🛡️ Activa: <b>antes</b>','<p>Sirve para que no pase.</p>'+list(['Antivirus','Cortafuegos (<i>firewall</i>): el portero de internet','Actualizar los programas','Contraseñas seguras']),'peq'),card('🩹 Pasiva: <b>después</b>','<p>Sirve para que duela menos.</p>'+list(['Copias de seguridad','Cifrar: escribir en clave','Un plan: a quién aviso y qué hago']),'peq'))+regla('Es como en el coche: los <b>frenos</b> evitan el golpe. El <b>cinturón</b> te protege si lo hay.')],
+  ['Contraseña',()=>title('Fabrica una contraseña','No escribas la tuya. Solo juega.')+inter(clave,slider('largo','Número de letras y signos',4,16,1,'',6)+'<p>¿Qué usas?</p>'+choice('mezcla',[['a','solo letras'],['b','letras y números'],['c','letras, números y signos']],'a')+'<p>¿Lleva tu nombre o tu cumple?</p>'+choice('nombre',[['no','No'],['si','Sí']],'no'))],
+  ['Truco',()=>title('El truco de la frase','Fácil para ti, difícil para los demás.')+cols(ico('💭','1. Piensa una frase','«Mi gato come 3 galletas azules»'),ico('✂️','2. Júntala','MiGatoCome3GalletasAzules'),ico('✨','3. Añade un signo','MiGatoCome3GalletasAzules!'))+regla('Una distinta para cada sitio. <b>No la digas</b> a nadie, solo a tu familia. ¡Y no uses la del ejemplo!')],
+  ['Copia',()=>title('Copia de seguridad','Guarda tus cosas en dos sitios.')+copia()],
+  ['Mensaje secreto',()=>title('Cifrar un mensaje','Cada letra salta 3 puestos: H→K, O→R, L→O, A→D (sin la Ñ).')+inter(secreto,choice('cif',[['no','Sin cifrar'],['si','Cifrado']],'no'))],
+  ['8 consejos',()=>title('Mis 8 normas de oro')+cols(ico('👨‍👩‍👧','1. Habla en casa','Si ves algo raro, cuéntalo.'),ico('🤫','2. No des datos','Ni dirección, ni teléfono, ni colegio. Usa un apodo.'),ico('🙅','3. Desconocidos, no','No siempre son quienes dicen.'),ico('📷','4. Tapa la cámara','Con una pegatina cuando no la uses.'),ico('🖼️','5. Piensa antes de subir','Y pide permiso si sale otra persona.'),ico('⏳','6. Pon un límite','Internet un rato, no todo el día.'),ico('🎂','7. Respeta la edad','Si pone que no es para ti, espera.'),ico('📜','8. Lee antes de aceptar','Con un adulto: «Acepto» tiene consecuencias.'))],
+  ['Pedir ayuda',()=>title('No estás solo','Gratis y confidencial.')+cols(ico('📞','017','Ayuda en ciberseguridad del INCIBE.<br>WhatsApp: 900 116 117'),ico('🧡','900 20 20 10','Fundación ANAR: ayuda a niños, niñas y adolescentes.'),ico('🏫','En el insti','Tu profe, tu tutor o tutora y orientación.'))+regla('En una emergencia, llama al <b>112</b>.')+card('⚖️ La ley te protege',list(['Con menos de <b>14 años</b>, tu familia debe dar permiso para que usen tus datos.','En 2026 se está preparando una ley para pedir <b>16 años</b> en redes sociales. Pregunta a tu profe cómo está.']),'peq')]
+ ]],
+ ['aut','5. Propiedad intelectual','#c2410c',[
+  ['Es de alguien',()=>title('Lo que creas es tuyo')+regla('Que algo esté en internet <b>no</b> significa que sea gratis ni que puedas usarlo como quieras.')+cols(ico('📚','Textos y dibujos','Libros, cómics, cuentos, pinturas.'),ico('🎵','Música y vídeos','Canciones, películas, bailes.'),ico('🎮','Programas','Videojuegos, apps, bases de datos.'),ico('📐','Planos y mapas','Diseños de edificios y máquinas.'),ico('🔁','Obras derivadas','Traducciones, resúmenes, adaptaciones.'))+card('⏳ ¿Cuánto dura?','En España, en general, hasta <b>70 años</b> después de morir el autor. Luego pasa a <b>dominio público</b>.','peq')],
+  ['Semáforo',()=>title('¿Puedo usarlo?','Pulsa cada tipo.')+inter(semaforo,choice('sem',[['c','© Copyright'],['cc','CC Creative Commons'],['pd','Dominio público']],'c'))+regla('También existe el <b>copyleft</b>: puedes usar y cambiar la obra, pero tu versión debe permitir lo mismo.')],
+  ['Piezas CC',()=>title('Las piezas Creative Commons','Se combinan como un juego de construcción.')+table(['Pieza','Quiere decir'],[['<b>BY</b> 👤','Di quién es el autor. Va en todas.'],['<b>NC</b> 🚫💰','No puedes ganar dinero con ella.'],['<b>ND</b> 🟰','No puedes compartirla cambiada.'],['<b>SA</b> 🔄','Si la cambias, usa la misma licencia.']])],
+  ['Crea tu licencia',()=>title('Has hecho un dibujo','Decide qué dejas hacer.')+inter(licencia,'<p>¿Dejas que ganen dinero con él?</p>'+choice('din',[['si','Sí'],['no','No']],'si')+'<p>¿Dejas que lo cambien?</p>'+choice('cam',[['si','Sí'],['igual','Sí, si comparten igual'],['no','No']],'si'))]
+ ]]
+];
+
+/* ---------- Ejercicios ---------- */
+const EX=[
+ {id:'A1',t:'Dibuja tu escudo',q:['🛡️ Dibuja un escudo.','Escribe dentro <b>3 cosas tuyas</b> que quieres proteger en internet.'],r:['Ejemplos: mis fotos, mis contraseñas, mi dirección, mi móvil, mis amigos.']},
+ {id:'A2',t:'¿Verdadero o falso?',q:['Escribe V o F:','a) La ciberseguridad es solo para mayores.','b) Una tablet también hay que protegerla.','c) Tu fecha de nacimiento es un dato personal.'],r:['a) <b>F</b>. Es para todos.','b) <b>V</b>.','c) <b>V</b>.']},
+ {id:'B1',t:'Une cada dibujo',q:['Une con flechas:','🦠 &nbsp; 🎁 &nbsp; 🕵️ &nbsp; 🎣','Phishing &nbsp;·&nbsp; Programa espía &nbsp;·&nbsp; Virus &nbsp;·&nbsp; Troyano'],r:['🦠 Virus','🎁 Troyano','🕵️ Programa espía','🎣 Phishing']},
+ {id:'B2',t:'El mensaje tramposo',q:['📩 «¡URGENTE! Tienes 100.000 monedas gratis en tu juego. Mándame tu contraseña en 2 minutos».','Copia el mensaje y <b>rodea 3 pistas</b> de que es una trampa.'],r:['Promete un regalo muy grande.','Mete prisa («urgente», «2 minutos»).','Pide tu contraseña.','Es phishing: no contestes y cuéntalo.']},
+ {id:'B3',t:'Ordena el virus',q:['Ordena del 1 al 4:','☐ El virus se copia en otros archivos.','☐ Descargo un juego de una web rara.','☐ El ordenador va lento.','☐ Abro el juego.'],r:['1) Descargo el juego.','2) Lo abro.','3) El virus se copia.','4) El ordenador va lento.']},
+ {id:'C1',t:'¿Qué harías?',q:['😢 En el grupo de clase se ríen cada día de un compañero.','Escribe <b>2 cosas</b> que harías.'],r:['No reírme ni reenviar nada.','Apoyar al compañero.','Guardar capturas y avisar a un adulto (profe o familia).']},
+ {id:'C2',t:'Semáforo del secreto',q:['Pinta 🔴 peligro o 🟢 normal:','a) Alguien del juego te pide guardar un secreto con tus padres.','b) Tu compañera te pregunta qué deberes hay.','c) Un desconocido quiere quedar contigo.'],r:['a) 🔴 Cuéntalo a un adulto.','b) 🟢 Normal.','c) 🔴 No quedes y cuéntalo.']},
+ {id:'C3',t:'Palabras raras',q:['¿Qué palabra es?','a) Usar un perfil falso para engañar.','b) Molestar a propósito en un juego.','c) Mensajes de publicidad que no has pedido.'],r:['a) Catfishing','b) Griefing','c) Spam']},
+ {id:'D1',t:'¿Antes o después?',q:['Haz dos columnas, <b>Activa</b> y <b>Pasiva</b>, y coloca:','antivirus · copia de seguridad · actualizar · contraseña segura · plan de qué hacer'],r:['<b>Activa:</b> antivirus, actualizar, contraseña segura.','<b>Pasiva:</b> copia de seguridad, plan de qué hacer.']},
+ {id:'D2',t:'La mejor contraseña',q:['Rodea la más segura:','a) 1234 &nbsp; b) lucia2014 &nbsp; c) MiPerroSalta7Veces!','Explica por qué en una frase.'],r:['La <b>c</b>: es larga, mezcla letras, número y signo y no lleva tu nombre.','Ya la ha visto toda la clase: ¡no la uses!']},
+ {id:'D3',t:'Mensaje secreto',q:['🔐 Cada letra ha saltado 3 puestos (alfabeto sin la Ñ).','Descifra: <b>VRO</b>'],r:['V → S, R → O, O → L','El mensaje es <b>SOL</b>.']},
+ {id:'D4',t:'Teléfonos de ayuda',q:['📞 Copia y completa:','Para dudas de ciberseguridad llamo al _ _ _.','En una emergencia llamo al _ _ _.'],r:['Ciberseguridad: <b>017</b>.','Emergencia: <b>112</b>.']},
+ {id:'E1',t:'¿Puedo?',q:['Contesta sí o no:','a) Copiar un dibujo de internet y decir que es mío.','b) Usar una foto CC BY diciendo quién la hizo.','c) Vender camisetas con una imagen CC BY-NC.'],r:['a) <b>No</b>.','b) <b>Sí</b>.','c) <b>No</b>: NC significa sin ganar dinero.']},
+ {id:'E2',t:'Elige tu licencia',q:['Has hecho una canción. Dejas que la compartan si dicen que es tuya, sin ganar dinero y sin cambiarla.','¿Qué licencia Creative Commons es?'],r:['<b>CC BY-NC-ND</b>']}
+];
+
+const drawing=()=>annot||(mode=='tema'&&tab=='piz');
+const key=()=>mode=='ej'?'ej-'+exi+(sol?'s':''):tab+'-'+sec+(tab=='piz'?'-'+tpl:'');
+const strokes=()=>ST[key()]||(ST[key()]=[]);
+function toolbar(){
+  const sw=(c,n)=>`<button data-color="${c}" aria-label="${n}" aria-pressed="${!pen.erase&&pen.color==c}"><i style="background:${c=='ink'?'var(--ink)':c}"></i></button>`;
+  $('#tools').innerHTML=sw('ink','Negro')+sw('#dc2626','Rojo')+sw('#2563eb','Azul')+sw('#16a34a','Verde')+
+   `<button data-size="4" aria-pressed="${!pen.erase&&pen.size==4}">Fino</button><button data-size="10" aria-pressed="${!pen.erase&&pen.size==10}">Grueso</button><button data-tool="erase" aria-pressed="${pen.erase}">Goma</button><button data-tool="undo">↶ Deshacer</button><button data-tool="clear">Borrar todo</button>${(mode=='tema'&&tab=='piz')?'':'<button data-tool="close">✔ Terminar</button>'}`;
+}
+function board(){
+  const on=drawing(),c=$('#ink');
+  document.body.classList.toggle('drawing',on);
+  $('#tools').hidden=!on;
+  $('#anot').hidden=mode=='tema'&&tab=='piz';
+  $('#anot').setAttribute('aria-pressed',annot);
+  if(on)toolbar();
+  const sh=$('#sheet');
+  if(sh)sh.style.height=Math.max(320,innerHeight-(sh.getBoundingClientRect().top+scrollY)-$('#tools').offsetHeight-30)+'px';
+  const tb=sh&&sh.querySelector('table');
+  if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
+  c.style.pointerEvents=on?'auto':'none';
+  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  c.style.height='0';
+  const W=w.clientWidth,H=w.clientHeight;
+  c.style.width=W+'px';c.style.height=H+'px';
+  c.width=W*d;c.height=H*d;
+  c.getContext('2d').setTransform(d,0,0,d,0,0);
+  paint();
+}
+function segment(x,st,from){
+  const k=$('#ink').clientWidth/st.w,p=st.p;
+  x.globalCompositeOperation=st.erase?'destination-out':'source-over';
+  x.strokeStyle=x.fillStyle=st.color=='ink'?getComputedStyle(document.documentElement).getPropertyValue('--ink').trim():st.color;
+  x.lineWidth=st.size;x.lineCap=x.lineJoin='round';
+  x.beginPath();
+  if(p.length==1){x.arc(p[0][0]*k,p[0][1]*k,st.size/2,0,7);x.fill();return}
+  x.moveTo(p[from][0]*k,p[from][1]*k);
+  for(let i=from+1;i<p.length;i++)x.lineTo(p[i][0]*k,p[i][1]*k);
+  x.stroke();
+}
+function paint(){
+  const c=$('#ink'),x=c.getContext('2d');
+  x.clearRect(0,0,c.clientWidth,c.clientHeight);
+  const l=strokes();
+  let i=l.length-1;while(i>=0&&!l[i].clear)i--;
+  l.slice(i+1).forEach(st=>segment(x,st,0));
+}
+(function(){
+  const c=document.getElementById('ink');
+  const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{
+    if(e.pointerType=='pen')penSeen=true;
+    // si la pantalla distingue el lápiz, se ignoran la palma y los dedos
+    if(!drawing()||cur||(penSeen&&e.pointerType=='touch'))return;
+    e.preventDefault();
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const erase=pen.erase||e.button==5;
+    cur={id:e.pointerId,st:{color:pen.color,size:erase?44:pen.size,erase,w:c.clientWidth,p:[pos(e)]}};
+    // los puntos se guardan en la escala del ancho actual
+    strokes().push(cur.st);segment(c.getContext('2d'),cur.st,0);
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!=cur.id)return;
+    cur.st.p.push(pos(e));
+    segment(c.getContext('2d'),cur.st,cur.st.p.length-2);
+  });
+  const end=e=>{if(cur&&e.pointerId==cur.id)cur=null};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  addEventListener('resize',()=>board());
+})();
+
+
+
+/* ===== Motor de la app (no editar) ===== */
+const EXS=typeof EX!='undefined'?EX:[];
+const BLQ=APP.bloques||null;
+const PLANT=APP.plantillas||{};
+const CAPS=[...CH,['piz','Pizarra','#15803d',[['Pizarra',viewPiz]]]];
+tab=CAPS[0][0];
+function viewPiz(){const T=[['blanco','En blanco'],['cuadro','Cuadrícula'],...Object.keys(PLANT).map(k=>[k,k])];
+  return `<div class="pick tplbar">${T.map(([k,t])=>`<button data-tpl="${k}" aria-pressed="${k==tpl}">${t}</button>`).join('')}</div><div id="sheet" class="${tpl=='cuadro'?'grid-bg':''}">${PLANT[tpl]?`<div style="width:min(80%,900px)">${PLANT[tpl]}</div>`:''}</div>`}
+function viewEx(){const e=EXS[exi],b=e.id[0];
+  const blocks=BLQ?`<div class="pick">${Object.entries(BLQ).map(([k,v])=>`<button data-bl="${k}" aria-pressed="${k==b}">${k} · ${v}</button>`).join('')}</div>`:'';
+  const imgs=(e.img||[]).map(f=>`<div class="card fig"><img src="img/${f}" alt="Figura del ejercicio ${e.id}"></div>`).join('')+(e.fig?card('',e.fig):'');
+  const q=card('',[].concat(e.q).map(p=>`<p>${p}</p>`).join(''),'q');
+  return `${blocks}<div class="pick nums">${EXS.map((x,i)=>!BLQ||x.id[0]==b?`<button data-ex="${i}" aria-pressed="${i==exi}">${x.id}</button>`:'').join('')}</div>${title('Ejercicio '+e.id+(e.t?' · '+e.t:''),'Hazlo en tu cuaderno.')}${imgs?split(q,imgs):q}
+<div class="pick"><button data-ex="${exi-1}" ${exi?'':'disabled'}>◀ Anterior</button>${e.r?`<button data-act="sol" class="solb">${sol?'Ocultar solución':'Ver solución'}</button>`:''}<button data-ex="${exi+1}" ${exi<EXS.length-1?'':'disabled'}>Siguiente ▶</button></div>${sol&&e.r?card('',list([].concat(e.r)),'sol'):''}`}
+function render(){
+  const ch=CAPS.find(c=>c[0]==tab),ej=mode=='ej';
+  document.documentElement.style.setProperty('--c',ej?'#1d4ed8':ch[2]);
+  $('#nav').innerHTML=`<label for="cap">Capítulo</label><select id="cap">${ej?'<option value="" selected disabled>Elige un capítulo…</option>':''}${CAPS.map(c=>`<option value="${c[0]}" ${!ej&&c[0]==tab?'selected':''}>${c[1]}</option>`).join('')}</select>`;
+  $('#sub').innerHTML=!ej&&ch[3].length>1?ch[3].map((s,i)=>`<button role="tab" data-sec="${i}" aria-selected="${i==sec}" style="--t:${ch[2]}">${s[0]}</button>`).join(''):'';
+  const e=$('#sub'),s=e.querySelector('[aria-selected="true"]');if(s)e.scrollLeft+=s.getBoundingClientRect().left-e.getBoundingClientRect().left-40;
+  if($('#bej'))$('#bej').setAttribute('aria-pressed',ej);
+  LIVE=null;
+  $('#main').innerHTML=ej?viewEx():ch[3][sec][1]();
+  board();
+}
+function go(t,s=0){mode='tema';tab=t;sec=s;sol=false;render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('#v_'+k).textContent=nf(S[k])+' '+e.target.dataset.u;if(LIVE){$('#live').innerHTML=LIVE();if(drawing())board()}});
+document.addEventListener('change',e=>{if(e.target.id=='cap'){go(e.target.value);$('#cap').blur()}});
+document.addEventListener('toggle',()=>board(),true);
+document.addEventListener('load',e=>{if(e.target.tagName=='IMG')board()},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.color){pen.color=d.color;pen.erase=false;toolbar()}
+  else if(d.size){pen.size=+d.size;pen.erase=false;toolbar()}
+  else if(d.tool=='erase'){pen.erase=true;toolbar()}
+  else if(d.tool=='undo'){strokes().pop();paint()}
+  else if(d.tool=='clear'){if(strokes().length){strokes().push({clear:true});paint()}}
+  else if(d.tool=='close'){annot=false;board()}
+  else if(b.id=='anot'){annot=!annot;board()}
+  else if(d.tpl){tpl=d.tpl;render()}
+  else if(d.sec)go(tab,+d.sec);
+  else if(d.ex){exi=+d.ex;sol=false;render()}
+  else if(d.bl){exi=EXS.findIndex(x=>x.id[0]==d.bl);sol=false;render()}
+  else if(d.act=='sol'){sol=!sol;render()}
+  else if(d.set){S[d.set]=d.val;render()}
+  else if(b.id=='blab'){const f=$('#lab iframe');if(!f.getAttribute('src'))f.src=APP.lab.url;$('#lab').hidden=false}
+  else if(b.id=='labx')$('#lab').hidden=true;
+  else if(b.id=='bej'){mode=mode=='ej'?'tema':'ej';sol=false;render()}
+  else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
+  else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
+});
+const FLAT=CAPS.flatMap(c=>c[3].map((s,i)=>[c[0],i]));
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(!d)return;
+  if(mode=='ej'){const n=exi+d;if(EXS[n]){exi=n;sol=false;render()}return}
+  const n=FLAT[FLAT.findIndex(x=>x[0]==tab&&x[1]==sec)+d];if(n)go(...n);
+});
+document.title=APP.titulo;$('header h1').textContent=APP.titulo;
+$('.bigbar').innerHTML=(APP.lab?`<button id="blab">${APP.lab.texto}</button>`:'')+(EXS.length?`<button id="bej" aria-pressed="false">📝 Ejercicios (${EXS.length})</button>`:'');
+render();
+
+</script>
+</body>
+</html>
