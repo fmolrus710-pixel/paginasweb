@@ -185,8 +185,8 @@ const EX=[
 let ex=0,seen=new Set();
 const GATES=[...KEYS,'res','reto'];
 const BOOLE=['ctx','boole','func'];
-const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],['tv3','Ejemplos con 3 variables','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
-const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
+const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],['tv3','Ejemplos con 3 variables','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2'],['piz','Pizarra','#15803d']];
+const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2'],['piz','Pizarra','#15803d']];
 let tab='num',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
 const rows=k=>G[k].k==1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
@@ -558,9 +558,10 @@ function board(){
   const tb=sh&&sh.querySelector('table');
   if(tb){const h=Math.min(90,Math.floor((sh.clientHeight-24)/tb.rows.length)-2);tb.style.setProperty('--h',h+'px');tb.style.fontSize=Math.min(26,h*.7)+'px';tb.style.lineHeight='1'}
   c.style.pointerEvents=on?'auto':'none';
-  const w=$('#wrap'),d=Math.min(devicePixelRatio||1,2);
+  const w=$('#wrap');
   c.style.height='0';
   const W=w.clientWidth,H=w.clientHeight;
+  const d=Math.min(devicePixelRatio||1,2,Math.sqrt(16e6/Math.max(1,W*H)),30000/Math.max(1,H));
   c.style.width=W+'px';c.style.height=H+'px';
   c.width=W*d;c.height=H*d;
   c.getContext('2d').setTransform(d,0,0,d,0,0);
@@ -608,7 +609,293 @@ function paint(){
   addEventListener('resize',()=>board());
 })();
 
+/* ===== EJERCICIOS: Cuadernillo de ejercicios y Ejercicios de clase ===== */
+const ovr=x=>`<span class="ov">${x}</span>`;
+const sub=(v,b)=>`${v}<sub>${b}</sub>`;
+const lst=a=>`<div class="lst">${a.map((x,i)=>`<span>${a.length>1?`<b>${'abcdef'[i]})</b> `:''}${x}</span>`).join('')}</div>`;
+const pt=(...a)=>a.map(x=>`<p>${x}</p>`).join('');
+const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const termH=(g,n,names)=>names.slice(0,n).map((v,i)=>{const bit=1<<(n-1-i);return g.mask&bit?`<span class="nw">${g.val&bit?v:neg(v)}</span>`:null}).filter(Boolean).join(' · ')||'1';
+
+/* evaluación de árboles lógicos */
+const ev=(t,E)=>{if(typeof t=='string')return E[t];const v=t.slice(1).map(x=>ev(x,E));
+  switch(t[0]){case 'not':return 1-v[0];case 'and':return +v.every(Boolean);case 'or':return +v.some(Boolean);
+  case 'nand':return +!v.every(Boolean);case 'nor':return +!v.some(Boolean);case 'xor':return v.reduce((p,q)=>p^q)}};
+
+/* tabla de verdad (rellena o en blanco) */
+function T(vars,cols,fill=true){
+  const n=vars.length;
+  const head=[...vars,...cols.map(c=>c.h)].map(h=>`<th>${F(h)}</th>`).join('');
+  const body=[...Array(1<<n).keys()].map(m=>{
+    const b=[...bits(m,n)].map(Number),o=cols.map(c=>fill?c.f(...b):'');
+    return `<tr class="${fill&&o[o.length-1]===1?'hit':''}">${b.map(x=>`<td>${x}</td>`).join('')}${o.map(x=>`<td>${x===''?'&nbsp;':x}</td>`).join('')}</tr>`}).join('');
+  return `<table class="exT"><tr>${head}</tr>${body}</table>`;
+}
+const TT=(vars,tree,h='S')=>T(vars,[{h,f:(...b)=>ev(tree,Object.fromEntries(vars.map((v,i)=>[v,b[i]])))}]);
+
+/* mapa de Karnaugh estático */
+function kmapS(nv,onesArr,names,groups=[]){
+  const nr=nv==4?2:1,nc=nv-nr,gray=k=>k==1?[0,1]:[0,1,3,2],set=new Set(onesArr),sp=names.every(x=>x.length==1)?'':' ';
+  const cell=(r,c)=>{const m=(r<<nc)|c,mine=groups.map((g,i)=>g.includes(m)?i:-1).filter(i=>i>=0);
+    return `<td><div class="kc">${set.has(m)?1:0}<span>${mine.map(i=>`<i style="background:${COL[i%8]}"></i>`).join('')}</span></div></td>`};
+  return `<table class="kmap"><tr><th class="kh${sp?'2':''}">${names.slice(0,nr).join(sp)} \\ ${names.slice(nr,nv).join(sp)}</th>${gray(nc).map(c=>`<th>${bits(c,nc)}</th>`).join('')}</tr>${gray(nr).map(r=>`<tr><th>${bits(r,nr)}</th>${gray(nc).map(c=>cell(r,c)).join('')}</tr>`).join('')}</table>`;
+}
+
+/* circuito de puertas lógicas a partir de un árbol */
+function lc(tree,out='S'){
+  const LH=40,CW=88,X0=34,TOP=32;let leaf=0,maxL=0,P=[];
+  const lv=t=>typeof t=='string'?0:1+Math.max(...t.slice(1).map(lv));
+  function node(t){
+    if(typeof t=='string'){const y=TOP+leaf*LH;leaf++;P.push(`<text x="${X0-8}" y="${y+5}" text-anchor="end">${t}</text>`);return {x:X0,y}}
+    const k=t[0],ch=t.slice(1).map(node),L=lv(t),n=ch.length;maxL=Math.max(maxL,L);
+    const gx=X0+22+(L-1)*CW,y=ch.reduce((s,c)=>s+c.y,0)/n;
+    const W=k=='not'?30:n<=2?46:n==3?54:62,H=k=='not'?28:Math.max(40,12+14*n),h=H/2,sp=n>1?(H-14)/(n-1):0;
+    const orish=['or','nor','xor'].includes(k),ng=['not','nand','nor'].includes(k);
+    ch.forEach((c,i)=>{const yi=y+(i-(n-1)/2)*sp;P.push(`<path class="l" d="M${c.x} ${c.y} H${gx-12} V${yi} H${gx+(orish&&k!='not'?5:0)}"/>`)});
+    let body;
+    if(k=='not')body=`<path class="g" d="M${gx} ${y-h} L${gx+W} ${y} L${gx} ${y+h}Z"/>`;
+    else if(k=='and'||k=='nand')body=`<path class="g" d="M${gx} ${y-h} H${gx+W-h} A${h} ${h} 0 0 1 ${gx+W-h} ${y+h} H${gx}Z"/>`;
+    else body=`<path class="g" d="M${gx} ${y-h} Q${gx+W*.6} ${y-h} ${gx+W} ${y} Q${gx+W*.6} ${y+h} ${gx} ${y+h} Q${gx+W*.28} ${y} ${gx} ${y-h}Z"/>`+(k=='xor'?`<path class="l" d="M${gx-7} ${y-h} Q${gx+W*.28-7} ${y} ${gx-7} ${y+h}"/>`:'');
+    P.push(body);
+    if(ng)P.push(`<circle class="g" cx="${gx+W+5}" cy="${y}" r="5"/>`);
+    return {x:gx+W+(ng?10:0),y};
+  }
+  const r=node(tree),Wd=Math.max(r.x+70,X0+80),Hd=TOP+Math.max(leaf-1,0)*LH+32;
+  P.push(`<path class="l" d="M${r.x} ${r.y} H${r.x+40}"/><text x="${r.x+46}" y="${r.y+5}">${out}</text>`);
+  return `<svg class="fig" viewBox="0 0 ${Wd} ${Hd}" style="max-width:${Math.round(Wd*1.2)}px" role="img" aria-label="Circuito con puertas lógicas, salida ${out}">${P.join('')}</svg>`;
+}
+
+/* circuitos con interruptores, pila y lámpara */
+function swNet(t){
+  if(typeof t=='string'||t[0]=='not'){
+    const nc=typeof t!='string',nm=nc?t[1]:t;
+    return {w:78,h:48,cy:36,draw:(x,y)=>{const c=y+36;
+      return `<path class="l" d="M${x} ${c} H${x+12} M${x+66} ${c} H${x+78}"/><circle class="d" cx="${x+12}" cy="${c}" r="4"/><circle class="d" cx="${x+66}" cy="${c}" r="4"/>`+
+        (nc?`<path class="l" d="M${x+12} ${c} H${x+66}"/><path class="l" d="M${x+39} ${c-8} V${c-20}"/><text x="${x+39}" y="${y+10}" text-anchor="middle" style="text-decoration:overline">${nm}</text>`
+           :`<path class="l" d="M${x+12} ${c} L${x+62} ${c-22}"/><text x="${x+39}" y="${y+10}" text-anchor="middle">${nm}</text>`)}};
+  }
+  const cs=t.slice(1).map(swNet);
+  if(t[0]=='and'){
+    const cy=Math.max(...cs.map(c=>c.cy)),h=Math.max(...cs.map(c=>cy-c.cy+c.h)),w=cs.reduce((s,c)=>s+c.w,0);
+    return {w,h,cy,draw:(x,y)=>{let xx=x;return cs.map(c=>{const s=c.draw(xx,y+cy-c.cy);xx+=c.w;return s}).join('')}};
+  }
+  const G=14,off=[];let acc=0;cs.forEach(c=>{off.push(acc);acc+=c.h+G});
+  const mw=Math.max(...cs.map(c=>c.w)),w=mw+36,h=acc-G;
+  const ys=cs.map((c,i)=>off[i]+c.cy),cy=(ys[0]+ys[ys.length-1])/2;
+  return {w,h,cy,draw:(x,y)=>{
+    let s=`<path class="l" d="M${x} ${y+ys[0]} V${y+ys[ys.length-1]} M${x+w} ${y+ys[0]} V${y+ys[ys.length-1]}"/>`;
+    cs.forEach((c,i)=>{const px=x+18+(mw-c.w)/2;s+=`<path class="l" d="M${x} ${y+ys[i]} H${px} M${px+c.w} ${y+ys[i]} H${x+w}"/>`+c.draw(px,y+off[i])});
+    return s}};
+}
+function sw(tree,mode='dir',out='S'){
+  const N=swNet(tree),P=[],pila=(x,m)=>`<path class="l" d="M${x-14} ${m-7} H${x+14}"/><path class="l" style="stroke-width:5" d="M${x-7} ${m+7} H${x+7}"/><text x="${x+20}" y="${m-8}">+</text>`;
+  const lampa=(x,m)=>`<circle class="g" cx="${x}" cy="${m}" r="16"/><path class="l" d="M${x-11} ${m-11} L${x+11} ${m+11} M${x+11} ${m-11} L${x-11} ${m+11}"/><text x="${x+24}" y="${m+5}">${out}</text>`;
+  let W,H;
+  if(mode=='dir'){
+    const X=70,Y=26,ty=Y+N.cy,yB=Y+N.h+56,xr=X+N.w,xl=xr+54,m=(ty+yB)/2;
+    P.push(`<path class="l" d="M30 ${ty} V${m-7} M30 ${m+7} V${yB} H${xl} V${m+16} M30 ${ty} H${X} M${xr} ${ty} H${xl} V${m-16}"/>`,pila(30,m),N.draw(X,Y),lampa(xl,m));
+    W=xl+60;H=yB+22;
+  }else{
+    const X=86,Y=44,ty=Y+N.cy,yT=22,yB=Y+N.h+30,xr=X+N.w,xb=xr+16,xl=xb+66,m=(yT+yB)/2;
+    P.push(`<path class="l" d="M30 ${yT} V${m-7} M30 ${m+7} V${yB} H${xl} M30 ${yT} H${xl} V${m-16} M${xl} ${m+16} V${yB} M${X-16} ${yT} V${ty} H${X} M${xr} ${ty} H${xb} V${yB}"/><circle class="d" cx="${X-16}" cy="${yT}" r="4"/><circle class="d" cx="${xb}" cy="${yB}" r="4"/>`,pila(30,m),N.draw(X,Y),lampa(xl,m));
+    W=xl+60;H=yB+22;
+  }
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" style="max-width:${Math.round(W*1.1)}px" role="img" aria-label="Circuito con pila, interruptores y lámpara">${P.join('')}</svg>`;
+}
+const figs=a=>`<div class="figs">${a.map(([l,s])=>`<div class="card">${l?`<b>${l}${l.length==1?')':''}</b>`:''}${s}</div>`).join('')}</div>`;
+
+/* conversiones con proceso */
+const divS=n=>{const r=[];let q=n;while(q>0){r.push(`${q} : 2 = ${q>>1} (resto <b>${q&1}</b>)`);q>>=1}return `<span class="proc">${r.join(' · ')}</span>`};
+const polS=s=>{const L=s.length,t=[],v=[];[...s].forEach((c,i)=>{if(c=='1'){t.push(`2<sup>${L-1-i}</sup>`);v.push(2**(L-1-i))}});return `<span class="proc">${t.join(' + ')} = ${v.join(' + ')}</span>`};
+const d2bA=a=>lst(a.map(n=>`${sub(n,10)} = <b>${sub(n.toString(2),2)}</b><br>${divS(n)}`));
+const b2dA=a=>lst(a.map(s=>`${sub(s,2)} = <b>${sub(parseInt(s,2),10)}</b><br>${polS(s)}`));
+const b2hA=a=>lst(a.map(s=>{const p=s.padStart(Math.ceil(s.length/4)*4,'0'),g=p.match(/.{4}/g);return `${sub(s,2)} = <b>${sub(parseInt(s,2).toString(16).toUpperCase(),16)}</b><br><span class="proc">${g.join(' ')} → ${g.map(x=>parseInt(x,2).toString(16).toUpperCase()).join(' ')}</span>`}));
+const h2bA=a=>lst(a.map(h=>{const g=[...h].map(c=>parseInt(c,16).toString(2).padStart(4,'0'));return `${sub(h,16)} = <b>${sub(BigInt('0b'+g.join('')).toString(2),2)}</b><br><span class="proc">${[...h].map((c,i)=>`${c} → ${g[i]}`).join(' · ')}</span>`}));
+const hexRef=`<table class="exT hexr"><tr><th>Decimal</th>${[...Array(16).keys()].map(i=>`<td>${i}</td>`).join('')}</tr><tr><th>Hexadecimal</th>${[...Array(16).keys()].map(i=>`<td>${i.toString(16).toUpperCase()}</td>`).join('')}</tr><tr><th>Binario</th>${[...Array(16).keys()].map(i=>`<td class="bn">${i.toString(2).padStart(4,'0')}</td>`).join('')}</tr></table>`;
+
+/* diseño: tabla + Karnaugh + función simplificada + circuito */
+const sopTree=(gs,n,names)=>{
+  const terms=gs.map(g=>{const l=names.slice(0,n).map((v,i)=>{const bit=1<<(n-1-i);return g.mask&bit?(g.val&bit?v:['not',v]):null}).filter(Boolean);return l.length>1?['and',...l]:l[0]});
+  return terms.length>1?['or',...terms]:terms[0];
+};
+function design(names,outs,note=''){
+  const n=names.length;
+  const tbl=T(names,outs.map(o=>({h:o.n,f:o.f})));
+  const per=outs.map(o=>{
+    const mins=[...Array(1<<n).keys()].filter(m=>o.f(...[...bits(m,n)].map(Number)));
+    const gs=simplify(new Set(mins),n)||[];
+    const eq=!mins.length?'0':mins.length==(1<<n)?'1':gs.map((g,i)=>`<span class="gt" style="border-color:${COL[i%8]}">${termH(g,n,names)}</span>`).join(' + ');
+    const tr=mins.length&&mins.length<(1<<n)?sopTree(gs,n,names):null;
+    return `<div class="card">${outs.length>1?`<b>${o.n}</b>`:''}${n>=3?kmapS(n,mins,names,gs.map(g=>g.cells)):''}<div class="eqbig">${o.n} = ${eq}</div>${tr?lc(tr,o.n):''}</div>`});
+  return `${note}<div class="solgrid"><div class="card">${tbl}</div>${per.join('')}</div>`;
+}
+const MAJ=(a,b,c)=>+(a+b+c>=2);
+
+/* ---------- Problemas de diseño (comunes a los dos capítulos) ---------- */
+const PR={
+tanques:{t:'Supervisión de tanques con sensores de nivel bajo',q:'En una planta de fabricación, se almacenan líquidos peligrosos en tres tanques. Cada tanque tiene un sensor de nivel que da una salida 1 cuando el nivel es bajo. El sistema debe lanzar una alerta si al menos dos tanques presentan un nivel bajo, ya que esto pone en riesgo la continuidad del proceso.<br>Diseña un circuito lógico que reciba las señales de los sensores (A, B, C) y active una alarma (salida S).',
+  a:()=>design(['A','B','C'],[{n:'S',f:MAJ}],'<p>Entradas: A, B y C (1 = nivel bajo). Salida S = 1 si al menos dos entradas valen 1.</p>')},
+gas:{t:'Detector de intervalos críticos en sensor de gas',q:'Un detector de gases industriales genera un número binario de 4 bits que representa la concentración del gas. Si el número está entre 8 y 12 inclusive, significa que la concentración se acerca a un nivel peligroso. En este caso, el sistema debe activar una alarma de ventilación automática.',
+  a:()=>design(['a','b','c','d'],[{n:'S',f:(a,b,c,d)=>{const v=a*8+b*4+c*2+d;return +(v>=8&&v<=12)}}],'<p>El número es <b>abcd</b> (a es el bit más significativo). La alarma S vale 1 para los valores 8, 9, 10, 11 y 12 (1000 a 1100).</p>')},
+energia:{t:'Sistema de evaluación de estabilidad energética',q:'El sistema de control energético español recibe un valor binario de 4 bits que representa la carga eléctrica actual del sistema en el país.'+ul(['Si el valor es mayor que 7 y además es múltiplo de 2 o 3, el sistema considera que hay suficiente carga y activa la salida S1.','Si hay exactamente tres ceros en el número binario, significa que hay una caída grave de energía y se activa la salida S2 para iniciar una recarga de emergencia.']),
+  a:()=>design(['a','b','c','d'],[{n:'S1',f:(a,b,c,d)=>{const v=a*8+b*4+c*2+d;return +(v>7&&(v%2==0||v%3==0))}},{n:'S2',f:(a,b,c,d)=>+(a+b+c+d==1)}],'<p>El número es <b>abcd</b> (a es el bit más significativo). S1 = 1 para 8, 9, 10, 12, 14 y 15 (mayores que 7 y múltiplos de 2 o de 3). S2 = 1 con exactamente tres ceros: 0001, 0010, 0100 y 1000.</p>')},
+ventilador:{t:'Arranque condicionado de un ventilador industrial',q:'En una sala de hospital, hay instalados tres sensores de temperatura X0, X1 y X2. La lógica del sistema está programada para activar el ventilador y/o una lámpara de advertencia según:'+ul(['Si los tres sensores detectan temperatura alta (X0 = X1 = X2 = 1), el ventilador se activa.','Si dos sensores detectan calor, el sistema asume una alerta moderada: se activa el ventilador y se enciende una lámpara de advertencia.','Si solo un sensor detecta calor, se activa solo la lámpara, como precaución.','Si ningún sensor detecta calor, el sistema permanece inactivo.']),
+  a:()=>design(['X0','X1','X2'],[{n:'V',f:(a,b,c)=>+(a+b+c>=2)},{n:'L',f:(a,b,c)=>+(a+b+c==1||a+b+c==2)}],'<p>Salidas: V = ventilador, L = lámpara. V = 1 con dos o tres sensores activos; L = 1 con uno o dos (con los tres solo funciona el ventilador).</p>')},
+valvula:{t:'Sistema de votación en una válvula de presión crítica',q:'En una planta de procesos químicos, cuatro sistemas independientes (a, b, c, d) analizan parámetros críticos y emiten una señal binaria (1 = abrir válvula, 0 = no abrir). El sistema de decisión debe seguir una lógica de mayoría simple:'+ul(['Si tres o más dispositivos coinciden en abrir, la válvula se abre.','Si hay un empate (dos votos a favor, dos en contra), la decisión final la toma el dispositivo maestro (a).','En cualquier otro caso, la válvula permanece cerrada.']),
+  a:()=>design(['a','b','c','d'],[{n:'S',f:(a,b,c,d)=>{const s=a+b+c+d;return +(s>=3||(s==2&&a==1))}}],'<p>S = 1 con 3 o 4 votos a favor, o con 2 votos si uno de ellos es el del maestro (a = 1).</p>')},
+drones:{t:'Sistema anticolisión de drones en el patio escolar',q:'Durante una actividad en el patio del instituto, se emplean tres drones (A, B y C) para grabar escenas desde el aire. Por seguridad, se ha instalado un sistema automático de detección de situaciones de riesgo. Se considera que hay riesgo de colisión y debe activarse una alerta crítica cuando:'+ul(['Exactamente dos drones estén volando al mismo tiempo, o bien,','Los tres drones estén volando a la vez.'])+'El sistema monitoriza el estado de cada dron y toma decisiones automáticamente.',
+  a:()=>design(['A','B','C'],[{n:'S',f:MAJ}],'<p>A, B y C valen 1 si el dron vuela. La alerta S = 1 con dos o con tres drones volando, es decir, con al menos dos.</p>')},
+foto:{t:'Acceso a la fotocopiadora del centro',q:'En la sala de reprografía del centro se ha instalado una fotocopiadora con control digital de acceso. Este control tiene en cuenta tres factores:'+ul(['Si la persona es profesor/a o no.','Si es hora de clase o no.','Si se ha introducido correctamente el código de acceso.'])+'La lógica del sistema es la siguiente:'+ul(['Si quien accede es profesor/a y ha introducido bien el código, puede imprimir en cualquier momento.','Si es fuera del horario lectivo, cualquier persona (profesorado o alumnado) puede imprimir si el código es correcto.','En todos los demás casos, la fotocopiadora permanece bloqueada.'])+'El sistema debe decidir si permite la impresión o no.',
+  a:()=>design(['p','h','c'],[{n:'S',f:(p,h,c)=>+(c&&(p||!h))}],'<p>Variables: p = 1 si es profesor/a, h = 1 si es hora de clase, c = 1 si el código es correcto. S = 1 si puede imprimir: con código correcto y (profesor/a o fuera de clase).</p>')},
+taquilla:{t:'La taquilla de clase',q:'Un grupo de amigos ha diseñado un sistema de seguridad para una taquilla de clase que se abre solo si se cumplen ciertas condiciones. El sistema tiene <b>cuatro sensores</b>, cada uno conectado a una variable lógica que puede valer 0 (no activado) o 1 (activado):'+ul(['<b>A</b>: Sensor de huella digital.','<b>B</b>: Sensor de tarjeta RFID.','<b>C</b>: Sensor de voz.','<b>D</b>: Sensor de reconocimiento facial.'])+'El sistema <b>abre la taquilla (S = 1)</b> si:<ol><li>Se activa el sensor de huella digital (<b>A = 1</b>) y el de tarjeta (<b>B = 1</b>), o</li><li>Se activa <b>exactamente uno</b> entre el sensor de voz (<b>C</b>) y el de cara (<b>D</b>) (es decir, uno sí y otro no), y además se ha activado <b>el sensor de huella (A = 1)</b>.</li></ol>',
+  a:()=>design(['A','B','C','D'],[{n:'S',f:(A,B,C,D)=>+((A&&B)||(A&&(C^D)))}],'<p>S = A·B + A·(C ⊕ D). La segunda condición necesita C y D distintos (uno sí y otro no) y A = 1.</p>')}
+};
+const prob=(k,n,t=true)=>({n,w:true,q:`<b>${PR[k].t}.</b> ${PR[k].q}`,a:PR[k].a});
+
+/* ---------- Circuitos del libro (se redibujan) ---------- */
+const C24={
+ a:{tree:['nand',['not','a'],'b'],vars:['a','b'],eq:`S = ${ovr(`${neg('a')} · b`)} = a + ${neg('b')}`},
+ b:{tree:['not',['or',['and','a','b'],['and','c','d']]],vars:['a','b','c','d'],eq:`S = ${ovr('a · b + c · d')}`},
+ c:{tree:['or',['nor',['or','a','b'],['or','c','d']],['not','e']],vars:['a','b','c','d','e'],eq:`S = ${ovr('a + b + c + d')} + ${neg('e')}`},
+ d:{tree:['nand',['and','a','b'],['and','c','d'],['and','e',['not','f']]],vars:['a','b','c','d','e','f'],eq:`S = ${ovr(`a · b · c · d · e · ${neg('f')}`)}`},
+ e:{tree:['or',['and',['not','a'],['not','b'],'c'],['and','a',['not','b'],['not','c']]],vars:['a','b','c'],eq:`S = ${neg('a')} · ${neg('b')} · c + a · ${neg('b')} · ${neg('c')}`}
+};
+const circFigs=()=>figs(Object.keys(C24).map(k=>[k,lc(C24[k].tree)]));
+const circSol=(tab)=>Object.keys(C24).map(k=>{const c=C24[k],n=c.vars.length;
+  let t;
+  if(n<=4)t=TT(c.vars,c.tree);
+  else{const rows=[...Array(1<<n).keys()].filter(m=>!ev(c.tree,Object.fromEntries(c.vars.map((v,i)=>[v,+bits(m,n)[i]]))));
+    t=`<p>Con ${n} variables la tabla tiene ${1<<n} filas. S vale 0 solo en ${rows.length} de ellas`+(k=='d'?': cuando a = b = c = d = e = 1 y f = 0. En las otras 63 filas vale 1.':': cuando e = 1 y al menos una de a, b, c, d vale 1. En las otras '+((1<<n)-rows.length)+' filas vale 1.')+'</p>'}
+  return `<div class="card"><b>${k})</b><div class="eqbig">${c.eq}</div>${tab?t:''}</div>`}).join('');
+
+/* ---------- datos del capítulo "Cuadernillo de ejercicios" ---------- */
+const Y15=(v)=>T(['a','b','c'],[{h:'Y',f:(a,b,c)=>v[a*4+b*2+c]}]);
+const Ya=[0,1,1,0,1,0,0,1],Yb=[1,0,1,0,0,0,1,1];
+const sopCan=(vals,names)=>vals.map((v,m)=>v?[...bits(m,names.length)].map((x,i)=>+x?names[i]:neg(names[i])).join(' · '):null).filter(Boolean).map(s=>`<span class="nw">${s}</span>`).join(' + ');
+const sol15=(v)=>{const mins=v.map((x,m)=>x?m:-1).filter(m=>m>=0),gs=simplify(new Set(mins),3);
+  return `Y = ${sopCan(v,['a','b','c'])}<br><span class="proc">Simplificada: Y = ${gs.map((g,i)=>`<span class="gt" style="border-color:${COL[i%8]}">${termH(g,3,['a','b','c'])}</span>`).join(' + ')}</span>`};
+const K21=[[0,1,4,5],[5,15,10]];
+const sol22=(mins,n,names)=>{const gs=simplify(new Set(mins),n);return `<div class="card">${kmapS(n,mins,names,gs.map(g=>g.cells))}<div class="eqbig">S = ${gs.map((g,i)=>`<span class="gt" style="border-color:${COL[i%8]}">${termH(g,n,names)}</span>`).join(' + ')}</div></div>`};
+const F22=[{n:3,m:[1,3,4,5,7]},{n:3,m:[0,1,2,3,4,7]},{n:4,m:[0,2,4,5,6,7,8,10,12,14]}];
+const NM3=['a','b','c'],NM4=['a','b','c','d'];
+
+const CUAD=[
+{h:'Problemas de diseño de circuitos digitales',items:[
+ prob('tanques','1'),prob('gas','2'),prob('energia','3'),prob('ventilador','4'),prob('valvula','5'),prob('drones','6'),prob('foto','7'),prob('taquilla','8')]},
+{h:'Libro TEC-4 · Señales y sistemas de numeración',items:[
+ {n:'1',q:'Convierte los siguientes números decimales a binarios. Indica el proceso que has seguido.'+lst([sub(65,10),sub(43,10),sub(87,10),sub(15,10),sub(145,10),sub(256,10)]),a:()=>d2bA([65,43,87,15,145,256])},
+ {n:'2',q:'Convierte los siguientes números de binario a decimal. Indica el proceso que has seguido.'+lst([sub('101010',2),sub('1111111',2),sub('01010101',2),sub('110011',2),sub('01100110',2)]),a:()=>b2dA(['101010','1111111','01010101','110011','01100110'])},
+ {n:'3',q:'¿Qué es una magnitud analógica? Pon dos ejemplos de magnitudes analógicas.',a:()=>pt('Una magnitud analógica es la que puede tomar <b>infinitos valores</b> dentro de un intervalo: varía de forma continua.','Ejemplos: la temperatura, la velocidad de un coche, la presión del aire, la intensidad de la luz o el volumen del sonido.')},
+ {n:'4',q:'¿Qué es una señal digital? Pon dos ejemplos de señales digitales.',a:()=>pt('Una señal digital es la que solo puede tomar un <b>número finito de valores</b> (en electrónica digital, solo dos: 0 y 1, nivel bajo y nivel alto).','Ejemplos: el estado de un pulsador (pulsado o no pulsado) y la salida de una puerta lógica (0 V o 5 V).')},
+ {n:'5',q:'¿Cómo son las señales con las que trabajan los circuitos de electrónica digital? ¿Por qué?',a:()=>pt('Son señales <b>binarias</b>: solo tienen dos niveles, 0 (bajo) y 1 (alto).','Se usan porque son fáciles de generar, almacenar y transmitir con interruptores y transistores, y porque resisten mejor el ruido: basta distinguir si la tensión es alta o baja.')},
+ {n:'6',q:'Convierte los siguientes números decimales a binarios. Indica el proceso que has seguido.'+lst([sub(68,10),sub(13,10),sub(89,10),sub(10,10),sub(545,10),sub(1025,10)]),a:()=>d2bA([68,13,89,10,545,1025])},
+ {n:'7',q:'Convierte los siguientes números de binario a decimal. Indica el proceso que has seguido.'+lst([sub('1101010',2),sub('11111111',2),sub('011010101',2),sub('1110011',2),sub('011100110',2)]),a:()=>b2dA(['1101010','11111111','011010101','1110011','011100110'])},
+ {n:'8',q:'Razona y, sin calcular, explica qué números binarios están formados por:'+lst(['Todo unos ('+sub(1,2)+', '+sub(11,2)+', '+sub(111,2)+', '+sub(1111,2)+', etc.)','Un uno seguido de ceros a su derecha ('+sub(10,2)+', '+sub(100,2)+', '+sub(1000,2)+', '+sub(10000,2)+', etc.)']),
+  a:()=>pt('a) Con <i>n</i> unos el número es 2<sup><i>n</i></sup> − 1: son los números 1, 3, 7, 15, 31… Cada uno es una unidad menos que una potencia de 2.','b) Un uno seguido de <i>n</i> ceros es 2<sup><i>n</i></sup>: son las potencias de 2 (2, 4, 8, 16, 32…). Cada cero añadido a la derecha multiplica el número por 2.')},
+ {n:'9',q:'Halla el polinomio equivalente al número binario '+sub('1101101',2)+' y calcula su equivalente decimal.',a:()=>pt(`${sub('1101101',2)} = 1·2<sup>6</sup> + 1·2<sup>5</sup> + 0·2<sup>4</sup> + 1·2<sup>3</sup> + 1·2<sup>2</sup> + 0·2<sup>1</sup> + 1·2<sup>0</sup> = 64 + 32 + 8 + 4 + 1 = <b>${sub(109,10)}</b>`)}]},
+{h:'Libro TEC-4 · Funciones lógicas y tablas de verdad',items:[
+ {n:'15',w:true,q:'Obtén la expresión algebraica de la función Y cuya tabla de verdad se muestra.'+figs([['a',Y15(Ya)],['b',Y15(Yb)]]),a:()=>`<div class="split"><div class="card"><b>a)</b><p>${sol15(Ya)}</p></div><div class="card"><b>b)</b><p>${sol15(Yb)}</p></div></div>`},
+ {n:'16',q:'¿Cuántas filas debe tener una tabla de verdad de cinco variables? ¿Y una de seis?',a:()=>pt('Con <i>n</i> variables hay 2<sup><i>n</i></sup> filas: cinco variables → 2<sup>5</sup> = <b>32 filas</b>; seis variables → 2<sup>6</sup> = <b>64 filas</b>.')},
+ {n:'17',q:'Si una función lógica tiene tres variables, ¿cuántas combinaciones posibles se pueden hacer con los diferentes valores que pueden tomar dichas variables? ¿Y si tiene cuatro variables?',a:()=>pt('Tres variables: 2<sup>3</sup> = <b>8 combinaciones</b>. Cuatro variables: 2<sup>4</sup> = <b>16 combinaciones</b>.')},
+ {n:'18',q:'Obtén la tabla de verdad de la siguiente función lógica:<div class="eqbig">S = '+F('~a · b · ~c')+' + '+F('~a · ~b · c')+' + '+F('~a · b · c')+' + '+F('a · ~b · c')+'</div>',a:()=>pt('Cada producto es una fila con S = 1: <b>010</b>, <b>001</b>, <b>011</b> y <b>101</b>. En el resto, S = 0.')+T(NM3,[{h:'S',f:(a,b,c)=>+([2,1,3,5].includes(a*4+b*2+c))}])}]},
+{h:'Libro TEC-4 · Método de Karnaugh',items:[
+ {n:'19',q:'En un mapa de Karnaugh, ¿qué condición deben cumplir dos términos para considerarse adyacentes?',a:()=>pt('Deben diferenciarse en <b>una sola variable</b>: en una está negada y en la otra no, y el resto es igual. Por eso las columnas y filas se ordenan 00, 01, 11, 10: entre casillas vecinas cambia un solo bit.')},
+ {n:'20',q:'¿Son adyacentes los términos de las filas superior e inferior de un mapa de Karnaugh? ¿Y las cuatro esquinas? ¿Y los grupos de términos formados a lo largo de una diagonal del mapa?',a:()=>ul(['<b>Filas superior e inferior:</b> sí. Los bordes opuestos del mapa se tocan (también izquierda y derecha) y entre ellos cambia un solo bit.','<b>Las cuatro esquinas:</b> sí, forman un grupo de cuatro casillas.','<b>Una diagonal:</b> no. Dos casillas en diagonal se diferencian en dos variables, así que no se pueden agrupar.'])},
+ {n:'21',w:true,q:'En el siguiente mapa de Karnaugh se han agrupado los términos adyacentes para simplificar una función lógica, pero hay dos errores. Encuéntralos y justifica por qué te parecen erróneos.<div class="figs"><div class="card">'+kmapS(4,[0,1,4,5,15,10],NM4,K21)+'<p class="leg"><span class="gt" style="border-color:'+COL[0]+'">Grupo 1</span> <span class="gt" style="border-color:'+COL[1]+'">Grupo 2</span></p></div></div>',
+  a:()=>pt('<b>Error 1:</b> el grupo 2 (0101, 1111 y 1010) está formado a lo largo de una <b>diagonal</b>. Esas casillas no son adyacentes: se diferencian en dos variables o más.','<b>Error 2:</b> ese mismo grupo tiene <b>3 casillas</b>. Los grupos solo pueden ser de 1, 2, 4, 8 o 16 casillas.','Bien agrupado: el grupo 1 (0000, 0001, 0100 y 0101) es correcto y da '+termH({mask:0b1010,val:0},4,NM4)+'. Los unos 1111 y 1010 están aislados y se quedan como términos sueltos.')+`<div class="eqbig">S = ${termH({mask:10,val:0},4,NM4)} + ${termH({mask:15,val:15},4,NM4)} + ${termH({mask:15,val:10},4,NM4)}</div>`},
+ {n:'22',w:true,q:'Simplifica, utilizando el método de Karnaugh, las siguientes funciones:'+'<div class="eqbig">a) S = '+sopCan([0,1,0,1,1,1,0,1],NM3)+'<br>b) S = '+sopCan([1,1,1,1,1,0,0,1],NM3)+'<br>c) S = '+sopCan([1,0,1,0,1,1,1,1,1,0,1,0,1,0,1,0],NM4)+'</div>',a:()=>`<div class="solgrid">${F22.map(f=>sol22(f.m,f.n,f.n==3?NM3:NM4)).join('')}</div>`}]},
+{h:'Libro TEC-4 · Circuitos con puertas lógicas',items:[
+ {n:'23',w:true,q:'Dibuja los circuitos eléctricos equivalentes a cada una de las siguientes puertas lógicas: OR, AND y NAND.',a:()=>figs([['OR · S = a + b',sw(['or','a','b'])],['AND · S = a · b',sw(['and','a','b'])],['NAND · S = '+ovr('a · b'),sw(['and','a','b'],'shunt')]])+'<p>OR: interruptores en paralelo. AND: interruptores en serie. NAND: la lámpara se enciende salvo que los dos interruptores estén cerrados a la vez (la serie de interruptores está en paralelo con la lámpara).</p>'},
+ {n:'24',w:true,q:'Obtén la función lógica de salida de los siguientes circuitos:'+circFigs(),a:()=>`<div class="solgrid">${circSol(false)}</div>`},
+ {n:'25',q:'Si <i>a</i> es una variable binaria que representa a un interruptor, ¿cómo puedes representar, utilizando la variable <i>a</i>, los estados (abierto o cerrado) de dicho interruptor?',a:()=>pt('Por convenio: <b>a = 0</b> cuando el interruptor está abierto y <b>a = 1</b> cuando está cerrado.')},
+ {n:'26',w:true,q:'Para crear la función lógica que representa el funcionamiento del siguiente circuito, en el que una lámpara se enciende cuando se pulsa uno cualquiera de sus dos interruptores, debes asignar a algunos elementos del circuito unas variables binarias o de entrada y también decidir qué elemento del circuito se representará por medio de la función lógica. ¿Qué elementos del circuito se deberán representar con las variables binarias independientes o variables de entrada? ¿Qué elemento se representará con la función lógica?'+figs([['',sw(['or','a','b'])]]),
+  a:()=>pt('<b>Variables de entrada:</b> los dos interruptores, <b>a</b> y <b>b</b> (1 = pulsado, 0 = sin pulsar).','<b>Función lógica:</b> la lámpara, <b>S</b> (1 = encendida, 0 = apagada).','Como se enciende con uno cualquiera de los dos, o con los dos: <b>S = a + b</b> (puerta OR).')},
+ {n:'27',q:'¿Qué tipo de puerta lógica utilizarías para diseñar un circuito digital de control de un semáforo que active la luz roja para automóviles cuando detecte la presencia de un peatón o se pulse un botón o sucedan ambos hechos al mismo tiempo? Si la luz roja del semáforo se ha de activar únicamente cuando se detecte la presencia de un peatón y además se pulse el botón, ¿qué puerta lógica usarás?',
+  a:()=>pt('Peatón <b>o</b> botón (o ambos): puerta <b>OR</b>, S = p + b.','Peatón <b>y</b> además botón: puerta <b>AND</b>, S = p · b.')},
+ {n:'28',w:true,q:'Un hospital dispone de tres depósitos de agua (<i>a</i>, <i>b</i> y <i>c</i>) para su abastecimiento. Cada uno tiene un sensor, colocado en su fondo, para detectar si el depósito se vacía. Diseña el circuito de control que active una bomba (<i>S</i>) cuando estén vacíos dos cualesquiera de los tres depósitos o los tres.',a:()=>design(NM3,[{n:'S',f:MAJ}],'<p>a, b y c valen 1 si el depósito está vacío. La bomba S se activa con dos o tres depósitos vacíos.</p>')},
+ {n:'29',w:true,q:'Para diseñar un circuito digital de control de una luz de escalera que encienda la luz cuando detecte oscuridad y la presencia de personas, ¿qué tipo de puerta lógica utilizarías? Asigna a cada sensor una variable y al actuador una función lógica. Crea la tabla de verdad de la función y escribe su expresión algebraica. Realiza el diagrama lógico correspondiente a la función.',
+  a:()=>design(['o','p'],[{n:'S',f:(o,p)=>o&p}],'<p>Puerta <b>AND</b>. Variables: o = 1 si el sensor detecta oscuridad, p = 1 si detecta presencia de personas. Función: S = 1 si la luz está encendida.</p>')},
+ {n:'30',w:true,q:'Diseña el circuito digital de control de una alarma gobernada por tres sensores (<i>a</i>, <i>b</i> y <i>c</i>). La alarma se activará cuando los sensores <i>a</i> y <i>c</i> estén activados (lo esté o no <i>b</i>) o bien cuando <i>b</i> esté activado y <i>a</i> desactivado (independientemente del estado de <i>c</i>).',
+  a:()=>design(NM3,[{n:'S',f:(a,b,c)=>+((a&&c)||(!a&&b))}],'<p>S = a·c + '+F('~a')+'·b. El estado de b no importa en el primer caso y el de c no importa en el segundo.</p>')}]},
+{h:'Libro TEC-4 · Evaluación',items:[
+ {n:'E1',q:'Transforma el número binario '+sub('1110011',2)+' en su equivalente decimal.',a:()=>b2dA(['1110011'])},
+ {n:'E2',q:'Transforma el número decimal '+sub(43,10)+' en su equivalente binario.',a:()=>d2bA([43])},
+ {n:'E3',w:true,q:'La expresión algebraica de la función <i>S</i> que se corresponde con la tabla de verdad es:'+lst(['S = a · b · '+neg('c')+' + a · '+neg('b')+' · c + a · '+neg('b')+' · '+neg('c'),'S = a · '+neg('b')+' · c + '+neg('a')+' · b · '+neg('c')+' + '+neg('a')+' · b · c','S = '+neg('a')+' · '+neg('b')+' · c + '+neg('a')+' · b · '+neg('c')+' + a · '+neg('b')+' · '+neg('c'),'S = '+neg('a')+' · '+neg('b')+' · c + '+neg('a')+' · b · '+neg('c')+' + '+neg('a')+' · b · c'])+'<div class="figs"><div class="card">'+T(NM3,[{h:'S',f:(a,b,c)=>[0,1,1,1,0,0,0,0][a*4+b*2+c]}])+'</div></div>',
+  a:()=>pt('S vale 1 en las filas 001, 010 y 011. Sus productos son '+F('~a · ~b · c')+', '+F('~a · b · ~c')+' y '+F('~a · b · c')+'.','La respuesta correcta es la <b>d)</b>.')},
+ {n:'E4',w:true,q:'Indica a qué puerta lógica corresponde cada circuito.'+figs([['a',sw(['and','a','b'])],['b',sw(['and','a','b'],'shunt')],['c',sw(['or','a','b'])],['d',sw(['or','a','b'],'shunt')]]),
+  a:()=>ul(['<b>a)</b> AND: dos interruptores en serie con la lámpara.','<b>b)</b> NAND: la serie de interruptores está en paralelo con la lámpara y la apaga al cerrarse los dos.','<b>c)</b> OR: dos interruptores en paralelo con la lámpara.','<b>d)</b> NOR: los interruptores están en paralelo con la lámpara y la apagan al cerrarse cualquiera.'])+'<p class="proc">En b) y d) el circuito real llevaría una resistencia en serie con la pila para evitar el cortocircuito.</p>'},
+ {n:'E5',q:'Indica si las siguientes afirmaciones son verdaderas o falsas:'+lst(['Para agrupar términos adyacentes, según el método de Karnaugh, podemos tomar 2, 4 y 6 términos.','La puerta lógica que realiza la función S = a · b es la puerta AND.','Una puerta lógica es un circuito electrónico digital, integrado en un chip, que realiza alguna de las operaciones lógicas básicas.','Las señales analógicas son señales cuyos valores se representan con variables discretas en vez de continuas, es decir, variables que no varían de forma continua y pueden tomar un número finito de valores.','El sistema binario es un sistema de numeración de base 10.','Una función lógica se representa mediante una única tabla de verdad, aunque puede tener diferentes expresiones algebraicas.']),
+  a:()=>ul(['<b>a) Falsa.</b> Los grupos son de 1, 2, 4, 8 o 16 casillas (potencias de 2); 6 no vale.','<b>b) Verdadera.</b>','<b>c) Verdadera.</b>','<b>d) Falsa.</b> Eso describe las señales <i>digitales</i>. Las analógicas varían de forma continua y toman infinitos valores.','<b>e) Falsa.</b> El sistema binario es de base 2.','<b>f) Verdadera.</b> La tabla de verdad es única y la expresión algebraica puede escribirse de varias formas equivalentes.'])}]}
+];
+
+/* ---------- datos del capítulo "Ejercicios de clase" ---------- */
+const GT=(vars)=>T(vars,[{h:'AND',f:(a,b)=>a&b},{h:'OR',f:(a,b)=>a|b},{h:'NAND',f:(a,b)=>1-(a&b)},{h:'NOR',f:(a,b)=>1-(a|b)},{h:'XOR',f:(a,b)=>a^b}],false);
+const GTs=T(['a','b'],[{h:'AND',f:(a,b)=>a&b},{h:'OR',f:(a,b)=>a|b},{h:'NAND',f:(a,b)=>1-(a&b)},{h:'NOR',f:(a,b)=>1-(a|b)},{h:'XOR',f:(a,b)=>a^b}]);
+const NOTb=T(['a'],[{h:'NOT',f:a=>1-a}],false),NOTs=T(['a'],[{h:'NOT',f:a=>1-a}]);
+const T10a=(f)=>T(NM3,[{h:'a·b',f:(a,b,c)=>a&b},{h:'c',f:(a,b,c)=>c},{h:'S',f:(a,b,c)=>(a&b)|c}],f);
+const T10b=(f)=>T(NM3,[{h:'a + b',f:(a,b,c)=>a|b},{h:'(a + b)',f:(a,b,c)=>a|b},{h:'S',f:(a,b,c)=>(a|b)&c}],f);
+const T16=(f)=>{const R=[['Dos interruptores a y b conectados en serie.','AND','S = a · b'],['Dos interruptores a y b conectados en paralelo.','OR','S = a + b'],['Tres interruptores a, b y c conectados en serie.','AND','S = a · b · c'],['Un interruptor normalmente cerrado: la lámpara se apaga al pulsarlo.','NOT','S = '+neg('a')]];
+  return `<table class="exT t16"><tr><th>Circuito</th><th>Puerta</th><th>Función</th></tr>${R.map(r=>`<tr><td class="l">${r[0]}</td><td>${f?r[1]:'&nbsp;'}</td><td>${f?r[2]:'&nbsp;'}</td></tr>`).join('')}</table>`};
+const K14=[0,1,0,1,0,0,1,1];
+const B14=T(NM3,[{h:'S',f:(a,b,c)=>K14[a*4+b*2+c]}],true);
+const m14=K14.map((v,i)=>v?i:-1).filter(i=>i>=0);
+const T19=(f)=>T(NM3,[{h:'S',f:MAJ}],f),T20=(f)=>T(['a','m','p'],[{h:'S',f:(a,m,p)=>(a&m)|p}],f),T21=(f)=>T(['p','s','c','e'],[{h:'M',f:(p,s,c,e)=>p&(1-s)&(c|e)}],f);
+
+const CLASE=[
+{h:'Bloque 1 · De decimal a binario',items:[
+ {n:'1',q:'Convierte los siguientes números decimales a binarios.'+lst([18,29,46,59,72,100].map(n=>sub(n,10))),a:()=>d2bA([18,29,46,59,72,100])},
+ {n:'2',q:'Convierte los siguientes números decimales a binarios.'+lst([130,199,255,341,600,1024].map(n=>sub(n,10))),a:()=>d2bA([130,199,255,341,600,1024])},
+ {n:'3',q:'Convierte los siguientes números decimales a binarios.'+lst([5,19,64,100,200,250].map(n=>sub(n,10))),a:()=>d2bA([5,19,64,100,200,250])}]},
+{h:'Bloque 2 · De binario a decimal',items:[
+ {n:'4',q:'Convierte los siguientes números de binario a decimal.'+lst(['1001','10110','11101','100001','110110','1010101'].map(s=>sub(s,2))),a:()=>b2dA(['1001','10110','11101','100001','110110','1010101'])},
+ {n:'5',q:'Convierte los siguientes números de binario a decimal.'+lst(['11111111','10000000','11001100','101010101','1111100000','10010011'].map(s=>sub(s,2))),a:()=>b2dA(['11111111','10000000','11001100','101010101','1111100000','10010011'])},
+ {n:'6',q:'Convierte los siguientes números de binario a decimal.'+lst(['00001101','00110011','01111111','10100101','11100000'].map(s=>sub(s,2))),a:()=>b2dA(['00001101','00110011','01111111','10100101','11100000'])}]},
+{h:'Bloque 3 · Sistema hexadecimal',items:[
+ {n:'7',w:true,q:'Convierte los siguientes números de binario a hexadecimal. Indica el proceso que has seguido.'+lst(['10110101','11111111','1001110','110010111','1010101010','111000111100'].map(s=>sub(s,2)))+'<p>Equivalencias:</p>'+hexRef,a:()=>pt('Se agrupan los bits de cuatro en cuatro desde la derecha (se completa con ceros por la izquierda) y cada grupo se cambia por su cifra hexadecimal.')+b2hA(['10110101','11111111','1001110','110010111','1010101010','111000111100'])},
+ {n:'8',w:true,q:'Convierte los siguientes números de hexadecimal a binario. Indica el proceso que has seguido.'+lst(['A3','7F','1C8','B0E','2D5','E4F'].map(s=>sub(s,16))),a:()=>pt('Cada cifra hexadecimal se cambia por sus cuatro bits. Al final se quitan los ceros de la izquierda.')+h2bA(['A3','7F','1C8','B0E','2D5','E4F'])}]},
+{h:'Bloque 4 · Puertas lógicas y tablas de verdad',items:[
+ {n:'9',q:'Completa las tablas de verdad de las puertas lógicas.'+GT(['a','b'])+'<p>Y la de la puerta NOT:</p>'+NOTb,a:()=>GTs+'<p>Puerta NOT:</p>'+NOTs},
+ {n:'10',w:true,q:'Completa las tablas de verdad de las siguientes funciones.<p><b>a)</b> S = a·b + c</p>'+T10a(false)+'<p><b>b)</b> S = (a + b)·c</p>'+T10b(false),a:()=>`<div class="split"><div class="card"><b>a)</b> S = a·b + c${T10a(true)}</div><div class="card"><b>b)</b> S = (a + b)·c${T10b(true)}</div></div>`},
+ {n:'11',w:true,q:'Obtén la expresión algebraica de la función Y cuya tabla de verdad se muestra.'+figs([['a',Y15(Ya)],['b',Y15(Yb)]]),a:()=>`<div class="split"><div class="card"><b>a)</b><p>${sol15(Ya)}</p></div><div class="card"><b>b)</b><p>${sol15(Yb)}</p></div></div>`},
+ {n:'12',q:'Obtén la tabla de verdad de la siguiente función lógica.<div class="eqbig">S = '+F('~a · b · ~c')+' + '+F('~a · ~b · c')+' + '+F('~a · b · c')+' + '+F('a · ~b · c')+'</div>',a:()=>pt('Los productos son las filas con S = 1: <b>010</b>, <b>001</b>, <b>011</b> y <b>101</b>.')+T(NM3,[{h:'S',f:(a,b,c)=>+([2,1,3,5].includes(a*4+b*2+c))}])}]},
+{h:'Bloque 5 · Método de Karnaugh',items:[
+ {n:'13',w:true,q:'Obtén la tabla de verdad de la siguiente función lógica.<div class="eqbig">a) S = '+sopCan([0,1,0,1,1,1,0,1],NM3)+'<br>b) S = '+sopCan([1,1,1,1,1,0,0,1],NM3)+'<br>c) S = '+sopCan([1,0,1,0,1,1,1,1,1,0,1,0,1,0,1,0],NM4)+'</div>',
+  a:()=>`<div class="solgrid">${F22.map((f,i)=>`<div class="card"><b>${'abc'[i]})</b>${T(f.n==3?NM3:NM4,[{h:'S',f:(...b)=>+f.m.includes(parseInt(b.join(''),2))}])}</div>`).join('')}</div><p>Además, simplificadas con Karnaugh:</p><div class="solgrid">${F22.map(f=>sol22(f.m,f.n,f.n==3?NM3:NM4)).join('')}</div>`},
+ {n:'14',w:true,q:'Rellena el mapa de Karnaugh de la función cuya tabla de verdad se da, agrupa los unos y obtén la expresión simplificada de S.'+figs([['',B14]]),a:()=>sol22(m14,3,NM3)}]},
+{h:'Bloque 6 · Función lógica de los siguientes circuitos',items:[
+ {n:'15',w:true,q:'Obtén la tabla de verdad de la siguiente función lógica.'+circFigs(),a:()=>`<div class="solgrid">${circSol(true)}</div>`}]},
+{h:'Bloque 7 · Circuitos con interruptores y con puertas lógicas',items:[
+ {n:'16',w:true,q:'Indica a qué puerta lógica equivale cada circuito formado por una pila, una lámpara (la salida S) e interruptores, y escribe su función.'+T16(false),a:()=>T16(true)+figs([['AND',sw(['and','a','b'])],['OR',sw(['or','a','b'])],['AND',sw(['and','a','b','c'])],['NOT',sw(['not','a'])]])},
+ {n:'17',w:true,q:'Dibuja el circuito de interruptores (con pila y lámpara) que corresponde a cada función:<p><b>a)</b> S = a·(b + c)</p><p><b>b)</b> S = a·b + c</p>',a:()=>figs([['S = a·(b + c)',sw(['and','a',['or','b','c']])],['S = a·b + c',sw(['or',['and','a','b'],'c'])]])+'<p>El producto es una conexión en serie y la suma es una conexión en paralelo.</p>'}]},
+{h:'Bloque 8 · Problemas de diseño de circuitos digitales',items:[
+ prob('taquilla','18'),
+ {n:'19',w:true,q:'Un jurado de tres personas (a, b y c) aprueba un proyecto cuando al menos dos de ellas votan a favor (1 = a favor, 0 = en contra). Completa la tabla de verdad, escribe la función S como suma de productos, simplifícala con un mapa de Karnaugh y dibuja el circuito.'+T19(false),
+  a:()=>`<p>S como suma de productos: ${sopCan([0,0,0,1,0,1,1,1],NM3)}</p>`+design(NM3,[{n:'S',f:MAJ}])},
+ {n:'20',w:true,q:'En una sala de un museo hay un sensor de movimiento (m), un sensor de apertura de la puerta (p) y un interruptor que arma el sistema (a). La alarma (S) suena si el sistema está armado y se detecta movimiento, o la puerta se abre, o ambas cosas. Completa la tabla de verdad, obtén la función S y dibuja el circuito.'+T20(false),
+  a:()=>design(['a','m','p'],[{n:'S',f:(a,m,p)=>(a&m)|p}],'<p>S = a·m + p: suena con el sistema armado y movimiento, o con la puerta abierta (esté o no armado).</p>')},
+ {n:'21',w:true,q:'Un ascensor se pone en marcha (M = 1) cuando la puerta está cerrada (p), no hay sobrecarga (s) y se ha pulsado algún botón: el de la cabina (c) o el de la planta (e). Completa la tabla de verdad (p = 1 si la puerta está cerrada, s = 1 si hay sobrecarga), simplifica la función con un mapa de Karnaugh y dibuja el circuito.'+T21(false),
+  a:()=>design(['p','s','c','e'],[{n:'M',f:(p,s,c,e)=>p&(1-s)&(c|e)}],'<p>M = p · '+F('~s')+' · (c + e). Sin sobrecarga significa s = 0.</p>')}]},
+{h:'Bloque 9 · Problemas de diseño de circuitos digitales 2',items:[
+ prob('tanques','22'),prob('gas','23'),prob('energia','24'),prob('ventilador','25'),prob('valvula','26'),prob('drones','27'),prob('foto','28')]}
+];
+
+const CAPS={cuad:{t:'Cuadernillo de ejercicios',s:'Problemas de diseño y actividades del libro TEC-4. Hazlos en tu folio.',data:CUAD},clase:{t:'Ejercicios de clase',s:'Numeración, tablas de verdad, Karnaugh, circuitos y problemas de diseño.',data:CLASE}};
+const openS=new Set();
+function viewEj(){
+  const C=CAPS[tab],all=C.data.flatMap(b=>b.items).length;
+  return `<div class="title"><h2>${C.t}</h2><span class="big">${C.s}</span><button data-act="solall">${[...openS].some(k=>k.startsWith(tab))?'Ocultar todas las soluciones':'Ver todas las soluciones'}</button></div>`+
+  C.data.map((b,bi)=>`<h3 class="blk">${b.h}</h3><div class="exg">${b.items.map((it,i)=>{const key=tab+bi+'_'+i,op=openS.has(key);
+    return `<article class="card ex${it.w?' wide':''}"><div class="exq"><b class="n">${it.n}.</b><div>${it.q}</div></div><button class="solb" data-sx="${key}" aria-expanded="${op}">${op?'Ocultar solución':'Ver solución'}</button><div class="sol" id="s_${key}" ${op?'':'hidden'}>${op?it.a():''}</div></article>`}).join('')}</div>`).join('');
+}
+function toggleSol(b){
+  const key=b.dataset.sx,s=document.getElementById('s_'+key),m=key.match(/^(cuad|clase)(\d+)_(\d+)$/),it=CAPS[m[1]].data[+m[2]].items[+m[3]];
+  const open=s.hidden;
+  if(open){if(!s.innerHTML)s.innerHTML=it.a();openS.add(key)}else openS.delete(key);
+  s.hidden=!open;b.textContent=open?'Ocultar solución':'Ver solución';b.setAttribute('aria-expanded',open);
+}
+
 function view(){
+  if(CAPS[tab])return viewEj();
   if(tab=='num')return viewNum();
   if(CONV[tab])return viewConv();
   if(tab=='ctx')return viewCtx();
@@ -651,6 +938,7 @@ function toggle(x){if(x=='A')A^=1;else B^=1;render()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.sx){toggleSol(b);return}
   if(d.k){calcKey(d.k);document.querySelector('.calc').outerHTML=calcHTML();$(`[data-k="${d.k}"]`).focus({preventScroll:true});return}
   if(d.nt){nt=+d.nt;render();return}
   if(['sig','rei','sigc','reic','todo'].includes(d.act)){if(d.act=='sig')pasoN++;if(d.act=='rei')pasoN=1;if(d.act=='sigc')pasoC++;if(d.act=='reic')pasoC=1;if(d.act=='todo')pasoC=5;render();return}
@@ -675,7 +963,7 @@ document.addEventListener('click',e=>{
   else if(d.e3){e3=+d.e3;V3=[0,0,0];seen3.clear();full3=false;render()}
   else if(d.v3){V3[+d.v3]^=1;render();$(`[data-v3="${d.v3}"]`).focus()}
   else if(d.in){toggle(d.in);$(`[data-in="${d.in}"]`).focus()}
-  else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}if(d.act=='sol')sol=!sol;if(d.act=='full3')full3=!full3;if(d.act=='rst3'){seen3.clear();full3=false;V3=[0,0,0]}if(d.act=='reset'){S3=[...BOOK];step=1}if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
+  else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}if(d.act=='sol')sol=!sol;if(d.act=='solall'){const mine=[...openS].filter(k=>k.startsWith(tab));if(mine.length)mine.forEach(k=>openS.delete(k));else CAPS[tab].data.forEach((bl,bi)=>bl.items.forEach((_,i)=>openS.add(tab+bi+'_'+i)))}if(d.act=='full3')full3=!full3;if(d.act=='rst3'){seen3.clear();full3=false;V3=[0,0,0]}if(d.act=='reset'){S3=[...BOOK];step=1}if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
   else if(b.id=='sym'){iec=!iec;b.textContent='Símbolos: '+(iec?'IEC':'ANSI');render()}
   else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
   else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
@@ -690,6 +978,41 @@ document.addEventListener('keydown',e=>{
 });
 render();
 </script>
+<!-- ejercicios-cuadernillo-clase -->
+<style>
+.exg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr));gap:1em;align-items:start}
+.ex.wide{grid-column:1/-1}
+.blk{margin:1.4em 0 .6em;padding:.35em .8em;border-left:10px solid var(--c);background:var(--card);border-radius:.4em;font-size:1.35em}
+.exq{display:flex;gap:.6em}
+.exq>div{min-width:0;flex:1}
+.exq .n{color:var(--c);font-size:1.3em;line-height:1.2}
+.ex p,.sol p{margin:.35em 0}
+.ex ul,.ex ol{margin:.3em 0;padding-left:1.3em}
+.lst{display:flex;flex-wrap:wrap;gap:.3em 1.6em;margin:.4em 0}
+.lst>span{min-width:8em}
+.proc{font-size:.8em;color:var(--soft);font-weight:400}
+.solb{margin-top:.7em;background:#fde68a;color:#3b2600;border-color:#d97706;font-weight:800}
+.sol{margin-top:.7em;padding:.6em .8em;border-left:8px solid var(--c);background:rgba(37,99,235,.06);border-radius:.4em}
+.sol[hidden]{display:none}
+.solgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:.8em;align-items:start}
+.solgrid>.card{min-width:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:.8em;margin:.6em 0}
+.figs>.card{min-width:0;overflow-x:auto}
+svg.fig{margin:.4em auto;width:100%;height:auto}
+svg.fig .l{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+svg.fig .g{fill:var(--card);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+svg.fig .d{fill:var(--ink)}
+svg.fig text{font:700 15px ui-monospace,monospace;fill:var(--ink)}
+.gt{border-bottom:5px solid;padding:0 .15em}
+.hexr{display:block;overflow-x:auto;font-size:.85em}
+.hexr .bn{font-size:.8em}
+.t16 td.l{text-align:left;font:inherit;font-weight:600}
+.kmap .kc{border:2px solid var(--line);background:var(--card)}
+.leg{margin:.3em 0}
+.kmap th.kh{white-space:nowrap;font-size:.8em}
+.kmap th.kh2{font-size:.6em;line-height:1.1}
+.sol table.exT{font-size:1.1em}
+</style>
 <!-- desplegable-capitulos -->
 <style>
 .capsel{display:flex;align-items:center;gap:.6em;flex:1 1 16em;min-width:0;max-width:32em;font-weight:800}

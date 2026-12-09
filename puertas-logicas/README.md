@@ -8,3 +8,6 @@ Página interactiva para proyectar en clase. Un único archivo (`index.html`), s
 - Teclas **A** y **B**: cambian las entradas (en los ejemplos de 3 variables, **a**, **b** y **c**). Flechas: cambian de pestaña.
 - Botón de símbolos: ANSI o IEC.
 - Pizarra con plantillas (tablas de verdad y Karnaugh) y botón Anotar para escribir con el lápiz sobre cualquier apartado.
+- Capítulo 7, **Cuadernillo de ejercicios**: 8 problemas de diseño de circuitos y las actividades del libro TEC-4 (numeración, tablas de verdad, Karnaugh, circuitos y evaluación). Circuitos y mapas redibujados en SVG.
+- Capítulo 8, **Ejercicios de clase**: 28 ejercicios en 9 bloques (numeración, hexadecimal, puertas, Karnaugh, circuitos, diseño).
+- En ambos, cada ejercicio tiene su botón «Ver solución» (oculta) y hay un botón para ver u ocultar todas. Las soluciones (tablas, Karnaugh simplificado y circuito) se calculan por código.
