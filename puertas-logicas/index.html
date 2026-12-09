@@ -18,6 +18,7 @@ svg{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style>#bpiz{font-weight:800;border:2px solid #15803d}#bpiz[aria-pressed=true]{background:#15803d;color:#fff}</style>
+<style>#sub .ejb{margin-left:0!important;order:0}</style>
 </head>
 <body>
 <style>
@@ -929,9 +930,10 @@ function render(){
   document.documentElement.style.setProperty('--c',t[2]);
   const inG=GATES.includes(tab);
   const btn=([id,n,c],sel)=>`<button role="tab" data-tab="${id}" aria-selected="${sel}" style="--t:${c}">${n}</button>`;
-  $('#nav').innerHTML=MAIN.map(x=>btn(x,x[0]=='not'?inG:x[0]=='ctx'?BOOLE.includes(tab):x[0]=='num'?NUM.includes(tab):x[0]=='tvq'?TV.includes(tab):x[0]==tab)).join('')+(EJ[tab]||EN[tab]?`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`:'');
+  $('#nav').innerHTML=MAIN.map(x=>btn(x,x[0]=='not'?inG:x[0]=='ctx'?BOOLE.includes(tab):x[0]=='num'?NUM.includes(tab):x[0]=='tvq'?TV.includes(tab):x[0]==tab)).join('');
+  const ejbtn=(EJ[tab]||EN[tab]?`<button class="ejb" data-act="exo" aria-pressed="${exo}">${exo?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`:'');
   const group=inG?GATES:[BOOLE,NUM,TV].find(g=>g.includes(tab));
-  $('#sub').innerHTML=group?TABS.filter(x=>group.includes(x[0])).map(x=>btn(x[0]=='boole'?['boole','Con ejemplos',x[2]]:x,x[0]==tab)).join(''):'';
+  $('#sub').innerHTML=(group?TABS.filter(x=>group.includes(x[0])).map(x=>btn(x[0]=='boole'?['boole','Con ejemplos',x[2]]:x,x[0]==tab)).join(''):'')+ejbtn;
   $('#main').innerHTML=exo?exercises():view();
   board();
 }

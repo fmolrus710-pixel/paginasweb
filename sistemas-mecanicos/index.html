@@ -81,6 +81,7 @@ body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
 @media (max-width:600px){#wrap table{display:block;overflow-x:auto}}
 @media print{header,nav,.nav,#tools{display:none}}
 </style>
+<style>#sub .ejb{margin-left:0!important;order:0}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -571,8 +572,8 @@ function render(){
   route=parse(); const {s,mode,i}=route, n=s+1, x=S[s];
   const btn=(h,label,sel,col)=>`<button data-go="${h}" role="tab" aria-selected="${sel}" style="--t:${col}">${label}</button>`;
   document.documentElement.style.setProperty('--c',COL[s]);
-  $('nav').innerHTML=S.map((y,k)=>btn(`${k+1}/1`,SHORT[k]||y.t,mode!=='p'&&k===s,COL[k])).join('')+(mode==='p'?'':`<button class="ejb" data-go="${mode==='e'?n+'/1':n+'/ej'}">${mode==='e'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
-  $('sub').innerHTML=mode==='t'?x.slides.map((sl,k)=>btn(`${n}/${k+1}`,sl[0],k===i,COL[s])).join(''):'';
+  $('nav').innerHTML=S.map((y,k)=>btn(`${k+1}/1`,SHORT[k]||y.t,mode!=='p'&&k===s,COL[k])).join('');
+  $('sub').innerHTML=(mode==='t'?x.slides.map((sl,k)=>btn(`${n}/${k+1}`,sl[0],k===i,COL[s])).join(''):'')+(mode==='p'?'':`<button class="ejb" data-go="${mode==='e'?n+'/1':n+'/ej'}">${mode==='e'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
   if(mode==='p') app.innerHTML=PZ.view();
   else if(mode==='t'){
     const [name,body]=x.slides[i];
@@ -726,6 +727,29 @@ let prev='';
 const upd=()=>{const p=location.hash==='#piz';B.textContent=p?'↩ Volver':'✏️ Pizarra';B.setAttribute('aria-pressed',p)};
 B.addEventListener('click',e=>{e.stopPropagation();if(location.hash==='#piz')location.hash=prev||'#1/1';else{prev=location.hash;location.hash='#piz'}});
 addEventListener('hashchange',upd);upd();
+})();
+</script>
+<!-- botones-flotantes -->
+<style>
+#fab{position:fixed;right:.8em;bottom:.8em;z-index:30;display:flex;flex-direction:row;gap:.4em;align-items:center}
+#fab[hidden]{display:none}
+#fab button{font-weight:800;font-size:1em;padding:.6em .9em;border-radius:999px;border:3px solid #15803d;background:var(--card,#fff);color:inherit;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}
+</style>
+<script>
+(function(){
+const A=document.getElementById('anot'),Z=document.getElementById('bpiz');
+if(!A||!Z)return;
+const box=document.createElement('div');box.id='fab';box.hidden=true;
+box.innerHTML='<button data-f="anot">✍️ Anotar</button><button data-f="piz">✏️ Pizarra</button>';
+document.body.appendChild(box);
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();(b.dataset.f=='anot'?A:Z).click()});
+function upd(){
+  const lejos=scrollY>200,anota=document.body.classList.contains('drawing');
+  box.hidden=!(lejos&&!anota);
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});
+upd();
 })();
 </script>
 </body>

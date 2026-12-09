@@ -592,5 +592,28 @@ obs.observe(document.body,{attributes:true,attributeFilter:['class']});
 sync();
 })();
 </script>
+<!-- botones-flotantes -->
+<style>
+#fab{position:fixed;right:.8em;bottom:.8em;z-index:30;display:flex;flex-direction:row;gap:.4em;align-items:center}
+#fab[hidden]{display:none}
+#fab button{font-weight:800;font-size:1em;padding:.6em .9em;border-radius:999px;border:3px solid #15803d;background:var(--card,#fff);color:inherit;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}
+</style>
+<script>
+(function(){
+const A=document.getElementById('anot'),Z=document.getElementById('bpiz');
+if(!A||!Z)return;
+const box=document.createElement('div');box.id='fab';box.hidden=true;
+box.innerHTML='<button data-f="anot">✍️ Anotar</button><button data-f="piz">✏️ Pizarra</button>';
+document.body.appendChild(box);
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();(b.dataset.f=='anot'?A:Z).click()});
+function upd(){
+  const lejos=scrollY>200,anota=document.body.classList.contains('drawing');
+  box.hidden=!(lejos&&!anota);
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});
+upd();
+})();
+</script>
 </body>
 </html>

@@ -110,6 +110,7 @@ body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
 .cuintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,42%);gap:10px 18px;align-items:center}
 @media (max-width:700px){.cuintro{display:block}}
 </style>
+<style>#sub .ejb{margin-left:0!important;order:0}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -764,8 +765,8 @@ function open(k,t){cur=k;tab=SECS[k].cuad?'ejer':(t||'teoria');piz=false;allSol=
 const NAVC=BLOCKS.map(b=>b[1]);
 function bars(){
  const b=SECS[cur].block,btn=(attr,label,sel,col)=>`<button ${attr} role="tab" aria-selected="${sel}" style="--t:${col}">${label}</button>`;
- $('nav').innerHTML=BLOCKS.map((x,i)=>btn(`data-sec="${SECS.findIndex(s=>s.block===i)}"`,x[0],!piz&&i===b,x[1])).join('')+(piz||SECS[cur].cuad?'':`<button class="ejb" data-tab="${tab==='ejer'?'teoria':'ejer'}">${tab==='ejer'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
- $('sub').innerHTML=piz?'':SECS.map((s,k)=>s.block===b?btn(`data-sec="${k}"`,s.title,k===cur,NAVC[b]):'').join('');
+ $('nav').innerHTML=BLOCKS.map((x,i)=>btn(`data-sec="${SECS.findIndex(s=>s.block===i)}"`,x[0],!piz&&i===b,x[1])).join('');
+ $('sub').innerHTML=piz?'':SECS.map((s,k)=>s.block===b?btn(`data-sec="${k}"`,s.title,k===cur,NAVC[b]):'').join('')+(SECS[cur].cuad?'':`<button class="ejb" data-tab="${tab==='ejer'?'teoria':'ejer'}">${tab==='ejer'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
  $('sub3').innerHTML=piz||tab==='ejer'||SECS[cur].cuad?'':[['teoria','📘 Teoría'],['sim','🎛️ Simulador']].map(t=>btn(`data-tab="${t[0]}"`,t[1],tab===t[0],NAVC[b])).join('');
 }
 function render(){
@@ -861,6 +862,29 @@ obs.observe(tools,{childList:true});
 obs.observe(ink,{attributes:true,attributeFilter:['style']});
 obs.observe(document.body,{attributes:true,attributeFilter:['class']});
 sync();
+})();
+</script>
+<!-- botones-flotantes -->
+<style>
+#fab{position:fixed;right:.8em;bottom:.8em;z-index:30;display:flex;flex-direction:row;gap:.4em;align-items:center}
+#fab[hidden]{display:none}
+#fab button{font-weight:800;font-size:1em;padding:.6em .9em;border-radius:999px;border:3px solid #15803d;background:var(--card,#fff);color:inherit;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}
+</style>
+<script>
+(function(){
+const A=document.getElementById('anot'),Z=document.getElementById('bpiz');
+if(!A||!Z)return;
+const box=document.createElement('div');box.id='fab';box.hidden=true;
+box.innerHTML='<button data-f="anot">✍️ Anotar</button><button data-f="piz">✏️ Pizarra</button>';
+document.body.appendChild(box);
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();(b.dataset.f=='anot'?A:Z).click()});
+function upd(){
+  const lejos=scrollY>200,anota=document.body.classList.contains('drawing');
+  box.hidden=!(lejos&&!anota);
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});
+upd();
 })();
 </script>
 </body>
