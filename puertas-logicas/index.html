@@ -148,8 +148,17 @@ form.card{margin:0}
 .decide button[aria-pressed=true],.decide .out.yes{background:var(--on);border-color:var(--on);color:#1a1200}
 .decide .out{border-width:5px;border-color:var(--c)}
 table.mini{font-size:1.1em}
+table.mini small,table.leg small{display:block;font:600 .55em system-ui,sans-serif;color:var(--ink)}
+table.leg{width:100%;font-size:1em}
+table.leg th,table.leg td{padding:.3em .5em;text-align:left}
+table.leg td.v0{background:rgba(100,116,139,.18)}
+table.leg td.v1{background:rgba(245,158,11,.28)}
+.decide.d4{grid-template-columns:repeat(3,minmax(0,1fr))}
+.decide button small{display:block;font-weight:600;font-size:.7em}
+.now3{background:var(--on);color:#1a1200;border-radius:.3em;padding:0 .25em}
+.sub3{font-size:1.1em;line-height:2}
 table.mini td,table.mini th{padding:0}
-@media (max-width:850px){.decide,.ops,.play{grid-template-columns:1fr}}
+@media (max-width:850px){.decide,.decide.d4,.ops,.play{grid-template-columns:1fr}}
 .top{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-bottom:1em}
 .top .rule{flex:1;min-width:14em;padding:.5em 1em}
 .three{display:grid;grid-template-columns:1.25fr 1.25fr .85fr;gap:1em;align-items:stretch}
@@ -176,7 +185,7 @@ const EX=[
 let ex=0,seen=new Set();
 const GATES=[...KEYS,'res','reto'];
 const BOOLE=['ctx','boole','func'];
-const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
+const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],['tv3','Ejemplos con 3 variables','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
 const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['piz','Pizarra','#15803d']];
 let tab='num',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
@@ -255,7 +264,8 @@ function viewTabla(){
 <div class="split"><div class="card"><table class="tv"><tr><th>Término</th><th>a</th><th>b</th><th>c</th><th>S</th></tr>${S3.map((v,m)=>`<tr class="${v?'hit':''}"><td class="term">${v&&step>1?minterm(m,3):''}</td>${[...bits(m,3)].map(x=>`<td>${x}</td>`).join('')}<td><button class="cellb" data-row="${m}" aria-label="Cambiar salida de la fila ${bits(m,3)}">${v}</button></td></tr>`).join('')}</table></div>
 <div class="stack">${steps.map((t,i)=>`<button class="stepb" data-step="${i+1}" aria-pressed="${step==i+1}" style="opacity:${i<step?1:.45}"><b>Paso ${i+1}.</b> ${t}</button>`).join('')}
 ${step>2?`<div class="card eqbig">S = ${on1.length?on1.map(m=>`<span class="nw">${minterm(m,3)}</span>`).join(' <b>+</b> '):'0'}</div>`:''}
-<div>Pulsa un valor de la columna S para cambiarlo. <button data-act="reset">Volver al ejemplo</button></div></div></div>`;
+<div>Pulsa un valor de la columna S para cambiarlo. <button data-act="reset">Volver al ejemplo</button></div></div></div>
+<div class="pick"><button data-tab="tv3">Siguiente: ejemplos con 3 variables ▶</button></div>`;
 }
 
 const COL=['#2563eb','#16a34a','#d97706','#9333ea','#db2777','#0d9488','#dc2626','#475569'];
@@ -309,6 +319,12 @@ nand:[[SEQ,'S = 0 1 1 0'],['Haz la tabla de una NAND de 3 entradas.','8 filas; S
 nor:[[SEQ,'S = 0 0 1 0'],['¿Cuándo vale 1 la salida de una NOR de 3 entradas?','Solo en 000.'],['Consigue una puerta NOT usando una NOR.','Se unen las dos entradas.']],
 xor:[[SEQ,'S = 0 1 0 0'],['¿Qué sale en una XOR si conectas la misma señal A a las dos entradas?','Siempre 0.'],['Escribe la XOR solo con NOT, AND y OR y dibuja el circuito.','S = ~a · b + a · ~b']],
 res:[['Dibuja el circuito de S = a · b + c','Una AND (a, b) y su salida con c en una OR.'],['Dibuja el circuito de S = ~a · b','NOT en a; después AND con b.'],['Dibuja el circuito de S = (a + b) · ~c','OR (a, b), NOT en c y una AND con ambas.'],['Haz la tabla de S = (a + b) · ~c','S = 1 en las filas 010, 100 y 110.'],['Dibuja el circuito de S = ~a · ~b + a · b','Dos NOT, dos AND y una OR.']],
+tv3:[['Un ascensor se mueve si hay alguien dentro (a), la puerta está cerrada (b) y se ha pulsado un piso (c). Indica cuándo vale 0 y cuándo 1 cada variable, haz la tabla y obtén la función.','a: 1 = hay alguien, 0 = vacío; b: 1 = puerta cerrada, 0 = abierta; c: 1 = piso pulsado, 0 = no. S = 1 solo en la fila 111: S = a · b · c'],
+['Un coche pita si el motor está en marcha (a), el cinturón NO está abrochado (b = 1 abrochado, 0 sin abrochar) y hay alguien sentado (c). Haz la tabla y obtén la función.','S = 1 solo en la fila 101 (motor en marcha, cinturón sin abrochar, alguien sentado): S = a · ~b · c'],
+['Una escalera tiene tres interruptores (a, b, c; 1 = pulsado) y la luz se enciende cuando se pulsa un número impar de ellos. Haz la tabla y obtén la función.','S = 1 en 001, 010, 100 y 111: S = ~a · ~b · c + ~a · b · ~c + a · ~b · ~c + a · b · c'],
+['Una máquina arranca si el botón de marcha está pulsado (a) y al menos una de las dos paradas de emergencia está sin pulsar (b y c; 1 = pulsada). Haz la tabla y obtén la función.','S = 1 en 100, 101 y 110: S = a · ~b · ~c + a · ~b · c + a · b · ~c'],
+['Al revés: haz la tabla de S = ~a · b · ~c + a · b · c y escribe con palabras cuándo vale 1 si a = alarma conectada, b = puerta abierta, c = ventana abierta.','S = 1 solo en 010 y 111. Suena si la alarma está desconectada con la puerta abierta y la ventana cerrada, o si todo está activado o abierto.'],
+['Inventa una situación con 3 variables de sí o no. Di cuándo vale 0 y cuándo 1 cada una, haz la tabla de verdad y escribe la función.','Respuesta abierta.']],
 kar:[['Simplifica con Karnaugh.'+tt(['a','b'],[1,2,3]),'S = a + b'],
 ['Simplifica con Karnaugh.'+tt(['a','b','c'],[0,2,4,6]),'S = ~c'],
 ['Simplifica con Karnaugh.'+tt(['a','b','c'],[1,3,4,5]),'S = ~a · c + a · ~b'],
@@ -332,7 +348,7 @@ function viewFunc(){
 }
 
 /* --- Sistemas de numeración, contexto y tabla de verdad --- */
-const NUM=['num','bd','dh','hb'],TV=['tvq','tabla'];
+const NUM=['num','bd','dh','hb'],TV=['tvq','tabla','tv3'];
 const hx=n=>n.toString(16).toUpperCase();
 let vBD='1011',vDH='754',vHB='2F',pasoN=1,pasoC=1,nt=2;
 const card=(h,t)=>`<div class="card"><h3>${h}</h3>${t}</div>`;
@@ -448,6 +464,46 @@ ${card('Cómo se construye','<ol><li>Cuenta las entradas (<i>n</i>).</li><li>Hab
 <div class="pick"><button data-tab="tabla">Siguiente: de la tabla a la función ▶</button></div>`;
 }
 
+
+/* --- Ejemplos con 3 variables: enunciado, variables, tabla y función --- */
+const EX3=[
+{i:'🚨',n:'La alarma',t:'«La alarma <b>suena</b> si está <b>conectada</b> <b>y</b> hay una <b>puerta o una ventana abierta</b>».',
+ v:[['Puerta','abierta','cerrada'],['Ventana','abierta','cerrada'],['Alarma','conectada','desconectada']],sn:'¿Suena la alarma?',s:['SUENA','SILENCIO'],f:(a,b,c)=>c&(a|b),fn:'c · (a + b)'},
+{i:'🔥',n:'La calefacción',t:'«La calefacción se <b>enciende</b> si <b>hace frío</b>, <b>hay alguien</b> en casa <b>y</b> la ventana <b>no</b> está abierta».',
+ v:[['Temperatura','hace frío','no hace frío'],['Casa','hay alguien','vacía'],['Ventana','abierta','cerrada']],sn:'¿Calefacción?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>a&b&(1-c),fn:'a · b · ~c'},
+{i:'💡',n:'La luz del pasillo',t:'«La luz se <b>enciende</b> si <b>es de noche y</b> el sensor detecta <b>movimiento</b>, <b>o</b> si se pulsa el <b>interruptor manual</b>».',
+ v:[['Hora','es de noche','es de día'],['Sensor','detecta movimiento','no detecta nada'],['Interruptor','pulsado','sin pulsar']],sn:'¿Luz?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>(a&b)|c,fn:'a · b + c'},
+{i:'🌱',n:'El riego',t:'«La bomba <b>riega</b> si la tierra está <b>seca</b>, <b>no</b> está <b>lloviendo</b> <b>y</b> el depósito <b>tiene agua</b>».',
+ v:[['Tierra','seca','húmeda'],['Lluvia','llueve','no llueve'],['Depósito','con agua','vacío']],sn:'¿Riega la bomba?',s:['RIEGA','PARADA'],f:(a,b,c)=>a&(1-b)&c,fn:'a · ~b · c'}];
+let e3=0,V3=[0,0,0],seen3=new Set(),full3=false;
+function viewTV3(){
+  const e=EX3[e3],cur=V3[0]*4+V3[1]*2+V3[2],r=e.f(...V3),L='abc';
+  seen3.add(cur);
+  const val=m=>e.f(m>>2&1,m>>1&1,m&1),ones=[...Array(8).keys()].filter(val),done=full3||seen3.size==8,show=m=>full3||seen3.has(m);
+  const lit=m=>[0,1,2].map(i=>(m>>(2-i)&1)?V3[i]:1-V3[i]);
+  const prods=ones.map(m=>lit(m).reduce((x,y)=>x&y));
+  const fx=ones.map(m=>`<span class="nw${m==cur?' now3':''}">${minterm(m,3)}</span>`).join(' <b>+</b> ');
+  const sub=ones.map(m=>lit(m).join('·')).join(' + ');
+  return `<div class="title"><h2>Ejemplos con 3 variables</h2><span class="big">Del enunciado a la <b>tabla de verdad</b> y a la <b>función lógica</b>.</span></div>
+<div class="pick">${EX3.map((x,i)=>`<button data-e3="${i}" aria-pressed="${i==e3}">${x.i} ${x.n}</button>`).join('')}</div>
+<div class="card rule big"><b>1. Enunciado.</b> ${e.t}</div>
+<div class="split" style="margin-top:1em"><div class="stack">
+<div class="card"><b>2. Variables: cuándo vale 0 y cuándo vale 1</b><table class="leg"><tr><th>Variable</th><th>Vale 0</th><th>Vale 1</th></tr>${e.v.map((x,i)=>`<tr><td><b>${L[i]}</b> · ${x[0]}</td><td class="v0">${x[2]}</td><td class="v1">${x[1]}</td></tr>`).join('')}<tr><td><b>S</b> · salida</td><td class="v0">${e.s[1].toLowerCase()}</td><td class="v1">${e.s[0].toLowerCase()}</td></tr></table></div>
+<div class="card"><b>Pruébalo:</b> pulsa cada variable para cambiarla de <b>0 (gris)</b> a <b>1 (amarillo)</b>. Teclas a, b, c.
+<div class="decide d4" style="margin-top:.7em">${e.v.map((x,i)=>`<button data-v3="${i}" aria-pressed="${!!V3[i]}">${L[i]} · ${x[0]}<b>${V3[i]?x[1]:x[2]} = ${V3[i]}</b></button>`).join('')}
+<div class="card out ${r?'yes':''}" style="grid-column:1/-1">S · ${e.sn}<b>${e.s[r?0:1]} = ${r}</b></div></div></div></div>
+<div class="card"><b>3. Tabla de verdad</b> (2³ = 8 filas)<table class="mini"><tr>${e.v.map((x,i)=>`<th>${L[i]}<small>${x[0]}</small></th>`).join('')}<th>S<small>salida</small></th></tr>${[...Array(8).keys()].map(m=>`<tr class="${m==cur?'now':show(m)&&val(m)?'hit':''}">${bits(m,3).split('').map(x=>`<td>${x}</td>`).join('')}<td>${show(m)?val(m):'?'}</td></tr>`).join('')}</table>
+<div class="pick"><button data-act="full3">${full3?'Ocultar la salida':'Mostrar la tabla completa'}</button><button data-act="rst3">Borrar y empezar</button></div>
+<div>La fila <b>azul</b> es la combinación que has puesto. Las filas con <b>S = 1</b> se marcan en <b>amarillo</b>.</div></div></div>
+${done?`<div class="card key"><b>4. Función lógica.</b> Una fila por cada 1 de la salida; cada fila es un producto con la variable <b>tal cual si vale 1</b> y <b>negada si vale 0</b>.
+<div class="eqbig sub3">S = ${fx}</div>
+<div>Filas con S = 1: <b>${ones.map(m=>bits(m,3)).join(', ')}</b>. El término de la combinación actual se ve en amarillo.</div>
+<div class="sub3">Ahora <b>a = ${V3[0]}, b = ${V3[1]}, c = ${V3[2]}</b> (una variable negada vale 1 cuando la variable vale 0):<br><span class="nw">S = ${sub}</span> = <span class="nw">${prods.join(' + ')}</span> = <b>${r}</b></div>
+<div>Misma función simplificada: <b>${F('S = '+e.fn)}</b>.</div></div>`
+:`<div class="card">Prueba las 8 combinaciones (${seen3.size}/8 vistas) o pulsa <b>Mostrar la tabla completa</b> para obtener la función lógica.</div>`}
+<div class="pick"><button data-tab="not">Siguiente: las puertas lógicas ▶</button></div>`;
+}
+
 /* ejercicios de conversión con autocorrección */
 const EN={bd:[['101',2],['1101',2],['10110',2],['111111',2],['10000001',2],['11001010',2]].map(([v,b])=>({q:`Pasa a decimal: <b>${v}<sub>2</sub></b>`,a:String(parseInt(v,b))})),
 dh:[9,12,26,100,255,754].map(v=>({q:`Pasa a hexadecimal: <b>${v}<sub>10</sub></b>`,a:hx(v)})),
@@ -560,6 +616,7 @@ function view(){
   if(tab=='piz')return viewPiz();
   if(tab=='func')return viewFunc();
   if(tab=='tabla')return viewTabla();
+  if(tab=='tv3')return viewTV3();
   if(tab=='kar')return viewKar();
   if(tab=='boole'){const e=EX[ex],r=e.f(A,B),yn=v=>v?'SÍ = 1':'NO = 0';
     return `<div class="title"><h2>¿Qué es el álgebra de Boole?</h2><span class="big">Las matemáticas de lo que solo puede ser <b>verdadero (1)</b> o <b>falso (0)</b>.</span></div>
@@ -615,8 +672,10 @@ document.addEventListener('click',e=>{
   else if(d.preset){const [n,l]=PRE[d.preset];nv=n;ones=new Set(l);grp=-1;render()}
   else if(d.grp){grp=grp==+d.grp?-1:+d.grp;render()}
   else if(d.ex){ex=+d.ex;A=B=0;seen.clear();render()}
+  else if(d.e3){e3=+d.e3;V3=[0,0,0];seen3.clear();full3=false;render()}
+  else if(d.v3){V3[+d.v3]^=1;render();$(`[data-v3="${d.v3}"]`).focus()}
   else if(d.in){toggle(d.in);$(`[data-in="${d.in}"]`).focus()}
-  else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}if(d.act=='sol')sol=!sol;if(d.act=='reset'){S3=[...BOOK];step=1}if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
+  else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}if(d.act=='sol')sol=!sol;if(d.act=='full3')full3=!full3;if(d.act=='rst3'){seen3.clear();full3=false;V3=[0,0,0]}if(d.act=='reset'){S3=[...BOOK];step=1}if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
   else if(b.id=='sym'){iec=!iec;b.textContent='Símbolos: '+(iec?'IEC':'ANSI');render()}
   else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
   else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
@@ -624,7 +683,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
   const k=e.key.toLowerCase(),i=TABS.findIndex(x=>x[0]==tab);
-  if(k=='a'||k=='b')toggle(k.toUpperCase());
+  if(tab=='tv3'&&k.length==1&&'abc'.includes(k)){const i='abc'.indexOf(k);V3[i]^=1;render();$(`[data-v3="${i}"]`).focus()}
+  else if(k=='a'||k=='b')toggle(k.toUpperCase());
   else if(k=='arrowright'&&i<TABS.length-1)go(TABS[i+1][0]);
   else if(k=='arrowleft'&&i>0)go(TABS[i-1][0]);
 });
