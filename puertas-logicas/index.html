@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -470,13 +471,13 @@ ${card('Cómo se construye','<ol><li>Cuenta las entradas (<i>n</i>).</li><li>Hab
 /* --- Ejemplos con 3 variables: enunciado, variables, tabla y función --- */
 const EX3=[
 {i:'🚨',n:'La alarma',t:'«La alarma <b>suena</b> si está <b>conectada</b> <b>y</b> hay una <b>puerta o una ventana abierta</b>».',
- v:[['Puerta','abierta','cerrada'],['Ventana','abierta','cerrada'],['Alarma','conectada','desconectada']],sn:'¿Suena la alarma?',s:['SUENA','SILENCIO'],f:(a,b,c)=>c&(a|b),fn:'c · (a + b)'},
+ v:[['Puerta','abierta','cerrada'],['Ventana','abierta','cerrada'],['Alarma','conectada','desconectada']],sn:'¿Suena la alarma?',s:['SUENA','SILENCIO'],f:(a,b,c)=>c&(a|b),fn:'c · (a + b)',tree:['and',['or','a','b'],'c'],simp:'Sacando <b>c</b> factor común: S = c · (a·<span class="ov">b</span> + <span class="ov">a</span>·b + a·b). Dentro del paréntesis, a·<span class="ov">b</span> + a·b = a y <span class="ov">a</span>·b + a·b = b, así que queda <b>S = c · (a + b)</b>: suena si la alarma está conectada <b>y</b> (puerta <b>o</b> ventana abierta).'},
 {i:'🔥',n:'La calefacción',t:'«La calefacción se <b>enciende</b> si <b>hace frío</b>, <b>hay alguien</b> en casa <b>y</b> la ventana <b>no</b> está abierta».',
- v:[['Temperatura','hace frío','no hace frío'],['Casa','hay alguien','vacía'],['Ventana','abierta','cerrada']],sn:'¿Calefacción?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>a&b&(1-c),fn:'a · b · ~c'},
+ v:[['Temperatura','hace frío','no hace frío'],['Casa','hay alguien','vacía'],['Ventana','abierta','cerrada']],sn:'¿Calefacción?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>a&b&(1-c),fn:'a · b · ~c',tree:['and','a','b',['not','c']],simp:'Solo hay <b>una fila</b> con S = 1, así que la función ya sale simplificada: <b>S = a · b · <span class="ov">c</span></b>. Hace falta una puerta <b>NOT</b> para negar c (ventana abierta) y una <b>AND</b> de tres entradas.'},
 {i:'💡',n:'La luz del pasillo',t:'«La luz se <b>enciende</b> si <b>es de noche y</b> el sensor detecta <b>movimiento</b>, <b>o</b> si se pulsa el <b>interruptor manual</b>».',
- v:[['Hora','es de noche','es de día'],['Sensor','detecta movimiento','no detecta nada'],['Interruptor','pulsado','sin pulsar']],sn:'¿Luz?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>(a&b)|c,fn:'a · b + c'},
+ v:[['Hora','es de noche','es de día'],['Sensor','detecta movimiento','no detecta nada'],['Interruptor','pulsado','sin pulsar']],sn:'¿Luz?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>(a&b)|c,fn:'a · b + c',tree:['or',['and','a','b'],'c'],simp:'Las cuatro filas con <b>c = 1</b> se resumen en el término <b>c</b> (si se pulsa el interruptor, la luz se enciende pase lo que pase). Sumando la fila 110 y simplificando por absorción queda <b>S = a · b + c</b>: noche <b>y</b> movimiento, <b>o</b> interruptor.'},
 {i:'🌱',n:'El riego',t:'«La bomba <b>riega</b> si la tierra está <b>seca</b>, <b>no</b> está <b>lloviendo</b> <b>y</b> el depósito <b>tiene agua</b>».',
- v:[['Tierra','seca','húmeda'],['Lluvia','llueve','no llueve'],['Depósito','con agua','vacío']],sn:'¿Riega la bomba?',s:['RIEGA','PARADA'],f:(a,b,c)=>a&(1-b)&c,fn:'a · ~b · c'}];
+ v:[['Tierra','seca','húmeda'],['Lluvia','llueve','no llueve'],['Depósito','con agua','vacío']],sn:'¿Riega la bomba?',s:['RIEGA','PARADA'],f:(a,b,c)=>a&(1-b)&c,fn:'a · ~b · c',tree:['and','a',['not','b'],'c'],simp:'Solo hay <b>una fila</b> con S = 1, así que la función ya sale simplificada: <b>S = a · <span class="ov">b</span> · c</b>. Hace falta una puerta <b>NOT</b> para negar b (llueve) y una <b>AND</b> de tres entradas.'}];
 let e3=0,V3=[0,0,0],seen3=new Set(),full3=false;
 function viewTV3(){
   const e=EX3[e3],cur=V3[0]*4+V3[1]*2+V3[2],r=e.f(...V3),L='abc';
@@ -497,11 +498,14 @@ function viewTV3(){
 <div class="card"><b>3. Tabla de verdad</b> (2³ = 8 filas)<table class="mini"><tr>${e.v.map((x,i)=>`<th>${L[i]}<small>${x[0]}</small></th>`).join('')}<th>S<small>salida</small></th></tr>${[...Array(8).keys()].map(m=>`<tr class="${m==cur?'now':show(m)&&val(m)?'hit':''}">${bits(m,3).split('').map(x=>`<td>${x}</td>`).join('')}<td>${show(m)?val(m):'?'}</td></tr>`).join('')}</table>
 <div class="pick"><button data-act="full3">${full3?'Ocultar la salida':'Mostrar la tabla completa'}</button><button data-act="rst3">Borrar y empezar</button></div>
 <div>La fila <b>azul</b> es la combinación que has puesto. Las filas con <b>S = 1</b> se marcan en <b>amarillo</b>.</div></div></div>
-${done?`<div class="card key"><b>4. Función lógica.</b> Una fila por cada 1 de la salida; cada fila es un producto con la variable <b>tal cual si vale 1</b> y <b>negada si vale 0</b>.
+${done?`<div class="card key"><b>4. De la tabla a la función y a las puertas.</b> Una fila por cada 1 de la salida; cada fila es un producto con la variable <b>tal cual si vale 1</b> y <b>negada si vale 0</b>.
 <div class="eqbig sub3">S = ${fx}</div>
 <div>Filas con S = 1: <b>${ones.map(m=>bits(m,3)).join(', ')}</b>. El término de la combinación actual se ve en amarillo.</div>
 <div class="sub3">Ahora <b>a = ${V3[0]}, b = ${V3[1]}, c = ${V3[2]}</b> (una variable negada vale 1 cuando la variable vale 0):<br><span class="nw">S = ${sub}</span> = <span class="nw">${prods.join(' + ')}</span> = <b>${r}</b></div>
-<div>Misma función simplificada: <b>${F('S = '+e.fn)}</b>.</div></div>`
+<div><b>Simplificación.</b> ${e.simp}</div>
+<div style="margin-top:.7em"><b>Esquema con puertas lógicas</b> (cada producto es una <b>AND</b>, cada suma una <b>OR</b> y cada negación una <b>NOT</b>):</div>
+<div style="text-align:center">${lc(e.tree)}</div>
+<div>${e.v.map((x,i)=>`<b>${L[i]}</b> = ${x[0].toLowerCase()} (${x[1]})`).join(' · ')} · <b>S</b> = ${e.sn.replace('¿','').replace('?','').toLowerCase()}</div></div>`
 :`<div class="card">Prueba las 8 combinaciones (${seen3.size}/8 vistas) o pulsa <b>Mostrar la tabla completa</b> para obtener la función lógica.</div>`}
 <div class="pick"><button data-tab="not">Siguiente: las puertas lógicas ▶</button></div>`;
 }
