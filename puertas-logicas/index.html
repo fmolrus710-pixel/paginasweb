@@ -186,9 +186,9 @@ const EX=[
 {i:'⏰',n:'El despertador',t:'«El despertador suena si es de lunes a viernes <b>y no</b> es festivo».',a:'¿Lunes a viernes?',b:'¿Es festivo?',s:'¿Suena?',f:(a,b)=>a&(1-b)},
 {i:'🛗',n:'El ascensor',t:'«El ascensor se mueve si pulso un piso <b>y no</b> está la puerta abierta».',a:'¿Piso pulsado?',b:'¿Puerta abierta?',s:'¿Se mueve?',f:(a,b)=>a&(1-b)}];
 let ex=0,seen=new Set();
-const GATES=[...KEYS,'res','reto'];
+const GATES=[...KEYS,'res','reto','tv3'];
 const BOOLE=['ctx','boole','func'];
-const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],['tv3','Ejemplos con 3 variables','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2'],['piz','Pizarra','#15803d']];
+const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['tv3','Ejemplos 3 variables','#4338ca'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2'],['piz','Pizarra','#15803d']];
 const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2']];
 let tab='num',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
@@ -268,7 +268,7 @@ function viewTabla(){
 <div class="stack">${steps.map((t,i)=>`<button class="stepb" data-step="${i+1}" aria-pressed="${step==i+1}" style="opacity:${i<step?1:.45}"><b>Paso ${i+1}.</b> ${t}</button>`).join('')}
 ${step>2?`<div class="card eqbig">S = ${on1.length?on1.map(m=>`<span class="nw">${minterm(m,3)}</span>`).join(' <b>+</b> '):'0'}</div>`:''}
 <div>Pulsa un valor de la columna S para cambiarlo. <button data-act="reset">Volver al ejemplo</button></div></div></div>
-<div class="pick"><button data-tab="tv3">Siguiente: ejemplos con 3 variables ▶</button></div>`;
+<div class="pick"><button data-tab="not">Siguiente: las puertas lógicas ▶</button></div>`;
 }
 
 const COL=['#2563eb','#16a34a','#d97706','#9333ea','#db2777','#0d9488','#dc2626','#475569'];
@@ -351,7 +351,7 @@ function viewFunc(){
 }
 
 /* --- Sistemas de numeración, contexto y tabla de verdad --- */
-const NUM=['num','bd','dh','hb'],TV=['tvq','tabla','tv3'];
+const NUM=['num','bd','dh','hb'],TV=['tvq','tabla'];
 const hx=n=>n.toString(16).toUpperCase();
 let vBD='1011',vDH='754',vHB='2F',pasoN=1,pasoC=1,nt=2;
 const card=(h,t)=>`<div class="card"><h3>${h}</h3>${t}</div>`;
@@ -512,7 +512,7 @@ ${done?`<div class="card key"><b>4. De la tabla a la función y a las puertas.</
 <div style="text-align:center">${lc(sopT)}</div>
 <div>${e.v.map((x,i)=>`<b>${L[i]}</b> = ${x[0].toLowerCase()} (${x[1]})`).join(' · ')} · <b>S</b> = ${e.sn.replace('¿','').replace('?','').toLowerCase()}</div></div>`
 :`<div class="card">Prueba las 8 combinaciones (${seen3.size}/8 vistas) o pulsa <b>Mostrar la tabla completa</b> para obtener la función lógica.</div>`}
-<div class="pick"><button data-tab="not">Siguiente: las puertas lógicas ▶</button></div>`;
+<div class="pick"><button data-tab="kar">Siguiente: Karnaugh ▶</button></div>`;
 }
 
 /* ejercicios de conversión con autocorrección */
