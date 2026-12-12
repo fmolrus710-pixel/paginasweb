@@ -471,13 +471,17 @@ ${card('Cómo se construye','<ol><li>Cuenta las entradas (<i>n</i>).</li><li>Hab
 /* --- Ejemplos con 3 variables: enunciado, variables, tabla y función --- */
 const EX3=[
 {i:'🚨',n:'La alarma',t:'«La alarma <b>suena</b> si está <b>conectada</b> <b>y</b> hay una <b>puerta o una ventana abierta</b>».',
- v:[['Puerta','abierta','cerrada'],['Ventana','abierta','cerrada'],['Alarma','conectada','desconectada']],sn:'¿Suena la alarma?',s:['SUENA','SILENCIO'],f:(a,b,c)=>c&(a|b),fn:'c · (a + b)',tree:['and',['or','a','b'],'c'],simp:'Sacando <b>c</b> factor común: S = c · (a·<span class="ov">b</span> + <span class="ov">a</span>·b + a·b). Dentro del paréntesis, a·<span class="ov">b</span> + a·b = a y <span class="ov">a</span>·b + a·b = b, así que queda <b>S = c · (a + b)</b>: suena si la alarma está conectada <b>y</b> (puerta <b>o</b> ventana abierta).'},
+ v:[['Puerta','abierta','cerrada'],['Ventana','abierta','cerrada'],['Alarma','conectada','desconectada']],sn:'¿Suena la alarma?',s:['SUENA','SILENCIO'],f:(a,b,c)=>c&(a|b)},
 {i:'🔥',n:'La calefacción',t:'«La calefacción se <b>enciende</b> si <b>hace frío</b>, <b>hay alguien</b> en casa <b>y</b> la ventana <b>no</b> está abierta».',
- v:[['Temperatura','hace frío','no hace frío'],['Casa','hay alguien','vacía'],['Ventana','abierta','cerrada']],sn:'¿Calefacción?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>a&b&(1-c),fn:'a · b · ~c',tree:['and','a','b',['not','c']],simp:'Solo hay <b>una fila</b> con S = 1, así que la función ya sale simplificada: <b>S = a · b · <span class="ov">c</span></b>. Hace falta una puerta <b>NOT</b> para negar c (ventana abierta) y una <b>AND</b> de tres entradas.'},
+ v:[['Temperatura','hace frío','no hace frío'],['Casa','hay alguien','vacía'],['Ventana','abierta','cerrada']],sn:'¿Calefacción?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>a&b&(1-c)},
 {i:'💡',n:'La luz del pasillo',t:'«La luz se <b>enciende</b> si <b>es de noche y</b> el sensor detecta <b>movimiento</b>, <b>o</b> si se pulsa el <b>interruptor manual</b>».',
- v:[['Hora','es de noche','es de día'],['Sensor','detecta movimiento','no detecta nada'],['Interruptor','pulsado','sin pulsar']],sn:'¿Luz?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>(a&b)|c,fn:'a · b + c',tree:['or',['and','a','b'],'c'],simp:'Las cuatro filas con <b>c = 1</b> se resumen en el término <b>c</b> (si se pulsa el interruptor, la luz se enciende pase lo que pase). Sumando la fila 110 y simplificando por absorción queda <b>S = a · b + c</b>: noche <b>y</b> movimiento, <b>o</b> interruptor.'},
+ v:[['Hora','es de noche','es de día'],['Sensor','detecta movimiento','no detecta nada'],['Interruptor','pulsado','sin pulsar']],sn:'¿Luz?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>(a&b)|c},
 {i:'🌱',n:'El riego',t:'«La bomba <b>riega</b> si la tierra está <b>seca</b>, <b>no</b> está <b>lloviendo</b> <b>y</b> el depósito <b>tiene agua</b>».',
- v:[['Tierra','seca','húmeda'],['Lluvia','llueve','no llueve'],['Depósito','con agua','vacío']],sn:'¿Riega la bomba?',s:['RIEGA','PARADA'],f:(a,b,c)=>a&(1-b)&c,fn:'a · ~b · c',tree:['and','a',['not','b'],'c'],simp:'Solo hay <b>una fila</b> con S = 1, así que la función ya sale simplificada: <b>S = a · <span class="ov">b</span> · c</b>. Hace falta una puerta <b>NOT</b> para negar b (llueve) y una <b>AND</b> de tres entradas.'}];
+ v:[['Tierra','seca','húmeda'],['Lluvia','llueve','no llueve'],['Depósito','con agua','vacío']],sn:'¿Riega la bomba?',s:['RIEGA','PARADA'],f:(a,b,c)=>a&(1-b)&c},
+{i:'🚪',n:'La puerta automática',t:'«La puerta automática se <b>abre</b> si el sensor detecta una <b>persona o</b> se pulsa el <b>botón</b>, siempre que <b>no</b> esté <b>bloqueada</b>».',
+ v:[['Sensor','detecta una persona','no detecta a nadie'],['Bloqueo','bloqueada','sin bloquear'],['Botón','pulsado','sin pulsar']],sn:'¿Se abre la puerta?',s:['SE ABRE','CERRADA'],f:(a,b,c)=>(a|c)&(1-b)},
+{i:'🌀',n:'El extractor del laboratorio',t:'«El extractor del laboratorio se pone en <b>marcha</b> si <b>al menos dos</b> de los tres sensores detectan <b>humo</b>».',
+ v:[['Sensor 1','detecta humo','sin humo'],['Sensor 2','detecta humo','sin humo'],['Sensor 3','detecta humo','sin humo']],sn:'¿Funciona el extractor?',s:['EN MARCHA','PARADO'],f:(a,b,c)=>(a+b+c>=2)?1:0}];
 let e3=0,V3=[0,0,0],seen3=new Set(),full3=false;
 function viewTV3(){
   const e=EX3[e3],cur=V3[0]*4+V3[1]*2+V3[2],r=e.f(...V3),L='abc';
@@ -487,6 +491,7 @@ function viewTV3(){
   const prods=ones.map(m=>lit(m).reduce((x,y)=>x&y));
   const fx=ones.map(m=>`<span class="nw${m==cur?' now3':''}">${minterm(m,3)}</span>`).join(' <b>+</b> ');
   const sub=ones.map(m=>lit(m).join('·')).join(' + ');
+  const sopT=(()=>{const prodsT=ones.map(m=>['and',...[0,1,2].map(i=>(m>>(2-i)&1)?L[i]:['not',L[i]])]);return prodsT.length>1?['or',...prodsT]:prodsT[0]})();
   return `<div class="title"><h2>Ejemplos con 3 variables</h2><span class="big">Del enunciado a la <b>tabla de verdad</b> y a la <b>función lógica</b>.</span></div>
 <div class="pick">${EX3.map((x,i)=>`<button data-e3="${i}" aria-pressed="${i==e3}">${x.i} ${x.n}</button>`).join('')}</div>
 <div class="card rule big"><b>1. Enunciado.</b> ${e.t}</div>
@@ -502,9 +507,9 @@ ${done?`<div class="card key"><b>4. De la tabla a la función y a las puertas.</
 <div class="eqbig sub3">S = ${fx}</div>
 <div>Filas con S = 1: <b>${ones.map(m=>bits(m,3)).join(', ')}</b>. El término de la combinación actual se ve en amarillo.</div>
 <div class="sub3">Ahora <b>a = ${V3[0]}, b = ${V3[1]}, c = ${V3[2]}</b> (una variable negada vale 1 cuando la variable vale 0):<br><span class="nw">S = ${sub}</span> = <span class="nw">${prods.join(' + ')}</span> = <b>${r}</b></div>
-<div><b>Simplificación.</b> ${e.simp}</div>
+<div><b>De la función al circuito, puerta a puerta.</b> Tal cual sale de la tabla, sin tocar la función: cada producto es una puerta <b>AND</b> de tres entradas (una por variable), cada variable negada pasa antes por una puerta <b>NOT</b>${ones.length>1?`, y los <b>${ones.length} productos</b> se suman con una puerta <b>OR</b> final de ${ones.length} entradas`:`, y como solo hay <b>un producto</b>, la salida de esa AND ya es <b>S</b>`}.</div>
 <div style="margin-top:.7em"><b>Esquema con puertas lógicas</b> (cada producto es una <b>AND</b>, cada suma una <b>OR</b> y cada negación una <b>NOT</b>):</div>
-<div style="text-align:center">${lc(e.tree)}</div>
+<div style="text-align:center">${lc(sopT)}</div>
 <div>${e.v.map((x,i)=>`<b>${L[i]}</b> = ${x[0].toLowerCase()} (${x[1]})`).join(' · ')} · <b>S</b> = ${e.sn.replace('¿','').replace('?','').toLowerCase()}</div></div>`
 :`<div class="card">Prueba las 8 combinaciones (${seen3.size}/8 vistas) o pulsa <b>Mostrar la tabla completa</b> para obtener la función lógica.</div>`}
 <div class="pick"><button data-tab="not">Siguiente: las puertas lógicas ▶</button></div>`;
