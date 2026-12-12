@@ -96,7 +96,20 @@ table.kmap{table-layout:fixed;max-width:26em;margin:auto}
 .kc{width:100%;height:2.2em;padding:0;font:inherit;border-radius:.3em;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .kc span{display:flex;gap:3px;height:6px;margin-top:3px}
 .kc i{width:14px;height:6px;border-radius:3px;outline:1px solid #fff}
-.gterm{font:inherit;border-width:4px}
+".gterm{font:inherit;border-width:4px}
+table.kmap.kbig{max-width:34em}
+.kbig .kc{height:3.1em;font-size:1.35em;cursor:default}
+.kbig .kc small{font-size:.42em;font-weight:700;color:var(--soft);line-height:1.1}
+.kbig th.khl{background:var(--on);color:#1a1200;border-radius:.3em}
+@keyframes kpop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.kpop{animation:kpop .55s ease}
+.kexpnav{display:flex;flex-wrap:wrap;gap:.4em;align-items:center;justify-content:space-between;margin-top:.8em}
+.kexpnav .dots{display:flex;flex-wrap:wrap;gap:.25em;justify-content:center}
+.kexpnav .dots button{padding:.1em .45em;border-radius:2em;font-weight:800}
+.varchips{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;margin-top:.6em;font-weight:800}
+.varchips span{border:3px solid var(--line);border-radius:.6em;padding:.15em .6em}
+.varchips .fija{border-color:#16a34a;background:rgba(22,163,74,.15)}
+.varchips .cambia{opacity:.55;text-decoration:line-through}
 .stack ol{margin:.3em 0;padding-left:1.2em}
 .exl{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1em;font-size:1.1em}
 .exl li{counter-increment:e}
@@ -234,6 +247,7 @@ function table(k,hideAll){
 
 const BOOK=[1,0,0,1,1,0,0,1];
 let S3=[...BOOK],step=1,exo=false,sol=false,nv=3,ones=new Set([0,3,4,7]),grp=-1;
+let karExp=false,kStep=0;
 const PRE={libro:[3,[0,3,4,7]],bordes:[3,[0,2,4,6]],cuatro:[4,[0,2,8,10,5,7,13,15]],vacio:[3,[]]};
 const VN='abcd';
 const bits=(m,n)=>m.toString(2).padStart(n,'0');
@@ -272,14 +286,62 @@ ${step>2?`<div class="card eqbig">S = ${on1.length?on1.map(m=>`<span class="nw">
 }
 
 const COL=['#2563eb','#16a34a','#d97706','#9333ea','#db2777','#0d9488','#dc2626','#475569'];
+/* Explicación paso a paso de Karnaugh con 3 variables: El extractor del laboratorio */
+const KEXP_ONES=[3,5,6,7];
+const KEXP_GROUPS=[{cells:[6,7],term:'a · b',fija:[['a',1],['b',1]],cambia:'c'},{cells:[5,7],term:'a · c',fija:[['a',1],['c',1]],cambia:'b'},{cells:[3,7],term:'b · c',fija:[['b',1],['c',1]],cambia:'a'}];
+const KEXP_N=14;
+function kexpTabla(){
+  const placing=kStep>=2&&kStep<=5?KEXP_ONES[kStep-2]:-1;
+  const placed=kStep<2?[]:KEXP_ONES.slice(0,Math.min(4,kStep-1));
+  const fin=kStep==13;
+  return `<table class="mini"><tr><th>a<small>sensor 1</small></th><th>b<small>sensor 2</small></th><th>c<small>sensor 3</small></th><th>S<small>extractor</small></th>${fin?'<th>a·b+a·c+b·c</th><th></th>':''}</tr>${[...Array(8).keys()].map(m=>{const v=KEXP_ONES.includes(m)?1:0;
+    return `<tr class="${m==placing?'now':v&&(kStep==0||placed.includes(m)||kStep>5)?'hit':''}">${bits(m,3).split('').map(x=>`<td>${x}</td>`).join('')}<td>${v}</td>${fin?`<td>${v}</td><td>✓</td>`:''}</tr>`}).join('')}</table>`;
+}
+function kexpMapa(){
+  const cols=[0,1,3,2];
+  const placing=kStep>=2&&kStep<=5?KEXP_ONES[kStep-2]:-1;
+  const placed=new Set(kStep<2?[]:KEXP_ONES.slice(0,Math.min(4,kStep-1)));
+  const shownGroups=kStep>=7&&kStep<=9?kStep-6:kStep>=10?3:0;
+  const focus=kStep>=7&&kStep<=9?kStep-7:kStep>=10&&kStep<=12?kStep-10:-1;
+  const cell=m=>{
+    const v=placed.has(m);
+    const mine=KEXP_GROUPS.map((g,i)=>i<shownGroups&&g.cells.includes(m)?i:-1).filter(i=>i>=0);
+    const rings=mine.map((i,j)=>`inset 0 0 0 ${3+j*4}px ${COL[i]}`).join(',');
+    const bg=focus>=0&&KEXP_GROUPS[focus].cells.includes(m)?COL[focus]+'33':v?'rgba(245,158,11,.25)':'';
+    return `<td><div class="kc${m==placing?' kpop':''}" style="${bg?`background:${bg};`:''}${rings?`box-shadow:${rings};`:''}">${kStep==1?'·':v?1:0}<small>${bits(m,3)}</small><span>${mine.map(i=>`<i style="background:${COL[i]}"></i>`).join('')}</span></div></td>`};
+  return `<table class="kmap kbig"><tr><th>a \\ bc</th>${cols.map(c=>`<th class="${kStep==1?'khl':''}">${bits(c,2)}</th>`).join('')}</tr>${[0,1].map(a=>`<tr><th class="${kStep==1?'khl':''}">${a}</th>${cols.map(c=>cell((a<<2)|c)).join('')}</tr>`).join('')}</table>`;
+}
+function viewKarExp(){
+  const g=kStep>=7&&kStep<=9?KEXP_GROUPS[kStep-7]:kStep>=10&&kStep<=12?KEXP_GROUPS[kStep-10]:null;
+  const gi=g?KEXP_GROUPS.indexOf(g):-1;
+  const placing=kStep>=2&&kStep<=5?KEXP_ONES[kStep-2]:-1;
+  const tit=['El ejemplo y su tabla de verdad','Dibujamos el mapa vacío','Colocamos los 1, uno a uno','Colocamos los 1, uno a uno','Colocamos los 1, uno a uno','Colocamos los 1, uno a uno','Las reglas para agrupar','Agrupamos: primer grupo','Agrupamos: segundo grupo','Agrupamos: tercer grupo','Leemos el primer grupo','Leemos el segundo grupo','Leemos el tercer grupo','Sumamos y comprobamos'][kStep];
+  let txt='';
+  if(kStep==0)txt=`🌀 <b>El extractor del laboratorio</b> se pone en marcha si <b>al menos dos</b> de los tres sensores detectan humo. En la tabla, S vale 1 en <b>4 filas</b>: <b>011, 101, 110 y 111</b>. Karnaugh sirve para escribir esa misma función con menos puertas.`;
+  else if(kStep==1)txt=`El mapa tiene <b>8 casillas</b>, una por fila de la tabla. La variable <b>a</b> va en las filas y <b>bc</b> en las columnas, con el orden <b>00, 01, 11, 10</b> (¡no 00, 01, 10, 11!). Así, entre casillas vecinas <b>solo cambia un bit</b>: 00→01 cambia c, 01→11 cambia b, 11→10 cambia c… y del 10 al 00, dando la vuelta, cambia b: <b>los bordes opuestos se tocan</b>.`;
+  else if(placing>=0)txt=`Fila <b>${bits(placing,3)}</b> de la tabla: a = ${placing>>2&1}, así que va en la fila <b>${placing>>2&1}</b> del mapa, y bc = <b>${bits(placing&3,2)}</b>, así que va en esa columna. Ahí ponemos un <b>1</b>. ${kStep<5?'Seguimos con la siguiente fila con S = 1.':'Ya están los cuatro 1 colocados; el resto de casillas vale 0.'}`;
+  else if(kStep==6)txt=`Ahora <b>agrupamos los 1</b>. Reglas: grupos de <b>1, 2, 4 u 8</b> casillas (nunca 3 ni 6), en <b>rectángulo</b>, <b>sin diagonales</b>, lo <b>más grandes</b> y los <b>menos posibles</b>. Se pueden <b>solapar</b> y los <b>bordes opuestos se tocan</b>. Aquí ningún grupo puede tener 4 casillas, así que haremos grupos de 2.`;
+  else if(kStep>=7&&kStep<=9)txt=`<b>Grupo ${gi+1}</b> (en <span style="color:${COL[gi]}"><b>${['azul','verde','naranja'][gi]}</b></span>): las casillas <b>${g.cells.map(m=>bits(m,3)).join(' y ')}</b> están juntas y solo se diferencian en <b>${g.cambia}</b>. ${kStep==7?'Fíjate: la casilla 111 podrá estar también en otros grupos, porque solapar está permitido.':kStep==9?'Ya están todos los 1 agrupados con solo 3 grupos de 2.':'Seguimos buscando parejas de 1 vecinos.'}`;
+  else if(kStep>=10&&kStep<=12)txt=`Del <b>grupo ${gi+1}</b> (${g.cells.map(m=>bits(m,3)).join(' y ')}) nos quedamos con las variables que <b>no cambian</b>: ${g.fija.map(([v,x])=>`<b>${v} = ${x}</b>`).join(' y ')}. La variable <b>${g.cambia}</b> cambia dentro del grupo, así que <b>desaparece</b>. El término es <span class="nw" style="color:${COL[gi]}"><b>${g.term}</b></span> (si una variable fija valiera 0, iría negada).`;
+  else txt=`<b>Sumamos los términos</b> de los tres grupos y ya tenemos la función simplificada. Comprobación: da 1 exactamente en las mismas filas que la tabla, <b>011, 101, 110 y 111</b> ✓. De 4 productos de tres variables hemos pasado a <b>3 productos de dos</b>: menos puertas.`;
+  const chips=g&&kStep>=10?`<div class="varchips">${['a','b','c'].map(v=>{const f=g.fija.find(([x])=>x==v);return f?`<span class="fija">${v} = ${f[1]} fija ✓</span>`:`<span class="cambia">${v} cambia ✗</span>`}).join('')}</div>`:'';
+  const func=kStep>=10?`<div class="eqbig" style="text-align:center">S = ${KEXP_GROUPS.slice(0,kStep==13?3:gi+1).map((x,i)=>`<span class="nw" style="color:${COL[i]}">${x.term}</span>`).join(' + ')}${kStep<13?' + …':''}</div>`:'';
+  const right=kStep==0?`<div class="card"><b>Variables</b><table class="leg"><tr><th>Variable</th><th>Vale 0</th><th>Vale 1</th></tr>${[1,2,3].map(i=>`<tr><td><b>${'abc'[i-1]}</b> · Sensor ${i}</td><td class="v0">sin humo</td><td class="v1">detecta humo</td></tr>`).join('')}<tr><td><b>S</b> · salida</td><td class="v0">parado</td><td class="v1">en marcha</td></tr></table><div style="margin-top:.5em">Sin simplificar, la función sería la suma de los 4 productos: S = <span class="nw">${KEXP_ONES.map(m=>minterm(m,3)).join('</span> + <span class="nw">')}</span>. Vamos a acortarla con el mapa.</div></div>`
+    :`<div class="card">${kexpMapa()}${chips}${func}${kStep==1?'<div class="varchips"><span>00 → 01: cambia c</span><span>01 → 11: cambia b</span><span>11 → 10: cambia c</span><span>10 → 00 ↩: cambia b</span></div>':''}${kStep==6?'<div class="varchips"><span>grupos de 1, 2, 4, 8</span><span>rectángulos</span><span>sin diagonales</span><span>se pueden solapar</span><span>bordes opuestos se tocan</span></div>':''}</div>`;
+  return `<div class="card rule big"><b>Paso ${kStep+1} de ${KEXP_N}. ${tit}.</b><br>${txt}</div>
+<div class="split" style="margin-top:1em"><div class="card"><b>Tabla de verdad</b>${kexpTabla()}</div>${right}</div>
+<div class="kexpnav"><button data-kstep="-1" ${kStep==0?'disabled':''}>◀ Anterior</button><div class="dots">${[...Array(KEXP_N).keys()].map(i=>`<button data-kstep="${i}" aria-pressed="${i==kStep}" aria-label="Ir al paso ${i+1}">${i+1}</button>`).join('')}</div><button data-kstep="1" ${kStep==KEXP_N-1?'disabled':''}>Siguiente ▶</button></div>`;
+}
 function viewKar(){
   const nr=nv==4?2:1,nc=nv-nr,gray=k=>k==1?[0,1]:[0,1,3,2];
   const gs=simplify(ones,nv)||[];
   const cell=(r,c)=>{const m=(r<<nc)|c,v=ones.has(m)?1:0,mine=gs.map((g,i)=>g.cells.includes(m)?i:-1).filter(i=>i>=0);
     const hl=grp>=0&&gs[grp]&&gs[grp].cells.includes(m);
     return `<td><button class="kc" data-cell="${m}" style="${hl?`background:${COL[grp%8]};color:#fff`:v?'background:rgba(245,158,11,.25)':''}">${v}<span>${mine.map(i=>`<i style="background:${COL[i%8]}"></i>`).join('')}</span></button></td>`};
+  const pick=`<div class="pick">${[2,3,4].map(n=>`<button data-nv="${n}" aria-pressed="${!karExp&&nv==n}">${n} variables</button>`).join('')}<button data-preset="libro">Ejemplo del libro</button><button data-preset="bordes">Bordes</button><button data-kexp="1" aria-pressed="${karExp}">Explicación</button><button data-preset="cuatro">Reto 4 variables</button></div>`;
+  if(karExp)return `<div class="title"><h2>Mapas de Karnaugh</h2><span class="big">Explicación paso a paso con <b>3 variables</b>.</span></div>${pick}${viewKarExp()}`;
   return `<div class="title"><h2>Mapas de Karnaugh</h2><span class="big">Un método gráfico para escribir la misma función <b>con menos puertas</b>.</span></div>
-<div class="split"><div class="card"><div class="pick">${[2,3,4].map(n=>`<button data-nv="${n}" aria-pressed="${nv==n}">${n} variables</button>`).join('')}<button data-preset="libro">Ejemplo del libro</button><button data-preset="bordes">Bordes</button><button data-preset="cuatro">Reto 4 variables</button></div>
+<div class="split"><div class="card">${pick}
 <table class="kmap"><tr><th>${VN.slice(0,nr)} \\ ${VN.slice(nr,nv)}</th>${gray(nc).map(c=>`<th>${bits(c,nc)}</th>`).join('')}</tr>${gray(nr).map(r=>`<tr><th>${bits(r,nr)}</th>${gray(nc).map(c=>cell(r,c)).join('')}</tr>`).join('')}</table>
 <div class="eqbig">S = ${!ones.size?'0':gs.map((g,i)=>`<button class="gterm" data-grp="${i}" style="border-color:${COL[i%8]}">${cube(g,nv)}</button>`).join(' + ')}</div>
 <div>Pulsa una casilla para poner 0 o 1. Pulsa un término para ver su grupo.</div></div>
@@ -971,8 +1033,10 @@ document.addEventListener('click',e=>{
   else if(d.step){step=+d.step;render()}
   else if(d.row){S3[+d.row]^=1;render()}
   else if(d.cell){const m=+d.cell;ones.has(m)?ones.delete(m):ones.add(m);grp=-1;render()}
-  else if(d.nv){nv=+d.nv;ones=new Set();grp=-1;render()}
-  else if(d.preset){const [n,l]=PRE[d.preset];nv=n;ones=new Set(l);grp=-1;render()}
+  else if(d.kexp){karExp=true;kStep=0;render()}
+  else if(d.kstep!==undefined){const v=+d.kstep;kStep=v==-1?Math.max(0,kStep-1):v==1?Math.min(KEXP_N-1,kStep+1):v;render();const nb=document.querySelector(`[data-kstep="${v==-1?-1:1}"]`);if(nb&&!nb.disabled)nb.focus({preventScroll:true})}
+  else if(d.nv){karExp=false;nv=+d.nv;ones=new Set();grp=-1;render()}
+  else if(d.preset){karExp=false;const [n,l]=PRE[d.preset];nv=n;ones=new Set(l);grp=-1;render()}
   else if(d.grp){grp=grp==+d.grp?-1:+d.grp;render()}
   else if(d.ex){ex=+d.ex;A=B=0;seen.clear();render()}
   else if(d.e3){e3=+d.e3;V3=[0,0,0];seen3.clear();full3=false;render()}
@@ -986,6 +1050,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
   const k=e.key.toLowerCase(),i=TABS.findIndex(x=>x[0]==tab);
+  if(tab=='kar'&&karExp&&(k=='arrowright'||k=='arrowleft')){kStep=Math.max(0,Math.min(KEXP_N-1,kStep+(k=='arrowright'?1:-1)));render();return}
   if(tab=='tv3'&&k.length==1&&'abc'.includes(k)){const i='abc'.indexOf(k);V3[i]^=1;render();$(`[data-v3="${i}"]`).focus()}
   else if(k=='a'||k=='b')toggle(k.toUpperCase());
   else if(k=='arrowright'&&TABS[i+1]&&TABS[i+1][0]!='piz')go(TABS[i+1][0]);
