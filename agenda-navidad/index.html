@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agenda Navidad Álora y Alhaurín</title>
+<title>Agenda Navidad Álora, Alhaurín de la Torre y Alhaurín el Grande</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -14,6 +14,7 @@
   --alora:#b3261e; --alora-bg:#f9e3df;
   --alhaurin:#1d5c46; --alhaurin-bg:#dcefe6;
   --cal:#2457a6; --cal-bg:#dde8f8;
+  --grande:#7a3b8f; --grande-bg:#f0e2f5;
   --gold:#b07d12; --today:#fff1c7;
   --display:'Fraunces',Georgia,serif; --body:'Nunito Sans',system-ui,sans-serif;
   color-scheme:light;
@@ -22,11 +23,13 @@
   --bg:#141a17; --surface:#1d2521; --ink:#eee9dc; --muted:#a3ada6; --line:#2f3a34;
   --alora:#ff8f86; --alora-bg:#3a1e1c; --alhaurin:#7fd1ad; --alhaurin-bg:#18332a;
   --cal:#8fb4f0; --cal-bg:#1c2a40;
+  --grande:#d3a6e8; --grande-bg:#33203d;
   --gold:#e6b84a; --today:#3a3015; color-scheme:dark;}}
 :root[data-theme="dark"]{
   --bg:#141a17; --surface:#1d2521; --ink:#eee9dc; --muted:#a3ada6; --line:#2f3a34;
   --alora:#ff8f86; --alora-bg:#3a1e1c; --alhaurin:#7fd1ad; --alhaurin-bg:#18332a;
   --cal:#8fb4f0; --cal-bg:#1c2a40;
+  --grande:#d3a6e8; --grande-bg:#33203d;
   --gold:#e6b84a; --today:#3a3015; color-scheme:dark;}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -42,7 +45,8 @@ button.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-co
 button.chip.a[aria-pressed="true"]{background:var(--alora);border-color:var(--alora);color:#fff}
 button.chip.h[aria-pressed="true"]{background:var(--alhaurin);border-color:var(--alhaurin);color:#fff}
 button.chip.c[aria-pressed="true"]{background:var(--cal);border-color:var(--cal);color:#fff}
-:root[data-theme="dark"] button.chip.a[aria-pressed="true"],:root[data-theme="dark"] button.chip.h[aria-pressed="true"],:root[data-theme="dark"] button.chip.c[aria-pressed="true"]{color:#111}
+button.chip.g[aria-pressed="true"]{background:var(--grande);border-color:var(--grande);color:#fff}
+:root[data-theme="dark"] button.chip.a[aria-pressed="true"],:root[data-theme="dark"] button.chip.h[aria-pressed="true"],:root[data-theme="dark"] button.chip.c[aria-pressed="true"],:root[data-theme="dark"] button.chip.g[aria-pressed="true"]{color:#111}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
@@ -51,7 +55,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .day-chip b{display:block;font-size:1rem;line-height:1.1}
 .day-chip .dots{display:flex;justify-content:center;gap:3px;height:6px;margin-top:3px}
 .dot{width:6px;height:6px;border-radius:50%}
-.dot.A{background:var(--alora)}.dot.H{background:var(--alhaurin)}.dot.C{background:var(--cal)}
+.dot.A{background:var(--alora)}.dot.H{background:var(--alhaurin)}.dot.C{background:var(--cal)}.dot.G{background:var(--grande)}
 .day-chip.today{background:var(--today);border-color:var(--gold)}
 .day-chip.past{opacity:.55}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);padding-top:4px}
@@ -64,7 +68,7 @@ section.day h2{font-family:var(--display);font-size:1.15rem;margin:0 0 8px;displ
 section.day.today h2{color:var(--gold)}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 li.ev{background:var(--surface);border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:start}
-li.ev.A{border-left-color:var(--alora)}li.ev.H{border-left-color:var(--alhaurin)}li.ev.C{border-left-color:var(--cal)}
+li.ev.A{border-left-color:var(--alora)}li.ev.H{border-left-color:var(--alhaurin)}li.ev.C{border-left-color:var(--cal)}li.ev.G{border-left-color:var(--grande)}
 section.today li.ev{background:var(--today)}
 .time{font-variant-numeric:tabular-nums;font-weight:800;font-size:.95rem}
 .time.none{color:var(--muted);font-weight:600;font-size:.8rem}
@@ -72,7 +76,7 @@ section.today li.ev{background:var(--today)}
 .place{color:var(--muted);font-size:.88rem;margin-top:1px}
 .note{color:var(--muted);font-size:.8rem;margin-top:3px;font-style:italic}
 .tag{display:inline-block;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:999px;margin-top:5px}
-.tag.A{background:var(--alora-bg);color:var(--alora)}.tag.H{background:var(--alhaurin-bg);color:var(--alhaurin)}.tag.C{background:var(--cal-bg);color:var(--cal)}
+.tag.A{background:var(--alora-bg);color:var(--alora)}.tag.H{background:var(--alhaurin-bg);color:var(--alhaurin)}.tag.C{background:var(--cal-bg);color:var(--cal)}.tag.G{background:var(--grande-bg);color:var(--grande)}
 button.save{font:inherit;font-size:.8rem;font-weight:700;margin-top:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--gold);background:none;color:var(--ink);cursor:pointer}
 button.save.yes{background:var(--gold);color:#fff;border-color:var(--gold)}
 :root[data-theme="dark"] button.save.yes{color:#111}
@@ -94,12 +98,13 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font
 <body>
 <header>
   <div class="wrap">
-    <h1>Navidad en Álora y Alhaurín</h1>
+    <h1>Navidad en Álora, Alhaurín de la Torre y Alhaurín el Grande</h1>
     <p class="sub" id="today-line"></p>
     <div class="chips" id="f-town" role="group" aria-label="Municipio">
       <button class="chip" data-town="all" aria-pressed="true">Todo</button>
       <button class="chip a" data-town="A" aria-pressed="false">Álora</button>
-      <button class="chip h" data-town="H" aria-pressed="false">Alhaurín</button>
+      <button class="chip h" data-town="H" aria-pressed="false">Alhaurín de la Torre</button>
+      <button class="chip g" data-town="G" aria-pressed="false">Alhaurín el Grande</button>
       <button class="chip c" data-town="C" aria-pressed="false">Mi calendario</button>
     </div>
     <div class="chips" id="f-tag" role="group" aria-label="Tipo de evento">
@@ -114,10 +119,10 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font
   </div>
 </header>
 <main id="list" aria-live="polite"></main>
-<footer>Fuentes: programa «Álora en Navidad» (Ayuntamiento de Álora) y «Programa Navideño 26/27» (Ayuntamiento de Alhaurín de la Torre). Álora no publica horas.  Los programas pueden cambiar.</footer>
+<footer>Fuentes: programa «Álora en Navidad» (Ayuntamiento de Álora), «Programa Navideño 26/27» (Ayuntamiento de Alhaurín de la Torre) y «Programación Navideña 2026/2027» (Ayuntamiento de Alhaurín el Grande, incluye Villa del Guadalhorce). Álora no publica horas de la mayoría de actos. Los programas pueden cambiar; actualizado el 13/12/2026.</footer>
 
 <script>
-// Datos. m: A = Álora, H = Alhaurín de la Torre. t: hora o "". x: nota.
+// Datos. m: A = Álora, H = Alhaurín de la Torre, G = Alhaurín el Grande. t: hora o "". x: nota.
 var E=[
 // Alhaurín de la Torre
 {d:'2026-11-28',m:'H',t:'17:00',n:'Zambomba de los Verde',p:'Mirador de Bellavista',g:['zambomba']},
@@ -129,7 +134,7 @@ var E=[
 {d:'2026-12-04',m:'H',t:'17:30',n:'Zambomba «Familia Ballesteros»',p:'Plaza San Sebastián / Avda. España',g:['zambomba'],x:'Fiesta del encendido del alumbrado. El programa no repite la fecha de este bloque: se asume el 4 de diciembre.'},
 {d:'2026-12-04',m:'H',t:'19:00',n:'Encendido oficial del alumbrado',p:'Plaza San Sebastián / Avda. España',g:[],x:'Fecha asumida: 4 de diciembre.'},
 {d:'2026-12-04',m:'H',t:'19:15',n:'Animación musical con Dj Coelho',p:'Plaza San Sebastián / Avda. España',g:['musica'],x:'Fecha asumida: 4 de diciembre.'},
-{d:'2026-12-05',m:'H',t:'18:00',n:'Encuentro de Pastorales',p:'Casa de la Cultura',g:['musica']},
+{d:'2026-12-05',m:'H',t:'18:00',n:'Encuentro de Pastorales',p:'Centro Cultural Vicente Aleixandre',g:['musica']},
 {d:'2026-12-06',m:'H',t:'19:30',n:'Misa Flamenca',p:'Iglesia San Sebastián',g:['musica']},
 {d:'2026-12-12',m:'H',t:'12:00',n:'Zambomba «Encarni Navarro»',p:'Avda. España',g:['zambomba']},
 {d:'2026-12-12',m:'H',t:'13:30',n:'«No tengo el Madroño pa Polvorones»',p:'Avda. España',g:['zambomba']},
@@ -172,8 +177,8 @@ var E=[
 {d:'2026-12-11',m:'A',t:'',n:'Zambomba «La estrella que nos guía»',p:'',g:['zambomba']},
 {d:'2026-12-12',m:'A',t:'',n:'Mercadillo navideño',p:'',g:[]},
 {d:'2026-12-12',m:'A',t:'',n:'Zambomba Amigos del Palo',p:'Señor de las Torres',g:['zambomba']},
-{d:'2026-12-13',m:'A',t:'',n:'Mercadillo navideño',p:'',g:[]},
-{d:'2026-12-13',m:'A',t:'',n:'Zambomba «Se armó el belén»',p:'Hermanas Vivar y Compañía',g:['zambomba']},
+{d:'2026-12-13',m:'A',t:'12:00–20:00',n:'Mercadillo navideño (última jornada, más de 40 puestos)',p:'Plaza Fuente Arriba',g:[]},
+{d:'2026-12-13',m:'A',t:'17:30',n:'Zambomba «Se armó el belén»',p:'Recinto del Mercado Navideño · Hermanas Vivar y Compañía',g:['zambomba']},
 {d:'2026-12-16',m:'A',t:'',n:'Merienda de la 3.ª edad',p:'Bda. Bermejo',g:[]},
 {d:'2026-12-17',m:'A',t:'',n:'Merienda de la 3.ª edad',p:'Bda. El Puente',g:[]},
 {d:'2026-12-17',m:'A',t:'',n:'Premios del concurso de postales navideñas',p:'',g:['ninos']},
@@ -181,7 +186,7 @@ var E=[
 {d:'2026-12-19',m:'A',t:'',n:'Taller infantil de cerámica',p:'Museo',g:['ninos']},
 {d:'2026-12-19',m:'A',t:'',n:'Zambomba «Al compás de Diciembre»',p:'',g:['zambomba']},
 {d:'2026-12-19',m:'A',t:'',n:'Zambomba Los Cristinos',p:'',g:['zambomba']},
-{d:'2026-12-20',m:'A',t:'',n:'Poblado navideño (gratis)',p:'',g:[]},
+{d:'2026-12-20',m:'A',t:'',n:'Poblado navideño (gratis)',p:'Mirador Plaza de la Legión',g:['ninos']},
 {d:'2026-12-21',m:'A',t:'',n:'Pasacalles pastoral',p:'',g:['musica']},
 {d:'2026-12-21',m:'A',t:'',n:'Cine Navidad',p:'',g:[]},
 {d:'2026-12-22',m:'A',t:'',n:'Pasacalles pastoral',p:'',g:['musica']},
@@ -190,7 +195,7 @@ var E=[
 {d:'2026-12-24',m:'A',t:'',n:'Nochebuena: entrega de cartas a Papá Noel con talleres y animación infantil',p:'',g:['ninos']},
 {d:'2026-12-25',m:'A',t:'',n:'Navidad',p:'',g:[]},
 {d:'2026-12-26',m:'A',t:'',n:'Musical «Qué festín»',p:'',g:['ninos']},
-{d:'2026-12-27',m:'A',t:'',n:'Poblado navideño (gratis)',p:'',g:[]},
+{d:'2026-12-27',m:'A',t:'',n:'Poblado navideño (gratis)',p:'Mirador Plaza de la Legión',g:['ninos']},
 {d:'2026-12-28',m:'A',t:'',n:'Premios del concurso de escaparates navideños',p:'',g:[]},
 {d:'2026-12-28',m:'A',t:'',n:'Cine Navidad',p:'',g:[]},
 {d:'2026-12-29',m:'A',t:'',n:'Cuentacuentos infantil',p:'',g:['ninos']},
@@ -201,13 +206,135 @@ var E=[
 {d:'2027-01-03',m:'A',t:'',n:'Entrega de cartas a los Reyes Magos',p:'',g:['ninos','reyes']},
 {d:'2027-01-04',m:'A',t:'',n:'Carrozas de los Reyes Magos de las asociaciones vecinales',p:'Bda. Bellavista y Bda. El Puente',g:['reyes']},
 {d:'2027-01-05',m:'A',t:'',n:'Cabalgata de los Reyes Magos',p:'Álora',g:['reyes','ninos']},
-{d:'2027-01-08',m:'A',t:'',n:'Acto de bienvenida a los bebés nacidos en 2026',p:'',g:[]}
+{d:'2027-01-08',m:'A',t:'',n:'Acto de bienvenida a los bebés nacidos en 2026',p:'',g:[]},
+// Añadidos 13/12/2026: actividades que faltaban de Álora y Alhaurín de la Torre, y programa completo de Alhaurín el Grande
+{d:'2026-12-05',m:'H',t:'14:00',n:'Zambomba de la Cofradía de la Pollinica',p:'Plaza Paco Lara',g:['zambomba']},
+{d:'2026-12-12',m:'H',t:'11:00–14:00',n:'Poblado navideño: talleres, nieve y visita navideña',p:'Avda. España',g:['ninos']},
+{d:'2026-12-18',m:'H',t:'19:00',n:'La Bella y la Bestia (Escuela de Danza Mar de Rosas)',p:'Teatro Metropolitano',g:[],x:'10 €. Duración 75 min.'},
+{d:'2026-12-19',m:'H',t:'11:00',n:'«El gran misterio de la Navidad», gymkhana familiar',p:'Casa de la Juventud (salida)',g:['ninos'],x:'Gratis con inscripción. Presentarse a las 10:30; menores acompañados.'},
+{d:'2026-12-19',m:'H',t:'17:00',n:'«Navidad modo on», gymkhana para jóvenes de 12 a 20 años',p:'Casa de la Juventud (salida)',g:[],x:'Gratis con inscripción. Presentarse a las 16:30.'},
+{d:'2026-12-19',m:'H',t:'18:30',n:'Concierto de Navidad de la Coral Santa Cecilia',p:'Centro Cultural Vicente Aleixandre',g:['musica'],x:'5 € a beneficio de Asociación Girasoles. Entradas agotadas según la coral (7 dic).'},
+{d:'2026-12-19',m:'H',t:'20:00',n:'«La reina brava» (Las Niñas de Cádiz)',p:'Teatro Metropolitano',g:[],x:'5 €. Recomendada +14 años.'},
+{d:'2026-12-20',m:'H',t:'12:00',n:'Cinemagic, show infantil de aventuras navideñas',p:'Casa de la Juventud',g:['ninos'],x:'5 €. Desde 3 años.'},
+{d:'2026-12-20',m:'H',t:'12:00',n:'Teatro infantil «La niña de la jungla»',p:'Teatro Metropolitano',g:['ninos'],x:'4 €. Desde 5 años.'},
+{d:'2026-12-22',m:'H',t:'19:00',n:'La Bella y la Bestia (segunda función)',p:'Teatro Metropolitano',g:[],x:'Precio sin confirmar; la primera función costaba 10 €.'},
+{d:'2026-12-23',m:'H',t:'11:00–14:00 y 17:00–',n:'Papá Noel y sus elfos recogen las cartas',p:'Plaza de San Antonio',g:['ninos'],x:'Hora de cierre de la tarde sin confirmar en la fuente municipal.'},
+{d:'2026-12-26',m:'H',t:'',n:'IX Navidad Morá: zambombá y actuaciones',p:'Rincón Morao',g:['zambomba'],x:'Hora sin confirmar.'},
+{d:'2026-12-27',m:'H',t:'19:00',n:'«El Verdugo» (El Espejo Negro), títeres para adultos',p:'Teatro Metropolitano',g:[],x:'5 €.'},
+{d:'2026-12-29',m:'H',t:'11:00–21:00',n:'Mercadillo Mágico Navideño (temática Harry Potter)',p:'Parque de los Patos / Parque Municipal',g:['ninos'],x:'Entrada libre.'},
+{d:'2026-12-30',m:'H',t:'21:00–00:00',n:'Fiesta de Pre-Nochevieja de La Hoguera (12 a 17 años)',p:'Casa de la Juventud',g:[],x:'Donativo 3 €. DJ y cócteles sin alcohol.'},
+{d:'2027-01-03',m:'H',t:'12:00',n:'Concierto de Año Nuevo «Unos reyes de película» (Orquesta Sinfónica de Málaga)',p:'Teatro Metropolitano',g:['musica'],x:'Precio sin confirmar.'},
+{d:'2027-01-04',m:'H',t:'17:00',n:'Merienda de Reyes Magos del Área del Mayor',p:'Casa de la Juventud',g:['reyes'],x:'Inscripción en el Centro del Mayor.'},
+{d:'2026-12-23',m:'H',t:'09:00–14:00',n:'Campamento de Navidad (4 a 13 años)',p:'Casa de la Juventud',g:['ninos'],x:'65 € el campamento completo; inscripción previa.'},
+{d:'2026-12-28',m:'H',t:'09:00–14:00',n:'Campamento de Navidad (4 a 13 años)',p:'Casa de la Juventud',g:['ninos'],x:'65 € el campamento completo; inscripción previa.'},
+{d:'2026-12-29',m:'H',t:'09:00–14:00',n:'Campamento de Navidad (4 a 13 años)',p:'Casa de la Juventud',g:['ninos'],x:'65 € el campamento completo; inscripción previa.'},
+{d:'2026-12-30',m:'H',t:'09:00–14:00',n:'Campamento de Navidad (4 a 13 años)',p:'Casa de la Juventud',g:['ninos'],x:'65 € el campamento completo; inscripción previa.'},
+{d:'2027-01-04',m:'H',t:'09:00–14:00',n:'Campamento de Navidad (4 a 13 años)',p:'Casa de la Juventud',g:['ninos'],x:'65 € el campamento completo; inscripción previa.'},
+{d:'2027-01-05',m:'H',t:'09:00–14:00',n:'Campamento de Navidad (4 a 13 años)',p:'Casa de la Juventud',g:['ninos'],x:'65 € el campamento completo; inscripción previa.'},
+{d:'2026-12-13',m:'A',t:'12:00',n:'Concierto de Santa Cecilia: Navidad de Película (Banda Municipal)',p:'Teatro Tomás Salas',g:['musica'],x:'Entrada gratuita.'},
+{d:'2026-12-13',m:'A',t:'12:00–20:00',n:'Tren de la Navidad y photocall bola de nieve hinchable',p:'Recinto del Mercado Navideño',g:['ninos']},
+{d:'2026-12-13',m:'A',t:'12:30',n:'Bailes navideños de la Escuela de Baile de Mónica Morales',p:'Recinto del Mercado Navideño',g:['musica']},
+{d:'2026-12-13',m:'A',t:'16:00',n:'Coro Rociero Nuestra Señora de la Salud',p:'Recinto del Mercado Navideño',g:['musica']},
+{d:'2026-12-13',m:'A',t:'16:00–19:00',n:'Talleres infantiles: corona navideña y marioneta de Papá Noel',p:'Recinto del Mercado Navideño',g:['ninos']},
+{d:'2026-12-13',m:'A',t:'19:30',n:'Video mapping: cuento infantil',p:'Plaza Fuente Arriba',g:['ninos']},
+{d:'2026-12-18',m:'A',t:'17:00',n:'Concierto solidario de villancicos de la Banda Municipal',p:'Residencia Santa Ana',g:['musica'],x:'Acceso público sin confirmar.'},
+{d:'2026-12-21',m:'A',t:'16:00–20:00',n:'Ludoteca coeducativa de Navidad «Creciendo en Igualdad»',p:'Casa de la Cultura',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-22',m:'A',t:'16:00–20:00',n:'Ludoteca coeducativa de Navidad «Creciendo en Igualdad»',p:'Casa de la Cultura',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-24',m:'A',t:'',n:'Poblado de Navidad',p:'Mirador Plaza de la Legión',g:['ninos'],x:'Por confirmar: la noticia oficial lo anuncia el 20, 24 y 27; el calendario del programa pone poblado el 20 y el 27.'},
+{d:'2026-12-30',m:'A',t:'10:00',n:'Villancicos solidarios de la Banda Municipal',p:'Residencia Señorita Laura',g:['musica'],x:'Acceso público sin confirmar.'},
+{d:'2026-12-30',m:'A',t:'11:30',n:'Villancicos solidarios de la Banda Municipal',p:'Asociación del Alzheimer',g:['musica'],x:'Acceso público sin confirmar.'},
+{d:'2026-12-31',m:'A',t:'',n:'Celebración de Nochevieja',p:'',g:[]},
+{d:'2026-12-23',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-24',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-25',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-26',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-27',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-28',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-29',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-30',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-12-31',m:'A',t:'09:00–15:00',n:'Campamento de Navidad «Creciendo en Igualdad»',p:'CEIP El Hacho',g:['ninos'],x:'Plazas limitadas, inscripción previa.'},
+{d:'2026-11-22',m:'G',t:'12:00',n:'Fiesta solidaria navideña y mercadillo',p:'Plaza Mayor, Villa del Guadalhorce',g:[]},
+{d:'2026-11-22',m:'G',t:'15:00',n:'Actuación de Comando G y castillos hinchables',p:'Plaza Mayor, Villa del Guadalhorce',g:['ninos','musica']},
+{d:'2026-11-22',m:'G',t:'17:00',n:'Degustación de dulces típicos y chocolate',p:'Plaza Mayor, Villa del Guadalhorce',g:[]},
+{d:'2026-11-22',m:'G',t:'18:00',n:'Actuación del Coro María Auxiliadora',p:'Plaza Mayor, Villa del Guadalhorce',g:['musica']},
+{d:'2026-11-22',m:'G',t:'19:30',n:'Encendido del alumbrado navideño y gran nevada',p:'Plaza Mayor, Villa del Guadalhorce',g:[]},
+{d:'2026-11-27',m:'G',t:'17:00–21:00',n:'Mercadillo navideño',p:'Centro histórico',g:[]},
+{d:'2026-11-27',m:'G',t:'17:00',n:'Actividades infantiles y talleres',p:'Plaza Baja',g:['ninos']},
+{d:'2026-11-27',m:'G',t:'17:30',n:'Inauguración del Belén municipal',p:'Casa de la Cultura',g:[]},
+{d:'2026-11-27',m:'G',t:'18:00',n:'Espectáculo infantil y cantajuegos',p:'Plaza Baja',g:['ninos','musica']},
+{d:'2026-11-27',m:'G',t:'20:00',n:'Zambomba «La estrella que nos guía»',p:'Plaza Baja',g:['zambomba']},
+{d:'2026-11-27',m:'G',t:'21:00',n:'Encendido del alumbrado navideño con espectáculo musical',p:'Plaza Baja',g:['musica']},
+{d:'2026-11-28',m:'G',t:'17:00',n:'II Zambomba Flamenca (Cofradía de la Santa Vera+Cruz)',p:'Carpa del recinto ferial',g:['zambomba']},
+{d:'2026-11-29',m:'G',t:'16:30',n:'«La Navidad se siente en verde»: merienda, rifa y actuaciones',p:'Carpa del recinto ferial',g:['ninos']},
+{d:'2026-12-03',m:'G',t:'18:00',n:'Taller «Choco-Navidad a la Taza» (14 a 17 años)',p:'Casa de la Juventud (El Chorro)',g:[]},
+{d:'2026-12-04',m:'G',t:'16:30',n:'Merienda navideña de la Asociación Alhmer',p:'Carpa del recinto ferial',g:['musica']},
+{d:'2026-12-05',m:'G',t:'17:30',n:'Teatro musical «El Mago de Oz, los secretos del origen»',p:'Teatro Antonio Gala',g:['ninos','musica']},
+{d:'2026-12-08',m:'G',t:'17:00',n:'Cuentacuentos navideño',p:'Biblioteca Municipal Mari Pepa Estrada, Villa del Guadalhorce',g:['ninos']},
+{d:'2026-12-09',m:'G',t:'10:00–20:00',n:'Árbol de Navidad de frutas y verduras (inauguración 10:00)',p:'Mercado de Abastos',g:[]},
+{d:'2026-12-10',m:'G',t:'10:00–20:00',n:'Visitas al árbol de Navidad de frutas y verduras',p:'Mercado de Abastos',g:[]},
+{d:'2026-12-10',m:'G',t:'18:00',n:'Tarde de cine, pizza y palomitas (14 a 17 años)',p:'Casa de la Juventud',g:[]},
+{d:'2026-12-12',m:'G',t:'11:30–12:30',n:'Taller de repostería navideña (desde 9 años)',p:'Rincón del Ocio',g:['ninos']},
+{d:'2026-12-12',m:'G',t:'19:00',n:'IX Zambomba Flamenca (Hermandad de Nuestro Padre Jesús Nazareno)',p:'Explanada del patio de la Casa de Correos',g:['zambomba']},
+{d:'2026-12-13',m:'G',t:'12:00',n:'Concierto de Navidad de la Cofradía de la Santa Vera+Cruz',p:'Teatro Antonio Gala',g:['musica']},
+{d:'2026-12-13',m:'G',t:'17:00',n:'III Zambomba Flamenca con chocolatada solidaria',p:'Carpa del recinto ferial',g:['zambomba']},
+{d:'2026-12-16',m:'G',t:'17:00',n:'Merienda de Navidad para los mayores',p:'Plaza del Comercio, Villa del Guadalhorce',g:[]},
+{d:'2026-12-17',m:'G',t:'17:00',n:'Merienda de Navidad para los mayores',p:'Teatro Antonio Gala',g:[]},
+{d:'2026-12-17',m:'G',t:'17:00–20:00',n:'Taller de arte navideño con reutilización creativa',p:'Casa de la Juventud',g:[]},
+{d:'2026-12-19',m:'G',t:'11:00–14:00 y 16:00–20:00',n:'Poblado de Papá Noel: talleres, hinchables y visita de Papá Noel',p:'Carpa del recinto ferial',g:['ninos']},
+{d:'2026-12-19',m:'G',t:'11:30–12:30',n:'Taller «Navidad Creativa» (desde 9 años)',p:'Rincón del Ocio',g:['ninos']},
+{d:'2026-12-19',m:'G',t:'18:30',n:'Concierto de Navidad de la Hermandad de Nuestro Padre Jesús Nazareno',p:'Teatro Antonio Gala',g:['musica']},
+{d:'2026-12-19',m:'G',t:'19:00',n:'XIV Certamen de Villancicos (Coro Rociero María Auxiliadora)',p:'Parroquia María Auxiliadora, Villa del Guadalhorce',g:['musica']},
+{d:'2026-12-20',m:'G',t:'11:00–14:00 y 16:00–20:00',n:'Poblado de Papá Noel',p:'Carpa del recinto ferial',g:['ninos']},
+{d:'2026-12-20',m:'G',t:'12:00',n:'Concierto de Navidad de la Asociación Cultural Manuel Amador',p:'Teatro Antonio Gala',g:['musica']},
+{d:'2026-12-20',m:'G',t:'17:30',n:'Belén viviente',p:'Plaza de San Sebastián',g:['ninos']},
+{d:'2026-12-21',m:'G',t:'16:30–19:30',n:'«Navidad en tus plazas»: animación, talleres y Papá Noel',p:'Parque del Jorobado',g:['ninos']},
+{d:'2026-12-22',m:'G',t:'16:30–19:30',n:'«Navidad en tus plazas»: animación, talleres y Papá Noel',p:'Biblioteca Municipal',g:['ninos']},
+{d:'2026-12-23',m:'G',t:'20:00',n:'Gala de Navidad Perseverancia 2026',p:'Teatro Antonio Gala',g:['musica']},
+{d:'2026-12-26',m:'G',t:'16:00–20:00',n:'Aguinaldo navideño y tardeo joven',p:'Carpa del recinto ferial',g:['ninos']},
+{d:'2026-12-26',m:'G',t:'17:00',n:'Visita del Cartero Real con animación infantil',p:'Plaza del Comercio, Villa del Guadalhorce',g:['ninos','reyes']},
+{d:'2026-12-26',m:'G',t:'19:00',n:'Certamen de Pastorales',p:'Teatro Antonio Gala',g:['musica']},
+{d:'2026-12-26',m:'G',t:'20:00–00:00',n:'Sesión DJ Álvaro Burgos',p:'Carpa del recinto ferial',g:['musica']},
+{d:'2026-12-27',m:'G',t:'13:00',n:'Zambomba de Gracia',p:'Plaza Baja',g:['zambomba']},
+{d:'2026-12-27',m:'G',t:'16:30–19:30',n:'«Navidad en tus plazas» con visita del Cartero Real',p:'Plaza Baja',g:['ninos','reyes']},
+{d:'2026-12-28',m:'G',t:'16:00',n:'«Recogiendo Esperanzas»: jornada solidaria con paje real',p:'Plaza del Convento',g:['ninos','reyes']},
+{d:'2026-12-28',m:'G',t:'16:30–19:30',n:'«Navidad en tus plazas» con visita del Cartero Real',p:'Pista deportiva El Chorro',g:['ninos','reyes']},
+{d:'2027-01-01',m:'G',t:'00:00',n:'Fiesta de Nochevieja «Bienvenida 2027» con DJs',p:'Carpa del recinto ferial',g:['musica']},
+{d:'2027-01-03',m:'G',t:'11:00–14:00 y 16:00–19:00',n:'Recepción Real y entrega de cartas a los Reyes Magos',p:'Teatro Antonio Gala',g:['ninos','reyes']},
+{d:'2027-01-04',m:'G',t:'11:00–14:00 y 16:00–19:00',n:'Recepción Real y entrega de cartas a los Reyes Magos',p:'Teatro Antonio Gala',g:['ninos','reyes']},
+{d:'2027-01-04',m:'G',t:'',n:'«La Navidad visita tu hogar»: los Reyes visitan a niños con dificultades para ver la cabalgata',p:'Domicilios',g:['ninos','reyes']},
+{d:'2027-01-05',m:'G',t:'17:00',n:'Gran Cabalgata de los Reyes Magos',p:'Avda. Gerald Brenan, Plaza Baja, C/ Convento, llegada Ayuntamiento',g:['ninos','reyes']},
+{d:'2027-01-05',m:'G',t:'17:00',n:'Pasacalles de los Reyes Magos',p:'Calles de Villa del Guadalhorce y Plaza Mayor',g:['ninos','reyes']},
+{d:'2026-12-13',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-14',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-15',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-16',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-17',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-18',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-19',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-20',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-21',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-22',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-23',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-24',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-25',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-26',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-27',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-28',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-29',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-30',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2026-12-31',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2027-01-01',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2027-01-02',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2027-01-03',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2027-01-04',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2027-01-05',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']},
+{d:'2027-01-06',m:'G',t:'19:00, 20:00 y 21:00',n:'Espectáculo musical de luces',p:'Plaza Baja',g:['musica']}
 ];
 
 var CAL=[]; // datos personales retirados en la versión pública
 var BASE=E.slice(); E=BASE.concat(CAL);
 
-var TOWN={A:'Álora',H:'Alhaurín de la Torre',C:'Mi calendario'};
+var TOWN={A:'Álora',H:'Alhaurín de la Torre',G:'Alhaurín el Grande',C:'Mi calendario'};
 var KEY='agenda-navidad-ocultos';
 var hidden={};
 try{(JSON.parse(localStorage.getItem(KEY)||'[]')).forEach(function(k){hidden[k]=1});}catch(err){}
@@ -238,7 +365,7 @@ function byTime(a,b){
 }
 
 
-// Guardar en Google Calendar (capability mcp). Solo para eventos de Álora y Alhaurín.
+// Guardar en Google Calendar (capability mcp). Solo para eventos de los tres municipios.
 var SAVEKEY='agenda-navidad-guardados', CAL_ID='';
 var saved={}, ui={}, mcpApi=null;
 try{(JSON.parse(localStorage.getItem(SAVEKEY)||'[]')).forEach(function(k){saved[k]=1});}catch(err){}
