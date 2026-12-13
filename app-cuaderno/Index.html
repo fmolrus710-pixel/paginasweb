@@ -196,6 +196,9 @@
   .sesc p{margin:0 0 6px;color:var(--muted);font-size:16px;line-height:1.4}
   .sesc .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin:12px 0 0}
   .busca{margin:6px 0 10px}
+  .busfila{display:flex;align-items:stretch;gap:10px}
+  .busfila input{flex:1 1 0;min-width:0}
+  .busbtn{flex:0 0 auto;margin:0;min-height:54px;padding:0 14px;font-size:14px;line-height:1.15;white-space:normal;text-align:center;max-width:116px}
   .busca input{min-height:54px;padding:0 18px;font-weight:700;-webkit-appearance:none;appearance:none}
   .alumno.hit,.fila-g.hit{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(244,200,74,.8);background-image:linear-gradient(rgba(244,200,74,.30),rgba(244,200,74,.30))}
   #toast{position:fixed;left:0;right:0;bottom:104px;margin:0 auto;width:max-content;max-width:90%;background:#fff;color:var(--ink);font-weight:800;padding:14px 22px;border-radius:999px;font-size:16px;z-index:11;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.4);animation:barIn .4s var(--spring) backwards}
@@ -318,13 +321,15 @@
     <button id="chkAviso" hidden onclick="pintarChk(); show('s7','in-fwd')"></button>
     <div class="tiles" id="grupos"></div>
     <div class="busca" style="margin-top:18px">
-      <input id="bq1" type="search" placeholder="🔎 Buscar alumno/a (todos los grupos)" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="search" oninput="buscarTodos()" onfocus="cargarTodos()">
+      <div class="busfila">
+        <input id="bq1" type="search" placeholder="🔎 Buscar alumno/a (todos los grupos)" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="search" oninput="buscarTodos()" onfocus="cargarTodos()">
+        <button class="btn ghost small busbtn" onclick="comprobarCuadernos(true)">🔎 Comprobar cuadernos</button>
+      </div>
       <p class="vacio" id="bq1info" hidden style="padding:8px 6px 0"></p>
       <div id="bq1res"></div>
     </div>
     <button class="btn ghost small" style="margin-top:18px" onclick="abrirCuadernos()">📚 Cuadernos</button>
     <button class="btn ghost small" style="margin-top:18px" onclick="abrirTareas()">📝 Hojas de TAREAS</button>
-    <button class="btn ghost small" style="margin-top:18px" onclick="comprobarCuadernos(true)">🔎 Comprobar cuadernos</button>
   </section>
 
   <!-- 13. Cuadernos (abre cada Google Sheet) -->
