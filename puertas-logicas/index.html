@@ -543,7 +543,26 @@ const EX3=[
 {i:'🚪',n:'La puerta automática',t:'«La puerta automática se <b>abre</b> si el sensor detecta una <b>persona o</b> se pulsa el <b>botón</b>, siempre que <b>no</b> esté <b>bloqueada</b>».',
  v:[['Sensor','detecta una persona','no detecta a nadie'],['Bloqueo','bloqueada','sin bloquear'],['Botón','pulsado','sin pulsar']],sn:'¿Se abre la puerta?',s:['SE ABRE','CERRADA'],f:(a,b,c)=>(a|c)&(1-b)},
 {i:'🌀',n:'El extractor del laboratorio',t:'«El extractor del laboratorio se pone en <b>marcha</b> si <b>al menos dos</b> de los tres sensores detectan <b>humo</b>».',
- v:[['Sensor 1','detecta humo','sin humo'],['Sensor 2','detecta humo','sin humo'],['Sensor 3','detecta humo','sin humo']],sn:'¿Funciona el extractor?',s:['EN MARCHA','PARADO'],f:(a,b,c)=>(a+b+c>=2)?1:0}];
+ v:[['Sensor 1','detecta humo','sin humo'],['Sensor 2','detecta humo','sin humo'],['Sensor 3','detecta humo','sin humo']],sn:'¿Funciona el extractor?',s:['EN MARCHA','PARADO'],f:(a,b,c)=>(a+b+c>=2)?1:0},
+{i:'🪜',n:'La luz de la escalera',t:'«La luz de la escalera se <b>enciende</b> si el <b>temporizador</b> de la comunidad está <b>activado</b>, <b>o</b> si los interruptores de <b>abajo</b> y de <b>arriba</b> están en <b>posiciones distintas</b> (uno subido y el otro bajado)».',
+ v:[['Temporizador','activado','desactivado'],['Interruptor de abajo','subido','bajado'],['Interruptor de arriba','subido','bajado']],sn:'¿Luz de la escalera?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>a|(b^c),simp:true}];
+const nGates=t=>typeof t=='string'?0:1+t.slice(1).reduce((s,x)=>s+nGates(x),0);
+const nKind=(t,k)=>typeof t=='string'?0:(t[0]==k?1:0)+t.slice(1).reduce((s,x)=>s+nKind(x,k),0);
+function simp3(e,ones,sopT,cur){
+  const L=['a','b','c'],gs=(simplify(new Set(ones),3)||[]).sort((x,y)=>y.cells.length-x.cells.length||x.val-y.val),tr=sopTree(gs,3,L);
+  const cuenta=t=>`<b>${nGates(t)} puertas</b> (${nKind(t,'not')} NOT, ${nKind(t,'and')} AND, ${nKind(t,'or')} OR)`;
+  const sv=ev(tr,{a:V3[0],b:V3[1],c:V3[2]});
+  return `<div class="card key"><b>5. Simplificamos con Karnaugh.</b> Con <b>${ones.length} unos</b> en la tabla, el circuito de arriba necesita ${cuenta(sopT)}. Es correcto, pero muy largo. Colocamos los 1 en el mapa (a en las filas, bc en las columnas con el orden <b>00, 01, 11, 10</b>) y hacemos los grupos más grandes posible:
+<div class="split" style="margin-top:.7em"><div style="text-align:center">${kmapS(3,ones,L,gs.map(g=>g.cells))}</div>
+<div><ol>${gs.map((g,i)=>{const fija=L.filter((v,j)=>g.mask&(1<<(2-j))),cambia=L.filter((v,j)=>!(g.mask&(1<<(2-j))));
+ return `<li><span style="color:${COL[i%8]}"><b>Grupo ${i+1}</b></span> (${g.cells.length} casillas: ${g.cells.map(m=>bits(m,3)).join(', ')}): ${fija.length>1?'no cambian':'no cambia'} ${fija.map(v=>`<b>${v} = ${g.val&(1<<(2-L.indexOf(v)))?1:0}</b>`).join(' y ')}; ${cambia.length>1?'cambian':'cambia'} ${cambia.map(v=>`<b>${v}</b>`).join(' y ')}, ${cambia.length>1?'que desaparecen':'que desaparece'}. Término: <span class="gt" style="border-color:${COL[i%8]}">${termH(g,3,L)}</span></li>`}).join('')}</ol>
+<div>El grupo de 4 casillas es la fila entera de <b>a = 1</b>: con el temporizador activado da igual cómo estén los interruptores. Los otros dos grupos son las dos parejas en las que <b>b y c son distintos</b>.</div></div></div>
+<div class="eqbig sub3">S = ${gs.map((g,i)=>`<span class="gt" style="border-color:${COL[i%8]}">${termH(g,3,L)}</span>`).join(' <b>+</b> ')}</div>
+<div>Comprobación con a = ${V3[0]}, b = ${V3[1]}, c = ${V3[2]}: la función simplificada da <b>S = ${sv}</b>, igual que la tabla ✓. Da 1 exactamente en las mismas ${ones.length} filas.</div>
+<div style="margin-top:.7em"><b>Circuito simplificado</b>: ${cuenta(tr)} en lugar de ${nGates(sopT)}. Hace exactamente lo mismo con menos puertas.</div>
+<div style="text-align:center">${lc(tr)}</div>
+<div class="sub3">Curiosidad: la parte <span class="nw">${neg('b')} · c</span> + <span class="nw">b · ${neg('c')}</span> vale 1 cuando b y c son <b>distintos</b>. Es la puerta <b>XOR</b> (b ⊕ c), así que también se puede escribir <b>S = a + (b ⊕ c)</b>: una XOR y una OR. Así funciona la luz conmutada de las escaleras de casa.</div></div>`;
+}
 let e3=0,V3=[0,0,0],seen3=new Set(),full3=false;
 function viewTV3(){
   const e=EX3[e3],cur=V3[0]*4+V3[1]*2+V3[2],r=e.f(...V3),L='abc';
@@ -572,7 +591,7 @@ ${done?`<div class="card key"><b>4. De la tabla a la función y a las puertas.</
 <div><b>De la función al circuito, puerta a puerta.</b> Tal cual sale de la tabla, sin tocar la función: cada producto es una puerta <b>AND</b> de tres entradas (una por variable), cada variable negada pasa antes por una puerta <b>NOT</b>${ones.length>1?`, y los <b>${ones.length} productos</b> se suman con una puerta <b>OR</b> final de ${ones.length} entradas`:`, y como solo hay <b>un producto</b>, la salida de esa AND ya es <b>S</b>`}.</div>
 <div style="margin-top:.7em"><b>Esquema con puertas lógicas</b> (cada producto es una <b>AND</b>, cada suma una <b>OR</b> y cada negación una <b>NOT</b>):</div>
 <div style="text-align:center">${lc(sopT)}</div>
-<div>${e.v.map((x,i)=>`<b>${L[i]}</b> = ${x[0].toLowerCase()} (${x[1]})`).join(' · ')} · <b>S</b> = ${e.sn.replace('¿','').replace('?','').toLowerCase()}</div></div>`
+<div>${e.v.map((x,i)=>`<b>${L[i]}</b> = ${x[0].toLowerCase()} (${x[1]})`).join(' · ')} · <b>S</b> = ${e.sn.replace('¿','').replace('?','').toLowerCase()}</div></div>${e.simp?simp3(e,ones,sopT,cur):''}`
 :`<div class="card">Prueba las 8 combinaciones (${seen3.size}/8 vistas) o pulsa <b>Mostrar la tabla completa</b> para obtener la función lógica.</div>`}
 <div class="pick"><button data-tab="kar">Siguiente: Karnaugh ▶</button></div>`;
 }
