@@ -91,6 +91,8 @@
   .evc .chip{width:100%;flex:none}
   .evn{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1;color:#fff;min-height:22px}
   .evn.vacia{opacity:.55}
+  .evs{font-size:12px;font-weight:700;color:rgba(255,255,255,.85);margin-top:-2px;letter-spacing:.02em}
+  .evs.vacia{opacity:.55}
   /* ---- Informe imprimible (hoja A4, formato Plan de Centro) ---- */
   #infOv{position:fixed;inset:0;z-index:60;background:#2b2b2b;overflow:auto;-webkit-overflow-scrolling:touch}
   #infBar{position:sticky;top:0;z-index:2;display:flex;gap:10px;justify-content:space-between;padding:10px 12px;background:#111}
@@ -1126,7 +1128,8 @@ function pintarDetalle(){
     var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chip' + (k === ev ? ' on' : ''); bt.textContent = evLabel(k);
     bt.onclick = function(){ DET.ev = k; pintarDetalle(); anim($('dActs'), 'in-up'); anim($('dComs'), 'in-up'); };
     var nv = notaEvAl(k, i), nn = document.createElement('div'); nn.className = 'evn' + (nv === '' ? ' vacia' : ''); nn.textContent = nv === '' ? '—' : nv;
-    w.appendChild(bt); w.appendChild(nn); bev.appendChild(w);
+    var sv = senecaAl(k, i), ns = document.createElement('div'); ns.className = 'evs' + (sv === '' ? ' vacia' : ''); ns.textContent = 'Séneca ' + (sv === '' ? '—' : sv);
+    w.appendChild(bt); w.appendChild(nn); w.appendChild(ns); bev.appendChild(w);
   });
   var obs = ((S.d.obs && S.d.obs[i]) || []).filter(function(o){ return o.ev === ev; });
   $('dPos').textContent = obs.reduce(function(s, o){ return s + (o.pos || 0); }, 0);
@@ -1805,6 +1808,7 @@ function textoInforme(){
 }
 
 /* ---------- Informe imprimible (PDF) ---------- */
+function senecaAl(ev, i){ return (S.d.seneca && S.d.seneca[ev] && S.d.seneca[ev][i]) || ''; }
 function notaEvAl(ev, i){ return (S.d.notaEv && S.d.notaEv[ev] && S.d.notaEv[ev][i]) || ''; }
 function el_(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function abrirInforme(){

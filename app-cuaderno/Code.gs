@@ -170,6 +170,47 @@ function leerNotasEval_(ss, evs) {
   return out;
 }
 
+/**
+ * Nota puesta en Séneca de cada evaluación, en "Ev. Continua": la columna a la derecha de la cabecera
+ * "NOTA CONTINUA n-EVAL" (la gris, redondeada). "NOTA CONTINUA ORDINARIA" cuenta como 3ª si no hay "3-EVAL".
+ * Devuelve { '1': {nombre: nota}, '2': {...}, ... }.
+ */
+function leerSeneca_(ss) {
+  const sh = ss.getSheetByName(H_EC);
+  const out = {};
+  if (!sh) return out;
+  const lr = sh.getLastRow(), lc = sh.getLastColumn();
+  if (lr < 2 || lc < 2) return out;
+  const cab = sh.getRange(1, 1, Math.min(4, lr), lc).getDisplayValues();
+  const cols = {};
+  let filaCab = -1, colOrd = -1;
+  for (let r = 0; r < cab.length; r++) {
+    for (let c = 0; c < cab[r].length - 1; c++) {
+      const t = norm_(cab[r][c]);
+      let m = t.match(/^NOTA ?CONTINUA ?(\d)\s*-?\s*EVAL/);
+      if (m) { cols[m[1]] = c + 1; filaCab = Math.max(filaCab, r); }
+      else if (/^NOTA ?CONTINUA ?ORDINARIA/.test(t)) { colOrd = c + 1; filaCab = Math.max(filaCab, r); }
+    }
+  }
+  if (colOrd >= 0 && !cols['3']) cols['3'] = colOrd;
+  const evs = Object.keys(cols);
+  if (!evs.length) return out;
+  // los alumnos empiezan en la primera fila con datos tras la fila de códigos de criterios (cabecera + 1)
+  const ini = filaCab + 2;   // índice 0-based de la primera fila de alumnos
+  if (lr <= ini) return out;
+  const n = lr - ini;
+  const datos = sh.getRange(ini + 1, 1, n, lc).getDisplayValues();
+  evs.forEach(function (ev) {
+    const m = {};
+    out[ev] = m;
+    for (let i = 0; i < n; i++) {
+      const nom = s_(datos[i][0]);
+      if (nom) m[nom] = s_(datos[i][cols[ev]]);
+    }
+  });
+  return out;
+}
+
 /* ---------------- lectura ---------------- */
 
 /** Dirección de la app web (la guarda el cliente para poder reabrirla si caduca la sesión de Google). */
@@ -238,6 +279,7 @@ function getDatosGrupo(nombre) {
   // Nota continua (criterios, desde el principio de curso) y nota de cada evaluación por separado
   const cont = leerContinua_(ss);
   const notaEvMap = leerNotasEval_(ss, evs);
+  const senecaMap = leerSeneca_(ss);
 
   // Evaluación de cada observación: columna I (EVAL.) si existe; si no, se deduce de la actividad o de la UD
   const evDeAct = {}, evDeUd = {};
@@ -286,6 +328,11 @@ function getDatosGrupo(nombre) {
     continua: alumnos.map(function (a) { return cont[a.nombre] || ''; }),
     notaEv: evs.reduce(function (o, ev) {
       o[ev] = alumnos.map(function (a) { return notaEvMap[ev][a.nombre] || ''; });
+      return o;
+    }, {}),
+    seneca: evs.reduce(function (o, ev) {
+      const m = senecaMap[String(parseInt(ev, 10))] || {};
+      o[ev] = alumnos.map(function (a) { return m[a.nombre] || ''; });
       return o;
     }, {}),
     pos: alumnos.map(function (a) { return pos[a.nombre] || 0; }),
