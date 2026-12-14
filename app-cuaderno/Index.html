@@ -143,6 +143,11 @@
   .nc{flex:none;min-width:64px;text-align:center;border-radius:999px;padding:8px 12px;font-weight:800;background:var(--sky);color:var(--ink)}
   .nc.susp{background:var(--coral);color:#fff}
   .nc.vacia{background:rgba(255,255,255,.12);color:var(--muted)}
+  .ncg{flex:none;display:flex;align-items:center;gap:6px}
+  .ncs{flex:none;min-width:46px;text-align:center;border-radius:16px;padding:3px 8px 4px;border:1.5px solid var(--sky);color:var(--cream);line-height:1.05}
+  .ncs small{display:block;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+  .ncs b{font-size:16px;font-weight:800}
+  .ncs.susp{border-color:var(--coral)}
 
   .nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px}
   .nav .pos{background:var(--pill);color:var(--cream);border-radius:999px;padding:10px 18px;font-weight:800;font-size:16px}
@@ -1041,6 +1046,7 @@ function pintarGlobal0(animar){
   $('global').hidden = (G.tab !== 'al'); $('gAct').hidden = (G.tab !== 'ac');
   if (G.tab === 'ac'){ pintarStats(); return; }
   var box = $('global'); box.innerHTML = '';
+  var evS = evSenecaUlt();
   S.d.alumnos.forEach(function(al, i){
     var f = document.createElement('button'); f.className = 'fila-g' + (animar ? ' pop' : '');
     f.onclick = function(){ DET.desde = ''; abrirDetalle(i); };
@@ -1050,7 +1056,16 @@ function pintarGlobal0(animar){
     var num = Number(String(v).replace(',', '.'));
     n.className = 'nc' + (v === '' ? ' vacia' : (!isNaN(num) && num < 5 ? ' susp' : ''));
     n.textContent = v === '' ? '—' : v;
-    f.appendChild(s); f.appendChild(n); box.appendChild(f);
+    var g = document.createElement('span'); g.className = 'ncg'; g.appendChild(n);
+    if (evS){
+      var sv = senecaAl(evS, i), sn = Number(String(sv).replace(',', '.'));
+      var c = document.createElement('span'); c.className = 'ncs' + (sv !== '' && !isNaN(sn) && sn < 5 ? ' susp' : '');
+      c.title = 'Nota de Séneca, ' + evLabel(evS);
+      var cap = document.createElement('small'); cap.textContent = 'Séneca ' + (parseInt(evS, 10) ? parseInt(evS, 10) + 'ª' : evS);
+      var bv = document.createElement('b'); bv.textContent = sv === '' ? '—' : sv;
+      c.appendChild(cap); c.appendChild(bv); g.appendChild(c);
+    }
+    f.appendChild(s); f.appendChild(g); box.appendChild(f);
   });
 }
 function pintarStats(){
@@ -1808,6 +1823,17 @@ function textoInforme(){
 }
 
 /* ---------- Informe imprimible (PDF) ---------- */
+/* Última evaluación cuya columna Séneca está rellena: al menos el 80 % de los alumnos con valor
+   (así un alumno que no asiste o se ha dado de baja no impide que cambie de evaluación). */
+function evSenecaUlt(){
+  var sen = S.d.seneca || {}, n = S.d.alumnos.length, mejor = null;
+  if (!n) return null;
+  S.d.evs.forEach(function(ev){
+    var l = sen[ev] || [], c = l.filter(function(x){ return x !== ''; }).length;
+    if (c && c >= Math.ceil(n * 0.8)) mejor = ev;
+  });
+  return mejor;
+}
 function senecaAl(ev, i){ return (S.d.seneca && S.d.seneca[ev] && S.d.seneca[ev][i]) || ''; }
 function notaEvAl(ev, i){ return (S.d.notaEv && S.d.notaEv[ev] && S.d.notaEv[ev][i]) || ''; }
 function el_(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
