@@ -201,8 +201,8 @@ const EX=[
 let ex=0,seen=new Set();
 const GATES=[...KEYS,'res','reto','tv3'];
 const BOOLE=['ctx','boole','func'];
-const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['tv3','Ejemplos 3 variables','#4338ca'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2'],['piz','Pizarra','#15803d']];
-const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['kar','Karnaugh','#be123c'],['cuad','7. Cuadernillo de ejercicios','#7c3aed'],['clase','8. Ejercicios de clase','#0891b2']];
+const TABS=[['num','Las tres bases','#0f766e'],['bd','Binario → decimal','#0f766e'],['dh','Decimal → hexadecimal','#0f766e'],['hb','Hexadecimal → binario','#0f766e'],['ctx','¿Para qué sirve?','#c2410c'],['boole','¿Qué es?','#c2410c'],['func','Funciones lógicas','#c2410c'],['ini','0 y 1','#475569'],['tvq','¿Qué es una tabla de verdad?','#0369a1'],['tabla','De la tabla a la función','#0369a1'],...KEYS.map(k=>[k,G[k].n,G[k].c]),['res','Resumen','#b45309'],['reto','¿Qué puerta es?','#4338ca'],['tv3','Ejemplos 3 variables','#4338ca'],['prob','Problemas','#0e7490'],['kar','Karnaugh','#be123c'],['cuad','8. Cuadernillo de ejercicios','#7c3aed'],['clase','9. Ejercicios de clase','#0891b2'],['piz','Pizarra','#15803d']];
+const MAIN=[['num','Sistemas de numeración','#0f766e'],['ctx','¿Qué es?','#c2410c'],['ini','0 y 1','#475569'],['tvq','Tabla de verdad','#0369a1'],['not','PUERTAS LÓGICAS','#2563eb'],['prob','Problemas','#0e7490'],['kar','Karnaugh','#be123c'],['cuad','8. Cuadernillo de ejercicios','#7c3aed'],['clase','9. Ejercicios de clase','#0891b2']];
 let tab='num',A=0,B=0,iec=false,mystery='and',shown=false,openAns=false;
 const $=s=>document.querySelector(s);
 const rows=k=>G[k].k==1?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
@@ -544,9 +544,24 @@ const EX3=[
  v:[['Sensor','detecta una persona','no detecta a nadie'],['Bloqueo','bloqueada','sin bloquear'],['Botón','pulsado','sin pulsar']],sn:'¿Se abre la puerta?',s:['SE ABRE','CERRADA'],f:(a,b,c)=>(a|c)&(1-b)},
 {i:'🌀',n:'El extractor del laboratorio',t:'«El extractor del laboratorio se pone en <b>marcha</b> si <b>al menos dos</b> de los tres sensores detectan <b>humo</b>».',
  v:[['Sensor 1','detecta humo','sin humo'],['Sensor 2','detecta humo','sin humo'],['Sensor 3','detecta humo','sin humo']],sn:'¿Funciona el extractor?',s:['EN MARCHA','PARADO'],f:(a,b,c)=>(a+b+c>=2)?1:0}];
-let e3=0,V3=[0,0,0],seen3=new Set(),full3=false;
-function viewTV3(){
-  const e=EX3[e3],cur=V3[0]*4+V3[1]*2+V3[2],r=e.f(...V3),L='abc';
+/* --- Problemas: enunciados contextualizados con 3 variables --- */
+const PROB=[
+{i:'🔌',n:'El electricista y el taller',t:'Paco, el electricista, está instalando la luz de un taller de carpintería. Junto al cuadro eléctrico deja un <b>interruptor principal</b> y coloca dos <b>conmutadores</b>, uno junto a la puerta y otro al fondo, como los de un pasillo, para poder encender y apagar desde los dos sitios. Le explica al carpintero que la luz solo se encenderá si el interruptor principal está <b>conectado</b> y los dos conmutadores están en <b>posiciones distintas</b>; si los dos quedan en la misma posición, el circuito queda abierto y no luce. ¿Se encenderá la luz del taller? Haz la tabla de verdad, obtén la función lógica y dibuja el circuito con puertas.',
+ v:[['Interruptor principal','conectado','desconectado'],['Conmutador de la puerta','en posición 1','en posición 0'],['Conmutador del fondo','en posición 1','en posición 0']],sn:'¿Se enciende la luz?',s:['ENCENDIDA','APAGADA'],f:(a,b,c)=>a&(b^c)},
+{i:'🔔',n:'El conserje y el timbre',t:'Manolo, el conserje del instituto, ha programado el timbre del patio para que avise de los cambios de clase. El reloj marca las horas de cambio y el timbre debe sonar en ese momento, pero solo si ese día hay actividad en el centro: o bien es un <b>día lectivo</b> normal, o bien hay <b>actividades extraescolares</b> por la tarde, como los martes y los jueves. Un sábado sin nada programado, aunque el reloj marque la hora, el timbre no debe sonar. ¿Sonará el timbre? Haz la tabla de verdad, obtén la función lógica y dibuja el circuito con puertas.',
+ v:[['Reloj','es la hora del cambio','no es la hora'],['Día lectivo','es día lectivo','no es día lectivo'],['Extraescolares','hay actividades','no hay actividades']],sn:'¿Suena el timbre?',s:['SUENA','SILENCIO'],f:(a,b,c)=>a&(b|c)},
+{i:'🧺',n:'La familia y el tendedero',t:'La familia de Lucía tiende la colada en la terraza siempre que puede, porque fuera se seca antes y huele mejor. Solo tienden fuera si <b>no está lloviendo</b> y además el tiempo ayuda a secar: o <b>hace sol</b>, o <b>corre algo de viento</b>. Si llueve, la ropa se tiende dentro aunque haga sol entre chaparrón y chaparrón, y si está nublado y no corre ni una pizca de aire, también se queda dentro porque tardaría días en secarse. ¿Tienden la ropa fuera? Haz la tabla de verdad, obtén la función lógica y dibuja el circuito con puertas.',
+ v:[['Lluvia','está lloviendo','no llueve'],['Sol','hace sol','está nublado'],['Viento','corre viento','no corre viento']],sn:'¿Tienden fuera?',s:['FUERA','DENTRO'],f:(a,b,c)=>(1-a)&(b|c)},
+{i:'🌿',n:'El invernadero del instituto',t:'El alumnado de 3º ha montado un invernadero en el huerto del instituto y ha instalado un ventilador de extracción para que las plantas no se cuezan. Dentro hay tres sensores: uno de <b>temperatura</b>, uno de <b>humedad</b> y uno de <b>CO₂</b>, y cada uno avisa cuando su medida pasa del límite. Para no gastar electricidad por un solo aviso despistado, el ventilador solo se pone en marcha si <b>al menos dos de los tres sensores</b> están avisando a la vez. ¿Se pondrá en marcha el ventilador? Haz la tabla de verdad, obtén la función lógica y dibuja el circuito con puertas.',
+ v:[['Sensor de temperatura','avisa','no avisa'],['Sensor de humedad','avisa','no avisa'],['Sensor de CO₂','avisa','no avisa']],sn:'¿Arranca el ventilador?',s:['EN MARCHA','PARADO'],f:(a,b,c)=>(a+b+c>=2)?1:0},
+{i:'🚦',n:'El paso de peatones',t:'El ayuntamiento ha instalado un semáforo nuevo en el paso de peatones que hay frente al instituto. Normalmente el verde para los peatones solo se enciende si alguien <b>pulsa el botón</b> y el sensor de la calzada detecta que <b>no vienen coches</b>. Pero a la hora de la salida se coloca un agente de policía que puede <b>dar paso manualmente</b> a los peatones aunque vengan coches, para que el alumnado cruce en grupo. ¿Se pondrá el verde para los peatones? Haz la tabla de verdad, obtén la función lógica y dibuja el circuito con puertas.',
+ v:[['Botón','pulsado','sin pulsar'],['Coches','vienen coches','no vienen coches'],['Agente','da paso','no da paso']],sn:'¿Verde para peatones?',s:['VERDE','ROJO'],f:(a,b,c)=>(a&(1-b))|c},
+{i:'🧊',n:'La alarma del congelador',t:'La familia de Hugo tiene un congelador en la cocina con una pequeña alarma que avisa si algo va mal con la comida. La alarma suena si la <b>puerta queda mal cerrada</b> o si la <b>temperatura interior sube demasiado</b>, porque en los dos casos la comida se puede estropear. Eso sí, por la noche activan el <b>modo silencio</b> para que no les despierte, y con el modo silencio activado la alarma no suena aunque haya un problema. ¿Sonará la alarma del congelador? Haz la tabla de verdad, obtén la función lógica y dibuja el circuito con puertas.',
+ v:[['Puerta','mal cerrada','bien cerrada'],['Temperatura','demasiado alta','normal'],['Modo silencio','activado','desactivado']],sn:'¿Suena la alarma?',s:['SUENA','SILENCIO'],f:(a,b,c)=>(a|b)&(1-c)}];
+const ST3={tv3:{i:0,V:[0,0,0],seen:new Set(),full:false},prob:{i:0,V:[0,0,0],seen:new Set(),full:false}};
+function view3(list,title,subtitle,next,nextLabel){
+  const st=ST3[tab],e3=st.i,V3=st.V,seen3=st.seen,full3=st.full;
+  const e=list[e3],cur=V3[0]*4+V3[1]*2+V3[2],r=e.f(...V3),L='abc';
   seen3.add(cur);
   const val=m=>e.f(m>>2&1,m>>1&1,m&1),ones=[...Array(8).keys()].filter(val),done=full3||seen3.size==8,show=m=>full3||seen3.has(m);
   const lit=m=>[0,1,2].map(i=>(m>>(2-i)&1)?V3[i]:1-V3[i]);
@@ -554,8 +569,8 @@ function viewTV3(){
   const fx=ones.map(m=>`<span class="nw${m==cur?' now3':''}">${minterm(m,3)}</span>`).join(' <b>+</b> ');
   const sub=ones.map(m=>lit(m).join('·')).join(' + ');
   const sopT=(()=>{const prodsT=ones.map(m=>['and',...[0,1,2].map(i=>(m>>(2-i)&1)?L[i]:['not',L[i]])]);return prodsT.length>1?['or',...prodsT]:prodsT[0]})();
-  return `<div class="title"><h2>Ejemplos con 3 variables</h2><span class="big">Del enunciado a la <b>tabla de verdad</b> y a la <b>función lógica</b>.</span></div>
-<div class="pick">${EX3.map((x,i)=>`<button data-e3="${i}" aria-pressed="${i==e3}">${x.i} ${x.n}</button>`).join('')}</div>
+  return `<div class="title"><h2>${title}</h2><span class="big">${subtitle}</span></div>
+<div class="pick">${list.map((x,i)=>`<button data-e3="${i}" aria-pressed="${i==e3}">${x.i} ${x.n}</button>`).join('')}</div>
 <div class="card rule big"><b>1. Enunciado.</b> ${e.t}</div>
 <div class="split" style="margin-top:1em"><div class="stack">
 <div class="card"><b>2. Variables: cuándo vale 0 y cuándo vale 1</b><table class="leg"><tr><th>Variable</th><th>Vale 0</th><th>Vale 1</th></tr>${e.v.map((x,i)=>`<tr><td><b>${L[i]}</b> · ${x[0]}</td><td class="v0">${x[2]}</td><td class="v1">${x[1]}</td></tr>`).join('')}<tr><td><b>S</b> · salida</td><td class="v0">${e.s[1].toLowerCase()}</td><td class="v1">${e.s[0].toLowerCase()}</td></tr></table></div>
@@ -574,8 +589,10 @@ ${done?`<div class="card key"><b>4. De la tabla a la función y a las puertas.</
 <div style="text-align:center">${lc(sopT)}</div>
 <div>${e.v.map((x,i)=>`<b>${L[i]}</b> = ${x[0].toLowerCase()} (${x[1]})`).join(' · ')} · <b>S</b> = ${e.sn.replace('¿','').replace('?','').toLowerCase()}</div></div>`
 :`<div class="card">Prueba las 8 combinaciones (${seen3.size}/8 vistas) o pulsa <b>Mostrar la tabla completa</b> para obtener la función lógica.</div>`}
-<div class="pick"><button data-tab="kar">Siguiente: Karnaugh ▶</button></div>`;
+<div class="pick"><button data-tab="${next}">Siguiente: ${nextLabel} ▶</button></div>`;
 }
+function viewTV3(){return view3(EX3,'Ejemplos con 3 variables','Del enunciado a la <b>tabla de verdad</b> y a la <b>función lógica</b>.','prob','Problemas')}
+function viewProb(){return view3(PROB,'Problemas','Enunciados con historia: lee el relato, saca las <b>variables</b>, haz la <b>tabla de verdad</b> y obtén la <b>función</b> y el <b>circuito</b>.','kar','Karnaugh')}
 
 /* ejercicios de conversión con autocorrección */
 const EN={bd:[['101',2],['1101',2],['10110',2],['111111',2],['10000001',2],['11001010',2]].map(([v,b])=>({q:`Pasa a decimal: <b>${v}<sub>2</sub></b>`,a:String(parseInt(v,b))})),
@@ -979,6 +996,7 @@ function view(){
   if(tab=='func')return viewFunc();
   if(tab=='tabla')return viewTabla();
   if(tab=='tv3')return viewTV3();
+  if(tab=='prob')return viewProb();
   if(tab=='kar')return viewKar();
   if(tab=='boole'){const e=EX[ex],r=e.f(A,B),yn=v=>v?'SÍ = 1':'NO = 0';
     return `<div class="title"><h2>¿Qué es el álgebra de Boole?</h2><span class="big">Las matemáticas de lo que solo puede ser <b>verdadero (1)</b> o <b>falso (0)</b>.</span></div>
@@ -1039,10 +1057,10 @@ document.addEventListener('click',e=>{
   else if(d.preset){karExp=false;const [n,l]=PRE[d.preset];nv=n;ones=new Set(l);grp=-1;render()}
   else if(d.grp){grp=grp==+d.grp?-1:+d.grp;render()}
   else if(d.ex){ex=+d.ex;A=B=0;seen.clear();render()}
-  else if(d.e3){e3=+d.e3;V3=[0,0,0];seen3.clear();full3=false;render()}
-  else if(d.v3){V3[+d.v3]^=1;render();$(`[data-v3="${d.v3}"]`).focus()}
+  else if(d.e3){const st=ST3[tab];st.i=+d.e3;st.V=[0,0,0];st.seen.clear();st.full=false;render()}
+  else if(d.v3){ST3[tab].V[+d.v3]^=1;render();$(`[data-v3="${d.v3}"]`).focus()}
   else if(d.in){toggle(d.in);$(`[data-in="${d.in}"]`).focus()}
-  else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}if(d.act=='sol')sol=!sol;if(d.act=='solall'){const mine=[...openS].filter(k=>k.startsWith(tab));if(mine.length)mine.forEach(k=>openS.delete(k));else CAPS[tab].data.forEach((bl,bi)=>bl.items.forEach((_,i)=>openS.add(tab+bi+'_'+i)))}if(d.act=='full3')full3=!full3;if(d.act=='rst3'){seen3.clear();full3=false;V3=[0,0,0]}if(d.act=='reset'){S3=[...BOOK];step=1}if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
+  else if(d.act){if(d.act=='exo'){exo=!exo;sol=false}if(d.act=='sol')sol=!sol;if(d.act=='solall'){const mine=[...openS].filter(k=>k.startsWith(tab));if(mine.length)mine.forEach(k=>openS.delete(k));else CAPS[tab].data.forEach((bl,bi)=>bl.items.forEach((_,i)=>openS.add(tab+bi+'_'+i)))}if(d.act=='full3')ST3[tab].full=!ST3[tab].full;if(d.act=='rst3'){const st=ST3[tab];st.seen.clear();st.full=false;st.V=[0,0,0]}if(d.act=='reset'){S3=[...BOOK];step=1}if(d.act=='ans')openAns=!openAns;if(d.act=='show')shown=!shown;if(d.act=='new'){pick();A=B=0}render()}
   else if(b.id=='sym'){iec=!iec;b.textContent='Símbolos: '+(iec?'IEC':'ANSI');render()}
   else if(b.id=='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';paint()}
   else if(b.id=='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{b.textContent='No disponible aquí: pulsa F11'})}
@@ -1051,7 +1069,7 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
   const k=e.key.toLowerCase(),i=TABS.findIndex(x=>x[0]==tab);
   if(tab=='kar'&&karExp&&(k=='arrowright'||k=='arrowleft')){kStep=Math.max(0,Math.min(KEXP_N-1,kStep+(k=='arrowright'?1:-1)));render();return}
-  if(tab=='tv3'&&k.length==1&&'abc'.includes(k)){const i='abc'.indexOf(k);V3[i]^=1;render();$(`[data-v3="${i}"]`).focus()}
+  if((tab=='tv3'||tab=='prob')&&k.length==1&&'abc'.includes(k)){const i='abc'.indexOf(k);ST3[tab].V[i]^=1;render();$(`[data-v3="${i}"]`).focus()}
   else if(k=='a'||k=='b')toggle(k.toUpperCase());
   else if(k=='arrowright'&&TABS[i+1]&&TABS[i+1][0]!='piz')go(TABS[i+1][0]);
   else if(k=='arrowleft'&&i>0)go(TABS[i-1][0]);
