@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puertas lógicas en la protoboard</title>
+<style>
+:root{--mat:#1c4741;--panel:#12312c;--panel2:#1a423b;--line:#2f6a60;--txt:#e9f4f0;--muted:#a3c6bd;--amber:#ffb627;--ok:#3ddc84;--ko:#ff6b6b;
+--font:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background-color:var(--mat);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px;color:var(--txt);font-family:var(--font);line-height:1.45;padding:14px}
+.app{max-width:1360px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+h1{margin:0;font-size:clamp(1.4rem,3vw,2rem);line-height:1.15}
+h1 small{display:block;font-weight:400;font-size:.95rem;color:var(--muted)}
+h2,h3{margin:0 0 6px;font-size:1.1rem}
+button{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:42px;cursor:pointer}
+button:hover{border-color:var(--amber)}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--amber);color:#1d1a10;border-color:var(--amber);font-weight:700}
+button.pri{background:var(--amber);color:#1d1a10;font-weight:700}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.puertas{margin-bottom:10px}.puertas small{font-size:.75rem;opacity:.8;display:block;line-height:1}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.side{display:flex;flex-direction:column;gap:12px}
+.lienzo{background:#f3f4f6;border-radius:14px;padding:6px;overflow-x:auto}
+svg.placa{display:block;width:100%;min-width:640px;height:auto;user-select:none;-webkit-user-select:none;font-family:var(--font)}
+.h{fill:#3b3e3b;stroke:transparent;stroke-width:9;cursor:pointer}
+.h.hv{fill:#00bcd4;stroke:rgba(0,188,212,.35)}
+.h.first{fill:#ff9800;stroke:rgba(255,152,0,.6)}
+.h.pista{fill:#ff2d55;stroke:rgba(255,45,85,.5);animation:pu 1s infinite}
+@keyframes pu{50%{stroke:rgba(255,45,85,.05)}}
+.nuevo{animation:nu 1s 3}@keyframes nu{50%{opacity:.2}}
+.flow{fill:none;stroke:#fff176;stroke-width:2.5;stroke-dasharray:3 10;stroke-linecap:round;animation:fl .6s linear infinite;pointer-events:none}
+@keyframes fl{to{stroke-dashoffset:-13}}
+.pe{pointer-events:none}.click{cursor:pointer}
+#texto{min-height:6.5em}
+.paso{color:var(--amber);font-weight:700}
+.msg{min-height:1.5em;font-weight:600;margin:6px 0 0}.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}
+table{border-collapse:collapse;width:100%;text-align:center;font-size:1.05rem}
+td,th{border:1px solid var(--line);padding:4px}
+tr.act td{background:var(--amber);color:#1d1a10;font-weight:700}
+.muted{color:var(--muted);font-size:.9rem}
+.chip svg{display:block;width:100%;max-width:360px;margin:auto}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Puertas lógicas en la protoboard<small>Entiende el montaje antes de hacerlo en Tinkercad</small></h1>
+  <div class="row">
+    <button id="m-paso" aria-pressed="true">👣 Paso a paso</button>
+    <button id="m-tu" aria-pressed="false">🔧 Móntalo tú</button>
+    <button id="ver" aria-pressed="false">👁 Ver por dentro</button>
+    <button id="full">⛶ Pantalla completa</button>
+  </div>
+</header>
+<div class="row puertas" id="puertas"></div>
+<div class="grid">
+  <div>
+    <div class="lienzo"><svg class="placa" id="svg" viewBox="0 0 890 590" aria-label="Protoboard con fuente, interruptores, circuito integrado y LED"></svg></div>
+    <p class="muted">Toca los interruptores 1 y 2 y el botón de la fuente. Pasa el ratón (o toca) un agujero para ver con cuáles está unido.</p>
+  </div>
+  <div class="side">
+    <div class="card">
+      <div id="texto" aria-live="polite"></div>
+      <div class="row" id="botones"></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div class="card"><h3 id="ttab">Tabla de verdad</h3><div id="tabla"></div></div>
+    <div class="card chip"><h3 id="tchip"></h3><div id="pinout"></div><p class="muted" id="nchip"></p></div>
+  </div>
+</div>
+</div>
+<script>
+"use strict";
+const G={
+ AND:{chip:"74HC08",eq:"S = A · B",f:(a,b)=>a&b,frase:"Se enciende solo si A <b>y</b> B están a 1."},
+ OR:{chip:"74HC32",eq:"S = A + B",f:(a,b)=>a|b,frase:"Se enciende si A <b>o</b> B (o los dos) están a 1."},
+ NOT:{chip:"74HC04",eq:"S = A̅",f:a=>1-a,n:1,frase:"Invierte: se enciende cuando A está a 0."},
+ NAND:{chip:"74HC00",eq:"S = (A·B)̅",f:(a,b)=>1-(a&b),frase:"Lo contrario de AND: solo se apaga con A y B a 1."},
+ NOR:{chip:"74HC02",eq:"S = (A+B)̅",f:(a,b)=>1-(a|b),frase:"Lo contrario de OR: solo se enciende con A y B a 0."},
+ XOR:{chip:"74HC86",eq:"S = A ⊕ B",f:(a,b)=>a^b,frase:"Se enciende si A y B son <b>distintos</b>."}
+};
+/* Patas de la primera puerta de cada chip */
+const pines=k=>k==="NOT"?{A:1,Y:2}:k==="NOR"?{Y:1,A:2,B:3}:{A:1,B:2,Y:3};
+/* ---------- geometría (igual orientación que Tinkercad) ---------- */
+const X=c=>70+(c-1)*25;
+const YF={j:280,i:300,h:320,g:340,f:360,e:412,d:432,c:452,b:472,a:492};
+const YR={TN:220,TP:242,BN:532,BP:554};
+function hole(id){
+  if(id==="S+")return{x:114,y:122,net:"S+"};
+  if(id==="S-")return{x:137,y:122,net:"S-"};
+  const r=id.slice(0,2);
+  if(YR[r]){const c=+id.slice(2);return{x:X(c),y:YR[r],net:r}}
+  const f=id[0],c=+id.slice(1);return{x:X(c),y:YF[f],net:("fghij".includes(f)?"U":"L")+c};
+}
+const colPin=p=>p<=7?14+p:29-p;            /* 1..7 abajo (col 15..21), 14..8 arriba */
+/* ---------- conexiones de cada puerta ---------- */
+function pasos(k){
+  const p=pines(k),dos=!G[k].n,cA=colPin(p.A),cB=dos?colPin(p.B):0,cY=colPin(p.Y),L=[];
+  const w=(a,b,color,t,o,via)=>L.push({tipo:"w",a,b,color,t,o,via});
+  const res=(a,b,t,o)=>L.push({tipo:"r",a,b,t,o});
+  const pieza=(id,t)=>L.push({tipo:id,t});
+  w("S+","TP1","#e53935","<b>Fuente +</b> al raíl rojo (+). Todo ese raíl queda con tensión.","Lleva el <b>positivo de la fuente</b> al raíl + de arriba.","sup+");
+  w("S-","TN1","#333","<b>Fuente −</b> al raíl negro (−). Es la masa (GND), la referencia de 0 V.","Lleva el <b>negativo de la fuente</b> al raíl − de arriba.","sup-");
+  w("TN30","BN30","#333","Unimos el raíl − de arriba con el de abajo: <b>no vienen unidos</b>.","Haz que el raíl <b>−</b> de abajo también sea masa.","der-");
+  w("TP30","BP30","#e53935","Unimos también los raíles +. En este montaje no es imprescindible, pero es una buena costumbre.","Haz que el raíl <b>+</b> de abajo también tenga tensión.","der+");
+  pieza("dip","Colocamos los <b>interruptores DIP</b> a caballo sobre el canal central. Así cada pata queda en una columna distinta.");
+  pieza("ci",`Colocamos el chip <b>${G[k].chip}</b> sobre el canal. El punto marca la <b>pata 1</b>: abajo a la izquierda. Se cuentan en sentido antihorario.`);
+  w("TP15","i15","#e53935",`Alimentamos el chip: <b>pata 14 (Vcc)</b> al +.`,"Alimenta el chip: <b>pata 14 (Vcc)</b> al positivo.");
+  w("b21","BN21","#333",`<b>Pata 7 (GND)</b> al −. Sin las patas 14 y 7 el chip no funciona.`,"Conecta la <b>pata 7 (GND)</b> del chip a masa.");
+  w("TP5","i5","#e53935","El + llega a un lado del <b>interruptor 1</b>.","Lleva el positivo a la pata de arriba del <b>interruptor 1</b>.");
+  if(dos)w("TP6","i6","#e53935","El + llega a un lado del <b>interruptor 2</b>.","Lleva el positivo a la pata de arriba del <b>interruptor 2</b>.");
+  res("b5","BN5","Resistencia <b>pull-down</b> (1 kΩ) en la salida del interruptor 1: con el interruptor abierto, la entrada A queda a <b>0</b> y no «al aire».","Pon la <b>resistencia pull-down</b> del interruptor 1: de su pata de abajo a masa.");
+  if(dos)res("b6","BN6","Segunda resistencia <b>pull-down</b>, para la entrada B.","Pon la <b>resistencia pull-down</b> del interruptor 2.");
+  w("d5","d"+cA,"#2e9d4f",`<b>Entrada A</b>: del interruptor 1 a la <b>pata ${p.A}</b> del chip.`,`<b>Entrada A</b>: une el interruptor 1 con la <b>pata ${p.A}</b> del chip.`);
+  if(dos)w("c6","c"+cB,"#2e9d4f",`<b>Entrada B</b>: del interruptor 2 a la <b>pata ${p.B}</b> del chip.`,`<b>Entrada B</b>: une el interruptor 2 con la <b>pata ${p.B}</b> del chip.`);
+  pieza("led","Colocamos el <b>LED</b>: ánodo (+, pata doblada) en la columna 27 y cátodo (−) en la 28.");
+  const fy=k==="NOR"?"a":"d";
+  w(fy+cY,fy+"27","#2e9d4f",`<b>Salida S</b>: de la <b>pata ${p.Y}</b> del chip al ánodo del LED.`,`<b>Salida</b>: lleva la <b>pata ${p.Y}</b> del chip al ánodo del LED (columna 27).`);
+  res("b28","BN28","Resistencia del LED (1 kΩ) del cátodo a masa: limita la corriente. ¡Circuito cerrado!","Cierra el circuito: <b>resistencia</b> del cátodo del LED (columna 28) a masa.");
+  L.push({tipo:"on",t:"Enciende la fuente (ajustada a <b>5 V</b>) y juega con los interruptores. Comprueba la tabla de verdad."});
+  return L;
+}
+/* ---------- estado ---------- */
+const S={k:"AND",modo:"paso",i:0,on:false,sw:[0,0],ver:false,first:null,visto:{},pista:false};
+let P=pasos(S.k);
+const esPieza=s=>["dip","ci","led","on"].includes(s.tipo);
+function hechos(){ /* elementos ya puestos */
+  if(S.modo==="paso")return P.slice(0,S.i+1);
+  return P.filter((s,n)=>esPieza(s)&&s.tipo!=="on"||n<S.i);
+}
+const completo=()=>S.i>=P.length-1;
+const salida=()=>G[S.k].f(S.sw[0],S.sw[1]);
+const luce=()=>completo()&&S.on&&!!salida();
+/* ---------- dibujo ---------- */
+const svg=document.getElementById("svg"),NS="http://www.w3.org/2000/svg";
+function el(t,a,p=svg){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function txt(x,y,s,a={},p=svg){const e=el("text",Object.assign({x,y,"text-anchor":"middle","font-size":11,fill:"#555",class:"pe"},a),p);e.textContent=s;return e}
+function ruta(s){
+  const a=hole(s.a),b=hole(s.b);
+  if(s.via==="sup+")return`M${a.x} ${a.y}V228Q${a.x} 242 ${a.x-14} 242H${b.x}`;
+  if(s.via==="sup-")return`M${a.x} ${a.y}V166Q${a.x} 180 ${a.x-14} 180H84Q${b.x} 180 ${b.x} 196V${b.y}`;
+  if(s.via==="der-")return`M${a.x} ${a.y}H858Q873 220 873 235V517Q873 532 858 532H${b.x}`;
+  if(s.via==="der+")return`M${a.x} ${a.y}H834Q848 242 848 256V540Q848 554 834 554H${b.x}`;
+  return`M${a.x} ${a.y}L${b.x} ${b.y}`;
+}
+function dibuja(){
+  svg.innerHTML="";const h=hechos(),nuevo=S.modo==="paso"?P[S.i]:null;
+  const hay=t=>h.some(s=>s.tipo===t);
+  /* fuente */
+  el("rect",{x:22,y:8,width:200,height:126,rx:6,fill:"#dfe1e3",stroke:"#bbb"});
+  el("rect",{x:32,y:18,width:118,height:46,rx:3,fill:"#c3ced0",stroke:"#555",'stroke-width':3});
+  el("rect",{x:32,y:70,width:118,height:30,rx:3,fill:"#c3ced0",stroke:"#555",'stroke-width':3});
+  if(S.on){txt(91,50,"5.00 V",{"font-size":26,fill:"#123","font-weight":700});txt(91,91,luce()?"0.003 A":"0.000 A",{"font-size":17,fill:"#123"})}
+  [[186,40],[186,86]].forEach(([x,y],n)=>{el("circle",{cx:x,cy:y,r:20,fill:"#c4c4c4",stroke:"#555",'stroke-width':3});el("circle",{cx:n?x+9:x-13,cy:n?y+9:y-5,r:2.5,fill:"#333"})});
+  const bt=el("g",{class:"click","data-on":1,tabindex:0,role:"button","aria-label":"Encender o apagar la fuente"});
+  el("rect",{x:32,y:108,width:54,height:22,rx:11,fill:S.on?"#2e9d4f":"#666"},bt);
+  el("circle",{cx:S.on?75:43,cy:119,r:9,fill:"#fff"},bt);
+  txt(S.on?52:66,123,S.on?"ON":"OFF",{fill:"#fff","font-weight":700},bt);
+  el("circle",{cx:114,cy:122,r:7,fill:"#d32f2f"});el("circle",{cx:137,cy:122,r:7,fill:"#333"});
+  /* placa */
+  el("rect",{x:36,y:198,width:796,height:378,rx:6,fill:"#e4e4e4",stroke:"#bbb"});
+  el("rect",{x:36,y:377,width:796,height:18,fill:"#cfcfcf"});
+  [["TN",208,"#222"],["TP",254,"#d32f2f"],["BN",520,"#222"],["BP",566,"#d32f2f"]].forEach(([r,y,c])=>{
+    el("line",{x1:60,y1:y,x2:805,y2:y,stroke:c,'stroke-width':2});
+    [48,819].forEach(x=>txt(x,YR[r]+6,r[1]==="P"?"+":"−",{fill:c,"font-size":18}))});
+  if(S.ver){
+    for(const r in YR)el("rect",{x:62,y:YR[r]-6,width:741,height:12,rx:4,fill:"#e0a050",opacity:.6});
+    for(let c=1;c<=30;c++){el("rect",{x:X(c)-7,y:272,width:14,height:96,rx:4,fill:"#e0a050",opacity:.6});el("rect",{x:X(c)-7,y:404,width:14,height:96,rx:4,fill:"#e0a050",opacity:.6})}
+  }
+  for(let c=1;c<=30;c++){txt(X(c),268,c);txt(X(c),513,c)}
+  for(const f in YF)[52,815].forEach(x=>txt(x,YF[f]+4,f));
+  const ag=id=>{const p=hole(id);el("rect",{x:p.x-4,y:p.y-4,width:8,height:8,rx:2,class:"h","data-h":id})};
+  for(let c=1;c<=30;c++){for(const f in YF)ag(f+c);for(const r in YR)ag(r+c)}
+  ["S+","S-"].forEach(id=>{const p=hole(id);el("circle",{cx:p.x,cy:p.y,r:5,class:"h","data-h":id,opacity:.55})});
+  /* componentes */
+  const capa=(s)=>el("g",{class:s===nuevo?"nuevo":""});
+  h.forEach(s=>{
+    if(s.tipo==="w"){
+      const g=capa(s),d=ruta(s);
+      el("path",{d,fill:"none",stroke:s.color,'stroke-width':6,'stroke-linecap':"round",class:"pe"},g);
+      [s.a,s.b].forEach(id=>{const p=hole(id);el("circle",{cx:p.x,cy:p.y,r:4,fill:"#999",class:"pe"},g)});
+      if(S.on&&completo()&&nivel(s))el("path",{d,class:"flow"},g);
+    }
+    if(s.tipo==="r"){
+      const g=capa(s),a=hole(s.a),b=hole(s.b),x=a.x;
+      el("line",{x1:x,y1:a.y,x2:x,y2:b.y,stroke:"#888",'stroke-width':3,class:"pe"},g);
+      el("rect",{x:x-8,y:a.y+9,width:16,height:b.y-a.y-18,rx:7,fill:"#d9b77c",class:"pe"},g);
+      ["#7a4a24","#111","#d32f2f","#c9a227"].forEach((c,n)=>el("rect",{x:x-8,y:b.y-19-n*8-(n===3?3:0),width:16,height:4,fill:c,class:"pe"},g));
+    }
+  });
+  if(hay("dip")){
+    const g=capa(P.find(s=>s.tipo==="dip")===nuevo?nuevo:null);
+    el("rect",{x:X(5)-13,y:350,width:101,height:72,rx:3,fill:"#1976d2"},g);
+    txt(X(5)+1,364,"ON",{fill:"#fff","font-size":12},g);
+    for(let n=0;n<4;n++){const x=X(5+n),v=S.sw[n]||0,util=n===0||n===1&&!G[S.k].n;
+      const t=el("g",util?{class:"click","data-sw":n,tabindex:0,role:"button","aria-label":"Interruptor "+(n+1)}:{},g);
+      el("rect",{x:x-11,y:366,width:22,height:56,fill:"transparent"},t);
+      el("rect",{x:x-6,y:368,width:12,height:34,rx:2,fill:"#0d47a1"},t);
+      el("rect",{x:x-5,y:v?369:387,width:10,height:14,rx:2,fill:v?"#ffb627":"#eee"},t);
+      txt(x,417,n+1,{fill:"#fff","font-size":13,"font-weight":700},t);
+    }
+  }
+  if(hay("ci")){
+    const g=capa(nuevo&&nuevo.tipo==="ci"?nuevo:null),p=pines(S.k);
+    for(let c=15;c<=21;c++){el("rect",{x:X(c)-4,y:356,width:8,height:14,fill:"#999",class:"pe"},g);el("rect",{x:X(c)-4,y:402,width:8,height:14,fill:"#999",class:"pe"},g)}
+    el("rect",{x:X(15)-12,y:367,width:174,height:38,rx:4,fill:"#333",class:"pe"},g);
+    el("path",{d:`M${X(15)-12} 379a7 7 0 0 1 0 14z`,fill:"#111",class:"pe"},g);
+    el("circle",{cx:X(15),cy:397,r:3,fill:"#fff",class:"pe"},g);
+    txt(X(18),391,G[S.k].chip,{fill:"#fff","font-size":14,"font-weight":700},g);
+  }
+  if(hay("led")){
+    const g=capa(nuevo&&nuevo.tipo==="led"?nuevo:null),x=(X(27)+X(28))/2,on=luce();
+    el("path",{d:`M${X(27)} 412L${X(27)+6} 398V386M${X(28)} 412V386`,stroke:"#888",'stroke-width':3,fill:"none",class:"pe"},g);
+    if(on)el("circle",{cx:x,cy:366,r:34,fill:"#ff3b30",opacity:.35,class:"pe"},g);
+    el("path",{d:`M${x-13} 388V362a13 13 0 0 1 26 0V388z`,fill:on?"#ff3b30":"#7b1f1f",class:"pe"},g);
+  }
+  /* señales 0 / 1 */
+  if(completo()&&S.on){
+    const et=(x,y,n,v)=>{el("rect",{x:x-22,y:y-13,width:44,height:19,rx:9,fill:v?"#ffb627":"#455a64",class:"pe"});txt(x,y+1,n+" = "+v,{fill:v?"#111":"#fff","font-weight":700,"font-size":12})};
+    et(X(3),452,"A",S.sw[0]);if(!G[S.k].n)et(X(8)+4,472,"B",S.sw[1]);et(X(27)+12,336,"S",salida());
+  }
+  if(S.first)svg.querySelector(`[data-h="${S.first}"]`).classList.add("first");
+  if(S.pista&&S.modo==="tu"&&!esPieza(P[S.i]))[P[S.i].a,P[S.i].b].forEach(id=>svg.querySelector(`[data-h="${id}"]`).classList.add("pista"));
+}
+/* ¿lleva este cable un 1 (tensión)? */
+function nivel(s){
+  if(s.via==="sup+"||s.via==="der+"||["TP15","TP5","TP6"].includes(s.a))return 1;
+  if(s.a==="d5")return S.sw[0];
+  if(s.a==="c6")return S.sw[1];
+  if(s.b.endsWith("27"))return salida();
+  return 0;
+}
+/* ---------- paneles ---------- */
+const $=id=>document.getElementById(id);
+function msg(t,c=""){$("msg").innerHTML=t;$("msg").className="msg "+c}
+function panel(){
+  const s=P[S.i],g=G[S.k],t=$("texto"),b=$("botones");
+  const fin=completo()&&(S.modo==="paso"||S.i===P.length-1);
+  if(S.modo==="paso"){
+    t.innerHTML=`<div class="paso">Paso ${S.i+1} de ${P.length}</div><p>${s.t}</p>`+(fin?`<p><b>${S.k}</b>: ${g.eq}. ${g.frase}</p>`:"");
+    b.innerHTML=`<button data-a="ant" ${S.i?"":"disabled"}>◀ Anterior</button><button class="pri" data-a="sig" ${fin?"disabled":""}>Siguiente ▶</button><button data-a="todo">⏭ Ver montado</button><button data-a="cero">↺</button>`;
+  }else{
+    const cab=P.filter(p=>!esPieza(p)),n=P.slice(0,S.i).filter(p=>!esPieza(p)).length;
+    t.innerHTML=fin?`<div class="paso">✅ Montaje terminado</div><p>${s.t}</p><p><b>${S.k}</b>: ${g.eq}. ${g.frase}</p>`
+      :`<div class="paso">Conexión ${n+1} de ${cab.length} · ${s.tipo==="r"?"resistencia":"cable"}</div><p>${s.o}</p><p class="muted">Toca un agujero y después otro. Vale cualquiera que esté unido al punto correcto.</p>`;
+    b.innerHTML=(fin?"":`<button data-a="pista">💡 Pista</button>`)+`<button data-a="cero">↺ Empezar de nuevo</button>`;
+  }
+  $("ttab").textContent="Tabla de verdad · "+S.k;
+  const una=!!g.n,filas=una?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
+  const act=S.sw.slice(0,una?1:2).join("");
+  if(completo()&&S.on)S.visto[act]=1;
+  $("tabla").innerHTML=`<table><tr><th>A</th>${una?"":"<th>B</th>"}<th>S (LED)</th></tr>`+filas.map(f=>{
+    const key=f.join("");return`<tr class="${completo()&&S.on&&key===act?"act":""}">${f.map(v=>`<td>${v}</td>`).join("")}<td>${S.visto[key]?g.f(...f):"?"}</td></tr>`}).join("")+"</table><p class='muted'>Prueba cada combinación para descubrir la salida.</p>";
+  pinout();
+}
+function pinout(){
+  const p=pines(S.k),uso={14:"Vcc",7:"GND",[p.A]:"A",[p.Y]:"S"};if(p.B)uso[p.B]="B";
+  let h=`<svg viewBox="0 0 320 130" role="img" aria-label="Patillaje del chip"><rect x="20" y="35" width="280" height="60" rx="6" fill="#333"/><path d="M20 55a10 10 0 0 1 0 20z" fill="#12312c"/>`;
+  for(let n=1;n<=14;n++){const x=40+(colPin(n)-15)*40,ab=n<=7,u=uso[n];
+    h+=`<rect x="${x-7}" y="${ab?95:23}" width="14" height="12" fill="${u?"#ffb627":"#999"}"/><text x="${x}" y="${ab?88:49}" fill="#fff" font-size="11" text-anchor="middle">${n}</text>`;
+    if(u)h+=`<text x="${x}" y="${ab?124:16}" fill="#ffb627" font-weight="700" font-size="13" text-anchor="middle">${u}</text>`}
+  h+=`<text x="160" y="70" fill="#fff" font-weight="700" font-size="14" text-anchor="middle">${G[S.k].chip} · ${S.k}</text></svg>`;
+  $("tchip").textContent="Patillas del "+G[S.k].chip;$("pinout").innerHTML=h;
+  $("nchip").textContent=(S.k==="NOT"?"Tiene 6 puertas NOT; aquí usamos la primera.":"Tiene 4 puertas iguales; aquí usamos la primera.")+(S.k==="NOR"?" ¡Ojo! En el 74HC02 la salida es la pata 1, al revés que en los demás.":"");
+}
+function pinta(){dibuja();panel()}
+function reinicia(){S.i=0;S.on=false;S.sw=[0,0];S.first=null;S.visto={};S.pista=false;msg("");
+  if(S.modo==="tu")saltaPiezas();pinta()}
+function saltaPiezas(){while(S.i<P.length-1&&esPieza(P[S.i]))S.i++}
+/* ---------- interacción ---------- */
+$("puertas").innerHTML=Object.keys(G).map(k=>`<button data-k="${k}" aria-pressed="${k===S.k}">${k}<small>${G[k].chip}</small></button>`).join("");
+$("puertas").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const fin=completo()&&S.modo==="paso";S.k=b.dataset.k;P=pasos(S.k);
+  document.querySelectorAll("[data-k]").forEach(x=>x.setAttribute("aria-pressed",x===b));reinicia();
+  if(fin){S.i=P.length-1;S.on=true;pinta()}};
+function modo(m){S.modo=m;$("m-paso").setAttribute("aria-pressed",m==="paso");$("m-tu").setAttribute("aria-pressed",m==="tu");reinicia()}
+$("m-paso").onclick=()=>modo("paso");$("m-tu").onclick=()=>modo("tu");
+$("ver").onclick=function(){S.ver=!S.ver;this.setAttribute("aria-pressed",S.ver);dibuja()};
+$("full").onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen()};
+$("botones").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;msg("");
+  if(a==="sig"&&S.i<P.length-1){S.i++;if(completo())S.on=true}
+  if(a==="ant"){S.i--;S.on=false}
+  if(a==="todo"){S.i=P.length-1;S.on=true}
+  if(a==="cero")return reinicia();
+  if(a==="pista"){S.pista=true;msg("Parpadean dos agujeros que sirven.")}
+  pinta()};
+function agujero(id){
+  if(S.modo!=="tu"||completo())return;
+  if(!S.first){S.first=id;msg("Ahora toca el segundo agujero.");return dibuja()}
+  if(S.first===id){S.first=null;msg("");return dibuja()}
+  const s=P[S.i],m=[hole(S.first).net,hole(id).net],q=[hole(s.a).net,hole(s.b).net];
+  S.first=null;
+  if(m[0]===m[1]){msg("✘ Esos dos agujeros ya están unidos por dentro: así no conectas nada.","ko");return dibuja()}
+  if(!(m[0]===q[0]&&m[1]===q[1]||m[0]===q[1]&&m[1]===q[0])){
+    const bien=m.filter(n=>q.includes(n)).length;
+    msg(bien?"✘ Un extremo está bien; revisa el otro.":"✘ Ahí no es. Activa «Ver por dentro» o pide una pista.","ko");return dibuja()}
+  S.i++;S.pista=false;saltaPiezas();msg("✔ Correcto.","ok");
+  if(completo()){S.on=true;msg("✔ ¡Circuito completo! Prueba los interruptores.","ok")}
+  pinta();
+}
+function activa(e){
+  const t=e.target;
+  if(t.closest("[data-on]")){S.on=!S.on;pinta();return}
+  const sw=t.closest("[data-sw]");if(sw){const n=+sw.dataset.sw;S.sw[n]^=1;pinta();if(!completo())msg("El LED no responderá hasta terminar el montaje.");else if(!S.on)msg("La fuente está apagada.");else msg("");return}
+  if(t.dataset.h){marca(t.dataset.h);agujero(t.dataset.h)}
+}
+svg.addEventListener("click",activa);
+svg.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activa(e)}});
+function marca(id){svg.querySelectorAll(".hv").forEach(x=>x.classList.remove("hv"));if(!id)return;const n=hole(id).net;
+  svg.querySelectorAll("[data-h]").forEach(x=>{if(hole(x.dataset.h).net===n)x.classList.add("hv")})}
+svg.addEventListener("pointerover",e=>{if(e.pointerType==="mouse")marca(e.target.dataset.h)});
+pinta();
+</script>
+</body>
+</html>
