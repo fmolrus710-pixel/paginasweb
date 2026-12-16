@@ -26,7 +26,7 @@ button.pri{background:var(--amber);color:#1d1a10;font-weight:700}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .side{display:flex;flex-direction:column;gap:12px}
 .lienzo{background:#f3f4f6;border-radius:14px;padding:6px;overflow-x:auto}
-svg.placa{display:block;width:100%;min-width:640px;height:auto;user-select:none;-webkit-user-select:none;font-family:var(--font)}
+svg.placa{display:block;width:100%;min-width:640px;height:auto;max-height:max(440px,56vh);user-select:none;-webkit-user-select:none;font-family:var(--font)}
 .h{fill:#3b3e3b;stroke:transparent;stroke-width:9;cursor:pointer}
 .h.hv{fill:#00bcd4;stroke:rgba(0,188,212,.35)}
 .h.first{fill:#ff9800;stroke:rgba(255,152,0,.6)}
@@ -44,6 +44,20 @@ td,th{border:1px solid var(--line);padding:4px}
 tr.act td{background:var(--amber);color:#1d1a10;font-weight:700}
 .muted{color:var(--muted);font-size:.9rem}
 .chip svg{display:block;width:100%;max-width:360px;margin:auto}
+.esq{background:#fff;color:#222;border-radius:14px;padding:8px 10px;margin-bottom:10px;overflow-x:auto}
+.esq svg{display:block;width:100%;min-width:560px;height:auto;max-height:30vh;font-family:var(--font)}
+.esq .cab{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.esq button{color:#222;background:#eef1f3;border-color:#bbb;min-height:34px;padding:4px 10px}
+.ahora{font-weight:700;color:#b35c00}
+.hidden{display:none!important}
+.ejs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ej{max-width:900px}.ej p{margin:.5em 0}
+.fases{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.fases span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.85rem;color:var(--muted)}
+.fases span.on{background:var(--amber);color:#1d1a10;font-weight:700}.fases span.ok{color:var(--ok);border-color:var(--ok)}
+.ej table{max-width:420px;margin:8px 0}.ej td button{min-width:60px;min-height:34px;padding:2px 8px;font-weight:700}
+.opc{display:flex;flex-direction:column;gap:8px;max-width:420px}
+select{font:inherit;padding:6px;border-radius:8px;min-height:40px}
 </style>
 </head>
 <body>
@@ -53,15 +67,19 @@ tr.act td{background:var(--amber);color:#1d1a10;font-weight:700}
   <div class="row">
     <button id="m-paso" aria-pressed="true">👣 Paso a paso</button>
     <button id="m-tu" aria-pressed="false">🔧 Móntalo tú</button>
+    <button id="m-ej" aria-pressed="false">📝 Ejercicios</button>
     <button id="ver" aria-pressed="false">👁 Ver por dentro</button>
     <button id="full">⛶ Pantalla completa</button>
   </div>
 </header>
 <div class="row puertas" id="puertas"></div>
-<div class="grid">
+<div class="ejs hidden" id="ejs"></div>
+<div class="card ej hidden" id="ej"></div>
+<div class="grid" id="sim">
   <div>
+    <div class="esq"><div class="cab"><div><b>Esquema con simbología</b> · <span class="ahora" id="ahora"></span></div><button id="norma">Símbolos: ANSI</button></div><svg id="esq" viewBox="0 0 890 300" aria-label="Esquema del circuito con símbolos"></svg></div>
     <div class="lienzo"><svg class="placa" id="svg" viewBox="0 0 890 590" aria-label="Protoboard con fuente, interruptores, circuito integrado y LED"></svg></div>
-    <p class="muted">Toca los interruptores 1 y 2 y el botón de la fuente. Pasa el ratón (o toca) un agujero para ver con cuáles está unido.</p>
+    <p class="muted">Toca los interruptores y el botón de la fuente. Pasa el ratón (o toca) un agujero para ver con cuáles está unido.</p>
   </div>
   <div class="side">
     <div class="card">
@@ -85,7 +103,29 @@ const G={
  XOR:{chip:"74HC86",eq:"S = A ⊕ B",f:(a,b)=>a^b,frase:"Se enciende si A y B son <b>distintos</b>."}
 };
 /* Patas de la primera puerta de cada chip */
-const pines=k=>k==="NOT"?{A:1,Y:2}:k==="NOR"?{Y:1,A:2,B:3}:{A:1,B:2,Y:3};
+const pines=k=>k==="NOT"?{in:[1],Y:2}:k==="NOR"?{in:[2,3],Y:1}:{in:[1,2],Y:3};
+const LET=["A","B","C"];
+/* Un circuito: n entradas y puertas {k, col (pata 1), in:[letra o nº de puerta anterior], fila (cable de cada entrada), fs (cable de salida)} */
+const simple=k=>{const n=G[k].n?1:2;return{n,res:"b",titulo:k,gates:[{k,col:15,in:LET.slice(0,n),fila:["d","c"],fs:k==="NOR"?"a":"d"}]}};
+/* ---------- ejercicios ---------- */
+const EJ=[
+ {titulo:"La sierra del taller",puertas:"1 puerta",
+  texto:"La sierra del taller de tecnología solo se pone en marcha si el <b>protector está bajado</b> <b>y</b> además se está <b>pulsando el botón</b> de arranque. Diseña el circuito.",
+  vars:["A: ¿Está bajado el protector? (1 = sí)","B: ¿Se pulsa el botón? (1 = sí)","S: ¿Gira la sierra? (1 = sí)"],
+  f:(a,b)=>a&b,opc:["S = A · B","S = A + B","S = A · B̅","S = A̅ + B"],ok:0,pista:"La sierra necesita las dos cosas a la vez.",
+  circ:{n:2,res:"b",titulo:"S = A · B",gates:[{k:"AND",col:15,in:["A","B"],fila:["d","c"],fs:"d"}]}},
+ {titulo:"El ventilador del aula",puertas:"2 puertas",
+  texto:"El ventilador del aula se enciende si <b>hace calor</b> y las ventanas <b>no están abiertas</b>. Diseña el circuito.",
+  vars:["A: ¿Hace calor? (1 = sí)","B: ¿Están abiertas las ventanas? (1 = sí)","S: ¿Funciona el ventilador? (1 = sí)"],
+  f:(a,b)=>a&(1-b),opc:["S = A · B","S = A · B̅","S = A̅ · B","S = A + B̅"],ok:1,pista:"Primero niega la condición de las ventanas y después únela con «y».",
+  circ:{n:2,res:"b",titulo:"S = A · B̅",gates:[{k:"NOT",col:11,in:["B"],fila:["c"],fs:"b"},{k:"AND",col:19,in:["A",0],fila:["d"],fs:"d"}]}},
+ {titulo:"La puerta del garaje",puertas:"2 puertas",
+  texto:"La puerta del garaje se abre si se pulsa el <b>mando</b> <b>o</b> el <b>botón de dentro</b>, pero solo cuando el sistema está <b>activado</b>. Diseña el circuito.",
+  vars:["A: ¿Se pulsa el mando? (1 = sí)","B: ¿Se pulsa el botón de dentro? (1 = sí)","C: ¿Está activado el sistema? (1 = sí)","S: ¿Se abre la puerta? (1 = sí)"],
+  f:(a,b,c)=>(a|b)&c,opc:["S = A + B · C","S = A · B + C","S = (A + B) · C","S = A + B + C"],ok:2,pista:"Agrupa con paréntesis las dos formas de pedir que se abra.",
+  circ:{n:3,res:"a",titulo:"S = (A + B) · C",gates:[{k:"OR",col:11,in:["A","B"],fila:["d","c"],fs:"d"},{k:"AND",col:19,in:[0,"C"],fila:[null,"b"],fs:"d"}]}}
+];
+const valor=(C,sw)=>{const v=[];C.gates.forEach(g=>v.push(G[g.k].f(...g.in.map(s=>typeof s==="number"?v[s]:sw[LET.indexOf(s)]))));return v};
 /* ---------- geometría (igual orientación que Tinkercad) ---------- */
 const X=c=>70+(c-1)*25;
 const YF={j:280,i:300,h:320,g:340,f:360,e:412,d:432,c:452,b:472,a:492};
@@ -97,44 +137,55 @@ function hole(id){
   if(YR[r]){const c=+id.slice(2);return{x:X(c),y:YR[r],net:r}}
   const f=id[0],c=+id.slice(1);return{x:X(c),y:YF[f],net:("fghij".includes(f)?"U":"L")+c};
 }
-const colPin=p=>p<=7?14+p:29-p;            /* 1..7 abajo (col 15..21), 14..8 arriba */
-/* ---------- conexiones de cada puerta ---------- */
-function pasos(k){
-  const p=pines(k),dos=!G[k].n,cA=colPin(p.A),cB=dos?colPin(p.B):0,cY=colPin(p.Y),L=[];
-  const w=(a,b,color,t,o,via)=>L.push({tipo:"w",a,b,color,t,o,via});
-  const res=(a,b,t,o)=>L.push({tipo:"r",a,b,t,o});
-  const pieza=(id,t)=>L.push({tipo:id,t});
-  w("S+","TP1","#e53935","<b>Fuente +</b> al raíl rojo (+). Todo ese raíl queda con tensión.","Lleva el <b>positivo de la fuente</b> al raíl + de arriba.","sup+");
-  w("S-","TN1","#333","<b>Fuente −</b> al raíl negro (−). Es la masa (GND), la referencia de 0 V.","Lleva el <b>negativo de la fuente</b> al raíl − de arriba.","sup-");
-  w("TN30","BN30","#333","Unimos el raíl − de arriba con el de abajo: <b>no vienen unidos</b>.","Haz que el raíl <b>−</b> de abajo también sea masa.","der-");
-  w("TP30","BP30","#e53935","Unimos también los raíles +. En este montaje no es imprescindible, pero es una buena costumbre.","Haz que el raíl <b>+</b> de abajo también tenga tensión.","der+");
-  pieza("dip","Colocamos los <b>interruptores DIP</b> a caballo sobre el canal central. Así cada pata queda en una columna distinta.");
-  pieza("ci",`Colocamos el chip <b>${G[k].chip}</b> sobre el canal. El punto marca la <b>pata 1</b>: abajo a la izquierda. Se cuentan en sentido antihorario.`);
-  w("TP15","i15","#e53935",`Alimentamos el chip: <b>pata 14 (Vcc)</b> al +.`,"Alimenta el chip: <b>pata 14 (Vcc)</b> al positivo.");
-  w("b21","BN21","#333",`<b>Pata 7 (GND)</b> al −. Sin las patas 14 y 7 el chip no funciona.`,"Conecta la <b>pata 7 (GND)</b> del chip a masa.");
-  w("TP5","i5","#e53935","El + llega a un lado del <b>interruptor 1</b>.","Lleva el positivo a la pata de arriba del <b>interruptor 1</b>.");
-  if(dos)w("TP6","i6","#e53935","El + llega a un lado del <b>interruptor 2</b>.","Lleva el positivo a la pata de arriba del <b>interruptor 2</b>.");
-  res("b5","BN5","Resistencia <b>pull-down</b> (1 kΩ) en la salida del interruptor 1: con el interruptor abierto, la entrada A queda a <b>0</b> y no «al aire».","Pon la <b>resistencia pull-down</b> del interruptor 1: de su pata de abajo a masa.");
-  if(dos)res("b6","BN6","Segunda resistencia <b>pull-down</b>, para la entrada B.","Pon la <b>resistencia pull-down</b> del interruptor 2.");
-  w("d5","d"+cA,"#2e9d4f",`<b>Entrada A</b>: del interruptor 1 a la <b>pata ${p.A}</b> del chip.`,`<b>Entrada A</b>: une el interruptor 1 con la <b>pata ${p.A}</b> del chip.`);
-  if(dos)w("c6","c"+cB,"#2e9d4f",`<b>Entrada B</b>: del interruptor 2 a la <b>pata ${p.B}</b> del chip.`,`<b>Entrada B</b>: une el interruptor 2 con la <b>pata ${p.B}</b> del chip.`);
-  pieza("led","Colocamos el <b>LED</b>: ánodo (+, pata doblada) en la columna 27 y cátodo (−) en la 28.");
-  const fy=k==="NOR"?"a":"d";
-  w(fy+cY,fy+"27","#2e9d4f",`<b>Salida S</b>: de la <b>pata ${p.Y}</b> del chip al ánodo del LED.`,`<b>Salida</b>: lleva la <b>pata ${p.Y}</b> del chip al ánodo del LED (columna 27).`);
-  res("b28","BN28","Resistencia del LED (1 kΩ) del cátodo a masa: limita la corriente. ¡Circuito cerrado!","Cierra el circuito: <b>resistencia</b> del cátodo del LED (columna 28) a masa.");
-  L.push({tipo:"on",t:"Enciende la fuente (ajustada a <b>5 V</b>) y juega con los interruptores. Comprueba la tabla de verdad."});
+const colPin=(p,c0)=>p<=7?c0+p-1:c0+14-p;   /* 1..7 abajo, 14..8 arriba */
+/* ---------- conexiones de cada circuito ---------- */
+function pasos(C){
+  const L=[],varios=C.gates.length>1,nom=i=>`${G[C.gates[i].k].chip}${varios?" ("+C.gates[i].k+")":""}`;
+  const w=(a,b,color,t,o,hl,sig,via)=>L.push({tipo:"w",a,b,color,t,o,hl,sig,via});
+  const res=(a,b,t,o,hl)=>L.push({tipo:"r",a,b,t,o,hl});
+  const pieza=(id,t,hl)=>L.push({tipo:id,t,hl});
+  w("S+","TP1","#e53935","<b>Fuente +</b> al raíl rojo (+). Todo ese raíl queda con tensión.","Lleva el <b>positivo de la fuente</b> al raíl + de arriba.",["src","pos"],"V","sup+");
+  w("S-","TN1","#333","<b>Fuente −</b> al raíl negro (−). Es la masa (GND), la referencia de 0 V.","Lleva el <b>negativo de la fuente</b> al raíl − de arriba.",["src","neg"],null,"sup-");
+  w("TN30","BN30","#333","Unimos el raíl − de arriba con el de abajo: <b>no vienen unidos</b>.","Haz que el raíl <b>−</b> de abajo también sea masa.",["neg"],null,"der-");
+  w("TP30","BP30","#e53935","Unimos también los raíles +. En este montaje no es imprescindible, pero es una buena costumbre.","Haz que el raíl <b>+</b> de abajo también tenga tensión.",["pos"],"V","der+");
+  pieza("dip","Colocamos los <b>interruptores DIP</b> a caballo sobre el canal central. Así cada pata queda en una columna distinta.",LET.slice(0,C.n).map(l=>"sw"+l));
+  pieza("ci",(varios?"Colocamos los chips <b>":"Colocamos el chip <b>")+C.gates.map((g,i)=>nom(i)).join("</b> y <b>")+"</b> sobre el canal. El punto marca la <b>pata 1</b>: abajo a la izquierda. Se cuentan en sentido antihorario.",C.gates.map((g,i)=>"g"+i));
+  C.gates.forEach((g,i)=>{
+    w("TP"+g.col,"i"+g.col,"#e53935",`Alimentamos el chip <b>${nom(i)}</b>: <b>pata 14 (Vcc)</b> al +.`,`Alimenta el chip <b>${nom(i)}</b>: <b>pata 14 (Vcc)</b> al positivo.`,["vcc"+i],"V");
+    const c=g.col+6;
+    w("a"+c,"BN"+c,"#333",`<b>Pata 7 (GND)</b> del ${nom(i)} al −. Sin las patas 14 y 7 el chip no funciona.`,`Conecta la <b>pata 7 (GND)</b> del chip <b>${nom(i)}</b> a masa.`,["gnd"+i],null);
+  });
+  for(let n=0;n<C.n;n++){const c=5+n,l=LET[n];
+    w("TP"+c,"i"+c,"#e53935",`El + llega a un lado del <b>interruptor ${n+1}</b> (entrada ${l}).`,`Lleva el positivo a la pata de arriba del <b>interruptor ${n+1}</b>.`,["sw"+l],"V");
+    res(C.res+c,"BN"+c,`Resistencia <b>pull-down</b> (1 kΩ) del interruptor ${n+1}: con el interruptor abierto, la entrada ${l} queda a <b>0</b> y no «al aire».`,`Pon la <b>resistencia pull-down</b> del interruptor ${n+1}: de su pata de abajo a masa.`,["r"+l]);
+  }
+  C.gates.forEach((g,i)=>{const p=pines(g.k);
+    g.in.forEach((s,j)=>{const dest=colPin(p.in[j],g.col);
+      if(typeof s==="number"){const o=C.gates[s],po=pines(o.k).Y,a=o.fs+colPin(po,o.col);
+        w(a,o.fs+dest,"#f28c00",`<b>De una puerta a otra</b>: la salida (pata ${po}) del ${nom(s)} entra en la <b>pata ${p.in[j]}</b> del ${nom(i)}.`,`Une la <b>salida (pata ${po}) del ${nom(s)}</b> con la <b>pata ${p.in[j]} del ${nom(i)}</b>.`,[`w${i}_${j}`],s);
+      }else{const n=LET.indexOf(s),f=g.fila[j];
+        w(f+(5+n),f+dest,"#2e9d4f",`<b>Entrada ${s}</b>: del interruptor ${n+1} a la <b>pata ${p.in[j]}</b> del ${nom(i)}.`,`<b>Entrada ${s}</b>: une el interruptor ${n+1} con la <b>pata ${p.in[j]}</b> del ${nom(i)}.`,[`w${i}_${j}`],s);
+      }
+    });
+  });
+  pieza("led","Colocamos el <b>LED</b>: ánodo (+, pata doblada) en la columna 27 y cátodo (−) en la 28.",["led"]);
+  const last=C.gates.length-1,g=C.gates[last],p=pines(g.k);
+  w(g.fs+colPin(p.Y,g.col),g.fs+"27","#2e9d4f",`<b>Salida S</b>: de la <b>pata ${p.Y}</b> del ${nom(last)} al ánodo del LED.`,`<b>Salida</b>: lleva la <b>pata ${p.Y}</b> del ${nom(last)} al ánodo del LED (columna 27).`,["out"],last);
+  res("b28","BN28","Resistencia del LED (1 kΩ) del cátodo a masa: limita la corriente. ¡Circuito cerrado!","Cierra el circuito: <b>resistencia</b> del cátodo del LED (columna 28) a masa.",["rled"]);
+  L.push({tipo:"on",t:"Enciende la fuente (ajustada a <b>5 V</b>) y juega con los interruptores. Comprueba la tabla de verdad.",hl:[]});
   return L;
 }
 /* ---------- estado ---------- */
-const S={k:"AND",modo:"paso",i:0,on:false,sw:[0,0],ver:false,first:null,visto:{},pista:false};
-let P=pasos(S.k);
+const S={k:"AND",modo:"paso",i:0,on:false,sw:[0,0,0],ver:false,first:null,visto:{},pista:false,iec:false,
+  ej:null,fase:0,tab:[],sel:[],fb:""};
+let C=simple("AND"),P=pasos(C);
 const esPieza=s=>["dip","ci","led","on"].includes(s.tipo);
 function hechos(){ /* elementos ya puestos */
   if(S.modo==="paso")return P.slice(0,S.i+1);
   return P.filter((s,n)=>esPieza(s)&&s.tipo!=="on"||n<S.i);
 }
 const completo=()=>S.i>=P.length-1;
-const salida=()=>G[S.k].f(S.sw[0],S.sw[1]);
+const salida=()=>valor(C,S.sw)[C.gates.length-1];
 const luce=()=>completo()&&S.on&&!!salida();
 /* ---------- dibujo ---------- */
 const svg=document.getElementById("svg"),NS="http://www.w3.org/2000/svg";
@@ -178,7 +229,7 @@ function dibuja(){
   for(let c=1;c<=30;c++){for(const f in YF)ag(f+c);for(const r in YR)ag(r+c)}
   ["S+","S-"].forEach(id=>{const p=hole(id);el("circle",{cx:p.x,cy:p.y,r:5,class:"h","data-h":id,opacity:.55})});
   /* componentes */
-  const capa=(s)=>el("g",{class:s===nuevo?"nuevo":""});
+  const capa=(s)=>el("g",{class:s&&s===nuevo?"nuevo":""});
   h.forEach(s=>{
     if(s.tipo==="w"){
       const g=capa(s),d=ruta(s);
@@ -197,7 +248,7 @@ function dibuja(){
     const g=capa(P.find(s=>s.tipo==="dip")===nuevo?nuevo:null);
     el("rect",{x:X(5)-13,y:350,width:101,height:72,rx:3,fill:"#1976d2"},g);
     txt(X(5)+1,364,"ON",{fill:"#fff","font-size":12},g);
-    for(let n=0;n<4;n++){const x=X(5+n),v=S.sw[n]||0,util=n===0||n===1&&!G[S.k].n;
+    for(let n=0;n<4;n++){const x=X(5+n),v=S.sw[n]||0,util=n<C.n;
       const t=el("g",util?{class:"click","data-sw":n,tabindex:0,role:"button","aria-label":"Interruptor "+(n+1)}:{},g);
       el("rect",{x:x-11,y:366,width:22,height:56,fill:"transparent"},t);
       el("rect",{x:x-6,y:368,width:12,height:34,rx:2,fill:"#0d47a1"},t);
@@ -205,14 +256,14 @@ function dibuja(){
       txt(x,417,n+1,{fill:"#fff","font-size":13,"font-weight":700},t);
     }
   }
-  if(hay("ci")){
-    const g=capa(nuevo&&nuevo.tipo==="ci"?nuevo:null),p=pines(S.k);
-    for(let c=15;c<=21;c++){el("rect",{x:X(c)-4,y:356,width:8,height:14,fill:"#999",class:"pe"},g);el("rect",{x:X(c)-4,y:402,width:8,height:14,fill:"#999",class:"pe"},g)}
-    el("rect",{x:X(15)-12,y:367,width:174,height:38,rx:4,fill:"#333",class:"pe"},g);
-    el("path",{d:`M${X(15)-12} 379a7 7 0 0 1 0 14z`,fill:"#111",class:"pe"},g);
-    el("circle",{cx:X(15),cy:397,r:3,fill:"#fff",class:"pe"},g);
-    txt(X(18),391,G[S.k].chip,{fill:"#fff","font-size":14,"font-weight":700},g);
-  }
+  if(hay("ci"))C.gates.forEach(q=>{
+    const g=capa(nuevo&&nuevo.tipo==="ci"?nuevo:null),x0=X(q.col);
+    for(let c=q.col;c<=q.col+6;c++){el("rect",{x:X(c)-4,y:356,width:8,height:14,fill:"#999",class:"pe"},g);el("rect",{x:X(c)-4,y:402,width:8,height:14,fill:"#999",class:"pe"},g)}
+    el("rect",{x:x0-12,y:367,width:174,height:38,rx:4,fill:"#333",class:"pe"},g);
+    el("path",{d:`M${x0-12} 379a7 7 0 0 1 0 14z`,fill:"#111",class:"pe"},g);
+    el("circle",{cx:x0,cy:397,r:3,fill:"#fff",class:"pe"},g);
+    txt(x0+75,391,G[q.k].chip,{fill:"#fff","font-size":14,"font-weight":700},g);
+  });
   if(hay("led")){
     const g=capa(nuevo&&nuevo.tipo==="led"?nuevo:null),x=(X(27)+X(28))/2,on=luce();
     el("path",{d:`M${X(27)} 412L${X(27)+6} 398V386M${X(28)} 412V386`,stroke:"#888",'stroke-width':3,fill:"none",class:"pe"},g);
@@ -222,70 +273,189 @@ function dibuja(){
   /* señales 0 / 1 */
   if(completo()&&S.on){
     const et=(x,y,n,v)=>{el("rect",{x:x-22,y:y-13,width:44,height:19,rx:9,fill:v?"#ffb627":"#455a64",class:"pe"});txt(x,y+1,n+" = "+v,{fill:v?"#111":"#fff","font-weight":700,"font-size":12})};
-    et(X(3),452,"A",S.sw[0]);if(!G[S.k].n)et(X(8)+4,472,"B",S.sw[1]);et(X(27)+12,336,"S",salida());
+    for(let n=0;n<C.n;n++)et(X(2)+4,300+n*22,LET[n],S.sw[n]);et(X(27)+12,336,"S",salida());
   }
   if(S.first)svg.querySelector(`[data-h="${S.first}"]`).classList.add("first");
   if(S.pista&&S.modo==="tu"&&!esPieza(P[S.i]))[P[S.i].a,P[S.i].b].forEach(id=>svg.querySelector(`[data-h="${id}"]`).classList.add("pista"));
 }
 /* ¿lleva este cable un 1 (tensión)? */
 function nivel(s){
-  if(s.via==="sup+"||s.via==="der+"||["TP15","TP5","TP6"].includes(s.a))return 1;
-  if(s.a==="d5")return S.sw[0];
-  if(s.a==="c6")return S.sw[1];
-  if(s.b.endsWith("27"))return salida();
-  return 0;
+  if(s.sig==="V")return 1;
+  if(typeof s.sig==="number")return valor(C,S.sw)[s.sig];
+  return s.sig?S.sw[LET.indexOf(s.sig)]:0;
+}
+/* ---------- esquema con simbología ---------- */
+const esq=document.getElementById("esq");
+function esquema(){
+  esq.innerHTML="";
+  const act=new Set(completo()?[]:P[S.i].hl),hec=new Set();hechos().forEach((s,n)=>{if(S.modo==="tu"||n<S.i)s.hl.forEach(x=>hec.add(x))});
+  const col=id=>completo()?"#263238":act.has(id)?"#f57c00":hec.has(id)?"#1b7f4b":"#b4bcc2";
+  const grupo=id=>el("g",act.has(id)&&!completo()?{class:"nuevo"}:{},esq);
+  const linea=(id,d,extra={})=>{const g=grupo(id);if(act.has(id)&&!completo())el("path",{d,fill:"none",stroke:"#ffd9a8","stroke-width":10,"stroke-linecap":"round"},g);el("path",Object.assign({d,fill:"none",stroke:col(id),"stroke-width":act.has(id)?3.5:2.2},extra),g)};
+  const t=(x,y,s,id,a={})=>txt(x,y,s,Object.assign({fill:id?col(id):"#555","font-size":12,"font-weight":700},a),esq);
+  const punto=(x,y,id)=>el("circle",{cx:x,cy:y,r:3.5,fill:col(id)},esq);
+  const Y0=26,Y1=280,n=C.n,v=valor(C,S.sw),vivo=completo()&&S.on;
+  /* alimentación */
+  linea("pos",`M40 ${Y0}H860`);linea("neg",`M40 ${Y1}H860`);
+  t(872,Y0+5,"+","pos",{"font-size":18});t(872,Y1+5,"−","neg",{"font-size":18});
+  linea("src",`M40 ${Y0}V138M26 138H54M33 148H47M40 148V${Y1}`);t(22,128,"5 V","src");
+  /* entradas */
+  const ys=n===1?[120]:n===2?[90,150]:[70,120,170];
+  const nodo=[];
+  ys.forEach((y,i)=>{const l=LET[i],xr=200+i*30,sw=S.sw[i];nodo.push([xr,y]);
+    linea("sw"+l,`M90 ${Y0}V${y}H120M120 ${y}L150 ${sw&&completo()?y-1:y-13}M154 ${y}H${xr}`);
+    punto(90,Y0,"sw"+l);el("circle",{cx:120,cy:y,r:3,fill:col("sw"+l)},esq);el("circle",{cx:154,cy:y,r:3,fill:col("sw"+l)},esq);
+    t(137,y-18,"SW"+(i+1),"sw"+l);
+    linea("r"+l,`M${xr} ${y}V205M${xr-7} 205h14v40h-14zM${xr} 245V${Y1}`);punto(xr,y,"r"+l);punto(xr,Y1,"r"+l);
+    t(xr-14,229,"1k","r"+l,{"font-size":10});
+    t(xr+4,y-7,l+(vivo?" = "+sw:""),"sw"+l,{"font-size":14,"text-anchor":"start"});
+  });
+  /* puertas */
+  const gx=C.gates.length>1?[390,570]:[450];
+  const gy=C.gates.length===1?[ys.length===1?120:120]:(C.n===2?[150,104]:[95,152]);
+  const sal=[];
+  C.gates.forEach((q,i)=>{
+    const x=gx[i],y=gy[i],id="g"+i,p=pines(q.k),iny=q.in.length===1?[y]:[y-14,y+14];
+    const not=["NOT","NAND","NOR"].includes(q.k),g=grupo(id),st={fill:"#fff",stroke:col(id),"stroke-width":act.has(id)?3.5:2.4};
+    let fin=x+60;
+    if(S.iec){el("rect",Object.assign({x,y:y-30,width:60,height:60},st),g);
+      txt(x+30,y+6,{AND:"&",NAND:"&",OR:"≥1",NOR:"≥1",XOR:"=1",NOT:"1"}[q.k],{fill:col(id),"font-size":20,"font-weight":700},g);
+    }else if(q.k==="NOT"){el("path",Object.assign({d:`M${x} ${y-26}L${x+50} ${y}L${x} ${y+26}Z`},st),g);fin=x+50}
+    else if(q.k==="AND"||q.k==="NAND")el("path",Object.assign({d:`M${x} ${y-28}H${x+30}A28 28 0 0 1 ${x+30} ${y+28}H${x}Z`},st),g),fin=x+58;
+    else{el("path",Object.assign({d:`M${x} ${y-28}Q${x+40} ${y-28} ${x+62} ${y}Q${x+40} ${y+28} ${x} ${y+28}Q${x+16} ${y} ${x} ${y-28}Z`},st),g);fin=x+62;
+      if(q.k==="XOR")el("path",{d:`M${x-8} ${y-28}Q${x+8} ${y} ${x-8} ${y+28}`,fill:"none",stroke:col(id),"stroke-width":2.4},g)}
+    if(not){el("circle",Object.assign({cx:fin+5,cy:y,r:5},st),g);fin+=10}
+    sal.push([fin,y]);
+    t(x+16,y-36,G[q.k].chip,id,{"text-anchor":"start"});
+    /* alimentación del chip */
+    linea("vcc"+i,`M${x+10} ${Y0}V${y-(S.iec?30:q.k==="NOT"?21:28)}`,{"stroke-dasharray":"5 4"});t(x+22,Y0+15,"14","vcc"+i,{"font-size":10});punto(x+10,Y0,"vcc"+i);
+    linea("gnd"+i,`M${x+10} ${y+(S.iec?30:q.k==="NOT"?21:28)}V${Y1}`,{"stroke-dasharray":"5 4"});t(x+20,Y1-6,"7","gnd"+i,{"font-size":10});punto(x+10,Y1,"gnd"+i);
+    q.in.forEach((s,j)=>{
+      const wid=`w${i}_${j}`,[ax,ay]=typeof s==="number"?sal[s]:nodo[LET.indexOf(s)],by=iny[j];
+      const curva=!S.iec&&["OR","NOR","XOR"].includes(q.k)?(q.k==="XOR"?-2:6):0;
+      const mx=typeof s==="number"?ax+25:x-30-j*14;
+      linea(wid,`M${ax} ${ay}H${mx}V${by}H${x+curva}`);
+      t(x-9,by-5,p.in[j],wid,{"font-size":10});
+    });
+    t(fin+9,y-6,p.Y,i===C.gates.length-1?"out":id,{"font-size":10});
+  });
+  /* salida */
+  const [ox,oy]=sal[sal.length-1];
+  linea("out",`M${ox} ${oy}H760V170`);
+  const gl=grupo("led");
+  if(luce())el("circle",{cx:760,cy:185,r:24,fill:"#ff3b30",opacity:.3},gl);
+  el("path",{d:"M748 172H772L760 194ZM748 194H772",fill:luce()?"#ff3b30":"#fff",stroke:col("led"),"stroke-width":2.4},gl);
+  linea("led","M777 176l13 -9m-6 0h6v6M779 188l13 -9m-6 0h6v6");
+  linea("rled",`M760 194V215M753 215h14v40h-14zM760 255V${Y1}`);punto(760,Y1,"rled");t(742,239,"1k","rled",{"font-size":10});
+  t(760,oy-10,"S"+(vivo?" = "+v[v.length-1]:""),"out",{"font-size":14});
+  t(818,190,"LED","led");
+  const nombres={src:"la fuente de 5 V",pos:"la línea de +",neg:"la línea de masa (−)"};
+  const s=P[S.i];
+  $("ahora").textContent=completo()?C.titulo+" · circuito completo":s.tipo==="w"&&s.via?"Ahora: "+(s.hl.length>1?"fuente y ":"")+(s.hl.includes("pos")?"línea +":"línea − (masa)"):"Ahora: la parte en naranja";
 }
 /* ---------- paneles ---------- */
 const $=id=>document.getElementById(id);
 function msg(t,c=""){$("msg").innerHTML=t;$("msg").className="msg "+c}
 function panel(){
-  const s=P[S.i],g=G[S.k],t=$("texto"),b=$("botones");
+  const s=P[S.i],t=$("texto"),b=$("botones");
   const fin=completo()&&(S.modo==="paso"||S.i===P.length-1);
+  const resumen=S.ej===null?`<p><b>${S.k}</b>: ${G[S.k].eq}. ${G[S.k].frase}</p>`
+    :`<p><b>${EJ[S.ej].titulo}</b>: ${C.titulo}. Comprueba que la tabla coincide con la que hiciste.</p><p><b>Ahora repítelo en Tinkercad.</b> Necesitas: fuente de 5 V, protoboard, interruptor DIP, ${C.gates.map(g=>g.k+" "+G[g.k].chip).join(", ")}, 1 LED y ${C.n+1} resistencias de 1 kΩ.</p>`;
   if(S.modo==="paso"){
-    t.innerHTML=`<div class="paso">Paso ${S.i+1} de ${P.length}</div><p>${s.t}</p>`+(fin?`<p><b>${S.k}</b>: ${g.eq}. ${g.frase}</p>`:"");
+    t.innerHTML=`<div class="paso">Paso ${S.i+1} de ${P.length}</div><p>${s.t}</p>`+(fin?resumen:"");
     b.innerHTML=`<button data-a="ant" ${S.i?"":"disabled"}>◀ Anterior</button><button class="pri" data-a="sig" ${fin?"disabled":""}>Siguiente ▶</button><button data-a="todo">⏭ Ver montado</button><button data-a="cero">↺</button>`;
   }else{
     const cab=P.filter(p=>!esPieza(p)),n=P.slice(0,S.i).filter(p=>!esPieza(p)).length;
-    t.innerHTML=fin?`<div class="paso">✅ Montaje terminado</div><p>${s.t}</p><p><b>${S.k}</b>: ${g.eq}. ${g.frase}</p>`
+    t.innerHTML=fin?`<div class="paso">✅ Montaje terminado</div>${resumen}`
       :`<div class="paso">Conexión ${n+1} de ${cab.length} · ${s.tipo==="r"?"resistencia":"cable"}</div><p>${s.o}</p><p class="muted">Toca un agujero y después otro. Vale cualquiera que esté unido al punto correcto.</p>`;
-    b.innerHTML=(fin?"":`<button data-a="pista">💡 Pista</button>`)+`<button data-a="cero">↺ Empezar de nuevo</button>`;
+    b.innerHTML=(fin?"":`<button data-a="pista">💡 Pista</button>`)+`<button data-a="cero">↺ Empezar de nuevo</button>`+(S.ej!==null?`<button data-a="enun">📝 Volver al ejercicio</button>`:"");
   }
-  $("ttab").textContent="Tabla de verdad · "+S.k;
-  const una=!!g.n,filas=una?[[0],[1]]:[[0,0],[0,1],[1,0],[1,1]];
-  const act=S.sw.slice(0,una?1:2).join("");
+  $("ttab").textContent="Tabla de verdad · "+C.titulo;
+  const filas=combos(C.n),act=S.sw.slice(0,C.n).join("");
   if(completo()&&S.on)S.visto[act]=1;
-  $("tabla").innerHTML=`<table><tr><th>A</th>${una?"":"<th>B</th>"}<th>S (LED)</th></tr>`+filas.map(f=>{
-    const key=f.join("");return`<tr class="${completo()&&S.on&&key===act?"act":""}">${f.map(v=>`<td>${v}</td>`).join("")}<td>${S.visto[key]?g.f(...f):"?"}</td></tr>`}).join("")+"</table><p class='muted'>Prueba cada combinación para descubrir la salida.</p>";
+  $("tabla").innerHTML=`<table><tr>${LET.slice(0,C.n).map(l=>`<th>${l}</th>`).join("")}<th>S (LED)</th></tr>`+filas.map(f=>{
+    const key=f.join(""),q=valor(C,f);return`<tr class="${completo()&&S.on&&key===act?"act":""}">${f.map(v=>`<td>${v}</td>`).join("")}<td>${S.visto[key]?q[q.length-1]:"?"}</td></tr>`}).join("")+"</table><p class='muted'>Prueba cada combinación para descubrir la salida.</p>";
   pinout();
 }
+const combos=n=>Array.from({length:2**n},(_,c)=>Array.from({length:n},(_,i)=>(c>>(n-1-i))&1));
 function pinout(){
-  const p=pines(S.k),uso={14:"Vcc",7:"GND",[p.A]:"A",[p.Y]:"S"};if(p.B)uso[p.B]="B";
-  let h=`<svg viewBox="0 0 320 130" role="img" aria-label="Patillaje del chip"><rect x="20" y="35" width="280" height="60" rx="6" fill="#333"/><path d="M20 55a10 10 0 0 1 0 20z" fill="#12312c"/>`;
-  for(let n=1;n<=14;n++){const x=40+(colPin(n)-15)*40,ab=n<=7,u=uso[n];
-    h+=`<rect x="${x-7}" y="${ab?95:23}" width="14" height="12" fill="${u?"#ffb627":"#999"}"/><text x="${x}" y="${ab?88:49}" fill="#fff" font-size="11" text-anchor="middle">${n}</text>`;
-    if(u)h+=`<text x="${x}" y="${ab?124:16}" fill="#ffb627" font-weight="700" font-size="13" text-anchor="middle">${u}</text>`}
-  h+=`<text x="160" y="70" fill="#fff" font-weight="700" font-size="14" text-anchor="middle">${G[S.k].chip} · ${S.k}</text></svg>`;
-  $("tchip").textContent="Patillas del "+G[S.k].chip;$("pinout").innerHTML=h;
-  $("nchip").textContent=(S.k==="NOT"?"Tiene 6 puertas NOT; aquí usamos la primera.":"Tiene 4 puertas iguales; aquí usamos la primera.")+(S.k==="NOR"?" ¡Ojo! En el 74HC02 la salida es la pata 1, al revés que en los demás.":"");
+  let out="";
+  C.gates.forEach(q=>{
+    const p=pines(q.k),uso={14:"Vcc",7:"GND",[p.Y]:"S"};p.in.forEach((n,j)=>uso[n]="E"+(q.in.length>1?j+1:""));
+    if(S.ej===null){p.in.forEach((n,j)=>uso[n]=LET[j])}
+    let h=`<svg viewBox="0 0 320 130" role="img" aria-label="Patillaje del chip"><rect x="20" y="35" width="280" height="60" rx="6" fill="#333"/><path d="M20 55a10 10 0 0 1 0 20z" fill="#12312c"/>`;
+    for(let n=1;n<=14;n++){const x=40+(colPin(n,1)-1)*40,ab=n<=7,u=uso[n];
+      h+=`<rect x="${x-7}" y="${ab?95:23}" width="14" height="12" fill="${u?"#ffb627":"#999"}"/><text x="${x}" y="${ab?88:49}" fill="#fff" font-size="11" text-anchor="middle">${n}</text>`;
+      if(u)h+=`<text x="${x}" y="${ab?124:16}" fill="#ffb627" font-weight="700" font-size="13" text-anchor="middle">${u}</text>`}
+    out+=h+`<text x="160" y="70" fill="#fff" font-weight="700" font-size="14" text-anchor="middle">${G[q.k].chip} · ${q.k}</text></svg>`;
+  });
+  $("tchip").textContent=C.gates.length>1?"Patillas de los chips":"Patillas del "+G[C.gates[0].k].chip;$("pinout").innerHTML=out;
+  $("nchip").textContent="Cada chip trae varias puertas iguales; aquí usamos la primera. E = entrada, S = salida."+(C.gates.some(g=>g.k==="NOR")?" ¡Ojo! En el 74HC02 la salida es la pata 1, al revés que en los demás.":"");
 }
-function pinta(){dibuja();panel()}
-function reinicia(){S.i=0;S.on=false;S.sw=[0,0];S.first=null;S.visto={};S.pista=false;msg("");
+function pinta(){
+  const ej=S.modo==="ej",enEj=S.ej!==null||ej;
+  $("sim").classList.toggle("hidden",ej);$("ej").classList.toggle("hidden",!ej);
+  $("puertas").classList.toggle("hidden",enEj);$("ejs").classList.toggle("hidden",!enEj);
+  $("m-paso").setAttribute("aria-pressed",S.modo==="paso");$("m-tu").setAttribute("aria-pressed",S.modo==="tu"&&S.ej===null);$("m-ej").setAttribute("aria-pressed",enEj);
+  $("ejs").innerHTML=EJ.map((e,i)=>`<button data-ej="${i}" aria-pressed="${i===S.ej}">Ejercicio ${i+1} · ${e.puertas}</button>`).join("");
+  if(ej)return ejercicio();
+  dibuja();esquema();panel();
+}
+function reinicia(){S.i=0;S.on=false;S.sw=[0,0,0];S.first=null;S.visto={};S.pista=false;msg("");
   if(S.modo==="tu")saltaPiezas();pinta()}
 function saltaPiezas(){while(S.i<P.length-1&&esPieza(P[S.i]))S.i++}
+function carga(c){C=c;P=pasos(c)}
+/* ---------- ejercicios ---------- */
+const FASES=["Enunciado","Tabla de verdad","Función","Circuito","Montaje"];
+function abreEj(i){S.ej=i;S.modo="ej";S.fase=0;S.tab=combos(EJ[i].circ.n).map(()=>null);S.sel=EJ[i].circ.gates.map(()=>"");S.fb="";carga(EJ[i].circ);pinta()}
+function ejercicio(){
+  const e=EJ[S.ej],c=e.circ,f=S.fase;
+  let h=`<h2>Ejercicio ${S.ej+1}. ${e.titulo}</h2><div class="fases">${FASES.map((n,i)=>`<span class="${i===f?"on":i<f?"ok":""}">${i+1}. ${n}</span>`).join("")}</div><p>${e.texto}</p>`;
+  if(f>0)h+=`<p class="muted">${e.vars.join("<br>")}</p>`;
+  if(f===0)h+=`<p>Antes de seguir, piensa en tu folio cuáles son las entradas y cuál es la salida.</p><button class="pri" data-e="sig">Ver variables y hacer la tabla ▶</button>`;
+  if(f===1){h+=`<p>Toca cada casilla de S hasta poner 0 o 1.</p><table><tr>${LET.slice(0,c.n).map(l=>`<th>${l}</th>`).join("")}<th>S</th></tr>${combos(c.n).map((r,i)=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}<td><button data-cel="${i}">${S.tab[i]===null?"?":S.tab[i]}</button></td></tr>`).join("")}</table>
+    <div class="row"><button class="pri" data-e="ctab">Comprobar</button><button data-e="stab">Ver solución</button></div>`}
+  if(f===2)h+=`<p>¿Qué función lógica corresponde a tu tabla?</p><div class="opc">${e.opc.map((o,i)=>`<button data-fun="${i}">${o}</button>`).join("")}</div><p class="muted">Pista: ${e.pista}</p>`;
+  if(f===3){h+=`<p><b>${c.titulo}</b>. Dibuja el circuito con símbolos en tu folio y después indica qué puerta va en cada sitio.</p>${c.gates.map((g,i)=>`<p><label>Puerta ${i+1}, recibe ${g.in.map(s=>typeof s==="number"?"la salida de la puerta "+(s+1):"la entrada "+s).join(" y ")}: <select data-sel="${i}"><option value="">Elige…</option>${Object.keys(G).map(k=>`<option ${S.sel[i]===k?"selected":""}>${k}</option>`).join("")}</select></label></p>`).join("")}
+    <div class="row"><button class="pri" data-e="ccir">Comprobar</button><button data-e="scir">Ver solución</button></div>`}
+  if(f===4)h+=`<p>✅ Circuito correcto: <b>${c.titulo}</b>. Verás su esquema con símbolos y, en cada paso, marcada en naranja la parte que estás montando.</p><button class="pri" data-e="montar">🔧 Montar en el simulador</button>`;
+  $("ej").innerHTML=h+(S.fb?`<p class="msg ${S.fb[0]}">${S.fb[1]}</p>`:"");
+  if(f===4){ /* circuito obtenido, con símbolos */
+    const i=S.i,on=S.on;S.i=P.length-1;S.on=false;esquema();
+    const d=document.createElement("div"),c2=esq.cloneNode(true);d.className="esq";c2.id="esq-ej";d.appendChild(c2);
+    $("ej").insertBefore(d,$("ej").querySelector('[data-e="montar"]'));S.i=i;S.on=on;
+  }
+}
+$("ej").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const e=EJ[S.ej],c=e.circ,d=b.dataset,ok=combos(c.n).map(r=>e.f(...r));
+  const avanza=()=>{S.fase++;S.fb=""},mal=t=>S.fb=["ko","✘ "+t];
+  if(d.cel!==undefined){S.tab[d.cel]=S.tab[d.cel]===0?1:0;S.fb=""}
+  if(d.e==="sig")avanza();
+  if(d.e==="ctab"){const n=ok.filter((v,i)=>S.tab[i]!==v).length;n?mal(`Hay ${n} fila(s) sin completar o incorrectas. Vuelve a leer el enunciado.`):avanza()}
+  if(d.e==="stab"){S.tab=ok;S.fb=["ok","Solución rellenada. Revísala y pulsa Comprobar."]}
+  if(d.fun!==undefined)+d.fun===e.ok?avanza():mal("Prueba la función con alguna fila de la tabla: no coincide.");
+  if(d.e==="ccir")c.gates.every((g,i)=>S.sel[i]===g.k)?avanza():mal("Alguna puerta no es la correcta. Mira la función.");
+  if(d.e==="scir"){S.sel=c.gates.map(g=>g.k);S.fb=["ok","Solución marcada. Pulsa Comprobar."]}
+  if(d.e==="montar"){S.modo="tu";return reinicia()}
+  ejercicio()};
+$("ej").onchange=ev=>{const s=ev.target.dataset.sel;if(s!==undefined)S.sel[s]=ev.target.value};
+$("ejs").onclick=ev=>{const b=ev.target.closest("[data-ej]");if(b)abreEj(+b.dataset.ej)};
 /* ---------- interacción ---------- */
 $("puertas").innerHTML=Object.keys(G).map(k=>`<button data-k="${k}" aria-pressed="${k===S.k}">${k}<small>${G[k].chip}</small></button>`).join("");
-$("puertas").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const fin=completo()&&S.modo==="paso";S.k=b.dataset.k;P=pasos(S.k);
+$("puertas").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const fin=completo()&&S.modo==="paso";S.k=b.dataset.k;carga(simple(S.k));
   document.querySelectorAll("[data-k]").forEach(x=>x.setAttribute("aria-pressed",x===b));reinicia();
   if(fin){S.i=P.length-1;S.on=true;pinta()}};
-function modo(m){S.modo=m;$("m-paso").setAttribute("aria-pressed",m==="paso");$("m-tu").setAttribute("aria-pressed",m==="tu");reinicia()}
+function modo(m){S.modo=m;if(S.ej!==null){S.ej=null;carga(simple(S.k))}reinicia()}
 $("m-paso").onclick=()=>modo("paso");$("m-tu").onclick=()=>modo("tu");
-$("ver").onclick=function(){S.ver=!S.ver;this.setAttribute("aria-pressed",S.ver);dibuja()};
+$("m-ej").onclick=()=>{if(S.ej===null)abreEj(0)};
+$("norma").onclick=function(){S.iec=!S.iec;this.textContent="Símbolos: "+(S.iec?"IEC":"ANSI");esquema()};
+$("ver").onclick=function(){S.ver=!S.ver;this.setAttribute("aria-pressed",S.ver);if(S.modo!=="ej")dibuja()};
 $("full").onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen()};
 $("botones").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;msg("");
   if(a==="sig"&&S.i<P.length-1){S.i++;if(completo())S.on=true}
   if(a==="ant"){S.i--;S.on=false}
   if(a==="todo"){S.i=P.length-1;S.on=true}
   if(a==="cero")return reinicia();
+  if(a==="enun"){S.modo="ej"}
   if(a==="pista"){S.pista=true;msg("Parpadean dos agujeros que sirven.")}
   pinta()};
 function agujero(id){
