@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de mecanismos · Tecnología e Ingeniería I</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#141a2e;--ink2:#55607a;--line:#d5dbea;--soft:#eef2f8;--steel:#c3d0e0;--drive:#c2410c;--driven:#1d4ed8;--ok:#047857;--ko:#b91c1c}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#f1f4ff;--ink2:#a9b3cf;--line:#313b5c;--soft:#222d4a;--steel:#34476a;--drive:#fb923c;--driven:#7fa8ff;--ok:#3dd9a0;--ko:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,Arial,sans-serif;padding:12px}
+.app{max-width:1300px;margin:0 auto}
+header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{justify-content:space-between;margin-bottom:8px}
+h1{margin:0;font-size:1.5rem}h1 small{display:block;font-size:.9rem;font-weight:400;color:var(--ink2)}
+h2{margin:0 0 8px;font-size:1.15rem}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 12px;min-height:42px}
+button{cursor:pointer;font-weight:600}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+button.pri{background:var(--driven);border-color:var(--driven);color:var(--card)}
+:focus-visible{outline:3px solid var(--driven);outline-offset:2px}
+#num{width:5.5em}
+nav{margin:6px 0}
+.grid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:8px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+#lienzo>svg{display:block;width:100%;height:auto;max-height:66vh}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:8px}
+.ctl label{font-size:.9rem}.ctl output{font-weight:700;text-align:right}
+.ctl input[type=range]{grid-column:1/-1;width:100%;padding:0;border:0;min-height:30px}
+.ctl select{grid-column:1/-1}
+table{border-collapse:collapse;width:100%}td,th{border:1.5px solid var(--line);padding:5px 8px;text-align:left}
+td:last-child{font-weight:700;white-space:nowrap}
+.f{background:var(--soft);border-left:5px solid var(--drive);border-radius:6px;padding:6px 10px;margin:8px 0;font-family:Cambria,serif}
+.f small{display:block;font-family:"Segoe UI",system-ui,sans-serif;font-size:.8rem;color:var(--ink2)}
+.ans{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}.ans input,.ans select{width:11em}
+.ok{color:var(--ok);font-weight:700}.ko{color:var(--ko);font-weight:700}
+.sello{border:3px solid var(--ok);border-radius:12px;padding:8px 12px;margin-top:8px}
+.muted{color:var(--ink2);font-size:.85rem}
+svg text{font:600 15px "Segoe UI",system-ui,Arial,sans-serif;fill:var(--ink)}
+svg .st{fill:var(--steel);stroke:var(--ink);stroke-width:2}
+svg .dr{fill:color-mix(in srgb,var(--drive) 35%,var(--card));stroke:var(--drive);stroke-width:2.5;stroke-linejoin:round}
+svg .dn{fill:color-mix(in srgb,var(--driven) 30%,var(--card));stroke:var(--driven);stroke-width:2.5;stroke-linejoin:round}
+svg .ln{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+svg .cota{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+svg .hub{fill:var(--ink)}
+svg .af{stroke:var(--drive);stroke-width:5;fill:none}svg .ar{stroke:var(--driven);stroke-width:5;fill:none}
+svg .pf{fill:var(--drive)}svg .pr{fill:var(--driven)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Laboratorio de mecanismos<small>Tecnología e Ingeniería I · explora, predice y resuelve</small></h1>
+  <div class="row">
+    <label for="num">Nº de lista</label><input id="num" type="number" min="1" max="40" inputmode="numeric">
+    <button id="theme">Claro / oscuro</button><button id="full">⛶ Pantalla completa</button>
+  </div>
+</header>
+<nav class="row" id="tabs" aria-label="Mecanismos"></nav>
+<nav class="row" id="modes" aria-label="Modo"></nav>
+<nav class="row" id="items" aria-label="Ensayo o reto"></nav>
+<div class="grid">
+  <div><div class="card" id="enun"></div><div class="card" id="lienzo"></div><div class="card" id="formulas"></div></div>
+  <div><div class="card" id="controls"></div><div class="card" id="panel"></div></div>
+</div>
+</div>
+<script>
+"use strict";
+const TAU=Math.PI*2, G=9.81;
+const nf=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('es-ES',{maximumFractionDigits:d});
+const $=id=>document.getElementById(id);
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const rnd=(r,min,max,step)=>min+step*Math.floor(r()*(Math.round((max-min)/step)+1));
+/* ---------- dibujo ---------- */
+const T=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${String(s).replace(/b_([FR])/g,'b<tspan dy="4" font-size="11">$1</tspan><tspan dy="-4">&#8203;</tspan>')}</text>`;
+const H=s=>String(s).replace(/b_([FR])/g,'b<sub>$1</sub>');
+const L=(x1,y1,x2,y2,c='ln')=>`<line class="${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+const C=(x,y,r,c='st')=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const R=(x,y,w,h,c='st',rx=4)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const P=(d,c='ln')=>`<path class="${c}" d="${d}"/>`;
+/* flecha de fuerza: punta en (x,y); dir 1 = hacia abajo, -1 = hacia arriba */
+const fz=(x,y,dir,c,len=55)=>L(x,y-dir*len,x,y-dir*10,c==='f'?'af':'ar')+`<path class="p${c}" d="M${x} ${y}l-10 ${-dir*15}h20z"/>`;
+const svg=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Simulación del mecanismo">${b}</svg>`;
+function gearPath(x,y,r,z,ph){const m=2*r/z,ra=r+m*.8,rf=r-m,s=TAU/z;let d='';
+  for(let k=0;k<z;k++){const a=ph+k*s;[[rf,-.34],[ra,-.17],[ra,.17],[rf,.34]].forEach(([q,o],i)=>{d+=(k||i?'L':'M')+(x+q*Math.cos(a+o*s)).toFixed(1)+' '+(y+q*Math.sin(a+o*s)).toFixed(1);});}return d+'Z';}
+const rad=(x,y,r,a,c='ln')=>L(x,y,x+r*Math.cos(a),y+r*Math.sin(a),c);
+/* fase de una rueda que engrana con otra en la dirección th */
+const mesh=(ph1,z1,z2,th)=>th+Math.PI+Math.PI/z2-(ph1-th)*z1/z2;
+
+/* ---------- mecanismos ---------- */
+const sl=(k,label,min,max,step,unit)=>({k,label,min,max,step,unit});
+const sel=(k,label,opts)=>({k,label,opts});
+
+/* PALANCAS */
+const palOk=s=>s.g==1||(s.g==2?s.bR<s.bF:s.bF<s.bR);
+const PAL={name:'Palancas',
+ ctr:()=>[sel('g','Género',[[1,'1.er género (fulcro en medio)'],[2,'2.º género (resistencia en medio)'],[3,'3.er género (fuerza en medio)']]),sl('R','Resistencia R',50,1000,10,'N'),sl('bR','Brazo de la resistencia b_R',10,200,5,'cm'),sl('bF','Brazo de la fuerza b_F',10,200,5,'cm')],
+ ini:{g:1,R:300,bR:50,bF:150},
+ calc:s=>({F:s.R*s.bR/s.bF,VM:s.bF/s.bR,hF:10*s.bF/s.bR}),
+ out:[['F','Fuerza necesaria F','N'],['VM','Ventaja mecánica R / F',''],['hF','Recorrido de la mano si la carga sube 10 cm','cm']],
+ valid:s=>palOk(s)?'':(s.g==2?'En una palanca de 2.º género la resistencia está entre el fulcro y la fuerza: b_R debe ser menor que b_F.':'En una palanca de 3.er género la fuerza está entre el fulcro y la resistencia: b_F debe ser menor que b_R.'),
+ form:`<div class="f">F · b<sub>F</sub> = R · b<sub>R</sub><small>F = fuerza que haces (N) · R = resistencia (N) · b<sub>F</sub>, b<sub>R</sub> = distancia de cada fuerza al fulcro</small></div>`,
+ draw(s,t){const k=1.55,y=190,fx=s.g==1?360:90,xR=s.g==1?fx-s.bR*k:fx+s.bR*k,xF=fx+s.bF*k;
+  const ang=palOk(s)?(Math.sin(t*1.6)+1)/2*.09:0, sg=s.g==1?1:-1;
+  const pt=x=>[x,y+sg*(x-fx)*Math.tan(ang)];
+  const a=pt(Math.min(fx,xR,xF)-20),b=pt(Math.max(fx,xR,xF)+20),pR=pt(xR),pF=pt(xF);
+  return svg(720,370,L(a[0],a[1],b[0],b[1],'ln')+L(a[0],a[1],b[0],b[1],'cota')+`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--steel);stroke-width:12;stroke-linecap:round"/>`+
+   P(`M${fx} ${y+8}l-26 44h52z`,'st')+T(fx,y+72,'Fulcro')+
+   R(pR[0]-24,pR[1]-48,48,40,'dn')+T(pR[0],pR[1]-56,'R = '+s.R+' N')+
+   fz(pF[0],pF[1]+(s.g==1?-9:9),s.g==1?1:-1,'f')+T(pF[0],s.g==1?pF[1]-72:pF[1]+90,'F')+
+   L(fx,295,xR,295,'cota')+L(xR,285,xR,305,'ln')+T((fx+xR)/2,290,'b_R')+
+   L(fx,335,xF,335,'cota')+L(xF,325,xF,345,'ln')+T((fx+xF)/2,330,'b_F')+L(fx,280,fx,350,'ln'));}
+};
+/* POLEAS */
+const ramales=s=>s.tipo=='fija'?1:s.tipo=='movil'?2:s.tipo=='fac'?2*s.n:2**s.n;
+const nmov=s=>s.tipo=='fija'?0:s.tipo=='movil'?1:s.n;
+const POL={name:'Poleas',
+ ctr:s=>[sel('tipo','Montaje',[['fija','Polea fija'],['movil','Polea móvil'],['fac','Polipasto factorial'],['exp','Polipasto exponencial']]),...(s.tipo=='fac'||s.tipo=='exp'?[sl('n','Poleas móviles n',1,4,1,'')]:[]),sl('R','Carga R',100,2000,20,'N'),sl('h','Altura que sube la carga h',0.5,5,0.5,'m')],
+ ini:{tipo:'fija',n:2,R:400,h:1},
+ calc:s=>({F:s.R/ramales(s),cuerda:s.h*ramales(s),W:s.R*s.h}),
+ out:[['F','Fuerza con la que tiras F','N'],['cuerda','Cuerda que tienes que recoger','m'],['W','Trabajo realizado','J']],
+ form:`<div class="f">Fija: F = R &nbsp;·&nbsp; Móvil: F = R/2 &nbsp;·&nbsp; Factorial: F = R/(2·n) &nbsp;·&nbsp; Exponencial: F = R/2<sup>n</sup><small>F = fuerza al tirar (N) · R = carga (N) · n = número de poleas móviles · Modelo sin rozamiento ni peso de las poleas</small></div>`,
+ draw(s,t){const u=(1-Math.cos(t*1.2))/2, w=(x,y,r,c,a)=>C(x,y,r,c)+rad(x,y,r-4,a)+rad(x,y,r-4,a+Math.PI)+C(x,y,4,'hub'), load=(x,y)=>R(x-34,y,68,40,'dn')+T(x,y+25,s.R+' N');
+  let b=L(30,30,690,30);const rope=(d)=>P(d,'ln');
+  if(s.tipo=='fija'){const ly=280-u*120,hy=160+u*120;b+=L(360,30,360,90)+rope(`M332 ${ly}V120A28 28 0 0 1 388 120V${hy}`)+w(360,120,28,'st',u*9)+load(332,ly)+fz(388,hy+55,1,'f')+T(420,hy+40,'F');}
+  else if(s.tipo=='movil'||(s.tipo=='exp'&&s.n==1)){const py=250-u*100;b+=rope(`M332 30V${py}A28 28 0 0 0 388 ${py}V${110-u*60}`)+w(360,py,28,'dr',-u*7)+L(360,py,360,py+40)+load(360,py+40)+fz(388,60-u*40,-1,'f',20)+T(420,80,'F');}
+  else if(s.tipo=='fac'){const n=s.n,r=17,x0=360-n*4*r/2,py=280-u*110;let d=`M${x0} 30V${py}`;
+   for(let i=0;i<n;i++){const xm=x0+r+i*4*r,xf=xm+2*r;d+=`A${r} ${r} 0 0 0 ${xm+r} ${py}V100A${r} ${r} 0 0 1 ${xf+r} 100`;if(i<n-1)d+=`V${py}`;b+=L(xf,30,xf,100)+w(xf,100,r,'st',u*12)+w(xm,py,r,'dr',-u*12)+L(xm,py,xm,py+35);}
+   const xe=x0+n*4*r; d+=`V${170+u*120}`; b+=rope(d)+L(x0+r,py+35,x0+r+(n-1)*4*r,py+35,'ln')+load(x0+r+(n-1)*2*r,py+38)+fz(xe,225+u*120,1,'f')+T(xe+30,210+u*120,'F');}
+  else{const n=s.n,r=20,ys=[];for(let i=0;i<n;i++)ys.push(300-i*52-u*100/2**i);
+   for(let i=0;i<n;i++){const x=180+i*2*r;b+=rope(`M${x-r} 30V${ys[i]}A${r} ${r} 0 0 0 ${x+r} ${ys[i]}`+(i<n-1?`V${ys[i+1]}`:`V70`));}
+   const xe=180+(n-1)*2*r+r; b+=L(xe+r,30,xe+r,70)+rope(`M${xe} 70A${r} ${r} 0 0 1 ${xe+2*r} 70V${180+u*110}`)+w(xe+r,70,r,'st',u*10);
+   for(let i=0;i<n;i++)b+=w(180+i*2*r,ys[i],r,'dr',-u*8);
+   b+=L(180,ys[0],180,ys[0]+30)+load(180,ys[0]+30)+fz(xe+2*r,235+u*110,1,'f')+T(xe+2*r+30,220+u*110,'F');}
+  return svg(720,420,b);}
+};
+/* RUEDAS DE FRICCIÓN */
+const MU={goma:.7,cuero:.3,acero:.15};
+const FRI={name:'Ruedas de fricción',
+ ctr:()=>[sl('d1','Diámetro conductora d₁',40,300,10,'mm'),sl('d2','Diámetro conducida d₂',40,300,10,'mm'),sl('n1','Giro de entrada n₁',100,3000,50,'rpm'),sl('M1','Par del motor M₁',1,20,1,'N·m'),sl('N','Fuerza de apriete N',50,1000,10,'N'),sel('mat','Material en contacto',[['goma','Goma (μ = 0,7)'],['cuero','Cuero (μ = 0,3)'],['acero','Acero (μ = 0,15)']])],
+ ini:{d1:80,d2:160,n1:900,M1:5,N:300,mat:'goma'},
+ calc(s){const i=s.d2/s.d1,Ft=s.M1/(s.d1/2000),Fmax=MU[s.mat]*s.N,pat=Ft>Fmax+1e-9;return{i,n2:s.n1/i,M2:s.M1*i,Ft,Fmax,pat};},
+ out:[['i','Relación de transmisión i',''],['n2','Giro de salida n₂','rpm'],['M2','Par de salida M₂','N·m'],['Ft','Fuerza tangencial que hay que transmitir','N'],['Fmax','Máxima fuerza de rozamiento μ·N','N'],['pat','¿Patina?','']],
+ form:`<div class="f">i = n₁/n₂ = d₂/d₁ = M₂/M₁ &nbsp;·&nbsp; F<sub>t</sub> = M₁/(d₁/2) ≤ μ·N<small>i &gt; 1 reductor, i &lt; 1 multiplicador · d = diámetro · n = vueltas por minuto · M = par (N·m) · F<sub>t</sub> = fuerza en el contacto (N), con el radio en metros · μ = coeficiente de rozamiento (valores orientativos) · N = fuerza de apriete (N)</small></div>`,
+ draw(s,t){const c=this.calc(s),k=Math.min(.75,560/(s.d1+s.d2)),r1=s.d1*k/2,r2=s.d2*k/2,x1=360-(r1+r2)+r1,x2=x1+r1+r2,y=170,a1=t*s.n1/250,a2=c.pat?.12*Math.sin(t*25):-a1*s.d1/s.d2;
+  return svg(720,370,C(x1,y,r1,'dr')+rad(x1,y,r1-4,a1)+C(x1,y,6,'hub')+C(x2,y,r2,'dn')+rad(x2,y,r2-4,a2+Math.PI)+C(x2,y,6,'hub')+T(x1,345,'Conductora: d₁ = '+s.d1+' mm')+T(x2,365,'Conducida: d₂ = '+s.d2+' mm')+(c.pat&&this.show?`<text x="360" y="22" text-anchor="middle" style="fill:var(--ko);font-size:22px">¡PATINA!</text>`:''));}
+};
+/* ENGRANAJES */
+const gearCalc=s=>{const i=s.tipo=='comp'?(s.z2*s.z4)/(s.z1*s.z3):s.z4/s.z1;return{i,nout:s.n1/i,Mout:s.M1*i,sent:s.tipo=='loca'?'igual que la entrada':s.tipo=='comp'?'igual que la entrada':'contrario a la entrada'};};
+function drawTrain(s,t,cx,cy,w,h){const a1=t*s.n1/400;
+  let g=s.tipo=='comp'?[[s.z1,0],[s.z2,0],[s.z3,0],[s.z4,0]]:s.tipo=='loca'?[s.z1,s.zl,s.z4]:[s.z1,s.z4];
+  let b='';const gear=(x,y,r,z,ph,c)=>P(gearPath(x,y,r,z,ph),c)+rad(x,y,r*.7,ph)+C(x,y,4,'hub');
+  if(s.tipo=='comp'){const k=Math.min(w/(s.z1+2*s.z2/2+s.z3+s.z4/2+s.z2/2+4),h/(Math.max(s.z2,s.z4)+4));
+   const r=[s.z1,s.z2,s.z3,s.z4].map(z=>z*k/2),x1=cx-(r[0]*2+r[1]+r[2]+r[3]*2)/2+r[0],x2=x1+r[0]+r[1],x3=x2+r[2]+r[3];
+   const p2=mesh(a1,s.z1,s.z2,0),p4=mesh(p2,s.z3,s.z4,0);
+   b+=gear(x1,cy,r[0],s.z1,a1,'dr')+gear(x2,cy,r[1],s.z2,p2,'st')+gear(x2,cy,r[2],s.z3,p2,'st')+gear(x3,cy,r[3],s.z4,p4,'dn')+T(x1,cy+r[0]+26,'z₁='+s.z1)+T(x2,cy-r[1]-14,'z₂='+s.z2)+T(x2,cy+r[1]+26,'z₃='+s.z3)+T(x3,cy+r[3]+26,'z₄='+s.z4);}
+  else{const zs=g,sum=zs.reduce((a,z)=>a+z,0),k=Math.min(w/(sum+4),h/(Math.max(...zs)+4));let x=cx-sum*k/2,ph=a1;
+   zs.forEach((z,j)=>{const r=z*k/2,xc=x+r;if(j)ph=mesh(ph,zs[j-1],z,0);b+=gear(xc,cy,r,z,ph,j==0?'dr':j==zs.length-1?'dn':'st')+T(xc,cy+r+26,(j==0?'z₁=':j==zs.length-1?(s.tipo=='loca'?'z salida=':'z₂='):'loca=')+z);x+=2*r;});}
+  return b;}
+const ENG={name:'Engranajes',
+ ctr:s=>[sel('tipo','Tren',[['simple','Dos ruedas'],['loca','Con rueda loca'],['comp','Compuesto (4 ruedas)']]),sl('z1','Dientes z₁ (entrada)',8,40,1,''),...(s.tipo=='comp'?[sl('z2','Dientes z₂',16,80,1,''),sl('z3','Dientes z₃',8,40,1,'')]:s.tipo=='loca'?[sl('zl','Dientes de la loca',8,60,1,'')]:[]),sl('z4',s.tipo=='comp'?'Dientes z₄ (salida)':'Dientes de salida',8,80,1,''),sl('n1','Giro de entrada n₁',100,3000,50,'rpm'),sl('M1','Par de entrada M₁',1,20,1,'N·m')],
+ ini:{tipo:'simple',z1:15,z2:45,z3:15,z4:30,zl:20,n1:900,M1:4},
+ calc:gearCalc,
+ out:[['i','Relación de transmisión i',''],['nout','Giro de salida','rpm'],['Mout','Par de salida','N·m'],['sent','Sentido de la salida','']],
+ form:`<div class="f">i = n₁/n<sub>salida</sub> = z<sub>salida</sub>/z<sub>1</sub> &nbsp;·&nbsp; Compuesto: i = (z₂·z₄)/(z₁·z₃) &nbsp;·&nbsp; M<sub>salida</sub> = i·M₁<small>z = número de dientes · n = rpm · M = par (N·m) · Sin pérdidas · En el tren compuesto z₂ y z₃ giran en el mismo eje</small></div>`,
+ draw(s,t){return svg(720,370,drawTrain(s,t,360,180,660,300));}
+};
+/* TORNO */
+function drawTorno(x,y,bR,bF,turns,load,motor){const k=Math.min(3,130/bF),a=turns*TAU,rr=Math.max(14,bR*k),rf=bF*k,hx=x+rf*Math.cos(a),hy=y+rf*Math.sin(a),ly=y+150-((turns%2)/2)*90;
+  const rope=load?L(x-rr,y,x-rr,ly)+R(x-rr-30,ly,60,36,'dn')+T(x-rr,ly+23,load):'';
+  if(motor)return C(x,y,rr,'st')+rad(x,y,rr-4,a)+C(x,y,6,'hub')+rope+T(x,y-rr-12,'tambor b_R = '+bR+' cm');
+  return `<circle class="cota" cx="${x}" cy="${y}" r="${rf}"/>`+C(x,y,rr,'st')+rope+L(x,y,hx,hy,'ln')+C(hx,hy,12,'dr')+C(x,y,6,'hub')+T(x,y-Math.max(rf,rr)-12,'b_F = '+bF+' cm · b_R = '+bR+' cm');}
+const TOR={name:'Manivela-torno',
+ ctr:()=>[sl('bF','Brazo de la manivela b_F',15,60,5,'cm'),sl('bR','Radio del tambor b_R',4,20,1,'cm'),sl('R','Carga R',50,1500,10,'N'),sl('v','Vueltas de manivela',1,20,1,'')],
+ ini:{bF:40,bR:10,R:300,v:5},
+ calc:s=>({F:s.R*s.bR/s.bF,h:s.v*TAU*s.bR/100,mano:s.v*TAU*s.bF/100}),
+ out:[['F','Fuerza en la manivela F','N'],['h','Altura que sube la carga','m'],['mano','Recorrido de tu mano','m']],
+ form:`<div class="f">F · b<sub>F</sub> = R · b<sub>R</sub> &nbsp;·&nbsp; h = vueltas · 2π · b<sub>R</sub><small>F = fuerza en la manivela (N) · R = carga (N) · b<sub>F</sub> = brazo de la manivela · b<sub>R</sub> = radio del tambor · h = altura que sube la carga</small></div>`,
+ draw(s,t){return svg(720,370,drawTorno(360,150,s.bR,s.bF,t*.35,s.R+' N'));}
+};
+
+/* ---------- ensayos de predicción: devuelven {s, pide:[claves], texto} ---------- */
+PAL.pred=[r=>{const bR=rnd(r,20,50,5),s={g:1,R:rnd(r,200,900,50),bR,bF:bR*pick(r,[2,3,4])};return{s,pide:['F'],texto:'¿Qué fuerza F hay que hacer para equilibrar la palanca?'}},
+ r=>{const bR=rnd(r,20,40,5),s={g:2,R:rnd(r,300,900,30),bR,bF:bR*pick(r,[3,4,5])};return{s,pide:['F','VM'],texto:'Carretilla: calcula la fuerza y la ventaja mecánica.'}},
+ r=>{const bF=rnd(r,20,50,5),s={g:3,R:rnd(r,50,200,10),bF,bR:bF*pick(r,[2,3,4])};return{s,pide:['F','hF'],texto:'3.er género: calcula la fuerza y cuánto se mueve la mano si la carga sube 10 cm.'}}];
+POL.pred=[r=>({s:{tipo:'movil',n:1,R:rnd(r,200,1200,40),h:rnd(r,1,4,.5)},pide:['F','cuerda'],texto:'Polea móvil: ¿con qué fuerza tiras y cuánta cuerda recoges?'}),
+ r=>({s:{tipo:'fac',n:pick(r,[2,3]),R:pick(r,[600,900,1200,1800]),h:rnd(r,1,3,.5)},pide:['F','cuerda'],texto:'Polipasto factorial: calcula la fuerza y la cuerda recogida.'}),
+ r=>({s:{tipo:'exp',n:pick(r,[3,4]),R:pick(r,[800,1200,1600,2000]),h:rnd(r,.5,2,.5)},pide:['F','cuerda','W'],texto:'Polipasto exponencial: calcula la fuerza, la cuerda y el trabajo.'})];
+FRI.pred=[r=>({s:{d1:pick(r,[60,80,100]),d2:pick(r,[180,200,240,300]),n1:rnd(r,600,2400,100),M1:2,N:500,mat:'goma'},pide:['i','n2'],texto:'Calcula la relación de transmisión y el giro de salida.'}),
+ r=>({s:{d1:pick(r,[120,160,200]),d2:pick(r,[40,50,80]),n1:rnd(r,300,900,50),M1:rnd(r,4,10,1),N:800,mat:'goma'},pide:['n2','M2'],texto:'¿Multiplica o reduce? Calcula el giro y el par de salida.'}),
+ r=>({s:{d1:pick(r,[50,80,100]),d2:200,n1:1000,M1:rnd(r,6,18,1),N:rnd(r,200,700,50),mat:pick(r,['cuero','acero','goma'])},pide:['Ft','Fmax','pat'],texto:'¿Patinarán las ruedas? Calcula la fuerza tangencial y la de rozamiento máxima.'})];
+ENG.pred=[r=>({s:{tipo:'simple',z1:pick(r,[12,15,20]),z4:pick(r,[45,60,80]),n1:rnd(r,600,2400,100),M1:rnd(r,2,8,1)},pide:['i','nout','Mout'],texto:'Calcula la relación, el giro y el par de salida.'}),
+ r=>({s:{tipo:'loca',z1:pick(r,[16,20,24]),zl:rnd(r,12,40,2),z4:pick(r,[40,48,60]),n1:rnd(r,600,1800,100),M1:3},pide:['i','nout','sent'],texto:'Con rueda loca: ¿qué giro y qué sentido tiene la salida?'}),
+ r=>({s:{tipo:'comp',z1:pick(r,[10,12,15]),z2:pick(r,[30,45,60]),z3:pick(r,[10,15,20]),z4:pick(r,[40,60,80]),n1:rnd(r,900,2700,100),M1:rnd(r,2,6,1)},pide:['i','nout','Mout'],texto:'Tren compuesto: calcula la relación, el giro y el par de salida.'})];
+TOR.pred=[r=>({s:{bF:pick(r,[30,40,50]),bR:pick(r,[5,8,10]),R:rnd(r,200,900,50),v:5},pide:['F'],texto:'¿Qué fuerza harás en la manivela?'}),
+ r=>({s:{bF:pick(r,[30,40,50]),bR:rnd(r,6,15,1),R:300,v:rnd(r,4,15,1)},pide:['h','mano'],texto:'¿Cuánto sube la carga y cuánto recorre tu mano?'}),
+ r=>({s:{bF:pick(r,[40,50,60]),bR:rnd(r,8,16,2),R:rnd(r,400,1500,100),v:rnd(r,3,10,1)},pide:['F','h'],texto:'Calcula la fuerza y la altura que sube la carga.'})];
+
+/* ---------- retos: {texto, s (inicial), libre:[claves que puede tocar], check(s,c) -> [[condición,cumple]]} ---------- */
+const near=(a,b,tol=.005)=>Math.abs(a-b)<=Math.abs(b)*tol;
+PAL.retos=[r=>{const R0=rnd(r,400,900,50),max=Math.round(R0/pick(r,[4,5,6]));return{texto:`Levanta una piedra de ${R0} N haciendo como máximo ${max} N. El fulcro está a 30 cm de la piedra y la palanca es de 1.er género.`,s:{g:1,R:R0,bR:30,bF:30},libre:['bF'],check:(s,c)=>[[`F ≤ ${max} N`,c.F<=max+1e-9],[`Usa la barra más corta posible (b_F no sobra más de 5 cm)`,s.R*s.bR/(s.bF-5)>max+1e-9]]}},
+ r=>{const R0=pick(r,[600,800,1000]),div=pick(r,[4,5]);return{texto:`Diseña una carretilla (2.º género) para ${R0} N de carga en la que la fuerza sea exactamente la quinta o cuarta parte: F = ${R0/div} N. El brazo de la fuerza no puede pasar de 150 cm.`,s:{g:2,R:R0,bR:60,bF:100},libre:['bR','bF'],check:(s,c)=>[[`F = ${R0/div} N`,near(c.F,R0/div)],['b_F ≤ 150 cm',s.bF<=150],['Es de 2.º género',palOk(s)]]}},
+ r=>{const d=pick(r,[20,30,40]),R0=rnd(r,60,150,10);return{texto:`Pinzas o caña (3.er género): la carga de ${R0} N debe moverse ${d} cm cuando la mano se mueve 10 cm. Ajusta los brazos.`,s:{g:3,R:R0,bR:50,bF:50},libre:['bR','bF'],check:(s,c)=>[[`La carga se mueve ${d/10} veces más que la mano`,near(s.bR/s.bF,d/10)],['Es de 3.er género',palOk(s)]]}}];
+POL.retos=[r=>{const R0=pick(r,[480,600,720,960]),max=R0/pick(r,[4,6]);return{texto:`Sube ${R0} N a 2 m tirando con ${max} N como máximo. Usa el menor número de poleas móviles posible.`,s:{tipo:'fija',n:1,R:R0,h:2},libre:['tipo','n'],check:(s,c)=>{const best=Math.min(Math.ceil(Math.log2(R0/max)-1e-9),Math.ceil(R0/max/2-1e-9));return[[`F ≤ ${max} N`,c.F<=max+1e-9],[`Mínimo de poleas móviles`,nmov(s)<=best]]}}},
+ r=>{const R0=pick(r,[800,1200,1600]),max=R0/4,rope=pick(r,[2,3])*4;return{texto:`Carga de ${R0} N. Solo tienes ${rope} m de cuerda para recoger y puedes hacer como mucho ${max} N. ¿Hasta qué altura máxima (con este control) puedes subirla y con qué montaje?`,s:{tipo:'fija',n:1,R:R0,h:.5},libre:['tipo','n','h'],check:(s,c)=>[[`F ≤ ${max} N`,c.F<=max+1e-9],[`Cuerda ≤ ${rope} m`,c.cuerda<=rope+1e-9],['Altura máxima posible',near(s.h,rope/4)]]}},
+ r=>{const R0=pick(r,[960,1280,1600]),F=R0/8;return{texto:`Levanta ${R0} N con exactamente ${F} N usando un polipasto FACTORIAL. Después explica en el documento qué otro montaje da la misma fuerza y compáralos (poleas necesarias y cuerda recogida).`,s:{tipo:'fija',n:1,R:R0,h:1},libre:['tipo','n'],check:(s,c)=>[[`F = ${F} N`,near(c.F,F)],['Es un polipasto factorial',s.tipo=='fac']]}}];
+FRI.retos=[r=>{const d1=pick(r,[60,80,90]),k=pick(r,[2,3]),n1=pick(r,[900,1200,1800]);return{texto:`El motor gira a ${n1} rpm y necesitas ${n1/k} rpm a la salida. La conductora mide ${d1} mm.`,s:{d1,d2:100,n1,M1:2,N:500,mat:'goma'},libre:['d2'],check:(s,c)=>[[`Salida = ${n1/k} rpm`,near(c.n2,n1/k)]]}},
+ r=>{const M1=rnd(r,4,10,2),mat=pick(r,['cuero','goma']),min=Math.ceil(M1/.04/MU[mat]/10-1e-9)*10;return{texto:`El motor da ${M1} N·m con una conductora de 80 mm y las ruedas son de ${mat}. Evita que patinen apretando lo mínimo posible (menos apriete = menos desgaste).`,s:{d1:80,d2:160,n1:900,M1,N:50,mat},libre:['N'],check:(s,c)=>[['No patina',!c.pat],['Apriete mínimo',s.N<=min]]}},
+ r=>{const M2=pick(r,[24,30,36]);return{texto:`Con un motor de 8 N·m necesitas ${M2} N·m a la salida sin que patine. El apriete máximo es 400 N y la conducida no puede pasar de 300 mm.`,s:{d1:40,d2:40,n1:900,M1:8,N:100,mat:'acero'},libre:['d1','d2','N','mat'],check:(s,c)=>[[`Par de salida = ${M2} N·m`,near(c.M2,M2)],['No patina',!c.pat],['Apriete ≤ 400 N',s.N<=400]]}}];
+ENG.retos=[r=>{const k=pick(r,[3,4,5]),n1=pick(r,[1200,1800,2400]);return{texto:`Con dos ruedas, reduce de ${n1} rpm a ${n1/k} rpm.`,s:{tipo:'simple',z1:20,z4:20,n1,M1:4},libre:['z1','z4'],check:(s,c)=>[[`Salida = ${n1/k} rpm`,near(c.nout,n1/k,.001)]]}},
+ r=>{const n=pick(r,[300,450,600]);return{texto:`El motor gira a 900 rpm. Consigue ${n} rpm girando en el MISMO sentido que el motor.`,s:{tipo:'simple',z1:20,z4:20,zl:20,n1:900,M1:4},libre:['tipo','z1','zl','z4','z2','z3'],check:(s,c)=>[[`Salida = ${n} rpm`,near(c.nout,n,.001)],['Mismo sentido que la entrada',s.tipo!='simple']]}},
+ r=>{const i=pick(r,[12,16,20]);return{texto:`Necesitas una reducción i = ${i} y ninguna rueda puede tener más de 80 dientes ni menos de 8. Explica en el documento por qué con dos ruedas no se puede.`,s:{tipo:'comp',z1:20,z2:40,z3:20,z4:40,n1:1500,M1:2},libre:['z1','z2','z3','z4'],check:(s,c)=>[[`i = ${i}`,near(c.i,i,.001)]]}}];
+TOR.retos=[r=>{const R0=rnd(r,400,900,100),max=R0/5;return{texto:`Saca un cubo de ${R0} N de un pozo haciendo como máximo ${max} N.`,s:{bF:20,bR:10,R:R0,v:5},libre:['bF','bR'],check:(s,c)=>[[`F ≤ ${max} N`,c.F<=max+1e-9]]}},
+ r=>{const h=pick(r,[5,6,8]);return{texto:`El cubo pesa 400 N y el pozo tiene ${h} m. Súbelo entero en 15 vueltas o menos sin hacer más de 120 N. La manivela es de 50 cm.`,s:{bF:50,bR:4,R:400,v:1},libre:['bR','v'],check:(s,c)=>[[`Sube al menos ${h} m`,c.h>=h],['F ≤ 120 N',c.F<=120+1e-9],['15 vueltas o menos',s.v<=15]]}},
+ r=>{const R0=pick(r,[600,900,1200]);return{texto:`Carga de ${R0} N y tambor de radio 10 cm. Elige la manivela más corta con la que la fuerza no pase de ${R0/5} N y explica qué ganas y qué pierdes al alargarla.`,s:{bF:20,bR:10,R:R0,v:5},libre:['bF'],check:(s,c)=>[[`F ≤ ${R0/5} N`,c.F<=R0/5+1e-9],['Manivela lo más corta posible',s.bF<=50]]}}];
+
+/* ---------- retos finales (combinan dos mecanismos) ---------- */
+const FIN={name:'🏁 Retos finales',retos:[
+ r=>{const R0=pick(r,[1200,1600,2000]),max=R0/20;return{titulo:'Torno + polipasto',texto:`Grúa manual: sube ${R0} N haciendo como máximo ${max} N en la manivela. La manivela mide como máximo 50 cm y el tambor, como mínimo, 10 cm de radio.`,
+  s:{bF:30,bR:12,n:1,R:R0},libre:['bF','bR','n'],ctr:[sl('bF','Brazo de la manivela b_F',20,50,5,'cm'),sl('bR','Radio del tambor b_R',10,20,1,'cm'),sl('n','Poleas móviles del polipasto factorial n',1,4,1,'')],
+  calc:s=>({T:s.R/(2*s.n),F:s.R/(2*s.n)*s.bR/s.bF,rec:2*s.n}),out:[['T','Tensión de la cuerda que llega al tambor','N'],['F','Fuerza en la manivela','N'],['rec','Cuerda enrollada por cada metro de subida','m']],
+  form:`<div class="f">T = R/(2·n) &nbsp;→&nbsp; F · b<sub>F</sub> = T · b<sub>R</sub><small>T = tensión de la cuerda (N) · F = fuerza en la manivela (N)</small></div>`,
+  draw(s,t){const hoist=POL.draw({tipo:'fac',n:s.n,R:s.R},t).replace('<svg ','<svg x="270" y="0" width="480" height="280" ');
+   return svg(720,370,hoist+drawTorno(160,150,s.bR,s.bF,t*.35,'')+P('M160 310H520V250','cota')+T(340,335,'La cuerda del polipasto se enrolla en el tambor'));},
+  check:(s,c)=>[[`F ≤ ${max} N`,c.F<=max+1e-9]]}},
+ r=>{const R0=pick(r,[600,900,1200]),max=R0/pick(r,[5,8]);return{titulo:'Palanca + polea',texto:`La carga de ${R0} N está en el extremo corto de una palanca de 1.er género (b_R = 40 cm). Del otro extremo tiras hacia abajo con un montaje de poleas. No puedes hacer más de ${max} N y la barra del lado de la fuerza mide como máximo 160 cm.`,
+  s:{R:R0,bF:40,tipo:'fija'},libre:['bF','tipo'],ctr:[sl('bF','Brazo de la fuerza en la palanca b_F',40,160,10,'cm'),sel('tipo','Poleas',[['fija','Polea fija'],['movil','Polea móvil']])],
+  calc:s=>{const P1=s.R*40/s.bF;return{P1,F:s.tipo=='fija'?P1:P1/2}},out:[['P1','Fuerza necesaria en el extremo de la palanca','N'],['F','Fuerza que haces con la cuerda','N']],
+  form:`<div class="f">Palanca: F<sub>1</sub> = R · b<sub>R</sub>/b<sub>F</sub> &nbsp;·&nbsp; Polea: fija F = F<sub>1</sub>; móvil F = F<sub>1</sub>/2<small>F<sub>1</sub> = fuerza necesaria en el extremo de la palanca (N) · F = fuerza que haces (N)</small></div>`,
+  draw(s,t){const fx=200,xF=fx+s.bF*2.6,a=(Math.sin(t*1.6)+1)*.03,y=x=>230+(x-fx)*Math.tan(a);let b=L(fx-104,y(fx-104),xF,y(xF))+P(`M${fx} 238l-26 44h52z`,'st')+R(fx-128,y(fx-104)-46,48,40,'dn')+T(fx-104,y(fx-104)-56,s.R+' N')+L(100,30,660,30);
+   if(s.tipo=='fija')b+=L(xF+25,30,xF+25,80)+C(xF+25,100,25,'st')+P(`M${xF} ${y(xF)}V100A25 25 0 0 1 ${xF+50} 100V250`)+fz(xF+50,310,1,'f')+T(xF+75,290,'F');
+   else b+=C(xF+22,y(xF)-60,22,'dr')+L(xF+22,y(xF)-60,xF,y(xF))+P(`M${xF} 30V${y(xF)-60}A22 22 0 0 0 ${xF+44} ${y(xF)-60}V100`)+fz(xF+44,100,-1,'f',20)+T(xF+70,110,'F');
+   return svg(720,350,b+T(fx,305,'b_R = 40 cm · b_F = '+s.bF+' cm'));},
+  check:(s,c)=>[[`F ≤ ${max} N`,c.F<=max+1e-9]]}},
+ r=>{const i=pick(r,[12,15,18]),n1=1800,M1=5,dr=.1,v=n1/i*TAU/60*dr;return{titulo:'Fricción + engranajes',texto:`Un motor (${n1} rpm, ${M1} N·m) mueve primero unas ruedas de fricción de goma (protegen el motor) y después un par de engranajes. El tambor final debe girar a ${n1/i} rpm, sin patinar. Apriete máximo: 300 N.`,
+  s:{d1:100,d2:100,z1:20,z2:20,N:100,M1,n1},libre:['d1','d2','z1','z2','N'],ctr:[sl('d1','Conductora d₁',40,200,10,'mm'),sl('d2','Conducida d₂',40,300,10,'mm'),sl('z1','Piñón z₁',10,30,1,''),sl('z2','Corona z₂',20,80,1,''),sl('N','Fuerza de apriete N',50,300,10,'N')],
+  calc:s=>{const i1=s.d2/s.d1,i2=s.z2/s.z1,Ft=s.M1/(s.d1/2000),Fmax=.7*s.N;return{i:i1*i2,n:s.n1/i1/i2,M:s.M1*i1*i2,Ft,Fmax,pat:Ft>Fmax+1e-9}},
+  out:[['i','Relación total i',''],['n','Giro del tambor','rpm'],['M','Par en el tambor','N·m'],['Ft','Fuerza tangencial en la fricción','N'],['Fmax','Rozamiento máximo (μ = 0,7)','N'],['pat','¿Patina?','']],
+  form:`<div class="f">i<sub>total</sub> = (d₂/d₁) · (z₂/z₁) &nbsp;·&nbsp; M<sub>tambor</sub> = i<sub>total</sub> · M₁ &nbsp;·&nbsp; M₁/(d₁/2) ≤ μ·N<small>La rueda conducida y el piñón comparten eje</small></div>`,
+  draw(s,t){const k=.5,r1=s.d1*k/2,r2=s.d2*k/2,x1=30+r1,x2=x1+r1+r2,a=t*3,pat=s.M1/(s.d1/2000)>.7*s.N,a2=pat?.12*Math.sin(t*25):-a*s.d1/s.d2;
+   return svg(720,360,C(x1,180,r1,'dr')+rad(x1,180,r1-3,a)+C(x2,180,r2,'dn')+rad(x2,180,r2-3,a2)+L(x2,180,520-90,180,'cota')+drawTrain({tipo:'simple',z1:s.z1,z4:s.z2,n1:pat?0:s.n1*s.d1/s.d2},t,560,180,280,260)+T(x2,345,'Fricción')+T(560,345,'Engranajes (mismo eje que la conducida)'));},
+  check:(s,c)=>[[`Tambor a ${n1/i} rpm`,near(c.n,n1/i,.001)],['No patina',!c.pat],['Apriete ≤ 300 N',s.N<=300]]}},
+ r=>{const R0=pick(r,[1000,1500,2000]),M1=pick(r,[4,5,6]),v=pick(r,[.2,.25]);return{titulo:'Engranajes + torno (montacargas)',texto:`Diseña un montacargas: motor de ${M1} N·m a 1500 rpm, tren compuesto de engranajes y un tambor. Debe levantar ${R0} N y subir a ${nf(v)} m/s como mínimo.`,
+  s:{z1:15,z2:30,z3:15,z4:30,bR:10,R:R0,M1,n1:1500},libre:['z1','z2','z3','z4','bR'],ctr:[sl('z1','z₁',10,20,1,''),sl('z2','z₂',20,80,5,''),sl('z3','z₃',10,20,1,''),sl('z4','z₄',20,80,5,''),sl('bR','Radio del tambor b_R',5,20,1,'cm')],
+  calc:s=>{const i=s.z2*s.z4/(s.z1*s.z3),n=s.n1/i;return{i,n,M:s.M1*i,Rmax:s.M1*i/(s.bR/100),v:n*TAU/60*s.bR/100}},
+  out:[['i','Relación de transmisión i',''],['n','Giro del tambor','rpm'],['M','Par en el tambor','N·m'],['Rmax','Carga máxima que puede subir','N'],['v','Velocidad de subida','m/s']],
+  form:`<div class="f">i = (z₂·z₄)/(z₁·z₃) &nbsp;·&nbsp; M<sub>tambor</sub> = i·M₁ &nbsp;·&nbsp; R<sub>máx</sub> = M<sub>tambor</sub>/b<sub>R</sub> &nbsp;·&nbsp; v = (2π·n/60)·b<sub>R</sub><small>b<sub>R</sub> en metros · n en rpm · v en m/s · Sin pérdidas</small></div>`,
+  draw(s,t){return svg(720,380,drawTrain({...s,tipo:'comp'},t,250,180,450,280)+drawTorno(600,120,s.bR,s.bR*2,t*.2,s.R+' N',true));},
+  check:(s,c)=>[[`Puede con ${R0} N`,c.Rmax>=R0-1e-6],[`Velocidad ≥ ${nf(v)} m/s`,c.v>=v-1e-9]]}}
+]};
+
+const MECH={palancas:PAL,poleas:POL,friccion:FRI,engranajes:ENG,torno:TOR,final:FIN};
+const MODES=[['explora','🔍 Explora'],['predice','🎯 Predice'],['reto','🧩 Retos']];
+const PI=['1','2','3'];
+/* ---------- motor ---------- */
+let st={m:'palancas',mo:'explora',i:0},num=0,done={},cur={},t=0,last=0,fails=0;
+try{num=+localStorage.getItem('mec_num')||0;done=JSON.parse(localStorage.getItem('mec_done')||'{}');}catch(e){}
+const save=()=>{try{localStorage.setItem('mec_num',num);localStorage.setItem('mec_done',JSON.stringify(done));}catch(e){}};
+const key=()=>`${num}|${st.m}|${st.mo}|${st.i}`;
+function make(m,mo,i,n){const M=MECH[m];
+  const seed=(n*7919+Object.keys(MECH).indexOf(m)*131+i*17+(mo=='reto'?5000:0)+1)>>>0,r=rng(seed);r();r();
+  if(mo=='explora')return{s:{...M.ini},ctr:s=>M.ctr(s),libre:null,calc:M.calc,out:M.out,form:M.form,draw:(s,t)=>M.draw(s,t),valid:M.valid,texto:'Cambia un solo dato cada vez y observa qué ocurre. Anota los ensayos en tu documento.'};
+  const q=(mo=='predice'?M.pred:M.retos)[i](r);
+  return{...q,s:{...q.s},ctr:q.ctr?()=>q.ctr:(M.ctr?s=>M.ctr(s):null),calc:q.calc||M.calc,out:q.out||M.out,form:q.form||M.form,draw:q.draw?(s,t)=>q.draw(s,t):(s,t)=>M.draw(s,t),valid:M.valid};
+}
+function btns(el,list,act,fn){el.innerHTML='';list.forEach(([k,label])=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',k===act);b.onclick=()=>fn(k);el.appendChild(b);});}
+function nav(){
+  btns($('tabs'),Object.entries(MECH).map(([k,m])=>[k,m.name]),st.m,k=>{st={m:k,mo:k=='final'?'reto':'explora',i:0};load();});
+  btns($('modes'),st.m=='final'?[]:MODES,st.mo,k=>{st.mo=k;st.i=0;load();});
+  const n=st.mo=='explora'?0:st.m=='final'?FIN.retos.length:3;
+  btns($('items'),[...Array(n).keys()].map(i=>[i,(st.mo=='predice'?'Ensayo ':'Reto ')+(i+1)+(done[`${num}|${st.m}|${st.mo}|${i}`]?' ✔':'')]),st.i,k=>{st.i=k;load();});
+}
+const revealed=()=>st.mo=='explora'||cur.shown;
+const val=v=>typeof v=='boolean'?(v?'Sí':'No'):typeof v=='string'?v:nf(v);
+function table(c){return `<table>${cur.out.map(([k,l,u])=>`<tr><td>${l}</td><td>${val(c[k])} ${u}</td></tr>`).join('')}</table>`;}
+function controls(){
+  const el=$('controls'),ctr=cur.ctr(cur.s);el.innerHTML=`<h2>${st.mo=='predice'?'Datos del ensayo':'Controles'}</h2>`;
+  ctr.forEach(c=>{const free=st.mo=='explora'||(st.mo=='reto'&&cur.libre.includes(c.k));
+    const d=document.createElement('div');d.className='ctl';const id='c_'+c.k;
+    const u=v=>nf(v)+' '+(c.unit||'');
+    if(c.opts){d.innerHTML=`<label for="${id}">${H(c.label)}</label><span></span><select id="${id}" ${free?'':'disabled'}>${c.opts.map(([v,l])=>`<option value="${v}" ${cur.s[c.k]==v?'selected':''}>${l}</option>`).join('')}</select>`;}
+    else d.innerHTML=`<label for="${id}">${H(c.label)}</label><output>${u(cur.s[c.k])}</output>${free?`<input type="range" id="${id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${cur.s[c.k]}">`:''}`;
+    el.appendChild(d);
+    const inp=d.querySelector('select,input');if(!inp)return;
+    inp.oninput=()=>{cur.s[c.k]=c.opts?(typeof c.opts[0][0]=='number'?+inp.value:inp.value):+inp.value;if(st.mo=='reto'){cur.shown=false;panel();}
+      if(c.opts)controls();else d.querySelector('output').textContent=u(cur.s[c.k]);if(st.mo=='explora')panel();paint();};
+  });
+}
+function panel(){
+  const el=$('panel'),bad=cur.valid&&cur.valid(cur.s);
+  if(st.mo=='explora'){el.innerHTML='<h2>Medidas</h2>'+(bad?`<p class="ko">${H(bad)}</p>`:table(cur.calc(cur.s)));return;}
+  if(!num){el.innerHTML='<p class="ko">Escribe arriba tu número de lista para recibir tus datos.</p>';return;}
+  if(st.mo=='predice'){
+    const c=cur.calc(cur.s);
+    el.innerHTML='<h2>Tu predicción</h2>'+cur.out.filter(o=>cur.pide.includes(o[0])).map(([k,l,u])=>`<div class="ans"><label for="a_${k}">${l} ${u?'('+u+')':''}</label>${typeof c[k]=='boolean'?`<select id="a_${k}"><option value="">Elige…</option><option>Sí</option><option>No</option></select>`:typeof c[k]=='string'?`<select id="a_${k}"><option value="">Elige…</option><option>igual que la entrada</option><option>contrario a la entrada</option></select>`:`<input id="a_${k}" inputmode="decimal" autocomplete="off">`}</div>`).join('')+'<p class="muted">Calcula en tu cuaderno. Redondea a dos decimales.</p><button class="pri" id="chk">Comprobar</button><div id="res" aria-live="polite"></div>';
+    cur.tries=cur.tries||0;
+    $('chk').onclick=()=>{let ok=true,empty=false;cur.pide.forEach(k=>{const raw=$('a_'+k).value.trim();if(!raw){empty=true;return;}
+        const good=typeof c[k]=='number'?Math.abs(parseFloat(raw.replace(',','.'))-c[k])<=Math.max(.011,Math.abs(c[k])*.01):raw==val(c[k]);
+        $('a_'+k).style.borderColor=good?'var(--ok)':'var(--ko)';if(!good)ok=false;});
+      if(empty){$('res').innerHTML='<p class="ko">Rellena todas las casillas.</p>';return;}
+      cur.tries++;
+      if(ok){cur.shown=true;done[key()]=1;save();nav();$('res').innerHTML=seal(`Predicción correcta en ${cur.tries} intento(s)`)+table(c);}
+      else{$('res').innerHTML=`<p class="ko">Intento ${cur.tries}: revisa lo marcado en rojo.</p>`+(cur.tries>=3?'<button id="sol">Ver solución (este ensayo no contará como acertado)</button>':'');
+        if($('sol'))$('sol').onclick=()=>{cur.shown=true;$('res').innerHTML=table(c);paint();};}
+      paint();};
+    return;
+  }
+  if(!cur.shown){el.innerHTML=`<h2>Prueba tu diseño</h2><p class="muted">Calcula antes de probar: se cuentan los intentos (llevas ${cur.tries||0}).</p><button class="pri" id="try">▶ Probar</button>`;
+    $('try').onclick=()=>{cur.shown=true;cur.tries=(cur.tries||0)+1;panel();paint();};return;}
+  const c=cur.calc(cur.s),ch=cur.check(cur.s,c),ok=!bad&&ch.every(x=>x[1]);
+  if(ok){done[key()]=1;save();nav();}
+  el.innerHTML='<h2>Resultado</h2>'+(bad?`<p class="ko">${H(bad)}</p>`:table(c))+ch.map(([l,o])=>`<div class="${o&&!bad?'ok':'ko'}">${o&&!bad?'✔':'✘'} ${H(l)}</div>`).join('')+(ok?seal(`Reto superado en ${cur.tries} intento(s)`)+'<p class="muted">Haz una captura de la pantalla y pégala en tu documento.</p>':'<p class="muted">Cambia los controles y vuelve a probar.</p>');
+}
+const seal=txt=>`<div class="sello"><div class="ok">✔ ${txt}</div><div class="muted">Nº de lista ${num} · ${MECH[st.m].name} · ${st.mo=='reto'?'Reto':'Ensayo'} ${st.i+1}</div></div>`;
+function paint(){cur.shownFlag=revealed();FRI.show=revealed();$('lienzo').innerHTML=cur.draw(cur.s,revealed()?t:0);}
+function load(){
+  cur=make(st.m,st.mo,st.i,num);cur.shown=false;cur.tries=0;t=0;
+  nav();
+  $('enun').innerHTML=(cur.titulo?`<h2>${cur.titulo}</h2>`:'')+(st.mo!='explora'&&!num?'Escribe tu número de lista para ver el enunciado.':H(cur.texto));
+  $('formulas').innerHTML='<details'+(st.mo=='explora'?' open':'')+'><summary><b>Fórmulas</b></summary>'+cur.form+'</details>';
+  controls();panel();paint();
+}
+function loop(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;
+  if(revealed()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t+=dt;paint();}requestAnimationFrame(loop);}
+$('num').value=num||'';
+$('num').onchange=e=>{num=Math.max(0,Math.min(40,Math.round(+e.target.value||0)));e.target.value=num||'';save();load();};
+$('theme').onclick=()=>{const d=document.documentElement.dataset;d.theme=d.theme=='dark'?'':'dark';};
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+load();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
