@@ -81,7 +81,40 @@ body.drawing{padding-bottom:5em;user-select:none;-webkit-user-select:none}
 @media (max-width:600px){#wrap table{display:block;overflow-x:auto}}
 @media print{header,nav,.nav,#tools{display:none}}
 </style>
-<style>#sub .ejb{margin-left:0!important;order:0}</style>
+<style>#sub .ejb{margin-left:0!important;order:0}
+#sub .grp{align-self:center;font-weight:800;color:var(--ink2);margin:0 .1em 0 .6em;font-size:.9em}
+#sub .grp:first-child{margin-left:0}
+.pbar{display:flex;flex-wrap:wrap;gap:.4em;margin:-.2em 0 .8em;font-size:.85em}
+.pbar button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.7em;padding:.3em .75em;font-weight:700}
+.pbar button[aria-selected=true]{background:var(--t);border-color:var(--t);color:#fff}
+.pbar button.simb{border-color:#15803d;color:#15803d;font-weight:800;margin-left:auto}
+.pbar button.simb[aria-selected=true]{background:#15803d;color:#fff}
+.simtop{display:flex;flex-wrap:wrap;gap:.4em;align-items:center;margin-bottom:.8em;font-size:.85em}
+.simtop [data-simreset]{margin-left:auto}
+.simgrid{display:grid;grid-template-columns:minmax(16rem,1fr) minmax(0,1.6fr);gap:1.2rem;align-items:start}
+@media (max-width:700px){.simgrid{grid-template-columns:1fr}}
+.sc{display:block;margin:0 0 .7em;font-size:.85em}
+.sc>span:first-child{display:block;font-weight:700;margin-bottom:.15em}
+.sr{display:flex;gap:.5em;align-items:center}
+.sr input[type=range]{flex:1;min-width:6em;accent-color:var(--c);height:1.6em}
+.sr input[type=number]{width:5.5em;font:inherit;padding:.2em .3em;border:2px solid var(--line);border-radius:.4em;background:var(--card);color:var(--ink)}
+.sr em{font-style:normal;color:var(--ink2);min-width:2.5em}
+.seg{display:flex;flex-wrap:wrap;gap:.3em}
+.seg button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.5em;padding:.25em .6em;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+#simfig figure svg{max-height:52vh}
+.simres{margin-top:.6em;font-size:.82rem}
+.simres td:nth-child(3){color:var(--ink2);font-family:Cambria,"Times New Roman",serif}
+.simw{background:#fef3c7;color:#3b2600;border:2px solid #d97706;border-radius:.5em;padding:.4em .7em;font-size:.85em;margin:.4em 0}
+.simsch{margin-top:.4em}
+.simsch figure svg{max-height:40vh}
+.golink{cursor:pointer}
+.golink:hover rect{stroke-width:4}
+.ex.cu{grid-template-columns:3.2rem 1fr}
+.ex.cu .num{font-size:1.15rem}
+.exfig{display:block;max-width:min(100%,34rem);max-height:22rem;height:auto;margin:.4rem 0;background:#fff;border-radius:.4rem;border:1px solid var(--line);padding:.3rem}
+.ex.cu table{font-size:.8rem;margin:.4rem 0}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -180,7 +213,7 @@ D.acanaladas=()=>svg(420,260,
 D.conicas=()=>svg(420,300,
   P('M60 250L330 250L195 115Z','dn')+P('M330 250L330 20L195 135Z','dr')+
   L(195,115,195,290,'th')+L(150,135,400,135,'th')+T(150,230,'Rueda 2')+T(290,90,'Rueda 1')+T(160,112,'O')+C(195,125,5,'hub'),
-  'Ruedas cónicas: ejes que se cortan');
+  'Conos primitivos: ejes que se cortan');
 
 function beltPath(x1,y,r1,x2,r2,crossed){
   const d=x2-x1;
@@ -357,11 +390,416 @@ D.diferencial=()=>svg(480,300,
   P('M135 108V240H345V108','th')+T(300,40,'Piñón de ataque','start')+T(368,98,'Corona','start')+T(240,258,'Satélites (naranja) y planetarios (azul)')+T(40,155,'Rueda izq.','start')+T(440,155,'Rueda dcha.','end'),
   'Diferencial (esquema)');
 
+/* ===== SIMULACIONES ===== */
+const G=9.81, W=n=>n*TAU/60;
+const nf=(x,d=2)=>isFinite(x)?(Math.abs(x)<1e-9?0:x).toLocaleString('es-ES',{maximumFractionDigits:d}):'—';
+const sen=n=>n>0?'horario ↻':n<0?'antihorario ↺':'parado';
+const SPIN=list=>{const m=Math.max(...list.map(Math.abs),1e-9);return 1.2/m;};
+/* fase para que dos engranajes exteriores engranen: rueda 2 en (x2,y2) */
+function meshPh(x1,y1,z1,ph1,x2,y2,z2){const b=Math.atan2(y2-y1,x2-x1),s1=TAU/z1,s2=TAU/z2,u1=((b-ph1)/s1%1+1)%1;return b+Math.PI-s2*(.5-u1);}
+/* dentado interior (corona) */
+function ringPath(x,y,r,z,phase=0){
+  const m=2*r/z, ra=r-m, rf=r+1.25*m, s=TAU/z; let d='';
+  for(let k=0;k<z;k++){const a=phase+k*s;[[rf,-.34],[ra,-.17],[ra,.17],[rf,.34]].forEach(([rr,o],i)=>{d+=(k===0&&i===0?'M':'L')+f1(x+rr*Math.cos(a+o*s))+' '+f1(y+rr*Math.sin(a+o*s));});}
+  const R=rf+m*2.2;
+  return `M${f1(x+R)} ${y}A${f1(R)} ${f1(R)} 0 1 0 ${f1(x-R)} ${y}A${f1(R)} ${f1(R)} 0 1 0 ${f1(x+R)} ${y}Z`+d+'Z';
+}
+const lbl=(x,y,s,a='middle')=>`<text x="${f1(x)}" y="${f1(y)}" text-anchor="${a}">${s}</text>`;
+const arrowF=(x1,y1,x2,y2,c='ar')=>`<path class="${c}" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}"/>`;
+const SV={};
+const SIM={};
+
+/* ---------- Transmisión lineal ---------- */
+SIM.palanca={t:'Palanca',
+ p:v=>[['g','Género',[[1,'1.er género'],[2,'2.º género'],[3,'3.er género']]],['R','Resistencia R',10,5000,10,'N'],['bR','Brazo de la resistencia b<sub>R</sub>',.05,3,.05,'m'],['bP','Brazo de la potencia b<sub>P</sub>',.05,3,.05,'m']],
+ v:{g:1,R:600,bR:.2,bP:1},
+ d:v=>{const ext=v.g==1?v.bR+v.bP:Math.max(v.bR,v.bP),s=440/ext,P=v.R*v.bR/v.bP,mx=Math.max(P,v.R),len=f=>28+80*f/mx;
+  const fx=v.g==1?40+v.bR*s:40, rx=v.g==1?40:40+v.bR*s, px=v.g==1?40+(v.bR+v.bP)*s:40+v.bP*s, y=150, up=v.g!=1;
+  return svg(520,280,R(Math.min(fx,rx,px)-8,y-7,Math.max(fx,rx,px)-Math.min(fx,rx,px)+16,14,'st',4)+`<path class="dr" d="M${f1(fx)} ${y+7}l-22 40h44z"/>`+lbl(fx,y+66,'Fulcro')+
+   arrowF(rx,y-14-len(v.R),rx,y-14,'ar2')+lbl(rx,y-22-len(v.R),'R = '+nf(v.R,0)+' N')+
+   (up?arrowF(px,y+14+len(P),px,y+14,'ar')+lbl(px,y+34+len(P),'P = '+nf(P,1)+' N'):arrowF(px,y-14-len(P),px,y-14,'ar')+lbl(px,y-22-len(P),'P = '+nf(P,1)+' N')),
+   'La longitud de cada flecha es proporcional a la fuerza');},
+ r:v=>{const P=v.R*v.bR/v.bP,VM=v.R/P;let w='';
+  if(v.g==2&&v.bR>=v.bP)w='En el 2.º género la resistencia está entre el fulcro y la potencia: b<sub>R</sub> debe ser menor que b<sub>P</sub>.';
+  if(v.g==3&&v.bP>=v.bR)w='En el 3.er género la potencia está entre el fulcro y la resistencia: b<sub>P</sub> debe ser menor que b<sub>R</sub>.';
+  return {w,rows:[['Potencia P',nf(P,2)+' N','P = R · b<sub>R</sub> / b<sub>P</sub>'],['Ventaja mecánica',nf(VM,2),'VM = R / P'],['Resultado',VM>1?'Con ventaja: haces menos fuerza que R':VM<1?'Con desventaja: haces más fuerza, pero ganas recorrido':'Equilibrio: P = R','']]};}};
+
+function dibujoPoleas(tipo,n){
+  const r=22, pul=(x,y,c)=>C(x,y,r,c)+C(x,y,5,'hub');
+  let s=L(10,20,510,20), rope='';
+  if(tipo=='fija'){
+    s+=L(150,20,150,70)+pul(150,70,'st');rope=`M128 210V70A${r} ${r} 0 0 1 172 70V190`;
+    s+=`<path class="ln" d="${rope}"/>`+load(128,210,'R')+arrowF(172,190,172,240)+lbl(172,262,'F');
+    return s;
+  }
+  if(tipo=='movil'){
+    rope=`M128 20V200A${r} ${r} 0 0 0 172 200V70`;
+    s+=`<path class="ln" d="${rope}"/>`+pul(150,200,'dr')+L(150,200,150,235)+load(150,235,'R')+arrowF(172,70,172,35)+lbl(195,50,'F','start');
+    return s;
+  }
+  if(tipo=='factorial'){
+    const x0=80,yM=230,yF=75;rope=`M${x0-r} 20V${yM}`;
+    for(let i=0;i<n;i++){const xm=x0+4*r*i,xf=xm+2*r;
+      rope+=`A${r} ${r} 0 0 0 ${xm+r} ${yM}V${yF}A${r} ${r} 0 0 1 ${xf+r} ${yF}`+(i<n-1?`V${yM}`:`V250`);
+      s+=L(xf,20,xf,yF)+pul(xf,yF,'st');}
+    const xl=x0+4*r*(n-1);
+    s+=`<path class="ln" d="${rope}"/>`;
+    for(let i=0;i<n;i++)s+=pul(x0+4*r*i,yM,'dr')+L(x0+4*r*i,yM,x0+4*r*i,yM+r+12);
+    s+=R(x0-10,yM+r+10,xl-x0+20,8,'st',3)+L((x0+xl)/2,yM+r+18,(x0+xl)/2,yM+r+34)+load((x0+xl)/2,yM+r+34,'R');
+    const xe=xl+3*r;s+=arrowF(xe,250,xe,300)+lbl(xe+16,290,'F','start');
+    return s;
+  }
+  /* exponencial */
+  const x0=70,y0=300,dy=58;
+  for(let i=0;i<n;i++){const c=x0+r*i,y=y0-dy*i;
+    s+=`<path class="ln" d="M${c-r} 20V${y}A${r} ${r} 0 0 0 ${c+r} ${y}V${i<n-1?y-dy+r+10:60}"/>`;
+    s+=pul(c,y,'dr')+(i>0?L(c,y,c,y+r+10):'');}
+  const c=x0+r*(n-1)+2*r;s+=`<path class="ln" d="M${c-r} 60A${r} ${r} 0 0 1 ${c+r} 60V180"/>`+L(c,20,c,60)+pul(c,60,'st')+arrowF(c+r,180,c+r,225)+lbl(c+r+16,215,'F','start');
+  s+=L(x0,y0,x0,y0+r+10)+load(x0,y0+r+10,'R');
+  return s;
+}
+SIM.polea={t:'Poleas y polipastos',
+ p:v=>[['tipo','Montaje',[['fija','Polea fija'],['movil','Polea móvil'],['factorial','Polipasto factorial'],['exponencial','Polipasto exponencial']]]].concat(v.tipo=='factorial'||v.tipo=='exponencial'?[['n','Poleas móviles n',1,4,1,'']]:[]).concat([['R','Carga R',10,5000,10,'N'],['h','Altura que sube la carga h',.1,10,.1,'m']]),
+ v:{tipo:'factorial',n:2,R:800,h:1},
+ d:v=>svg(520,370,dibujoPoleas(v.tipo,v.n),'En naranja, las poleas móviles'),
+ r:v=>{const k={fija:1,movil:2,factorial:2*v.n,exponencial:2**v.n}[v.tipo],F=v.R/k,fo={fija:'F = R',movil:'F = R / 2',factorial:'F = R / (2·n)',exponencial:'F = R / 2<sup>n</sup>'}[v.tipo];
+  return {rows:[['Fuerza F',nf(F,2)+' N',fo],['Ventaja mecánica',nf(k,0),'R / F'],['Cuerda que hay que recoger',nf(k*v.h,2)+' m','s = '+(k==1?'':nf(k,0)+' · ')+'h'],['Trabajo',nf(F*k*v.h,1)+' J','F · s = R · h (se conserva)']]};}};
+
+/* ---------- Transmisión circular ---------- */
+SIM.friccion={t:'Ruedas de fricción',
+ p:v=>[['tipo','Contacto',[['ext','Exteriores'],['int','Interiores']]],['d1','Diámetro conductora d<sub>1</sub>',20,300,5,'mm'],['d2','Diámetro conducida d<sub>2</sub>',20,400,5,'mm'],['n1','Velocidad conductora n<sub>1</sub>',10,3000,10,'rpm'],['M1','Par en la conductora M<sub>1</sub>',.5,100,.5,'N·m']],
+ v:{tipo:'ext',d1:60,d2:180,n1:900,M1:4},
+ d:v=>{const ext=v.tipo=='ext',i=v.d2/v.d1,n2=(ext?-1:1)*v.n1/i,k=SPIN([v.n1,n2]),s=ext?440/(v.d1+v.d2):260/Math.max(v.d2,v.d1),r1=v.d1/2*s,r2=v.d2/2*s;
+  if(ext){const x1=40+r1,x2=x1+r1+r2,y=Math.max(r1,r2)+20;return svg(520,2*y+30,wheel(x1,y,r1,'dr',v.n1*k)+wheel(x2,y,r2,'dn',n2*k)+lbl(x1,2*y+20,'1')+lbl(x2,2*y+20,'2'),'Exteriores: sentidos contrarios');}
+  const cx=260,cy=r2+30,x1=cx-(r2-r1);
+  return svg(520,2*r2+80,spin(cx,cy,n2*k,C(cx,cy,r2+14,'dn')+`<circle cx="${cx}" cy="${cy}" r="${f1(r2)}" style="fill:var(--card);stroke:var(--ink);stroke-width:2"/>`+R(cx-5,cy-r2-14,10,14,'hub'))+wheel(x1,cy,r1,'dr',v.n1*k)+lbl(cx,2*r2+75,'Interiores: mismo sentido'),'La rueda 1 gira dentro de la 2');},
+ r:v=>{const i=v.d2/v.d1,ext=v.tipo=='ext',w=!ext&&v.d1>=v.d2?'En las interiores la rueda exterior (2) debe ser mayor que la 1.':'';
+  return {w,rows:[['Relación de transmisión i',nf(i,3),'i = d<sub>2</sub> / d<sub>1</sub> = n<sub>1</sub> / n<sub>2</sub>'],['Velocidad conducida n<sub>2</sub>',nf(v.n1/i,1)+' rpm','n<sub>2</sub> = n<sub>1</sub> · d<sub>1</sub> / d<sub>2</sub>'],['Par en la conducida M<sub>2</sub>',nf(v.M1*i,2)+' N·m','M<sub>2</sub> = M<sub>1</sub> · i (sin pérdidas)'],['Distancia entre ejes',nf(ext?(v.d1+v.d2)/2:(v.d2-v.d1)/2,1)+' mm',ext?'(d<sub>1</sub> + d<sub>2</sub>) / 2':'(d<sub>2</sub> − d<sub>1</sub>) / 2'],['Tipo',i>1?'Reductor':i<1?'Multiplicador':'Misma velocidad','i > 1 reductor · i < 1 multiplicador'],['Sentido de la conducida',ext?'Contrario a la conductora':'El mismo','']]};}};
+
+SIM.correa={t:'Poleas y correa',
+ p:v=>[['tipo','Correa',[['ab','Abierta'],['cr','Cruzada']]],['d1','Diámetro polea motriz d',20,400,5,'mm'],['d2','Diámetro polea conducida D',20,500,5,'mm'],['E','Distancia entre ejes E',100,1500,10,'mm'],['n1','Velocidad motriz n<sub>1</sub>',10,3000,10,'rpm']],
+ v:{tipo:'ab',d1:100,d2:300,E:500,n1:1500},
+ d:v=>{const cr=v.tipo=='cr',E=Math.max(v.E,(v.d1+v.d2)/2+10),s=440/(E+v.d1/2+v.d2/2),r1=v.d1/2*s,r2=v.d2/2*s,x1=40+r1,x2=x1+E*s,y=Math.max(r1,r2)+15,n2=(cr?-1:1)*v.n1*v.d1/v.d2,k=SPIN([v.n1,n2]);
+  return svg(520,2*y+20,wheel(x1,y,r1,'dr',v.n1*k)+wheel(x2,y,r2,'dn',n2*k)+`<path class="belt" data-belt="1" d="${beltPath(x1,y,r1,x2,r2,cr)}"/>`,cr?'Correa cruzada: sentidos contrarios':'Correa abierta: mismo sentido');},
+ r:v=>{const i=v.d2/v.d1,cr=v.tipo=='cr',E=v.E,Ls=2*E+Math.PI/2*(v.d1+v.d2)+(cr?(v.d1+v.d2)**2:(v.d2-v.d1)**2)/(4*E);
+  return {w:E<(v.d1+v.d2)/2+10?'Las poleas se tocan: aumenta la distancia entre ejes.':'',rows:[['Relación de transmisión i',nf(i,3),'i = D / d = n<sub>1</sub> / n<sub>2</sub>'],['Velocidad conducida n<sub>2</sub>',nf(v.n1/i,1)+' rpm','n<sub>2</sub> = n<sub>1</sub> · d / D'],['Velocidad lineal de la correa',nf(Math.PI*v.d1/1000*v.n1/60,2)+' m/s','v = π · d · n<sub>1</sub> / 60'],['Longitud de la correa L',nf(Ls,1)+' mm',cr?'L = 2E + π/2 (D + d) + (D + d)² / 4E':'L = 2E + π/2 (D + d) + (D − d)² / 4E'],['Sentido',cr?'Contrario':'El mismo','']]};}};
+
+SIM.cadena={t:'Cadena (bicicleta)',
+ p:v=>[['z1','Dientes del plato z<sub>1</sub>',20,60,1,''],['z2','Dientes del piñón z<sub>2</sub>',10,40,1,''],['n1','Pedaleo n<sub>1</sub>',20,150,5,'rpm'],['D','Diámetro de la rueda',300,800,10,'mm']],
+ v:{z1:48,z2:16,n1:70,D:670},
+ d:v=>{const k=3.2,r1=v.z1*k,r2=v.z2*k,x1=30+r1,x2=x1+r1+r2+90,y=Math.max(r1,r2)+20,n2=v.n1*v.z1/v.z2,sp=SPIN([v.n1,n2]);
+  return svg(x2+r2+30,2*y+50,gear(x1,y,r1,v.z1,'dr',v.n1*sp)+gear(x2,y,r2,v.z2,'dn',n2*sp)+`<path class="belt" data-belt="1" style="stroke-dasharray:8 6;stroke-width:7" d="${beltPath(x1,y,r1+5,x2,r2+5,false)}"/>`+lbl(x1,y+r1+40,'Plato')+lbl(x2,y+r2+40,'Piñón'),'Plato (naranja) y piñón (azul)');},
+ r:v=>{const n2=v.n1*v.z1/v.z2,vel=n2*Math.PI*v.D/1000/60;
+  return {rows:[['Relación de transmisión i',nf(v.z2/v.z1,3),'i = z<sub>2</sub> / z<sub>1</sub>'],['Vueltas de la rueda por pedalada',nf(v.z1/v.z2,2),'z<sub>1</sub> / z<sub>2</sub>'],['Velocidad de la rueda',nf(n2,1)+' rpm','n<sub>2</sub> = n<sub>1</sub> · z<sub>1</sub> / z<sub>2</sub>'],['Velocidad de la bici',nf(vel,2)+' m/s = '+nf(vel*3.6,1)+' km/h','v = π · D · n<sub>2</sub> / 60']]};}};
+
+SIM.engranaje={t:'Pareja de engranajes',
+ p:v=>[['z1','Dientes rueda motriz z<sub>1</sub>',6,80,1,''],['z2','Dientes rueda conducida z<sub>2</sub>',6,120,1,''],['m','Módulo m',.5,10,.5,'mm'],['n1','Velocidad motriz n<sub>1</sub>',10,3000,10,'rpm'],['M1','Par motriz M<sub>1</sub>',.5,200,.5,'N·m']],
+ v:{z1:15,z2:30,m:2,n1:1000,M1:10},
+ d:v=>{const k=Math.min(4.5,440/(v.z1+v.z2+4),(330-40)/(Math.max(v.z1,v.z2)+2.5)),r1=v.z1*k/2,r2=v.z2*k/2,y=Math.max(r1,r2)+k*1.5+12,x1=30+r1+k,x2=x1+r1+r2,n2=-v.n1*v.z1/v.z2,sp=SPIN([v.n1,n2]);
+  return svg(Math.max(520,x2+r2+k+30),2*y+24,gear(x1,y,r1,v.z1,'dr',v.n1*sp)+gear(x2,y,r2,v.z2,'dn',n2*sp,meshPh(x1,y,v.z1,0,x2,y,v.z2))+lbl(x1,2*y+16,'z₁ = '+v.z1)+lbl(x2,2*y+16,'z₂ = '+v.z2),'Cambia los dientes y mira cómo cambian las ruedas');},
+ r:v=>{const i=v.z2/v.z1,Dp1=v.m*v.z1,Dp2=v.m*v.z2;
+  return {rows:[['Relación de transmisión i',nf(i,3),'i = z<sub>2</sub> / z<sub>1</sub> = n<sub>1</sub> / n<sub>2</sub>'],['Velocidad conducida n<sub>2</sub>',nf(v.n1/i,1)+' rpm ('+sen(-1)+')','n<sub>2</sub> = n<sub>1</sub> · z<sub>1</sub> / z<sub>2</sub>'],['Par conducida M<sub>2</sub>',nf(v.M1*i,2)+' N·m','M<sub>2</sub> = M<sub>1</sub> · i (sin pérdidas)'],['Diámetros primitivos',nf(Dp1,1)+' mm y '+nf(Dp2,1)+' mm','D<sub>p</sub> = m · z'],['Diámetros exteriores',nf(Dp1+2*v.m,1)+' mm y '+nf(Dp2+2*v.m,1)+' mm','D<sub>e</sub> = D<sub>p</sub> + 2m'],['Diámetros interiores',nf(Dp1-2.5*v.m,1)+' mm y '+nf(Dp2-2.5*v.m,1)+' mm','D<sub>i</sub> = D<sub>p</sub> − 2,5m'],['Paso p',nf(Math.PI*v.m,2)+' mm','p = π · m'],['Altura del diente h',nf(2.25*v.m,2)+' mm','h = 2,25 · m'],['Distancia entre ejes c',nf((Dp1+Dp2)/2,1)+' mm','c = m (z<sub>1</sub> + z<sub>2</sub>) / 2'],['Tipo',i>1?'Reductor':i<1?'Multiplicador':'Misma velocidad','']]};}};
+
+SIM.trenSimple={t:'Tren simple (con ruedas locas)',
+ p:v=>{const a=[['z1','Dientes rueda motriz z<sub>1</sub>',6,80,1,''],['nl','Ruedas locas',[[0,'Ninguna'],[1,'1'],[2,'2'],[3,'3']]]];for(let j=1;j<=v.nl;j++)a.push(['l'+j,'Dientes loca '+j,6,80,1,'']);return a.concat([['zs','Dientes rueda de salida z<sub>s</sub>',6,120,1,''],['n1','Velocidad motriz n<sub>1</sub>',10,3000,10,'rpm']]);},
+ v:{z1:16,nl:1,l1:24,l2:20,l3:28,zs:32,n1:600},
+ d:v=>{const zs=[v.z1];for(let j=1;j<=v.nl;j++)zs.push(v['l'+j]);zs.push(v.zs);
+  const tot=zs.reduce((a,b)=>a+b,0),k=Math.min(4.5,480/(tot+4),260/(Math.max(...zs)+2.5)),y=Math.max(...zs)*k/2+k*1.5+14;
+  const n=zs.map((z,j)=>(j%2?-1:1)*v.n1*v.z1/z),sp=SPIN(n);let x=30+k,ph=0,px=0,body='';
+  zs.forEach((z,j)=>{const r=z*k/2;x+=j?zs[j-1]*k/2+r:r;if(j)ph=meshPh(px,y,zs[j-1],ph,x,y,z);
+   body+=gear(x,y,r,z,j==0?'dr':j==zs.length-1?'dn':'st',n[j]*sp,ph)+lbl(x,y+r+k+18,j==0?'Motriz':j==zs.length-1?'Salida':'Loca '+j);px=x;});
+  return svg(Math.max(520,x+zs[zs.length-1]*k/2+k+30),2*y+30,body,'Gris: ruedas locas');},
+ r:v=>{const zs=[v.z1];for(let j=1;j<=v.nl;j++)zs.push(v['l'+j]);zs.push(v.zs);const rows=zs.map((z,j)=>{const n=(j%2?-1:1)*v.n1*v.z1/z;return [(j==0?'Motriz':j==zs.length-1?'Salida':'Loca '+j)+' (z = '+z+')',nf(Math.abs(n),1)+' rpm · '+sen(n),j?'n = n<sub>1</sub> · z<sub>1</sub> / z':'dato'];});
+  const i=v.zs/v.z1;rows.push(['Relación total i',nf(i,3),'i = z<sub>salida</sub> / z<sub>1</sub> (las locas no cuentan)']);rows.push(['Sentido de la salida',(zs.length%2)?'El mismo que la motriz':'Contrario a la motriz','Cada contacto invierte el sentido']);return {rows};}};
+
+SIM.trenCompuesto={t:'Tren compuesto',
+ p:v=>{const a=[['et','Número de etapas (parejas)',[[1,'1'],[2,'2'],[3,'3']]]];for(let j=1;j<=2*v.et;j++)a.push(['z'+j,'z<sub>'+j+'</sub> ('+(j%2?'conductora':'conducida')+')',6,100,1,'']);return a.concat([['n1','Velocidad del motor n<sub>1</sub>',10,6000,10,'rpm'],['P','Potencia del motor P',10,20000,10,'W'],['eta','Rendimiento de cada etapa η',50,100,1,'%']]);},
+ v:{et:2,z1:15,z2:45,z3:20,z4:60,z5:12,z6:36,n1:1800,P:500,eta:100},
+ d:v=>{
+  const z=j=>v['z'+j],ne=v.et,dirs=[0,-.75,.75],shaft=[[0,0]];
+  const n=[v.n1];for(let e=1;e<=ne;e++)n.push(-n[e-1]*z(2*e-1)/z(2*e));
+  for(let e=1;e<=ne;e++){const d=(z(2*e-1)+z(2*e))/2,a=dirs[e-1];shaft.push([shaft[e-1][0]+d*Math.cos(a),shaft[e-1][1]+d*Math.sin(a)]);}
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  shaft.forEach(([x,y],e)=>{const rr=Math.max(e>0?z(2*e):0,e<ne?z(2*e+1):0)/2+2;x0=Math.min(x0,x-rr);x1=Math.max(x1,x+rr);y0=Math.min(y0,y-rr);y1=Math.max(y1,y+rr);});
+  const k=Math.min(4.5,480/(x1-x0),300/(y1-y0)),X=x=>20+(x-x0)*k,Y=y=>20+(y-y0)*k,sp=SPIN(n);
+  const cols=['#C2410C','#1D4ED8','#047857'];let body='',ph=0;const phs=[0];
+  for(let e=1;e<=ne;e++){const [ax,ay]=shaft[e-1],[bx,by]=shaft[e];phs.push(meshPh(X(ax),Y(ay),z(2*e-1),phs[e-1],X(bx),Y(by),z(2*e)));}
+  const G1=(x,y,zz,col,v,ph,op)=>spin(x,y,v,`<path d="${gearPath(x,y,zz*k/2,zz,ph)}" style="fill:color-mix(in srgb,${col} 30%,var(--card));fill-opacity:${op};stroke:${col};stroke-width:2.5"/>`+C(x,y,5,'hub'));
+  for(let e=1;e<=ne;e++){const [ax,ay]=shaft[e-1],[bx,by]=shaft[e];
+   body+=G1(X(bx),Y(by),z(2*e),cols[e-1],n[e]*sp,phs[e],.75)+G1(X(ax),Y(ay),z(2*e-1),cols[e-1],n[e-1]*sp,0,.95);}
+  shaft.forEach(([x,y],e)=>body+=`<text x="${f1(X(x))}" y="${f1(Y(y)+22)}" text-anchor="middle" style="font-size:14px;paint-order:stroke;stroke:var(--card);stroke-width:4px">eje ${e+1}</text>`);
+  /* esquema lateral: ejes horizontales, ruedas como barras (a escala) */
+  let sch='',sum=0;for(let e=1;e<=ne;e++)sum+=(z(2*e-1)+z(2*e))/2;
+  const hz=Math.min(1.4,260/(sum+z(1)/2+z(2*ne)/2)),yc=[30+z(1)*hz/2];
+  for(let e=1;e<=ne;e++)yc.push(yc[e-1]+(z(2*e-1)+z(2*e))/2*hz);
+  const wsch=140+ne*100;
+  for(let e=0;e<=ne;e++)sch+=L(70,yc[e],wsch-10,yc[e],'th')+`<text x="8" y="${f1(yc[e]+5)}" style="font-size:13px">eje ${e+1}</text>`;
+  for(let e=1;e<=ne;e++){const x=60+e*100,a=z(2*e-1)*hz,b=z(2*e)*hz;
+   sch+=`<rect x="${x-7}" y="${f1(yc[e-1]-a/2)}" width="14" height="${f1(a)}" style="fill:${cols[e-1]};opacity:.9"/>`+`<rect x="${x-7}" y="${f1(yc[e]-b/2)}" width="14" height="${f1(b)}" style="fill:${cols[e-1]};opacity:.45;stroke:${cols[e-1]}"/>`;
+   sch+=`<text x="${x+12}" y="${f1(yc[e-1]-a/2+12)}" style="font-size:13px">z${2*e-1} = ${z(2*e-1)}</text><text x="${x+12}" y="${f1(yc[e]+b/2-2)}" style="font-size:13px">z${2*e} = ${z(2*e)}</text>`;}
+  return svg(Math.max(520,X(x1)+20),Y(y1)+20,body,'Mismo color = ruedas que engranan. Cada eje lleva una conducida y una conductora solidarias')+
+   `<details class="simsch"><summary>Ver esquema lateral (como en los problemas)</summary>${svg(wsch,yc[ne]+z(2*ne)*hz/2+20,sch,'Ruedas dibujadas como barras: las de un mismo eje giran juntas')}</details>`;},
+ r:v=>{const z=j=>v['z'+j],ne=v.et,eta=v.eta/100,rows=[];let n=v.n1,P=v.P,itot=1,num=[],den=[];
+  rows.push(['Eje 1 (motor)',nf(n,1)+' rpm · '+nf(W(n),2)+' rad/s · M = '+nf(P/W(n),2)+' N·m · '+sen(1),'M = P / ω']);
+  for(let e=1;e<=ne;e++){const i=z(2*e)/z(2*e-1);itot*=i;num.push('z<sub>'+2*e+'</sub>');den.push('z<sub>'+(2*e-1)+'</sub>');n=n/i;P*=eta;const s=e%2?-1:1;
+   rows.push(['Etapa '+e+': i<sub>'+e+'</sub>',nf(i,3),'z<sub>'+2*e+'</sub> / z<sub>'+(2*e-1)+'</sub> = '+z(2*e)+' / '+z(2*e-1)]);
+   rows.push(['Eje '+(e+1),nf(n,2)+' rpm · '+nf(W(n),2)+' rad/s · M = '+nf(P/W(n),2)+' N·m · '+sen(s),'n<sub>'+(e+1)+'</sub> = n<sub>'+e+'</sub> / i<sub>'+e+'</sub>']);}
+  rows.push(['<b>Relación total i</b>','<b>'+nf(itot,3)+'</b>','i = '+num.join('·')+' / '+den.join('·')]);
+  rows.push(['<b>Velocidad de salida</b>','<b>'+nf(n,2)+' rpm</b>','n<sub>salida</sub> = n<sub>1</sub> / i']);
+  rows.push(['Potencia de salida',nf(P,1)+' W','P<sub>s</sub> = P · η<sup>'+ne+'</sup>']);
+  rows.push(['Tipo',itot>1?'Reductor':itot<1?'Multiplicador':'Igual velocidad','']);
+  return {rows};}};
+
+SIM.epicicloidal={t:'Tren epicicloidal (planetario)',
+ p:v=>[['zs','Dientes del sol (planetario) z<sub>s</sub>',12,60,1,''],['zp','Dientes de cada satélite z<sub>p</sub>',8,40,1,''],['fijo','Elemento bloqueado',[['c','Corona'],['s','Sol'],['p','Portasatélites']]],['ent','Elemento de entrada',[['c','Corona'],['s','Sol'],['p','Portasatélites']].filter(o=>o[0]!=v.fijo)],['nin','Velocidad de entrada',10,3000,10,'rpm']],
+ v:{zs:24,zp:12,fijo:'c',ent:'s',nin:1200},
+ fix:v=>{if(v.ent==v.fijo)v.ent=['s','p','c'].find(x=>x!=v.fijo);},
+ calc:v=>{const zr=v.zs+2*v.zp,s={};s[v.fijo]=0;s[v.ent]=v.nin;const out=['s','p','c'].find(x=>x!=v.fijo&&x!=v.ent);
+  /* Willis: (ns-np)/(nc-np) = -zr/zs  (np = portasatélites) */
+  const k=-zr/v.zs;
+  if(out=='s')s.s=s.p+k*(s.c-s.p);
+  if(out=='c')s.c=s.p+(s.s-s.p)/k;
+  if(out=='p')s.p=(s.s-k*s.c)/(1-k);
+  s.sat=s.p-(s.s-s.p)*v.zs/v.zp;return {zr,s,out};},
+ d:v=>{const {zr,s}=SIM.epicicloidal.calc(v),k=Math.min(4.5,300/(zr+5)),cx=260,cy=(zr+5)*k/2+12,rs=v.zs*k/2,rp=v.zp*k/2,rr=zr*k/2,a=rs+rp,sp=SPIN([s.s,s.c,s.p,s.sat]);
+  let pl='';const php=[];
+  for(let j=0;j<3;j++){const an=-Math.PI/2+j*TAU/3,x=cx+a*Math.cos(an),y=cy+a*Math.sin(an),ph=meshPh(cx,cy,v.zs,-Math.PI/2,x,y,v.zp);php.push(ph);
+   pl+=spin(x,y,(s.sat-s.p)*sp,P(gearPath(x,y,rp,v.zp,ph),'st')+C(x,y,Math.max(4,rp*.2),'hub'));}
+  /* corona engranada con el satélite 0 */
+  const b=-Math.PI/2,x0=cx+a*Math.cos(b),y0=cy+a*Math.sin(b),sP=TAU/v.zp,sR=TAU/zr,up=((b-php[0])/sP%1+1)%1,phr=b-sR*(up+.5);
+  const carrier=`<path d="M${f1(cx)} ${f1(cy)}${[0,1,2].map(j=>{const an=-Math.PI/2+j*TAU/3;return `M${f1(cx)} ${f1(cy)}L${f1(cx+a*Math.cos(an))} ${f1(cy+a*Math.sin(an))}`}).join('')}" style="fill:none;stroke:#047857;stroke-width:7;stroke-linecap:round;opacity:.8"/>`+[0,1,2].map(j=>{const an=-Math.PI/2+j*TAU/3;return `<circle cx="${f1(cx+a*Math.cos(an))}" cy="${f1(cy+a*Math.sin(an))}" r="7" style="fill:#047857"/>`}).join('');
+  return svg(520,2*cy,spin(cx,cy,s.c*sp,`<path d="${ringPath(cx,cy,rr,zr,phr)}" class="dn" style="fill-rule:evenodd"/>`)+spin(cx,cy,s.p*sp,pl+carrier)+spin(cx,cy,s.s*sp,P(gearPath(cx,cy,rs,v.zs,-Math.PI/2),'dr')+C(cx,cy,Math.max(5,rs*.2),'hub')),'Naranja: sol · gris: satélites · verde: portasatélites · azul: corona');},
+ r:v=>{SIM.epicicloidal.fix(v);const {zr,s,out}=SIM.epicicloidal.calc(v),nm={s:'Sol',c:'Corona',p:'Portasatélites'};
+  const rows=[['Dientes de la corona z<sub>c</sub>',nf(zr,0),'z<sub>c</sub> = z<sub>s</sub> + 2·z<sub>p</sub>']];
+  ['s','p','c'].forEach(x=>rows.push([nm[x]+(x==v.fijo?' (bloqueado)':x==v.ent?' (entrada)':' (salida)'),nf(Math.abs(s[x]),1)+' rpm'+(s[x]?' · '+sen(s[x]):''),x==out?'Fórmula de Willis':'dato']));
+  rows.push(['Satélites (giro absoluto)',nf(Math.abs(s.sat),1)+' rpm · '+sen(s.sat),'n<sub>sat</sub> = n<sub>p</sub> − (n<sub>s</sub> − n<sub>p</sub>)·z<sub>s</sub>/z<sub>p</sub>']);
+  rows.push(['<b>Relación i = n<sub>entrada</sub> / n<sub>salida</sub></b>','<b>'+nf(v.nin/s[out],3)+'</b>',v.nin/s[out]<0?'el signo − indica que la salida gira al revés':' ']);
+  const w=(v.zs+zr)%3?'Para montar 3 satélites iguales y equiespaciados, z<sub>s</sub> + z<sub>c</sub> debe ser múltiplo de 3 (ahora es '+(v.zs+zr)+'). El cálculo sigue siendo válido.':'';
+  return {w,rows};},
+ f:'Fórmula de Willis: '+'<span class="q"><span>n<sub>s</sub> − n<sub>p</sub></span><span>n<sub>c</sub> − n<sub>p</sub></span></span> = − <span class="q"><span>z<sub>c</sub></span><span>z<sub>s</sub></span></span> &nbsp; (s = sol, c = corona, p = portasatélites)'};
+
+SIM.sinfin={t:'Tornillo sinfín y corona',
+ p:v=>[['e','Entradas del tornillo e',1,4,1,''],['z','Dientes de la corona z',10,80,1,''],['n1','Velocidad del tornillo n<sub>1</sub>',10,3000,10,'rpm'],['M1','Par en el tornillo M<sub>1</sub>',.1,20,.1,'N·m'],['eta','Rendimiento η',20,90,1,'%']],
+ v:{e:1,z:30,n1:1200,M1:2,eta:60},
+ d:v=>{const k=Math.min(5,250/(v.z+2.5)),r=v.z*k/2,cx=260,cy=110+r+k,n2=v.n1*v.e/v.z,sp=1.2/Math.max(v.n1/40,n2),pitch=Math.PI*k*v.e;
+  let th='';for(let x=-pitch*2;x<360+pitch*2;x+=Math.PI*k)th+=L(f1(80+x),40,f1(80+x+Math.PI*k*.6),100,'ln');
+  return svg(520,cy+r+k+20,`<defs><clipPath id="wclip"><rect x="80" y="40" width="360" height="60" rx="10"/></clipPath></defs>`+R(80,40,360,60,'dr',10)+`<g clip-path="url(#wclip)"><g data-worm="${f1(pitch)},${f1(pitch*v.n1/60*0.04)}">${th}</g></g>`+L(30,70,80,70)+L(440,70,490,70)+gear(cx,cy,r,v.z,'dn',n2*sp)+lbl(470,30,'Tornillo ('+v.e+' entrada'+(v.e>1?'s':'')+')','end')+lbl(cx,cy+r+k+16,'Corona z = '+v.z),'El tornillo es siempre el conductor');},
+ r:v=>{const i=v.z/v.e;return {rows:[['Relación de transmisión i',nf(i,2),'i = z / e'],['Velocidad de la corona n<sub>2</sub>',nf(v.n1/i,2)+' rpm','n<sub>2</sub> = n<sub>1</sub> · e / z'],['Vueltas del tornillo por vuelta de corona',nf(i,2),'z / e'],['Par en la corona M<sub>2</sub>',nf(v.eta/100*i*v.M1,2)+' N·m','M<sub>2</sub> = η · i · M<sub>1</sub>']]};}};
+
+/* ---------- Transformación ---------- */
+SIM.cremallera={t:'Piñón y cremallera',
+ p:v=>[['z','Dientes del piñón z',8,40,1,''],['m','Módulo m',1,5,.5,'mm'],['n','Velocidad del piñón n',1,120,1,'rpm']],
+ v:{z:20,m:2,n:30},
+ d:v=>{const k=Math.min(4,190/(v.z*v.m+2.5*v.m)),r=v.z*v.m*k/2,mm=v.m*k,cx=260,cy=40+r+mm,p=Math.PI*mm,y0=cy+r;
+  let d=`M${f1(-p*3)} ${f1(y0+1.25*mm)}`;for(let x=-p*3;x<520+p*3;x+=p){d+=`L${f1(x+p*.5-p*.34)} ${f1(y0+1.25*mm)}L${f1(x+p*.5-p*.17)} ${f1(y0-mm)}L${f1(x+p*.5+p*.17)} ${f1(y0-mm)}L${f1(x+p*.5+p*.34)} ${f1(y0+1.25*mm)}`;}
+  return svg(520,y0+60,gear(cx,cy,r,v.z,'dr',1,Math.PI/2)+`<g data-rack="${f1(p)}" data-r="${f1(r)}"><path class="dn" d="${d}L${f1(520+p*3)} ${f1(y0+40)}H${f1(-p*3)}Z"/></g>`,'El giro del piñón hace avanzar la cremallera');},
+ r:v=>{const p=Math.PI*v.m,a=p*v.z;return {rows:[['Paso p',nf(p,2)+' mm','p = π · m'],['Diámetro primitivo',nf(v.m*v.z,1)+' mm','D<sub>p</sub> = m · z'],['Avance por vuelta',nf(a,1)+' mm','p · z = π · D<sub>p</sub>'],['Velocidad de la cremallera',nf(a*v.n,0)+' mm/min = '+nf(a*v.n/60000,3)+' m/s','v = p · z · n']]};}};
+
+SIM.tornillo={t:'Tornillo y tuerca',
+ p:v=>[['p','Paso de rosca p',.5,10,.5,'mm'],['e','Entradas e',1,3,1,''],['n','Velocidad de giro n',1,300,1,'rpm'],['F','Fuerza en la llave F',5,500,5,'N'],['Lb','Brazo de la llave L',20,500,10,'mm']],
+ v:{p:4,e:1,n:60,F:50,Lb:200},
+ d:v=>{const step=Math.max(6,v.p*v.e*3.5);let s=R(20,105,460,40,'st',4);for(let x=26;x<474;x+=step)s+=L(f1(x),105,f1(Math.min(x+step*.7,478)),145,'th');
+  return svg(520,230,s+`<g data-slide="70">${R(205,80,90,90,'dn',8)}${lbl(250,130,'Tuerca')}</g>`+P('M40 70A40 55 0 0 0 40 180','ar')+lbl(130,205,'Tornillo')+lbl(250,30,'avance = '+nf(v.p*v.e,1)+' mm por vuelta'),'Más paso o más entradas: más avance por vuelta');},
+ r:v=>{const a=v.p*v.e;return {rows:[['Avance por vuelta',nf(a,2)+' mm','a = p · e'],['Velocidad de avance',nf(a*v.n,1)+' mm/min = '+nf(a*v.n/60,2)+' mm/s','v = p · e · n'],['Fuerza de avance ideal Q',nf(v.F*TAU*v.Lb/a,0)+' N','F · 2π L = Q · p · e (sin rozamiento)']]};}};
+
+SIM.torno={t:'Manivela y torno',
+ p:v=>[['BF','Brazo de la manivela B<sub>F</sub>',10,80,1,'cm'],['BR','Radio del tambor B<sub>R</sub>',2,30,1,'cm'],['R','Carga R',10,2000,10,'N']],
+ v:{BF:40,BR:10,R:300},
+ d:v=>{const s=150/Math.max(v.BF,v.BR*1.2),rb=v.BR*s,rf=v.BF*s,cx=210,cy=180;
+  return svg(520,400,C(cx,cy,rb)+spin(cx,cy,.5,L(cx,cy,cx+rf,cy)+C(cx+rf,cy,13,'dr'))+C(cx,cy,8,'hub')+`<circle class="th" cx="${cx}" cy="${cy}" r="${f1(rf)}" style="stroke-dasharray:6 6"/>`+P(`M${f1(cx-rb)} ${cy}V${cy+170}`)+load(cx-rb,cy+170,'R')+lbl(cx,24,'B_F = '+v.BF+' cm   ·   B_R = '+v.BR+' cm'),'La manivela gira; la cuerda se enrolla en el tambor');},
+ r:v=>{const F=v.R*v.BR/v.BF;return {rows:[['Fuerza en la manivela F',nf(F,2)+' N','F = R · B<sub>R</sub> / B<sub>F</sub>'],['Ventaja mecánica',nf(v.R/F,2),'R / F = B<sub>F</sub> / B<sub>R</sub>'],['Sube la carga por vuelta',nf(TAU*v.BR,1)+' cm','2π · B<sub>R</sub>'],['Recorre la mano por vuelta',nf(TAU*v.BF,1)+' cm','2π · B<sub>F</sub>']]};}};
+
+SIM.biela={t:'Biela-manivela',
+ p:v=>[['r','Longitud de la manivela r',10,100,1,'mm'],['l','Longitud de la biela l',40,400,5,'mm'],['n','Velocidad de giro n',10,3000,10,'rpm']],
+ v:{r:45,l:150,n:600},
+ d:v=>{const l=Math.max(v.l,v.r+5),s=Math.min(1.6,(400)/(v.r*2+l+70)),r=v.r*s,L2=l*s,cx=30+r,cy=Math.max(r,47)+20,x0=cx+L2-r,x1=cx+L2+r;
+  return svg(520,2*cy+40,P(`M${f1(x0-4)} ${cy-47}H${f1(x1+80)}M${f1(x0-4)} ${cy+47}H${f1(x1+80)}`,'ln')+C(cx,cy,r,'th')+
+   `<g data-crank="${f1(cx)},${f1(cy)},${f1(r)},${f1(L2)}"><line class="ln" data-p="m" style="stroke:var(--drive);stroke-width:9"/><line class="ln" data-p="b" style="stroke-width:7"/><rect class="dn" data-p="p" width="62" height="84" rx="6" y="${cy-42}"/><circle class="hub" data-p="j" r="8"/></g>`+C(cx,cy,9,'hub')+
+   L(x0,cy+60,x1,cy+60,'ar2')+lbl((x0+x1)/2,cy+82,'carrera = 2r = '+nf(2*v.r,0)+' mm'),'Biela-manivela');},
+ r:v=>{const c=2*v.r/1000;return {w:v.l<=v.r?'La biela debe ser más larga que la manivela.':'',rows:[['Carrera del émbolo',nf(2*v.r,0)+' mm','c = 2 · r'],['Carreras por minuto',nf(2*v.n,0),'2 por vuelta'],['Velocidad media del émbolo',nf(2*c*v.n/60,2)+' m/s','v<sub>m</sub> = 2 · c · n / 60']]};}};
+
+SIM.ciguenal={t:'Cigüeñal',
+ p:v=>[['nc','Cilindros',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[6,'6']]],['r','Radio del codo (manivela) r',10,60,1,'mm'],['n','Velocidad del motor n',500,6000,100,'rpm']],
+ v:{nc:4,r:40,n:3000},
+ d:v=>{const ph={1:[0],2:[0,180],3:[0,120,240],4:[0,180,180,0],6:[0,120,240,240,120,0]}[v.nc],w=Math.min(110,480/v.nc),s=Math.min(1,(w/2-8)/v.r),r=v.r*s,l=r*3.2;let b='';
+  ph.forEach((a,j)=>{const cx=20+w/2+j*w,cy=60+l+r+30;b+=P(`M${f1(cx-w/2+10)} ${f1(cy-l-r-50)}V${f1(cy-l+r+10)}M${f1(cx+w/2-10)} ${f1(cy-l-r-50)}V${f1(cy-l+r+10)}`,'th')+C(cx,cy,r,'th')+
+   `<g data-vcrank="${f1(cx)},${f1(cy)},${f1(r)},${f1(l)},${a}"><line class="ln" data-p="m" style="stroke:var(--drive);stroke-width:7"/><line class="ln" data-p="b" style="stroke-width:5"/><rect class="dn" data-p="p" x="${f1(cx-w/2+12)}" width="${f1(w-24)}" height="34" rx="4"/><circle class="hub" data-p="j" r="6"/></g>`+C(cx,cy,7,'hub')+lbl(cx,cy+r+24,(j+1)+' · '+a+'°');});
+  return svg(Math.max(520,20+w*v.nc+20),60+l*2+2*r+100,b,'Un cigüeñal son varias bielas-manivela desfasadas sobre el mismo eje');},
+ r:v=>({rows:[['Carrera de cada pistón',nf(2*v.r,0)+' mm','c = 2 · r'],['Combustiones por minuto (4 tiempos)',nf(v.nc*v.n/2,0),'cilindros · n / 2'],['Ángulo entre explosiones',nf(720/v.nc,0)+'°','720° / cilindros'],['Velocidad media de cada pistón',nf(2*2*v.r/1000*v.n/60,2)+' m/s','2 · c · n / 60']]})};
+
+SIM.leva={t:'Leva y seguidor',
+ p:v=>[['rmin','Radio menor de la leva r',10,40,1,'mm'],['rmax','Radio mayor de la leva R',15,80,1,'mm'],['n','Velocidad de giro n',5,300,5,'rpm']],
+ v:{rmin:15,rmax:30,n:30},
+ d:v=>{const s=2,R1=v.rmin*s,R2=Math.max(v.rmax,v.rmin)*s,cx=180,cy=280;let d='';
+  for(let k=0;k<=120;k++){const t=k/120*TAU,b=Math.cos(t-0)>0?Math.pow(Math.cos(t),2):0,rr=R1+(R2-R1)*b,x=cx+rr*Math.sin(t),y=cy-rr*Math.cos(t);d+=(k?'L':'M')+f1(x)+' '+f1(y);}
+  return svg(360,cy+R2+20,`<g data-cam="${cx},${cy}"><path class="dr" d="${d}Z"/></g>`+C(cx,cy,8,'hub')+`<g data-follower="1">${R(172,12,16,70,'dn')}${C(180,84,12,'dn')}</g>`+R(160,f1(cy-R1-80),8,30,'st')+R(192,f1(cy-R1-80),8,30,'st')+lbl(215,f1(cy-R1-60),'Seguidor','start')+lbl(cx,cy+R2+14,'alzada = R − r = '+nf(v.rmax-v.rmin,0)+' mm'),'Leva y seguidor');},
+ r:v=>({w:v.rmax<=v.rmin?'El radio mayor debe ser mayor que el menor.':'',rows:[['Desplazamiento (alzada) del seguidor',nf(v.rmax-v.rmin,0)+' mm','d = R − r'],['Subidas y bajadas por minuto',nf(v.n,0),'una por vuelta'],['Tiempo de una vuelta',nf(60/v.n,2)+' s','t = 60 / n']]})};
+
+SIM.excentrica={t:'Excéntrica',
+ p:v=>[['e','Excentricidad e (eje-centro)',5,40,1,'mm'],['R','Radio del disco',30,70,1,'mm'],['n','Velocidad de giro n',5,300,5,'rpm']],
+ v:{e:20,R:40,n:30},
+ d:v=>{const s=1.6,e=v.e*s,r=Math.max(v.R,v.e+5)*s,cx=180,cy=60+84+e+r;
+  return svg(360,cy+e+r+20,`<g data-ecc="${cx},${f1(cy)},${f1(e)},${f1(r)}"><circle class="dr" data-p="d" r="${f1(r)}"/><rect class="dn" data-p="f" x="130" width="100" height="14" rx="3"/><rect class="dn" data-p="v" x="172" width="16" height="70"/></g>`+C(cx,cy,9,'hub')+lbl(cx+e+r+10,cy+5,'eje','start'),'El eje de giro no pasa por el centro del disco');},
+ r:v=>({w:v.e>=v.R?'La excentricidad debe ser menor que el radio del disco.':'',rows:[['Carrera del seguidor',nf(2*v.e,0)+' mm','c = 2 · e'],['Radio mayor (desde el eje)',nf(v.R+v.e,0)+' mm','R + e'],['Radio menor (desde el eje)',nf(v.R-v.e,0)+' mm','R − e'],['Ciclos por minuto',nf(v.n,0),'']]})};
+
+/* ---------- Otros ---------- */
+SIM.rampa={t:'Rampa (plano inclinado)',
+ p:v=>[['R','Peso de la carga R',50,2000,10,'N'],['h','Altura h',.2,5,.1,'m'],['Lr','Longitud de la rampa L',.5,20,.1,'m']],
+ v:{R:500,h:1,Lr:5},
+ d:v=>{const Lr=Math.max(v.Lr,v.h+.01),a=Math.asin(v.h/Lr),b=Lr*Math.cos(a),s=Math.min(420/b,230/v.h),x0=40,y0=270,x1=x0+b*s,y1=y0-v.h*s,mx=(x0+x1)/2,my=(y0+y1)/2;
+  return svg(520,320,P(`M${x0} ${y0}H${f1(x1)}V${f1(y1)}Z`,'st')+`<g transform="rotate(${f1(-a*180/Math.PI)} ${f1(mx)} ${f1(my)})">${R(mx-22,my-36,44,36,'dn',4)}</g>`+lbl(x1+12,(y0+y1)/2,'h','start')+lbl(mx-30*Math.sin(a)-10,my-30*Math.cos(a)-40,'L')+lbl(x0+10,y0+26,'α = '+nf(a*180/Math.PI,1)+'°','start'),'Rampa');},
+ r:v=>{const Lr=Math.max(v.Lr,v.h);return {w:v.Lr<v.h?'La rampa no puede ser más corta que la altura.':'',rows:[['Fuerza necesaria F',nf(v.R*v.h/Lr,2)+' N','F = R · h / L'],['Ángulo de la rampa',nf(Math.asin(v.h/Lr)*180/Math.PI,1)+'°','sen α = h / L'],['Trabajo',nf(v.R*v.h,1)+' J','F · L = R · h']]};}};
+
+SIM.malta={t:'Cruz de Malta',
+ p:v=>[['N','Número de ranuras',3,8,1,''],['n','Velocidad del disco motor n',5,120,5,'rpm']],
+ v:{N:4,n:30},
+ d:v=>{const N=v.N,a=150,rc=a*Math.sin(Math.PI/N),Rw=a*Math.cos(Math.PI/N),dx=40+rc+20,cx=dx,cy=Math.max(Rw,rc)+30,wx=cx+a;
+  let s=C(wx,cy,Rw,'dn');for(let k=0;k<N;k++){const an=180+k*360/N;s+=`<rect x="${f1(wx+a-rc-10)}" y="${cy-11}" width="${f1(Rw-(a-rc)+20)}" height="22" transform="rotate(${an} ${wx} ${cy})" style="fill:var(--card);stroke:none"/>`;}
+  return svg(Math.max(520,wx+Rw+20),2*cy+20,`<g data-geneva="${f1(cx)},${f1(cy)},${a},${f1(rc)},${N}"><g data-p="w">${s}${C(wx,cy,8,'hub')}</g><g data-p="d">${C(cx,cy,Math.min(rc*.45,a-Rw-8),'dr')}${L(cx,cy,cx+rc,cy)}${C(cx+rc,cy,9,'hub')}</g></g>`+C(cx,cy,8,'hub'),'Por cada vuelta del disco, la cruz avanza una ranura');},
+ r:v=>({rows:[['Giro de la cruz por vuelta del disco',nf(360/v.N,1)+'°','360° / N'],['Vueltas del disco por vuelta de la cruz',nf(v.N,0),'N'],['Tiempo para una vuelta de la cruz',nf(v.N*60/v.n,2)+' s','N · 60 / n'],['Parte del tiempo en que la cruz se mueve',nf((180-360/v.N)/360*100,1)+' %','(180° − 360°/N) / 360°']]})};
+
+/* ---------- Vista ---------- */
+function simView(keys,j){
+  const key=keys[j],S0=SIM[key];if(!SV[key])SV[key]={...S0.v};const v=SV[key];S0.fix&&S0.fix(v);
+  const ctl=S0.p(v).map(p=>{
+    if(Array.isArray(p[2]))return `<div class="sc"><span>${p[1]}</span><div class="seg">${p[2].map(([val,t])=>`<button data-ck="${p[0]}" data-cv="${val}" aria-pressed="${v[p[0]]==val}">${t}</button>`).join('')}</div></div>`;
+    const [k,l,mi,ma,st,u]=p;return `<label class="sc"><span>${l}</span><span class="sr"><input type="range" data-k="${k}" min="${mi}" max="${ma}" step="${st}" value="${v[k]}"><input type="number" data-k="${k}" min="${mi}" max="${ma}" step="${st}" value="${v[k]}"><em>${u}</em></span></label>`;}).join('');
+  return `<div class="simtop">${keys.length>1?keys.map((k,i)=>`<button class="b${i==j?' on':''}" data-simk="${i}">${SIM[k].t}</button>`).join(''):`<b>${S0.t}</b>`}<button class="b" data-simreset="${key}">↺ Valores iniciales</button></div>
+   <div class="simgrid"><div class="simctl">${ctl}${S0.f?`<div class="f">${S0.f}</div>`:''}</div><div><div id="simfig"></div><div id="simout"></div></div></div>`;
+}
+function simUpdate(key){
+  const S0=SIM[key],v=SV[key],fig=document.getElementById('simfig'),out=document.getElementById('simout');if(!fig)return;
+  fig.innerHTML=S0.d(v);const r=S0.r(v);
+  out.innerHTML=(r.w?`<p class="simw">⚠️ ${r.w}</p>`:'')+`<table class="simres"><tr><th>Resultado</th><th>Valor</th><th>Cómo se calcula</th></tr>${r.rows.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join('')}</table>`;
+  animate();
+}
+
 const q=(a,b)=>`<span class="q"><span>${a}</span><span>${b}</span></span>`;
 const F=(eq,note='')=>`<div class="f">${eq}${note?`<small>${note}</small>`:''}</div>`;
 const ul=(...i)=>`<ul>${i.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const two=(a,b)=>`<div class="cols"><div>${a}</div><div>${b}</div></div>`;
 const tab=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+D.clasif=()=>{
+  const bx=(cx,y,w,h,lines,c,go)=>`<g${go?` data-go="${go}" class="golink"`:''}>${R(cx-w/2,y,w,h,c,8)}${lines.map((t,i)=>T(cx,y+h/2+5+(i-(lines.length-1)/2)*18,t)).join('')}</g>`;
+  const ln=(x1,y1,x2,y2)=>L(x1,y1,x2,y2,'th').replace('class="th"','class="ln" style="stroke-width:2"');
+  let s=bx(500,10,220,44,['MECANISMOS'],'st');
+  s+=ln(500,54,500,78)+ln(250,78,750,78)+ln(250,78,250,96)+ln(750,78,750,96);
+  s+=bx(250,96,250,50,['TRANSMISIÓN','DE MOVIMIENTO'],'dr')+bx(750,96,250,50,['TRANSFORMACIÓN','DE MOVIMIENTO'],'dn');
+  s+=T(250,166,'pueden ser de')+T(750,166,'pueden transformar');
+  s+=ln(250,172,250,180)+ln(125,180,375,180)+ln(750,172,750,180)+ln(625,180,875,180);
+  const cols=[[125,['TRANSMISIÓN','LINEAL'],'dr',[['Palanca','3/1'],['Polea','3/2'],['Polipasto','3/3']]],
+   [375,['TRANSMISIÓN','CIRCULAR'],'dr',[['Rueda de fricción','3/4'],['Poleas con correa','3/5'],['Engranajes','3/7'],['Tornillo sinfín','3/8']]],
+   [625,['CIRCULAR EN','RECTILÍNEO'],'dn',[['Piñón-cremallera','4/1'],['Tornillo-tuerca','4/2'],['Manivela-torno','4/3']]],
+   [875,['CIRCULAR EN RECTILÍNEO','ALTERNATIVO'],'dn',[['Biela-manivela','4/4'],['Cigüeñal','4/5'],['Leva','4/6'],['Excéntrica','4/7']]]];
+  cols.forEach(([cx,t,c,leaves])=>{
+    s+=ln(cx,180,cx,196)+bx(cx,196,236,50,t,c)+T(cx,266,'como');
+    const xl=cx-100;s+=ln(cx,272,cx,280)+ln(xl,280,cx,280)+ln(xl,280,xl,300+(leaves.length-1)*62+23);
+    leaves.forEach(([n,go],i)=>{const y=300+i*62;s+=`<path class="ar" style="stroke-width:3" d="M${xl} ${y+23}H${xl+22}"/>`+bx(cx+18,y,170,46,[n+' →'],'st',go);});
+  });
+  return svg(1000,560,s,'Clasificación de los mecanismos (pulsa un mecanismo para ir a su apartado)');
+};
+
+/* ===== CUADERNILLO DE EJERCICIOS (capítulo 9) ===== */
+const CUAD=[
+{n:'A · Trabajo y potencia',t:'Bloque A · Trabajo, potencia y máquinas simples',ex:[
+ ['A1','Calcula el trabajo necesario para que una grúa levante un contenedor de carga de 1500 kg a una altura de 12 metros. Si la operación tarda 20 segundos, ¿qué potencia desarrolla la grúa en vatios (W) y en caballos de vapor (CV)?',[],'W = m·g·h = 1500·9,81·12 = 176 580 J. P = W/t = 8829 W = 8829/735,5 ≈ 12,0 CV.'],
+ ['A2','Un ascensor eleva a 4 personas (masa media de 75 kg por persona) hasta un 5º piso situado a 15 metros de altura. Si el motor del ascensor tiene una potencia de 3 kW, ¿cuánto tiempo tardará teóricamente en realizar el trayecto?',[],'m = 300 kg. W = 300·9,81·15 = 44 145 J. t = W/P = 44 145/3000 ≈ 14,7 s.'],
+ ['A3','Se desea elevar una carga R = 200 N hasta una altura de h = 2 m haciendo uso de un plano inclinado de longitud c = 7,75 m. Calcula el valor de la fuerza F necesaria.',['A3'],'F·c = R·h → F = 200·2/7,75 ≈ 51,6 N.'],
+ ['A4','Se quiere elevar un cuerpo de 50 N hasta la 3ª planta (h = 11,5 m) mediante un torno cuyo rodillo tiene un radio de 10 cm y el brazo de la manivela es de 50 cm. Calcula:<br>a) El valor de la fuerza F necesaria.<br>b) El trabajo desarrollado para elevar la carga hasta la 3ª planta (sabiendo que W = R·h).',['A4'],'a) F·d = R·r → F = 50·10/50 = 10 N. b) W = 50·11,5 = 575 J.'],
+ ['A5','Si un torno tiene un radio de 10 cm y una manivela de 50 cm:<br>a) ¿Qué peso máximo levantaremos aplicando una fuerza de 5 N?<br>b) ¿Qué fuerza ejerceremos para elevar una carga de 75 kg?',['A5'],'a) R = F·d/r = 5·50/10 = 25 N. b) R = 75·9,81 = 735,75 N → F = 735,75·10/50 ≈ 147,2 N.'],
+ ['A6','Calcula la fuerza que hay que ejercer en el volante de la figura para vencer una resistencia de 100 N (r = 2 cm, d = 20 cm).',['A6'],'F·R<sub>2</sub> = R·R<sub>1</sub> → F = 100·2/20 = 10 N.'],
+ ['A7','Calcula la fuerza que hay que hacer para apretar un tornillo cuyo paso es p = 0,7 mm si el material opone una resistencia de 200 N, en los siguientes casos:<br>a) La fuerza se aplica directamente sobre el tornillo, de radio r = 3 mm.<br>b) La fuerza se aplica sobre el extremo de una llave fija cuyo brazo mide 10 cm.',['A7'],'Ideal: F·2πr = R·p. a) F = 200·0,7/(2π·3) ≈ 7,43 N. b) F = 200·0,7/(2π·100) ≈ 0,22 N.'],
+ ['A8','Calcula la fuerza que hay que hacer para apretar un tornillo de paso 0,8 mm si el material opone una resistencia de 200 N, utilizando una llave fija que mide 10 cm.',[],'F = 200·0,8/(2π·100) ≈ 0,25 N.'],
+ ['A9','Un montacargas utiliza un sistema de tornillo-tuerca para subir objetos. Despreciando rozamientos y pérdidas debidas a los engranajes, calcula la máxima carga que podrá levantar usando un motor de 0,5 CV si el tornillo tiene un paso de 6 mm y gira a 300 rpm.',[],'P = 0,5·735,5 = 367,75 W. v = p·n = 6·300 = 1800 mm/min = 0,03 m/s. F = P/v ≈ 12 258 N (≈ 1250 kg).']
+]},
+{n:'B · Palancas',t:'Bloque B · Palancas',ex:[
+ ['B1','Cuestiones sobre palancas:<br>1. ¿Qué es una palanca?<br>2. Normalmente, ¿para qué se utiliza?<br>3. Dibuja una palanca e indica el nombre de los elementos que la componen. Explica la ley de la palanca y los tipos de palancas.<br>4. Explica las diferencias entre la ventaja y la desventaja mecánica de una palanca.',[],'1. Barra rígida que gira sobre un punto de apoyo (fulcro). 2. Para vencer una resistencia con menos fuerza o para ganar recorrido o velocidad. 3. Elementos: barra, fulcro, potencia P y resistencia R. Ley: P·b<sub>P</sub> = R·b<sub>R</sub>. 1.er género: fulcro en medio; 2.º: R en medio; 3.er: P en medio. 4. Ventaja mecánica: P &lt; R (b<sub>P</sub> &gt; b<sub>R</sub>). Desventaja: P &gt; R, pero se gana recorrido y velocidad en el extremo de la resistencia.'],
+ ['B2','Calcula el valor de la fuerza (F) que será necesario aplicar para vencer la resistencia (R = 2000 N), con las distancias de la figura.<br>a) ¿Se trata de una palanca con ventaja mecánica?<br>b) ¿Qué tipo de palanca es?',['B2'],'F·1 = 2000·0,5 → F = 1000 N. a) Sí (F &lt; R). b) 1.er género.'],
+ ['B3','Calcula el valor de la fuerza (F) que será necesario aplicar para vencer la resistencia (R = 2000 N), con las distancias de la figura.<br>a) ¿Se trata de una palanca con ventaja mecánica?',['B3'],'F·0,5 = 2000·1 → F = 4000 N. a) No: desventaja mecánica (1.er género).'],
+ ['B4','Calcula el valor de la fuerza (F) que será necesario aplicar para vencer la resistencia (R = 2000 N), con las distancias de la figura.<br>a) ¿Qué tipo de palanca es?',['B4'],'F·1 = 2000·0,5 → F = 1000 N. a) 2.º género (la resistencia está en medio).'],
+ ['B5','Calcula el valor de la fuerza (F) que será necesario aplicar para vencer la resistencia (R = 2000 N), con las distancias de la figura.<br>a) ¿Qué tipo de palanca es?',['B5'],'F·0,5 = 2000·1 → F = 4000 N. a) 3.er género (la potencia está en medio).'],
+ ['B6','El elefante del dibujo pesa 300 kg y la longitud del brazo donde se apoya es de 50 cm. La hormiga pesa 1 g. ¿Qué longitud deberá tener el brazo donde se apoya la hormiga para poder levantar al elefante?',['B6'],'0,001·g·b = 300·g·0,5 → b = 150 000 m = 150 km.'],
+ ['B7','En el mango de estas tijeras aplicamos una fuerza de 50 N.<br>a) ¿Qué fuerza resultará en las puntas?<br>b) ¿Qué tipo de palanca es?',['B7'],'a) 50·10 = R·15 → R ≈ 33,3 N. b) 1.er género.'],
+ ['B8','La carretilla está cargada con 50 kg de arena.<br>a) ¿Qué fuerza habrá que realizar para levantarla?<br>b) ¿Qué tipo de palanca es?',['B8'],'a) R = 490,5 N a 1 m; F a 1,9 m → F = 490,5·1/1,9 ≈ 258 N. b) 2.º género.'],
+ ['B9','El pez que estira de esta caña hace una fuerza de 30 N (pesa algo más de 3 kg).<br>a) ¿Qué fuerza será necesario aplicar para extraerlo del agua?<br>b) ¿Qué tipo de palanca es?',['B9'],'Tomando b<sub>P</sub> = 0,5 m y b<sub>R</sub> = 2 m: F·0,5 = 30·2 → F = 120 N. b) 3.er género. (Si se interpreta que la caña mide 2,5 m desde el fulcro, F = 150 N.)'],
+ ['B10','El remero puede imprimir una fuerza de 250 N en cada remo. La longitud del brazo de la fuerza es de 60 cm y la del brazo de resistencia de 120 cm.<br>a) ¿Qué fuerza comunica cada remo contra el agua?',['B10'],'250·0,6 = R·1,2 → R = 125 N.'],
+ ['B11','El levantador de pesas puede generar una fuerza de 3000 N. Si dispone de una palanca con un brazo de fuerza de 2 m y uno de resistencia de 50 cm:<br>a) ¿Qué peso máximo podrá levantar?',['B11'],'3000·2 = R·0,5 → R = 12 000 N (≈ 1223 kg).'],
+ ['B12','¿Qué fuerza realizará el cilindro hidráulico de la grúa para levantar un peso de 1000 kg?<br>a) ¿Qué tipo de palanca es?',['B12'],'F·1,5 = 1000·9,81·5 → F = 32 700 N. a) 3.er género.'],
+ ['B13','Disponemos de unos alicates con un brazo de fuerza de 12 cm y un brazo de resistencia de 4 cm. Si apretamos con una fuerza de 100 N:<br>a) ¿Qué fuerza resultará en la punta?',['B13'],'100·12 = R·4 → R = 300 N.'],
+ ['B14','Indica hacia dónde se moverá la palanca en cada caso, sabiendo que cada cuadrado pesa 1 kg y cada segmento de la palanca mide 1 m.',['B14'],'Compara los momentos (kg · m) a cada lado del apoyo: baja el lado con el producto mayor. Lectura de la figura: A) 1·3 frente a 1·2 → baja la izquierda. B) 1·3 frente a 2·2 → baja la derecha. C) 1·1 frente a 1·4 → baja la derecha. D) 2·4 frente a 2·2 → baja la izquierda. E) 2·4 frente a la columna de la derecha a 3 m: si tiene 2 kg baja la izquierda (8 &gt; 6); si tiene 3 kg baja la derecha (9 &gt; 8). Comprueba los cuadrados en tu copia.'],
+ ['B15','Unas tijeras cortan un objeto que opone una resistencia de 20 N. La distancia del fulcro al lugar donde se aplica la resistencia es de 10 cm y la fuerza se realiza a 5 cm del fulcro. ¿Qué fuerza se debe hacer para cortar el objeto? ¿Qué tipo de palanca es?',[],'F·5 = 20·10 → F = 40 N. 1.er género.']
+]},
+{n:'C · Poleas y correa',t:'Bloque C · Poleas, polipastos y transmisión por correa',ex:[
+ ['C1','Disponemos de un motor capaz de desarrollar una fuerza de 20.000 N y queremos elevar una carga de 6.500 kg utilizando un polipasto de aparejo factorial. Calcula el número de poleas que debe tener el polipasto.',[],'R = 6500·9,81 = 63 765 N. F = R/(2n) → n = 63 765/40 000 ≈ 1,6 → n = 2 poleas móviles. Total: 4 poleas (2 fijas y 2 móviles).'],
+ ['C2','Tenemos un tren de poleas donde las ruedas grandes miden 30 cm y las pequeñas 5 cm. Si la rueda motriz gira a una velocidad de 150 rpm, calcula:<br>a) La velocidad a la que giran todas las ruedas.<br>b) La relación de transmisión del sistema.',['C2'],'Cada etapa pequeña → grande reduce 30/5 = 6. a) n<sub>1</sub> = 150 rpm; n<sub>2</sub> = n<sub>3</sub> = 25 rpm; n<sub>4</sub> = n<sub>5</sub> ≈ 4,17 rpm; n<sub>6</sub> ≈ 0,69 rpm. b) i = 6³ = 216 (reductor).'],
+ ['C3','Calcula el diámetro que debe tener la rueda motriz del siguiente sistema para que, girando a 70 rpm, la conducida gire a 560 rpm.',['C3'],'d<sub>1</sub>·n<sub>1</sub> = d<sub>2</sub>·n<sub>2</sub> → d<sub>1</sub> = 10·560/70 = 80 mm.'],
+ ['C4','Calcula la velocidad de giro de la polea conectada al eje 3 (ω3) del sistema de la figura, así como la relación de transmisión total del sistema, sabiendo que el eje motriz (eje 1) gira a 300 r.p.m.',['C4'],'Eje 2: 300·4/6 = 200 rpm. Eje 3: 200·1/2 = 100 rpm (≈ 10,5 rad/s). i = (6·2)/(4·1) = 3.'],
+ ['C5','<b>Problema.</b> El rendimiento energético del sistema de transmisión de la figura es del 90 %. Está compuesto por dos poleas simples unidas mediante una correa abierta, y no tienen deslizamiento. Giran solidariamente con sus árboles. Se pide:<br>1) Determinar la relación de transmisión, los valores de la velocidad de rotación y del par del árbol de salida, y las potencias en ambos árboles. La polea motriz tiene un diámetro de 10 cm y la arrastrada de 30 cm. El árbol de entrada gira a 3.000 r.p.m. y transmite un par de 500 N·m.<br>2) Si se quisiera que la velocidad en el árbol de salida aumentase a 1500 r.p.m., hallar a cuánto debería incrementarse el diámetro de la polea conductora. El diámetro de la polea conducida, la velocidad de rotación y el par en el árbol de accionamiento permanecen invariables.<br>3) Determinar a cuánto debería reducirse el diámetro de la polea arrastrada si se quisiera que el par en el árbol de salida fuera de 675 N·m. El diámetro de la polea motriz, la velocidad de rotación y el par en el árbol de accionamiento permanecen invariables.',['C5'],'1) i = 30/10 = 3; n<sub>2</sub> = 1000 rpm. P<sub>1</sub> = 500·314,16 ≈ 157,1 kW; P<sub>2</sub> = 0,9·P<sub>1</sub> ≈ 141,4 kW; M<sub>2</sub> = P<sub>2</sub>/ω<sub>2</sub> = 1350 N·m. 2) d<sub>1</sub> = 30·1500/3000 = 15 cm. 3) M<sub>2</sub> = η·i·M<sub>1</sub> → i = 675/(0,9·500) = 1,5 → d<sub>2</sub> = 15 cm.'],
+ ['C6','<b>Examen de oposiciones.</b> El eje de un motor eléctrico está acoplado rígidamente al árbol de entrada del mecanismo de poleas de la figura. Su placa de características indica que cuando gira a 401 r.p.m. su potencia mecánica es de 840 W. Se pide:<br>1) Las longitudes de ambas correas.<br>2) Las relaciones de transmisión del sistema.<br>3) La velocidad de giro y el par mecánico en el árbol de salida.<br>4) Las velocidades tangenciales de cada polea.',['C6'],'1) Correa 1-2 abierta: L = 2·400 + π/2·(100+300) + 200²/(4·400) ≈ 1453 mm. Correa 3-4 cruzada: L = 2·600 + π/2·(250+500) + 750²/(4·600) ≈ 2612 mm. 2) i<sub>12</sub> = 3; i<sub>34</sub> = 2; i = 6. 3) n<sub>4</sub> = 401/6 ≈ 66,8 rpm; M<sub>4</sub> = 840/6,998 ≈ 120 N·m (sin pérdidas). 4) v<sub>1</sub> = v<sub>2</sub> = π·0,1·401/60 ≈ 2,10 m/s; v<sub>3</sub> = v<sub>4</sub> = π·0,25·133,7/60 ≈ 1,75 m/s.'],
+ ['C7','<b>Problema.</b> La cinta transportadora representada en la figura debe girar a 5 rpm. El eje del motor, que gira a una velocidad de 3000 rpm y cuyo diámetro mide 2 mm, está conectado a una polea de 100 mm de diámetro. Sobre el eje de ésta se monta una nueva polea de 8 mm de diámetro, que se une, mediante una correa, a la polea que arrastra a la cinta. Dato: la altura de la cinta transportadora es de 200 mm.<br>a) Calcula la velocidad de giro (rpm) del eje de la polea de 8 mm de diámetro.<br>b) Determina el diámetro de la polea que arrastra al eje de la cinta transportadora.<br>c) Calcula la relación de transmisión total del sistema.<br>d) Si el motor entrega una potencia de 1 kW, calcula el par que genera en su eje a 3000 rpm.<br>e) Determina el par que se aplica en el eje de la cinta transportadora.<br>f) ¿Cuál es la fuerza tangencial en la cinta transportadora? Recuerda que M = F·r, siendo M el par, F la fuerza tangencial y r el radio (distancia de F respecto al eje).<br>g) Calcula la velocidad lineal de la cinta transportadora en km/h.<br>h) ¿Qué ocurriría si el diámetro de la polea de 8 mm aumentara a 12 mm? ¿Cómo cambiaría la velocidad del eje de la cinta transportadora?<br>i) Diseña un cambio en el sistema para que el eje de la cinta transportadora pueda girar a 10 rpm, manteniendo constante la velocidad del motor.',['C7'],'a) 3000·2/100 = 60 rpm. b) d = 8·60/5 = 96 mm. c) i = 3000/5 = 600. d) M = 1000/314,16 ≈ 3,18 N·m. e) Sin pérdidas, M = 3,18·600 ≈ 1910 N·m. f) r = 0,1 m → F ≈ 19 100 N. g) v = ω·r = 0,524·0,1 ≈ 0,052 m/s ≈ 0,19 km/h. h) n = 60·12/96 = 7,5 rpm: la cinta va 1,5 veces más rápido. i) Por ejemplo, polea de 16 mm en lugar de la de 8 mm, o polea de la cinta de 48 mm.'],
+ ['C8','Tenemos un ascensor que es movido por el mecanismo combinado de poleas y torno de la figura. El movimiento parte de un motor que gira a 450 rpm con una potencia de 10 kW y tiene acoplada en su eje una polea de 5 cm de diámetro. La polea acoplada al eje del torno tiene un diámetro de 15 cm y el diámetro del torno es de 20 cm. Calcula:<br>a) Velocidad de giro del torno.<br>b) Distancia recorrida por el ascensor en un minuto.<br>c) Tiempo que tarda en subir de la planta baja al ático (diferencia de altura de 40 m).<br>d) Masa máxima (kg) que el motor sería capaz de mantener estática.',['C8'],'a) 450·5/15 = 150 rpm. b) π·0,2·150 ≈ 94,2 m. c) t = 40/94,2 min ≈ 25,5 s. d) M = 10 000/15,71 ≈ 636,6 N·m; F = M/r = 6366 N → m ≈ 649 kg.']
+]},
+{n:'D · Ruedas de fricción',t:'Bloque D · Ruedas de fricción',ex:[
+ ['D1','La relación de transmisión de un sistema de ruedas de fricción exteriores es 5:1 y la distancia entre sus ejes es de 60 mm. Calcula los radios de las ruedas y la velocidad de giro de la rueda conducida, si la conductora gira a 2.500 r.p.m.',[],'r<sub>1</sub> + r<sub>2</sub> = 60 y r<sub>2</sub> = 5r<sub>1</sub> → r<sub>1</sub> = 10 mm, r<sub>2</sub> = 50 mm. n<sub>2</sub> = 2500/5 = 500 rpm.'],
+ ['D2','Se quiere transmitir el giro de un motor que gira a 1.500 r.p.m. hasta un eje situado a 30 cm de distancia mediante dos ruedas de fricción. Se quiere que la velocidad del eje de salida sea la mitad que la del eje del motor. Calcula la relación de transmisión y los radios de las ruedas que cumplen esa transmisión.',[],'i = 2. r<sub>1</sub> + r<sub>2</sub> = 30 y r<sub>2</sub> = 2r<sub>1</sub> → r<sub>1</sub> = 10 cm, r<sub>2</sub> = 20 cm. n<sub>2</sub> = 750 rpm.'],
+ ['D3','En un sistema de ruedas de fricción la rueda motriz mide 10 cm y la conducida 50 cm.<br>a) Calcula la relación de transmisión.<br>b) ¿A qué velocidad girará la rueda conducida si la motriz lo hace a 150 rpm?',[],'a) i = 50/10 = 5. b) n<sub>2</sub> = 150/5 = 30 rpm.'],
+ ['D4','La relación de transmisión en un sistema de ruedas de fricción es 4/1, y la distancia entre ejes, 50 mm.<br>a) Determina los diámetros (d1 y d2) de las ruedas de fricción.<br>b) Halla la velocidad de giro del eje conducido (v2), sabiendo que v1 = 2500 rpm.<br>c) Justifica si el sistema es reductor o multiplicador de velocidad.',[],'a) r<sub>1</sub> + r<sub>2</sub> = 50, r<sub>2</sub> = 4r<sub>1</sub> → r<sub>1</sub> = 10 mm, r<sub>2</sub> = 40 mm → d<sub>1</sub> = 20 mm, d<sub>2</sub> = 80 mm. b) 2500/4 = 625 rpm. c) Reductor (i &gt; 1).']
+]},
+{n:'E · Engranajes',t:'Bloque E · Engranajes',ex:[
+ ['E1','Cuestiones sobre engranajes:<br>1. ¿Qué son los engranajes?<br>2. Explica las características principales de los engranajes.<br>3. Explica qué ocurre si 2 engranajes tienen diferente número de dientes.<br>4. ¿Qué misión tiene el engranaje motriz? ¿Y el engranaje de salida?<br>5. ¿Qué es un engranaje loco?<br>6. ¿Qué es un tren de engranajes?<br>7. ¿Qué función tiene el lubricante en los engranajes?<br>8. ¿Podemos afirmar que, en cualquier pareja de engranajes, el que gira más rápido es siempre el que tiene menos dientes, y el más lento es siempre el que tiene más dientes?',[],'1. Ruedas dentadas que transmiten el giro al encajar sus dientes. 2. No patinan (relación exacta), transmiten mucha potencia, necesitan lubricación y el mismo módulo. 3. Giran a distinta velocidad: n<sub>1</sub>·z<sub>1</sub> = n<sub>2</sub>·z<sub>2</sub>. 4. El motriz recibe el giro del motor y lo transmite; el de salida lo entrega al receptor. 5. Rueda intermedia que solo cambia el sentido de giro. 6. Conjunto de más de dos ruedas dentadas engranadas. 7. Reducir el rozamiento, el desgaste y el calor. 8. Sí: en una pareja que engrana, la de menos dientes siempre gira más deprisa.'],
+ ['E2','Calcula si es posible el engrane entre una rueda dentada de 36 dientes y 90 mm de diámetro primitivo y una de 24 dientes y 60 mm de diámetro primitivo.',[],'m<sub>1</sub> = 90/36 = 2,5 mm y m<sub>2</sub> = 60/24 = 2,5 mm. Mismo módulo: sí pueden engranar.'],
+ ['E3','¿Cuál será la velocidad de rotación del engranaje conducido en las siguientes parejas de engranajes?',['E3','E3_2'],'N<sub>s</sub> = N<sub>m</sub>·Z<sub>m</sub>/Z<sub>s</sub>: 10·15/30 = 5 rpm; 10·15/60 = 2,5 rpm.'],
+ ['E4','¿Cuál será la velocidad de rotación del engranaje motor en las siguientes parejas de engranajes?',['E4','E4_2'],'N<sub>m</sub> = N<sub>s</sub>·Z<sub>s</sub>/Z<sub>m</sub>: 100·18/25 = 72 rpm; 1000·60/10 = 6000 rpm.'],
+ ['E5','El dibujo del engranaje de salida, marcado con la interrogación, no tiene el número de dientes exacto. Averígualo.',['E5','E5_2'],'Z<sub>s</sub> = Z<sub>m</sub>·N<sub>m</sub>/N<sub>s</sub>: 10·10 000/1000 = 100 dientes; 20·600/1000 = 12 dientes.'],
+ ['E6','El dibujo del engranaje motor, marcado con la interrogación, no tiene el número de dientes exacto. Averígualo.',['E6','E6_2'],'Z<sub>m</sub> = Z<sub>s</sub>·N<sub>s</sub>/N<sub>m</sub>: 20·260/650 = 8 dientes; 10·900/200 = 45 dientes.'],
+ ['E7','Dos ruedas dentadas de 20 y 60 mm de diámetro primitivo tienen de módulo m = 2 mm/diente. Calcula el número de dientes de cada rueda (z1, z2), su paso (p), la distancia entre centros (c) y la relación de transmisión (i).',[],'z<sub>1</sub> = 10; z<sub>2</sub> = 30; p = π·2 ≈ 6,28 mm; c = (20+60)/2 = 40 mm; i = 3.'],
+ ['E8','Un engranaje (A) que tiene un módulo de 3 mm/diente y 18 dientes impulsa a otro engranaje (B) cuya velocidad es de 200 rpm. ¿Con qué velocidad gira el engranaje (A) si la distancia entre los centros de los ejes es de 108 mm? ¿Cuál será el número de dientes de la rueda B?',[],'D<sub>A</sub> = 54 mm; D<sub>B</sub> = 2·108 − 54 = 162 mm → z<sub>B</sub> = 54. n<sub>A</sub> = 200·54/18 = 600 rpm.'],
+ ['E9','Un motor de una potencia de 2 CV y velocidad de 1.000 r.p.m. está unido a un árbol motor o motriz y el árbol conducido gira a 2.500 r.p.m. Si ambos están unidos por un par de engranajes de dientes rectos y separados 70 mm, calcula:<br>a) El diámetro primitivo de ambos y el número de dientes si el módulo es de 2 mm/diente.<br>b) El par transmitido al árbol conducido, si el rendimiento de la cadena cinemática es del 90 %.',[],'a) D<sub>1</sub>/D<sub>2</sub> = 2,5 y D<sub>1</sub> + D<sub>2</sub> = 140 → D<sub>1</sub> = 100 mm (z = 50), D<sub>2</sub> = 40 mm (z = 20). b) P<sub>2</sub> = 0,9·1471 ≈ 1324 W; M<sub>2</sub> = 1324/261,8 ≈ 5,06 N·m.'],
+ ['E10','Un ciclista utiliza un plato de 42 dientes y un piñón de 20 dientes. Si gira los pedales a 50 r.p.m. y el diámetro de la rueda trasera es de 70 cm, calcula:<br>a) ¿A qué velocidad girará el plato de la bicicleta en rad/s?<br>b) ¿A qué velocidad girará el piñón de la bicicleta en r.p.m.?<br>c) ¿Qué velocidad angular llevará el piñón de la bicicleta?<br>d) ¿Qué velocidad llevará el ciclista expresada en km/h?',[],'a) 50·2π/60 ≈ 5,24 rad/s. b) 50·42/20 = 105 rpm. c) ≈ 11,0 rad/s. d) v = 11,0·0,35 ≈ 3,85 m/s ≈ 13,9 km/h.'],
+ ['E11','Los platos de una bici tienen 40 y 58 dientes. Tiene 5 piñones de 14 dientes el pequeño y 22 dientes el más grande (aumentando de 2 en 2). Calcula las vueltas que dará la rueda trasera en cada pedaleo completo para los siguientes casos:<br>a) Plato pequeño y piñón grande.<br>b) Plato grande y piñón pequeño.<br>c) Plato grande y 2º piñón.<br>d) Plato pequeño y 4º piñón.',['E11'],'Piñones: 14, 16, 18, 20, 22 (contando desde el pequeño). a) 40/22 ≈ 1,82 vueltas. b) 58/14 ≈ 4,14. c) 58/16 ≈ 3,63. d) 40/20 = 2.'],
+ ['E12','Se quiere transmitir el giro de un motor que gira a 4000 rpm (cuyas curvas de potencia y par motor aparecen en la figura) mediante dos engranajes cuyos ejes están situados a 60 cm de distancia. Se desea que la velocidad del eje de salida sea el doble de la del eje del motor. Dato: módulo del engranaje conductor de 2 mm. Calcula:<br>a) Diámetro primitivo de cada engranaje.<br>b) Número de dientes de cada engranaje.<br>c) Paso de ambos engranajes justificando el porqué de ese resultado.<br>d) Potencia y par del eje conducido.',['E12'],'a) D<sub>1</sub> = 2D<sub>2</sub> y D<sub>1</sub> + D<sub>2</sub> = 1200 mm → D<sub>1</sub> = 800 mm, D<sub>2</sub> = 400 mm. b) z<sub>1</sub> = 400, z<sub>2</sub> = 200. c) p = π·2 ≈ 6,28 mm en los dos: para engranar deben tener el mismo módulo. d) A 4000 rpm la gráfica da unos 140 kW; sin pérdidas P<sub>2</sub> ≈ 140 kW y M<sub>2</sub> = 140 000/837,8 ≈ 167 N·m (la mitad del par del motor, ≈ 334 N·m).']
+]},
+{n:'F · Trenes y cajas',t:'Bloque F · Trenes de engranajes y cajas de velocidades',ex:[
+ ['F1','En el tren de engranajes de la figura, calcula la relación de transmisión y la velocidad de salida del sistema, sabiendo que la rueda conductora tiene una velocidad de ω1 = 2.500 r.p.m.',['F1'],'i = (30·60)/(10·10) = 18. n<sub>salida</sub> = 2500/18 ≈ 138,9 rpm.'],
+ ['F2','Para el tren de engranajes de la siguiente figura, calcula la relación de transmisión y la velocidad de salida del sistema, sabiendo que el piñón 1 gira a 1.500 r.p.m.',['F2'],'i = (60·30·40)/(10·6·20) = 60. n<sub>salida</sub> = 1500/60 = 25 rpm.'],
+ ['F3','Calcula la velocidad de salida del sistema de la siguiente figura si el motor proporciona una velocidad de 1.500 r.p.m. al engranaje 1 y desarrolla una potencia de 2.800 W. Calcula el par motor a la salida.',['F3'],'Tren compuesto (2 y 3 en el mismo eje): i = (40·30)/(6·20) = 10. n<sub>salida</sub> = 150 rpm. M = 2800/15,71 ≈ 178 N·m (sin pérdidas).'],
+ ['F4','Observa el dibujo y calcula. Datos: v1 = 100 rpm; z1 = 10 dientes, z2 = 30 dientes, z3 = 20 dientes, z4 = 40 dientes.<br>a) La velocidad de salida.<br>b) El sentido de giro de las ruedas 2, 3 y 4 sabiendo que la rueda 1 gira en el sentido de las agujas del reloj.<br>c) ¿Se trata de un sistema reductor o multiplicador de velocidad? ¿Por qué?',['F4'],'a) i = (30·40)/(10·20) = 6 → n<sub>4</sub> ≈ 16,7 rpm. b) 2 y 3: antihorario (mismo eje); 4: horario. c) Reductor: i &gt; 1.'],
+ ['F5','En el siguiente tren de engranajes las ruedas pequeñas tienen 20 dientes y las grandes 40 dientes. Calcula:<br>a) Velocidad de la rueda de salida si la velocidad de entrada es de 240 rpm.<br>b) Velocidad de la rueda de entrada si la velocidad de la de salida es de 45 rpm.',['F5'],'Tres etapas pequeña → grande: i = 2³ = 8. a) 240/8 = 30 rpm. b) 45·8 = 360 rpm.'],
+ ['F6','Calcula las relaciones de transmisión y las velocidades de giro de cada uno de los ejes en r.p.m. y rad/s sabiendo que el motor gira a 3.000 r.p.m. ¿Cuál será el par de salida (N·m) si el rendimiento del mecanismo es del 70 % y la potencia útil del motor es de 5 CV?',['F6'],'i<sub>12</sub> = 40/8 = 5; i<sub>23</sub> = 24/8 = 3; i = 15. Eje 1: 3000 rpm (314,2 rad/s); eje 2: 600 rpm (62,8 rad/s); eje 3: 200 rpm (20,9 rad/s). P<sub>s</sub> = 0,7·5·735,5 ≈ 2574 W → M ≈ 122,9 N·m.'],
+ ['F7','El sistema de transmisión de la figura se utiliza para mover una rueda (eje 3). Calcula la velocidad de giro de dicha rueda en r.p.m. y en rad/s sabiendo que el motor gira a 200 r.p.m. Si la potencia del eje motriz es de 1 kW, ¿cuál será la fuerza (F) en la periferia de la rueda si el radio de ésta es de 4 cm? Considerar que las pérdidas de potencia entre ejes son nulas.',['F7'],'n<sub>2</sub> = 200·16/8 = 400 rpm; n<sub>3</sub> = 400·24/8 = 1200 rpm ≈ 125,7 rad/s (multiplicador). M = 1000/125,7 ≈ 7,96 N·m → F = M/r ≈ 199 N.'],
+ ['F8','Si el número de dientes de cada uno de los engranajes es el que se muestra en la figura y el número de revoluciones del motor es de 1800, determina el número de revoluciones para el árbol III, dependiendo de la combinación de engranajes.',['F8'],'Eje II: 1800·30/50 = 1080 rpm o 1800·50/30 = 3000 rpm. Eje III: con 60/30 → ×2; con 20/70 → ×0,286. Velocidades: 2160, 308,6, 6000 y 857,1 rpm.'],
+ ['F9','Una caja de velocidades dispone de cuatro árboles de transmisión y tres pares de engranajes fijos. Sabiendo que las relaciones de transmisión entre los tres ejes son iI-II = 1/2; iII-III = 1/3; iIII-IV = 1/5, calcula el número de revoluciones con que gira el árbol IV (N4), si N1 = 1200 rpm.',['F9'],'Aquí i se da como n<sub>salida</sub>/n<sub>entrada</sub>: N<sub>4</sub> = 1200·(1/2)·(1/3)·(1/5) = 40 rpm. (Con el convenio de esta web, i = n<sub>entrada</sub>/n<sub>salida</sub> = 30.)'],
+ ['F10','El motor de un automóvil que gira a una velocidad de 3.000 r.p.m. dispone de una caja de velocidades similar a la mostrada en la siguiente figura. Calcula las seis velocidades de salida así como las relaciones de transmisión correspondientes.',['F10'],'1.ª etapa (eje 1 → 2): 12/50, 34/28 o 20/42. 2.ª etapa (eje 2 → 3): 18/82 o 60/40.<br>12/50 y 18/82: 158,0 rpm (i ≈ 18,98) · 12/50 y 60/40: 1080 rpm (i ≈ 2,78) · 34/28 y 18/82: 799,7 rpm (i ≈ 3,75) · 34/28 y 60/40: 5464 rpm (i ≈ 0,55) · 20/42 y 18/82: 313,6 rpm (i ≈ 9,57) · 20/42 y 60/40: 2143 rpm (i = 1,4).'],
+ ['F11','Determina el número de revoluciones del árbol (eje) de salida dependiendo de la combinación de engranajes para el sistema de la figura, sabiendo que el número de revoluciones del motor es de 2.000 r.p.m.',['F11'],'Eje 2: 2000·30/50 = 1200 rpm o 2000·50/30 ≈ 3333 rpm. Eje 3: ×60/30 o ×20/70. Salidas: 2400 rpm (i ≈ 0,83), 342,9 rpm (i ≈ 5,83), 6667 rpm (i = 0,3) y 952,4 rpm (i = 2,1).'],
+ ['F12','Una caja de velocidades dispone de dos árboles de transmisión sobre los que hay engranajes fijos y engranajes que se pueden desplazar longitudinalmente. Está conectada a un motor que gira a 3.000 r.p.m. y desarrolla una potencia de 36,8 kW. Las características de cada engranaje se muestran en el esquema. Calcula la velocidad de salida del sistema para cada combinación de engranajes posible y el par motor en cada caso.',['F12'],'Eje intermedio: 3000·12/28 ≈ 1285,7 rpm. Par del motor: 36 800/314,16 ≈ 117,1 N·m. Salidas (sin pérdidas, M = P/ω): 18/22 → 1052 rpm, 334 N·m · 16/24 → 857,1 rpm, 410 N·m · 14/26 → 692,3 rpm, 508 N·m · 8/22 → 467,5 rpm, 752 N·m. Ojo: la pareja 8/22 suma 30 dientes y las demás 40, así que con ejes fijos no podría engranar (¿es una marcha atrás con rueda loca o una errata?).'],
+ ['F13','Calcula las relaciones de transmisión y las cuatro velocidades de salida de una caja de cambios como la de la figura, sabiendo que el motor gira a 3.500 r.p.m.',['F13'],'Eje II: 3500·30/40 = 2625 rpm o 3500·40/30 ≈ 4667 rpm. Eje III: ×50/30 o ×20/40. Salidas: 4375 rpm (i = 0,8), 1312,5 rpm (i ≈ 2,67), 7778 rpm (i = 0,45) y 2333 rpm (i = 1,5). Ojo: 20 + 40 = 60 dientes frente a 50 + 30 = 80; con esos datos Z7 y Z8 no caben entre los mismos ejes (¿Z8 = 60?).'],
+ ['F14','Observa el mecanismo y di si es reductor o multiplicador de velocidad. ¿Por qué?',['F14'],'Multiplicador: la manivela mueve la rueda grande, que arrastra un piñón pequeño unido a las aspas, que giran más deprisa.'],
+ ['F15','Fíjate en el exprimidor de fruta del dibujo y contesta:<br>a) El eje del motor gira a 1800 rpm y lleva una rueda dentada (A) de 10 dientes. Si la rueda B tiene 50 dientes, ¿a qué velocidad girará?<br>b) La rueda C gira solidaria con B y consta de 15 dientes. Si la rueda D tiene 45 dientes, ¿a qué velocidad girará?<br>c) ¿Es un sistema reductor o multiplicador de velocidad? ¿Por qué?',['F15'],'a) 1800·10/50 = 360 rpm. b) 360·15/45 = 120 rpm. c) Reductor: i = 15.'],
+ ['F16','<b>Problema.</b> El mecanismo de la figura se utiliza para elevar cargas. Consta de un motor que da movimiento a un eje 1, que se acopla a un engranaje. Éste transmite el movimiento a un engranaje 2 que lo transmite de igual manera al eje sobre el que se sitúa. En este eje se coloca una rueda (torno) de forma solidaria, es decir, que gira a la misma velocidad que la rueda 2. En este torno se coloca una cuerda sobre su diámetro exterior que eleva la carga. Calcula:<br>a) El número de dientes de la rueda conducida (z2) para que el mecanismo pueda elevar la carga indicada.<br>b) El diámetro primitivo de la rueda 2 si tiene un módulo de 2 mm.<br>c) La velocidad de giro del torno (n2) en rpm.<br>d) Tiempo que tardará en subir la carga a una altura de 120 cm.',['F16'],'a) M<sub>1</sub> = 540/7,33 ≈ 73,7 N·m. Par necesario en el torno: 90·9,81·0,2 ≈ 176,6 N·m. i = 176,6/73,7 ≈ 2,40 → z<sub>2</sub> ≈ 47,9 → 48 dientes. b) D<sub>p</sub> = 2·48 = 96 mm. c) n<sub>2</sub> = 70·20/48 ≈ 29,2 rpm. d) v = ω·r ≈ 3,05·0,2 ≈ 0,61 m/s → t ≈ 1,2/0,61 ≈ 2,0 s.']
+]},
+{n:'G · Sinfín, cremallera…',t:'Bloque G · Tornillo sin fin, cremallera, leva y otros mecanismos',ex:[
+ ['G1','¿Cuántas vueltas tiene que dar un tornillo sin fin para que una rueda dentada de 30 dientes a la que está engranado dé 3 vueltas completas?',[],'Con un tornillo de una entrada: 30·3 = 90 vueltas.'],
+ ['G2','Un tornillo sin fin consta de una rueda de 90 dientes y un tornillo de 3 entradas que gira a una velocidad de 60 rpm. ¿A qué velocidad girará la rueda?',[],'n<sub>2</sub> = 60·3/90 = 2 rpm.'],
+ ['G3','El husillo de un tornillo sin fin tiene dos hélices, gira a 150 r.p.m. y engrana con una corona de 60 dientes. Calcula la relación de transmisión y la velocidad de giro de la corona.',[],'i = 60/2 = 30. n<sub>2</sub> = 150/30 = 5 rpm.'],
+ ['G4','Dado un sistema piñón-cremallera con un paso de 3 mm y un piñón de 20 dientes que gira a una velocidad de 30 rpm, calcula el avance de la cremallera expresado en mm por minuto.',['G4'],'v = p·z·n = 3·20·30 = 1800 mm/min.'],
+ ['G5','Calcula el desplazamiento de la broca de una taladradora al dar una vuelta a la manivela si el piñón tiene 30 dientes y un paso de 4,5 mm.',[],'Avance = p·z = 4,5·30 = 135 mm.'],
+ ['G6','Estudia el sentido de giro que debe tener una varilla roscada para que la tuerca se desplace hacia la derecha o hacia la izquierda, tanto si la varilla está colocada en horizontal como en vertical.',[],'Con rosca a derechas (la normal) y la tuerca sin girar: mirando la varilla desde el extremo hacia el que queremos que vaya la tuerca, la varilla debe girar en sentido horario (la tuerca se acerca); si gira en sentido antihorario, la tuerca se aleja. Vale igual en horizontal y en vertical. Compruébalo con un tornillo y una tuerca.'],
+ ['G7','¿Qué desplazamiento realizará el seguidor en un mecanismo que dispone de una leva cuyos radios son el menor de 15 mm y el mayor de 3 cm?',['G7'],'d = R − r = 30 − 15 = 15 mm.'],
+ ['G8','¿Qué radio mayor debe tener una excéntrica, si el eje de rotación tiene un radio de 2 cm y el desplazamiento que realiza en el movimiento de salida es de 60 mm?',['G8'],'Como en la leva, d = R − r → R = 60 + 20 = 80 mm = 8 cm.'],
+ ['G9','Calcula la velocidad de giro del motor (rad/s) y el par motor (N·m), teniendo en cuenta que la velocidad de subida de la carga es de 0,1 m/s, que el peso de ésta es de 10 kg y que el rendimiento del sistema (mecanismo + torno) es del 70 %. Supón el torno ideal.',['G9'],'ω<sub>2</sub> = v/r = 0,1/0,02 = 5 rad/s. Sinfín de 1 entrada y corona de 30: ω<sub>1</sub> = 150 rad/s. P<sub>útil</sub> = 10·9,81·0,1 = 9,81 W → P<sub>motor</sub> = 9,81/0,7 ≈ 14,0 W → M = 14,0/150 ≈ 0,093 N·m.'],
+ ['G10','Para el sistema de la figura, calcula la velocidad de avance de la cremallera (m/s) cuando el motor gira a 1.800 r.p.m.',['G10'],'En la figura no se lee el número de dientes de la rueda del eje 2 que engrana con z<sub>1</sub> ni de la que engrana con z<sub>3</sub>, así que no se puede dar un número. Método: n<sub>3</sub> a partir de n<sub>1</sub> y las dos parejas; n<sub>4</sub> = n<sub>3</sub>/30 (sinfín de 1 entrada); n<sub>5</sub> = n<sub>4</sub>·30/20; v = p<sub>c</sub>·z′<sub>5</sub>·n<sub>5</sub> = 2·15·n<sub>5</sub> mm/min.'],
+ ['G11','La figura representa el sistema de desplazamiento de la compuerta de un dique. Con los datos que en ella figuran, calcula la velocidad de apertura o de cierre de la compuerta. ¿Cuánto tiempo tardará en subir la compuerta una altura de 48 cm?',['G11'],'n<sub>2</sub> = 4800·6/18 = 1600 rpm; n<sub>3</sub> = 1600·12/48 = 400 rpm; n<sub>4</sub> = 400·2/20 = 40 rpm. v = 3·40 = 120 mm/min = 2 mm/s. t = 480/120 = 4 min.'],
+ ['G12','Indica si los muelles de los siguientes objetos trabajan a compresión, tracción o torsión: bolígrafo, grapadora, alicates, colchón, pinzas de tender la ropa y somier.',[],'Orientativo: bolígrafo, compresión; grapadora, compresión; alicates, torsión (o lámina a flexión, según modelo); colchón, compresión; pinza de la ropa, torsión; somier, tracción.']
+]},
+{n:'H · Elementos mecánicos',t:'Bloque H · Elementos mecánicos',ex:[
+ ['H1','Completa la tabla con el funcionamiento y una aplicación de cada uno de los siguientes mecanismos y elementos mecánicos.'+tab(['Clasificación','Nombre','Funcionamiento','Aplicación'],[['Para dirigir el movimiento','Trinquete','',''],['','Llave de carraca','',''],['Para regular el movimiento','Freno de disco','',''],['','Freno de cinta','',''],['','Freno de tambor','',''],['De acumulación de energía','Muelles','',''],['','Ballesta y amortiguador','',''],['De acoplamiento','Embrague de fricción','',''],['','Embrague de dientes','',''],['','Acoplamiento fijo','',''],['','Junta Oldham','',''],['','Junta Cardan','','']]),[],tab(['Nombre','Funcionamiento','Aplicación'],[['Trinquete','Rueda dentada y gatillo: solo deja girar en un sentido','Relojes, tornos de barco'],['Llave de carraca','Trinquete en una llave: aprieta en un sentido y gira libre en el otro','Apretar tuercas sin sacar la llave'],['Freno de disco','Pastillas que aprietan un disco unido a la rueda','Coches, motos, bicicletas'],['Freno de cinta','Cinta que abraza un tambor y lo frena por rozamiento','Tornos, cajas de cambio automáticas'],['Freno de tambor','Zapatas que se abren contra el interior de un tambor','Ruedas traseras de coches'],['Muelles','Se deforman y devuelven la energía al recuperar su forma','Bolígrafos, pinzas, colchones'],['Ballesta y amortiguador','La ballesta absorbe el golpe; el amortiguador frena la oscilación','Suspensión de vehículos'],['Embrague de fricción','Discos que se aprietan para unir dos ejes y se separan para soltarlos','Coche (entre motor y caja de cambios)'],['Embrague de dientes','Dientes frontales que encajan para unir dos ejes','Máquinas herramienta, cajas de cambio'],['Acoplamiento fijo','Bridas atornilladas que unen dos ejes alineados','Ejes de bombas y motores'],['Junta Oldham','Disco intermedio con ranuras: une ejes paralelos desplazados','Pequeñas máquinas, impresoras 3D'],['Junta Cardan','Cruceta con dos horquillas: une ejes que forman ángulo','Transmisión de camiones, dirección']])]
+]}
+];
+function cuadView(b){
+  return `<div class="title"><p class="lead" style="margin:0">${b.t}. Hazlos en el folio y comprueba después la solución.</p><button class="solb" id="allsol">${allSol?'Ocultar soluciones':'Ver soluciones'}</button></div>`+
+   b.ex.map(e=>`<div class="ex cu"><div class="num">${e[0]}</div><div><p>${e[1]}</p>${e[2].map(f=>`<img class="exfig" src="img/${f}.png" alt="Figura del ejercicio ${e[0]}" loading="lazy">`).join('')}<details${allSol?' open':''}><summary>Ver solución</summary><div>${e[3]}</div></details></div></div>`).join('');
+}
 
 const S=[
 {t:'Máquinas y sistemas',d:'Motor, transmisor y receptor. Mapa de mecanismos.',slides:[
@@ -375,7 +813,8 @@ const S=[
  ['Explica por qué unas tijeras son una máquina aunque no tengan motor eléctrico.','El motor es la fuerza muscular. Las tijeras (palancas de 1.er género) transmiten esa fuerza hasta las cuchillas (cuñas), que hacen el trabajo.']
 ]},
 
-{t:'Conceptos previos',d:'Velocidad, par, potencia y energía.',slides:[
+{t:'Conceptos previos',d:'Clasificación de mecanismos, velocidad, par, potencia y energía.',slides:[
+ ['Clasificación de mecanismos',()=>'<p>Los mecanismos <b>transmiten</b> el movimiento (sin cambiar su tipo) o lo <b>transforman</b> en otro distinto.</p>'+D.clasif()],
  ['Velocidad lineal y angular',()=>two(F(`v = ${q('s','t')}`,'Velocidad lineal (m/s)')+F(`ω (rad/s) = n (rpm) · ${q('2π','60')}`,'1 rpm = 2π/60 rad/s')+F('v = ω · r','Velocidad de un punto situado a una distancia r del eje'),D.circular())],
  ['Par, potencia y energía',()=>two(F('M = F · r','Momento o par motor (N·m)')+F(`P = ${q('W','t')} = ${q('F · s','t')} = F · v`,'Potencia en movimiento lineal (W)'),F('P = F · ω · r = M · ω','Potencia en movimiento circular (W)')+F('E = P · t','La energía es potencia por tiempo (J = W·s). 1 kWh = 3,6 MJ'))]
 ],ex:[
@@ -386,23 +825,15 @@ const S=[
  ['Un radiador de <b>2 kW</b> funciona <b>3 horas</b>. Expresa la energía en kWh y en MJ.','E = 6 kWh = 21,6 MJ.']
 ]},
 
-{t:'Transmisión del movimiento',d:'Palancas, poleas, fricción, correas, cadenas, engranajes y sinfín.',slides:[
- ['Palanca',()=>`<p>Barra rígida que oscila sobre un punto de apoyo (<b>fulcro</b>). Con una <b>potencia</b> P se vence una <b>resistencia</b> R.</p>${F('P · b<sub>P</sub> = R · b<sub>R</sub>','Ley de la palanca. b = distancia de cada fuerza al fulcro')}${D.palancas()}`],
- ['Poleas',()=>two('<p>Rueda acanalada por la que pasa una cuerda.</p>'+ul('<b>Fija:</b> no reduce la fuerza, solo cambia su dirección (pozo, gimnasio).','<b>Móvil:</b> se desplaza con la carga y reduce el esfuerzo a la mitad.')+F(`Σ F<sub>y</sub> = 0 → 2·T = R → T = ${q('R','2')}`,'Carga de 100 N → tiras con 50 N')+F('T · 2H = R · H','Mismo trabajo: tiras la mitad de fuerza, pero el doble de cuerda'),D.poleas())],
- ['Polipastos',()=>two(ul('<b>Factorial (aparejo):</b> igual número de poleas fijas y móviles, una sola cuerda.','<b>Exponencial:</b> una polea fija y varias móviles, cada una con su cuerda.')+F(`Factorial: F = ${q('R','2·n')}`,'n = número de poleas móviles')+F(`Exponencial: F = ${q('R','2<sup>n</sup>')}`)+'<p>Con R = 800 N: factorial (n = 2) → 200 N; exponencial (n = 3) → 100 N.</p>',D.polipastos())],
- ['Ruedas de fricción',()=>two(`<p>Dos ruedas en contacto: el giro se transmite por rozamiento. Una es la <b>conductora</b> (1) y otra la <b>conducida</b> (2).</p>${F(`v<sub>1</sub> = v<sub>2</sub> → i = ${q('ω<sub>1</sub>','ω<sub>2</sub>')} = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('d<sub>2</sub>','d<sub>1</sub>')}`,'Relación de transmisión: entrada / salida')}${F(`i = ${q('M<sub>2</sub>','M<sub>1</sub>')}`,'Sin pérdidas: M₁·ω₁ = M₂·ω₂')}<p><b>i &gt; 1</b> reductor · <b>i &lt; 1</b> multiplicador</p>`,D.friccion())],
- ['Fricción: ventajas y tipos',()=>two(tab(['Ventajas','Inconvenientes'],[['Baratas y compactas','Solo potencias pequeñas; pueden patinar; se desgastan']])+F('F<sub>t</sub> ≤ μ · N','Condición de no deslizamiento: N = fuerza que aprieta las ruedas'),ul('<b>Exteriores:</b> giran en sentidos contrarios.','<b>Interiores:</b> giran en el mismo sentido.','<b>Troncocónicas:</b> ejes que se cortan.')+'<p>Usos: norias, tocadiscos, equipos electrónicos.</p>')],
- ['Ruedas acanaladas',()=>two('<p>Las ranuras aumentan la superficie de contacto y el rozamiento: transmiten más fuerza. El radio se toma en el punto medio de la zona de contacto. Como se desgastan mucho, se hacen muchas ranuras pequeñas.</p>'+F(`F<sub>t</sub> ≤ μ · ${q('Q','sen α')}`,'Q = fuerza que aprieta los ejes · α = semiángulo de la ranura'),D.acanaladas())],
- ['Ruedas cónicas',()=>two('<p>Para ejes que se cortan, normalmente a 90°.</p>'+F('α = α<sub>1</sub> + α<sub>2</sub>')+F('r<sub>1</sub> = OM · sen α<sub>1</sub> &nbsp; r<sub>2</sub> = OM · sen α<sub>2</sub>')+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('r<sub>2</sub>','r<sub>1</sub>')} = ${q('sen α<sub>2</sub>','sen α<sub>1</sub>')}`),D.conicas())],
- ['Poleas y correa',()=>two('<p>Unen ejes <b>separados</b> con potencias moderadas (electrodomésticos, ventilador y bomba de agua de un motor). Correas de caucho o cuero: planas, redondas, trapezoidales o dentadas.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('d<sub>2</sub>','d<sub>1</sub>')}`)+F(`P<sub>2</sub> = η · P<sub>1</sub> → M<sub>2</sub> = η · i · M<sub>1</sub>`,'η = rendimiento')+'<p>Ejes no paralelos: correa torcida o poleas guía. Velocidad variable: conos de poleas escalonadas montados en sentidos opuestos.</p>',D.correa(false))],
- ['Correa abierta y cruzada',()=>`<div class="cols">${D.correa(false)}${D.correa(true)}</div>${F(`Abierta: L = 2E + ${q('π','2')}(D + d) + ${q('(D − d)²','4E')}`,'Fórmula aproximada')}${F(`Cruzada: L = 2E + ${q('π','2')}(D + d) + ${q('(D + d)²','4E')}`)}`],
- ['Cadena y correa dentada',()=>two(ul('Cadena cerrada que engrana en ruedas dentadas (placa lateral, rodillo, pasador).','Mucha potencia, sin deslizamiento y relación exacta.','Necesita lubricación y es ruidosa. Bicicletas, motos, escaleras mecánicas.')+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z<sub>2</sub>','z<sub>1</sub>')}`,'z = número de dientes')+'<p><b>Correa dentada</b> (neopreno): no se lubrica, es silenciosa y admite altas velocidades, pero hay que sustituirla periódicamente.</p>',D.cadena())],
- ['Engranajes',()=>two('<p>Dos ruedas dentadas que engranan: la grande es la <b>corona</b> y la pequeña el <b>piñón</b>. Dentado exterior o interior; ejes paralelos o perpendiculares.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z<sub>2</sub>','z<sub>1</sub>')} &nbsp;→&nbsp; n<sub>1</sub>·z<sub>1</sub> = n<sub>2</sub>·z<sub>2</sub>`)+ul('No patinan: relación exacta.','El rozamiento genera calor: hay que lubricar (bien lubricados pierden muy poco, del orden del 1-2 %).','Reductoras, cajas de cambio, electrodomésticos.')+'<p><b>Dientes rectos:</b> los más sencillos, pero ruidosos; el esfuerzo recae en pocos dientes.</p>',D.engranajes())],
- ['El diente: módulo y paso',()=>two(F(`m = ${q('D<sub>p</sub>','z')}`,'Módulo: debe ser igual en dos ruedas que engranan')+F('p = π · m','Paso')+F('h<sub>a</sub> = m &nbsp; h<sub>d</sub> = 1,25 m &nbsp; h = 2,25 m','Cabeza, pie y altura total')+F('D<sub>e</sub> = D<sub>p</sub> + 2m &nbsp; D<sub>i</sub> = D<sub>p</sub> − 2,5m'),D.diente()+F('p = s + w &nbsp; j = w − s','s = 19p/40 (espesor) · w = 21p/40 (hueco) · j = juego · longitud del diente B = 10m'))],
- ['Tren simple',()=>two('<p>Una sola rueda por eje. Las intermedias (<b>locas</b>) no cambian la relación total: solo el sentido de giro y la distancia entre ejes.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>final</sub>')} = ${q('z<sub>final</sub>','z<sub>1</sub>')}`),D.trenSimple())],
- ['Tren compuesto',()=>two('<p>Hay ejes con varias ruedas que giran solidarias (n₂ = n₃). Permite grandes reducciones en poco espacio.</p>'+F(`i = ${q('n<sub>entrada</sub>','n<sub>salida</sub>')} = ${q('z<sub>2</sub> · z<sub>4</sub> · z<sub>6</sub>','z<sub>1</sub> · z<sub>3</sub> · z<sub>5</sub>')}`,'Producto de dientes conducidos / producto de dientes conductores'),D.trenCompuesto())],
- ['Helicoidales y epicicloidales',()=>two(D.helicoidal()+ul('<b>Helicoidales:</b> varios dientes en contacto; más resistentes y silenciosos, pero empujan axialmente los apoyos.','<b>En V:</b> anulan esa fuerza axial.'),D.planetario()+'<p><b>Planetario:</b> rueda central, satélites sobre un portasatélites y corona exterior.</p><p><b>Ejes perpendiculares:</b> engranajes cónicos, hipoides y sinfín.</p>')],
- ['Tornillo sinfín y corona',()=>two('<p>El tornillo es <b>siempre el conductor</b>. Cada vuelta hace avanzar la corona tantos dientes como entradas (e) tenga.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z','e')}`,'e = número de entradas o filetes · z = dientes de la corona')+ul('Enormes reducciones en muy poco espacio.','<b>Irreversible</b> (con ángulo de hélice pequeño): la corona no puede mover el tornillo.','Mucho rozamiento: rendimiento bajo.','Clavijas de guitarra, caja de dirección, gatos, reductoras.'),D.sinfin())]
+{t:'Transmisión del movimiento',d:'Lineal: palanca, poleas y polipastos. Circular: fricción, correa, cadena, engranajes y sinfín.',slides:[
+ ['Palanca',()=>`<p>Barra rígida que oscila sobre un punto de apoyo (<b>fulcro</b>). Con una <b>potencia</b> P se vence una <b>resistencia</b> R.</p>${F('P · b<sub>P</sub> = R · b<sub>R</sub>','Ley de la palanca. b = distancia de cada fuerza al fulcro')}${D.palancas()}`,{g:'Transmisión lineal',sim:['palanca']}],
+ ['Poleas',()=>two('<p>Rueda acanalada por la que pasa una cuerda.</p>'+ul('<b>Fija:</b> no reduce la fuerza, solo cambia su dirección (pozo, gimnasio).','<b>Móvil:</b> se desplaza con la carga y reduce el esfuerzo a la mitad.')+F(`Σ F<sub>y</sub> = 0 → 2·T = R → T = ${q('R','2')}`,'Carga de 100 N → tiras con 50 N')+F('T · 2H = R · H','Mismo trabajo: tiras la mitad de fuerza, pero el doble de cuerda'),D.poleas()),{sim:['polea']}],
+ ['Polipastos',()=>two(ul('<b>Factorial (aparejo):</b> igual número de poleas fijas y móviles, una sola cuerda.','<b>Exponencial:</b> una polea fija y varias móviles, cada una con su cuerda.')+F(`Factorial: F = ${q('R','2·n')}`,'n = número de poleas móviles')+F(`Exponencial: F = ${q('R','2<sup>n</sup>')}`)+'<p>Con R = 800 N: factorial (n = 2) → 200 N; exponencial (n = 3) → 100 N.</p>',D.polipastos()),{sim:['polea']}],
+ ['Ruedas de fricción',[['Funcionamiento',()=>two(`<p>Dos ruedas en contacto: el giro se transmite por rozamiento. Una es la <b>conductora</b> (1) y otra la <b>conducida</b> (2).</p>${F(`v<sub>1</sub> = v<sub>2</sub> → i = ${q('ω<sub>1</sub>','ω<sub>2</sub>')} = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('d<sub>2</sub>','d<sub>1</sub>')}`,'Relación de transmisión: entrada / salida')}${F(`i = ${q('M<sub>2</sub>','M<sub>1</sub>')}`,'Sin pérdidas: M₁·ω₁ = M₂·ω₂')}<p><b>i &gt; 1</b> reductor · <b>i &lt; 1</b> multiplicador</p>`,D.friccion())],['Ventajas y tipos',()=>two(tab(['Ventajas','Inconvenientes'],[['Baratas y compactas','Solo potencias pequeñas; pueden patinar; se desgastan']])+F('F<sub>t</sub> ≤ μ · N','Condición de no deslizamiento: N = fuerza que aprieta las ruedas'),ul('<b>Exteriores:</b> giran en sentidos contrarios.','<b>Interiores:</b> giran en el mismo sentido.','<b>Troncocónicas:</b> ejes que se cortan.')+'<p>Usos: norias, tocadiscos, equipos electrónicos.</p>')],['Ruedas acanaladas',()=>two('<p>Las ranuras aumentan la superficie de contacto y el rozamiento: transmiten más fuerza. El radio se toma en el punto medio de la zona de contacto. Como se desgastan mucho, se hacen muchas ranuras pequeñas.</p>'+F(`F<sub>t</sub> ≤ μ · ${q('Q','sen α')}`,'Q = fuerza que aprieta los ejes · α = semiángulo de la ranura'),D.acanaladas())]],{g:'Transmisión circular',sim:['friccion']}],
+ ['Poleas y correa',[['Funcionamiento',()=>two('<p>Unen ejes <b>separados</b> con potencias moderadas (electrodomésticos, ventilador y bomba de agua de un motor). Correas de caucho o cuero: planas, redondas, trapezoidales o dentadas.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('d<sub>2</sub>','d<sub>1</sub>')}`)+F(`P<sub>2</sub> = η · P<sub>1</sub> → M<sub>2</sub> = η · i · M<sub>1</sub>`,'η = rendimiento')+'<p>Ejes no paralelos: correa torcida o poleas guía. Velocidad variable: conos de poleas escalonadas montados en sentidos opuestos.</p>',D.correa(false))],['Correa abierta y cruzada',()=>`<div class="cols">${D.correa(false)}${D.correa(true)}</div>${F(`Abierta: L = 2E + ${q('π','2')}(D + d) + ${q('(D − d)²','4E')}`,'Fórmula aproximada')}${F(`Cruzada: L = 2E + ${q('π','2')}(D + d) + ${q('(D + d)²','4E')}`)}`]],{sim:['correa']}],
+ ['Cadena y correa dentada',()=>two(ul('Cadena cerrada que engrana en ruedas dentadas (placa lateral, rodillo, pasador).','Mucha potencia, sin deslizamiento y relación exacta.','Necesita lubricación y es ruidosa. Bicicletas, motos, escaleras mecánicas.')+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z<sub>2</sub>','z<sub>1</sub>')}`,'z = número de dientes')+'<p><b>Correa dentada</b> (neopreno): no se lubrica, es silenciosa y admite altas velocidades, pero hay que sustituirla periódicamente.</p>',D.cadena()),{sim:['cadena']}],
+ ['Engranajes',[['Funcionamiento',()=>two('<p>Dos ruedas dentadas que engranan: la grande es la <b>corona</b> y la pequeña el <b>piñón</b>. Dentado exterior o interior; ejes paralelos o perpendiculares.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z<sub>2</sub>','z<sub>1</sub>')} &nbsp;→&nbsp; n<sub>1</sub>·z<sub>1</sub> = n<sub>2</sub>·z<sub>2</sub>`)+ul('No patinan: relación exacta.','El rozamiento genera calor: hay que lubricar (bien lubricados pierden muy poco, del orden del 1-2 %).','Reductoras, cajas de cambio, electrodomésticos.')+'<p><b>Dientes rectos:</b> los más sencillos, pero ruidosos; el esfuerzo recae en pocos dientes.</p>',D.engranajes())],['Engranajes cónicos',()=>two('<p>Los <b>engranajes cónicos</b> unen ejes que se cortan, normalmente a 90° (taladro de mano, diferencial del coche). Se calculan con sus <b>conos primitivos</b>, que ruedan uno sobre otro sin deslizar.</p>'+F('α = α<sub>1</sub> + α<sub>2</sub>')+F('r<sub>1</sub> = OM · sen α<sub>1</sub> &nbsp; r<sub>2</sub> = OM · sen α<sub>2</sub>')+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('r<sub>2</sub>','r<sub>1</sub>')} = ${q('sen α<sub>2</sub>','sen α<sub>1</sub>')} = ${q('z<sub>2</sub>','z<sub>1</sub>')}`),D.conicas())],['Dientes: módulo y paso',()=>two(F(`m = ${q('D<sub>p</sub>','z')}`,'Módulo: debe ser igual en dos ruedas que engranan')+F('p = π · m','Paso')+F('h<sub>a</sub> = m &nbsp; h<sub>d</sub> = 1,25 m &nbsp; h = 2,25 m','Cabeza, pie y altura total')+F('D<sub>e</sub> = D<sub>p</sub> + 2m &nbsp; D<sub>i</sub> = D<sub>p</sub> − 2,5m'),D.diente()+F('p = s + w &nbsp; j = w − s','s = 19p/40 (espesor) · w = 21p/40 (hueco) · j = juego · longitud del diente B = 10m'))],['Tren simple',()=>two('<p>Una sola rueda por eje. Las intermedias (<b>locas</b>) no cambian la relación total: solo el sentido de giro y la distancia entre ejes.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>final</sub>')} = ${q('z<sub>final</sub>','z<sub>1</sub>')}`),D.trenSimple())],['Tren compuesto',()=>two('<p>Hay ejes con varias ruedas que giran solidarias (n₂ = n₃). Permite grandes reducciones en poco espacio.</p>'+F(`i = ${q('n<sub>entrada</sub>','n<sub>salida</sub>')} = ${q('z<sub>2</sub> · z<sub>4</sub> · z<sub>6</sub>','z<sub>1</sub> · z<sub>3</sub> · z<sub>5</sub>')}`,'Producto de dientes conducidos / producto de dientes conductores'),D.trenCompuesto())],['Helicoidales y epicicloidales',()=>two(D.helicoidal()+ul('<b>Helicoidales:</b> varios dientes en contacto; más resistentes y silenciosos, pero empujan axialmente los apoyos.','<b>En V:</b> anulan esa fuerza axial.'),D.planetario()+'<p><b>Planetario:</b> rueda central, satélites sobre un portasatélites y corona exterior.</p><p><b>Ejes perpendiculares:</b> engranajes cónicos, hipoides y sinfín.</p>')]],{sim:['engranaje','trenSimple','trenCompuesto','epicicloidal'],psim:[0,0,0,1,2,3]}],
+ ['Tornillo sinfín',()=>two('<p>El tornillo es <b>siempre el conductor</b>. Cada vuelta hace avanzar la corona tantos dientes como entradas (e) tenga.</p>'+F(`i = ${q('n<sub>1</sub>','n<sub>2</sub>')} = ${q('z','e')}`,'e = número de entradas o filetes · z = dientes de la corona')+ul('Enormes reducciones en muy poco espacio.','<b>Irreversible</b> (con ángulo de hélice pequeño): la corona no puede mover el tornillo.','Mucho rozamiento: rendimiento bajo.','Clavijas de guitarra, caja de dirección, gatos, reductoras.'),D.sinfin()),{sim:['sinfin']}]
 ],ex:[
  ['<b>Palancas.</b> Quieres levantar una piedra de <b>600 N</b> con una barra. Brazo de la resistencia: 20 cm; brazo de la potencia: 1 m. ¿Qué fuerza haces? ¿De qué género es?','P = 600·0,2/1 = 120 N. 1.er género.'],
  ['<b>Palancas.</b> Clasifica por género: carretilla, balancín, caña de pescar, abrebotellas, pinzas de depilar y alicates.','1.º: balancín, alicates. 2.º: carretilla, abrebotellas. 3.º: caña de pescar, pinzas.'],
@@ -417,15 +848,14 @@ const S=[
  ['<b>Ampliación.</b> En el sinfín anterior el motor da M₁ = 2 N·m y el rendimiento es del 60 %. Calcula el par en el tambor y la carga máxima que puede subir.','M₂ = η·i·M₁ = 0,6·30·2 = 36 N·m; F = M₂/r = 36/0,02 = 1800 N.']
 ]},
 
-{t:'Transformación del movimiento',d:'Cremallera, husillo, torno, biela, cigüeñal, leva, excéntrica y cruz de Malta.',slides:[
- ['Piñón y cremallera',()=>two('<p>Un piñón engrana con una barra dentada del mismo paso. Es <b>reversible</b>, preciso y admite mucha potencia.</p>'+F('Avance por vuelta = p · z = π · D<sub>p</sub>')+F('v<sub>a</sub> = p · z · n','p en mm y n en rpm → v en mm/min')+'<p>Taladro de columna, puertas de garaje, microscopios, trípodes, sacacorchos.</p>',D.cremallera())],
- ['Tornillo y tuerca',()=>two('<p>Al girar el tornillo (o la tuerca), el otro elemento avanza en línea recta. Gran empuje y poca velocidad; normalmente <b>irreversible</b>.</p>'+F('Avance por vuelta = e · p','e = entradas · p = paso')+F('v<sub>a</sub> = p · e · n','mm/min')+F('F · 2πL = Q · p','Ideal (sin rozamiento): F en un brazo L, Q = fuerza de avance')+'<p>Tornillo de banco, gato, barra de labios.</p>',D.husillo())],
- ['Manivela y torno',()=>two('<p>Un tambor enrolla una cuerda al girarlo con una manivela. Equivale a una palanca que puede dar vueltas completas.</p>'+F('F · B<sub>F</sub> = R · B<sub>R</sub>','B<sub>F</sub> = brazo de la manivela · B<sub>R</sub> = radio del tambor')+'<p>Grúas, pozos, elevalunas manuales.</p>',D.torno())],
- ['Biela-manivela',()=>two('<p>Convierte giro continuo en vaivén y viceversa (<b>reversible</b>): máquina de coser y motor de coche. La <b>biela</b> es la barra rígida que une manivela y émbolo.</p>'+F('Carrera del émbolo = 2 · r','r = longitud de la manivela. Una carrera cada 180° de giro'),D.biela())],
- ['Cigüeñal',()=>two('<p>Eje con varios codos que acciona varias bielas, con contrapesos para equilibrarlo.</p>'+ul('La <b>cabeza</b> de biela abraza la muñequilla del cigüeñal.','El <b>pie</b> de biela se une al émbolo por el bulón.','Aleaciones resistentes con conductos para el aceite.','En motores de 4 cilindros en línea lo habitual son 5 apoyos.'),D.ciguenal())],
- ['Leva y seguidor',()=>two('<p>Disco de contorno especial que, al girar, empuja un <b>seguidor</b> (con muelle y a veces rodillo) en un movimiento alternativo.</p>'+ul('<b>Alzada:</b> desplazamiento máximo del seguidor.','El perfil decide cómo se mueve.','<b>Árbol de levas:</b> abre las válvulas del motor.')+'<p>Programadores de lavadora, carretes de pesca.</p>',D.leva())],
- ['Excéntrica',()=>two('<p>Disco circular que gira alrededor de un eje desplazado de su centro. Convierte giro en vaivén; no se considera reversible. Máquinas de coser de pedal.</p>'+F('Carrera = 2 · R','R = excentricidad (distancia entre el centro del disco y el eje de giro)'),D.excentrica())],
- ['Cruz de Malta',()=>two('<p>Convierte un giro <b>continuo</b> en un giro <b>intermitente</b>. Un pivote del disco motor entra en una ranura y arrastra la cruz; el resto del tiempo queda bloqueada. Proyectores de cine.</p>'+F(`Avance por vuelta = ${q('360°','n.º de ranuras')}`),D.malta())]
+{t:'Transformación del movimiento',d:'Circular en rectilíneo (cremallera, tornillo-tuerca, torno) y en rectilíneo alternativo (biela, cigüeñal, leva, excéntrica).',slides:[
+ ['Piñón-cremallera',()=>two('<p>Un piñón engrana con una barra dentada del mismo paso. Es <b>reversible</b>, preciso y admite mucha potencia.</p>'+F('Avance por vuelta = p · z = π · D<sub>p</sub>')+F('v<sub>a</sub> = p · z · n','p en mm y n en rpm → v en mm/min')+'<p>Taladro de columna, puertas de garaje, microscopios, trípodes, sacacorchos.</p>',D.cremallera()),{g:'Circular → rectilíneo',sim:['cremallera']}],
+ ['Tornillo-tuerca',()=>two('<p>Al girar el tornillo (o la tuerca), el otro elemento avanza en línea recta. Gran empuje y poca velocidad; normalmente <b>irreversible</b>.</p>'+F('Avance por vuelta = e · p','e = entradas · p = paso')+F('v<sub>a</sub> = p · e · n','mm/min')+F('F · 2πL = Q · p','Ideal (sin rozamiento): F en un brazo L, Q = fuerza de avance')+'<p>Tornillo de banco, gato, barra de labios.</p>',D.husillo()),{sim:['tornillo']}],
+ ['Manivela-torno',()=>two('<p>Un tambor enrolla una cuerda al girarlo con una manivela. Equivale a una palanca que puede dar vueltas completas.</p>'+F('F · B<sub>F</sub> = R · B<sub>R</sub>','B<sub>F</sub> = brazo de la manivela · B<sub>R</sub> = radio del tambor')+'<p>Grúas, pozos, elevalunas manuales.</p>',D.torno()),{sim:['torno']}],
+ ['Biela-manivela',()=>two('<p>Convierte giro continuo en vaivén y viceversa (<b>reversible</b>): máquina de coser y motor de coche. La <b>biela</b> es la barra rígida que une manivela y émbolo.</p>'+F('Carrera del émbolo = 2 · r','r = longitud de la manivela. Una carrera cada 180° de giro'),D.biela()),{g:'Circular → rectilíneo alternativo',sim:['biela']}],
+ ['Cigüeñal',()=>two('<p>Eje con varios codos que acciona varias bielas, con contrapesos para equilibrarlo.</p>'+ul('La <b>cabeza</b> de biela abraza la muñequilla del cigüeñal.','El <b>pie</b> de biela se une al émbolo por el bulón.','Aleaciones resistentes con conductos para el aceite.','En motores de 4 cilindros en línea lo habitual son 5 apoyos.'),D.ciguenal()),{sim:['ciguenal']}],
+ ['Leva',()=>two('<p>Disco de contorno especial que, al girar, empuja un <b>seguidor</b> (con muelle y a veces rodillo) en un movimiento alternativo.</p>'+ul('<b>Alzada:</b> desplazamiento máximo del seguidor.','El perfil decide cómo se mueve.','<b>Árbol de levas:</b> abre las válvulas del motor.')+'<p>Programadores de lavadora, carretes de pesca.</p>',D.leva()),{sim:['leva']}],
+ ['Excéntrica',()=>two('<p>Disco circular que gira alrededor de un eje desplazado de su centro. Convierte giro en vaivén; no se considera reversible. Máquinas de coser de pedal.</p>'+F('Carrera = 2 · R','R = excentricidad (distancia entre el centro del disco y el eje de giro)'),D.excentrica()),{sim:['excentrica']}]
 ],ex:[
  ['<b>Cremallera.</b> Piñón de m = 2 mm y z = 20 a <b>30 rpm</b>. Calcula el avance por vuelta y la velocidad de la cremallera.','p = 6,28 mm; avance = 125,7 mm/vuelta; v = 3770 mm/min = 6,28 cm/s.'],
  ['<b>Husillo.</b> Tornillo de paso 5 mm y 2 entradas a 60 rpm. Calcula la velocidad de avance y el tiempo para recorrer 30 cm.','v = 5·2·60 = 600 mm/min; t = 0,5 min = 30 s.'],
@@ -433,18 +863,19 @@ const S=[
  ['<b>Torno.</b> Manivela de 40 cm, tambor de 10 cm de radio y carga de 300 N. Calcula la fuerza necesaria.','F = 300·10/40 = 75 N.'],
  ['<b>Biela-manivela.</b> Manivela de <b>45 mm</b> a <b>3000 rpm</b>. Calcula la carrera y la velocidad media del émbolo.','Carrera = 90 mm; v media = 2·0,09·3000/60 = 9 m/s.'],
  ['<b>Leva.</b> Dibuja una leva que mantenga el seguidor abajo media vuelta, lo suba y lo baje. Marca la alzada y representa desplazamiento frente a ángulo (0-360°).','Respuesta abierta: perfil con media circunferencia (reposo) y media con saliente.'],
- ['<b>Cruz de Malta.</b> Cruz de 6 ranuras y disco a 30 rpm. ¿Cuánto avanza por vuelta y cuánto tarda en dar una vuelta completa?','60° por vuelta del disco; 6 vueltas a 2 s cada una = 12 s.'],
  ['Compara leva, excéntrica y biela-manivela: movimiento de entrada, de salida, reversibilidad y un ejemplo.','Las tres: giro → vaivén. Solo biela-manivela es claramente reversible. Leva: válvulas; excéntrica: máquina de pedal; biela: motor de coche.']
 ]},
 
-{t:'Otros mecanismos',d:'Cuña, rampa, rueda loca y trinquete.',slides:[
- ['Cuña y rampa',()=>two(ul('<b>Cuña:</b> prisma triangular; la fuerza aplicada se reparte en dos fuerzas perpendiculares a las caras. Cuchillos, tijeras, calzos.','<b>Rampa:</b> plano inclinado; menos fuerza a cambio de más recorrido. Pirámides de Egipto, accesos para sillas de ruedas.')+F(`F · L = R · h → F = ${q('R · h','L')}`,'Rampa ideal, sin rozamiento'),D.cunaRampa())],
- ['Rueda loca y trinquete',()=>two(D.trenSimple()+'<p><b>Rueda (piñón) loca:</b> consigue que la salida gire en el mismo sentido que la entrada sin cambiar la velocidad.</p>',D.trinquete()+'<p><b>Trinquete:</b> rueda con dientes de sierra y un gatillo que impide el giro en un sentido. Relojes mecánicos.</p>')]
+{t:'Otros mecanismos',d:'Cuña, rampa, rueda loca, trinquete y cruz de Malta.',slides:[
+ ['Cuña y rampa',()=>two(ul('<b>Cuña:</b> prisma triangular; la fuerza aplicada se reparte en dos fuerzas perpendiculares a las caras. Cuchillos, tijeras, calzos.','<b>Rampa:</b> plano inclinado; menos fuerza a cambio de más recorrido. Pirámides de Egipto, accesos para sillas de ruedas.')+F(`F · L = R · h → F = ${q('R · h','L')}`,'Rampa ideal, sin rozamiento'),D.cunaRampa()),{sim:['rampa']}],
+ ['Rueda loca y trinquete',()=>two(D.trenSimple()+'<p><b>Rueda (piñón) loca:</b> consigue que la salida gire en el mismo sentido que la entrada sin cambiar la velocidad.</p>',D.trinquete()+'<p><b>Trinquete:</b> rueda con dientes de sierra y un gatillo que impide el giro en un sentido. Relojes mecánicos.</p>')],
+ ['Cruz de Malta',()=>two('<p>Convierte un giro <b>continuo</b> en un giro <b>intermitente</b>. Un pivote del disco motor entra en una ranura y arrastra la cruz; el resto del tiempo queda bloqueada. Proyectores de cine.</p>'+F(`Avance por vuelta = ${q('360°','n.º de ranuras')}`),D.malta()),{sim:['malta']}]
 ],ex:[
  ['<b>Rampa.</b> Subes <b>500 N</b> a 1 m de altura con una rampa de <b>5 m</b> (sin rozamiento). Calcula la fuerza y compara el trabajo con el de levantarlo directamente.','F = 100 N. Trabajo 500 J en ambos casos.'],
  ['¿Qué ocurre con la fuerza necesaria si la rampa del ejercicio anterior mide 10 m? ¿Qué inconveniente tiene?','F = 50 N, pero se recorre el doble de distancia y ocupa más espacio.'],
  ['Explica por qué un cuchillo afilado (cuña de ángulo pequeño) corta mejor.','Con un ángulo menor, la misma fuerza produce fuerzas laterales mayores.'],
- ['Cita dos aparatos con trinquete y explica qué pasaría si faltara el gatillo.','Por ejemplo, llave de carraca y torno de un velero. Sin gatillo la carga haría girar el eje hacia atrás.']
+ ['Cita dos aparatos con trinquete y explica qué pasaría si faltara el gatillo.','Por ejemplo, llave de carraca y torno de un velero. Sin gatillo la carga haría girar el eje hacia atrás.'],
+ ['<b>Cruz de Malta.</b> Cruz de 6 ranuras y disco a 30 rpm. ¿Cuánto avanza por vuelta y cuánto tarda en dar una vuelta completa?','60° por vuelta del disco; 6 vueltas a 2 s cada una = 12 s.']
 ]},
 
 {t:'Soportes y uniones',d:'Guías, cojinetes, rodamientos, uniones y acoplamientos.',slides:[
@@ -480,6 +911,8 @@ const S=[
  ['En una curva la corona gira a 500 rpm y la rueda interior a 450 rpm. ¿A qué velocidad gira la exterior?','550 rpm.'],
  ['Explica para qué sirve el embrague y qué ocurriría si no existiera al detenerte en un semáforo.','Desconecta motor y transmisión. Sin él, al parar las ruedas con una marcha metida, el motor se calaría.']
 ]}
+,
+{t:'Cuadernillo de ejercicios',d:'Ejercicios del cuadernillo del departamento, por bloques, con soluciones.',slides:CUAD.map(b=>[b.n,()=>cuadView(b),{cuad:1}]),ex:[]}
 ];
 
 /* ===== Pizarra y anotación con lápiz ===== */
@@ -557,39 +990,65 @@ const PZ=(()=>{
   return {init,view,paint,sync(k,piz){base=k;isPiz=piz;if(piz)annot=false;size()}};
 })();
 const app=document.getElementById('app'), $=id=>document.getElementById(id);
-const SHORT=['Máquinas','Conceptos','Transmisión','Transformación','Otros','Soportes','Energía','Automóvil'];
-const COL=['#c2410c','#475569','#0369a1','#2563eb','#7c3aed','#be123c','#0f766e','#a16207'];
-let route={s:0,mode:'t',i:0}, allSol=false;
+const SHORT=['Máquinas','Conceptos','Transmisión','Transformación','Otros','Soportes','Energía','Automóvil','9. Cuadernillo de ejercicios'];
+const COL=['#c2410c','#475569','#0369a1','#2563eb','#7c3aed','#be123c','#0f766e','#a16207','#b45309'];
+let route={s:0,mode:'t',i:0,j:0,sim:-1}, allSol=false;
 function parse(){
-  if(location.hash==='#piz') return {s:route.s,mode:'p',i:0};
-  const m=location.hash.match(/^#(\d+)(?:\/(\d+|ej))?$/);
-  if(!m||!S[m[1]-1]) return {s:0,mode:'t',i:0};
-  const s=m[1]-1, ex=m[2]==='ej';
-  return {s,mode:ex?'e':'t',i:ex?0:Math.min(Math.max((+m[2]||1)-1,0),S[s].slides.length-1)};
+  if(location.hash==='#piz') return {s:route.s,mode:'p',i:0,j:0,sim:-1};
+  const m=location.hash.match(/^#(\d+)(?:\/(\d+|ej)(?:\/(\d+|sim\d*))?)?$/);
+  if(!m||!S[m[1]-1]) return {s:0,mode:'t',i:0,j:0,sim:-1};
+  const s=m[1]-1;
+  if(m[2]==='ej') return {s,mode:'e',i:0,j:0,sim:-1};
+  const i=Math.min(Math.max((+m[2]||1)-1,0),S[s].slides.length-1), sl=S[s].slides[i], o=sl[2]||{}, parts=Array.isArray(sl[1])?sl[1]:null;
+  let j=0,sim=-1;
+  if(m[3]&&m[3].startsWith('sim')&&o.sim) sim=Math.min(+(m[3].slice(3)||0),o.sim.length-1);
+  else if(m[3]&&parts) j=Math.min(Math.max(+m[3]-1,0),parts.length-1);
+  return {s,mode:'t',i,j,sim};
 }
+const curSim=()=>{const o=S[route.s].slides[route.i][2]||{};return o.sim[route.sim];};
 const go=h=>{location.hash=h;};
 function render(){
-  route=parse(); const {s,mode,i}=route, n=s+1, x=S[s];
-  const btn=(h,label,sel,col)=>`<button data-go="${h}" role="tab" aria-selected="${sel}" style="--t:${col}">${label}</button>`;
+  route=parse(); const {s,mode,i,j,sim}=route, n=s+1, x=S[s];
+  const btn=(h,label,sel,col,cls='')=>`<button data-go="${h}" role="tab" aria-selected="${sel}" style="--t:${col}"${cls?` class="${cls}"`:''}>${label}</button>`;
   document.documentElement.style.setProperty('--c',COL[s]);
   $('nav').innerHTML=S.map((y,k)=>btn(`${k+1}/1`,SHORT[k]||y.t,mode!=='p'&&k===s,COL[k])).join('');
-  $('sub').innerHTML=(mode==='t'?x.slides.map((sl,k)=>btn(`${n}/${k+1}`,sl[0],k===i,COL[s])).join(''):'')+(mode==='p'?'':`<button class="ejb" data-go="${mode==='e'?n+'/1':n+'/ej'}">${mode==='e'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
+  let g=null;
+  const subs=mode==='t'?x.slides.map((sl,k)=>{const o=sl[2]||{};let pre='';if(o.g&&o.g!==g){g=o.g;pre=`<span class="grp">${g}:</span>`;}return pre+btn(`${n}/${k+1}`,sl[0],k===i,COL[s]);}).join(''):'';
+  const hasEx=x.ex&&x.ex.length;
+  $('sub').innerHTML=subs+(mode==='p'||!hasEx?'':`<button class="ejb" data-go="${mode==='e'?n+'/1':n+'/ej'}">${mode==='e'?'← Volver a la explicación':'✏️ Ejercicios para el folio'}</button>`);
   if(mode==='p') app.innerHTML=PZ.view();
   else if(mode==='t'){
-    const [name,body]=x.slides[i];
-    app.innerHTML=`<h2>${name}</h2><section class="slide">${body()}</section>
+    const [name,body,o={}]=x.slides[i], parts=Array.isArray(body)?body:null;
+    let bar='';
+    if(parts||o.sim){
+      bar=`<nav class="pbar" role="tablist">${parts?parts.map((p,k)=>btn(`${n}/${i+1}/${k+1}`,p[0],sim<0&&k===j,COL[s])).join(''):btn(`${n}/${i+1}`,'Explicación',sim<0,COL[s])}${o.sim?btn(`${n}/${i+1}/sim${o.psim?o.psim[j]:0}`,'🔬 SIMULACIÓN',sim>=0,'#15803d','simb'):''}</nav>`;
+    }
+    const content=sim>=0?simView(o.sim,sim):(parts?parts[j][1]():body());
+    app.innerHTML=`<h2>${name}</h2>${bar}<section class="slide${sim>=0?' simslide':''}">${content}</section>
       <div class="nav"><button class="b" data-go="${n}/${i}" ${i===0?'disabled':''}>← Anterior</button><span>${i+1} / ${x.slides.length} · teclas ← →</span>
-      ${i<x.slides.length-1?`<button class="b" data-go="${n}/${i+2}">Siguiente →</button>`:`<button class="b on" data-go="${n}/ej">Ir a los ejercicios →</button>`}</div>`;
+      ${i<x.slides.length-1?`<button class="b" data-go="${n}/${i+2}">Siguiente →</button>`:hasEx?`<button class="b on" data-go="${n}/ej">Ir a los ejercicios →</button>`:'<span></span>'}</div>`;
+    if(sim>=0) simUpdate(o.sim[sim]);
   }else{
     app.innerHTML=`<div class="title"><h2>Ejercicios: ${x.t}</h2><button class="solb" id="allsol">${allSol?'Ocultar soluciones':'Ver soluciones'}</button></div><p class="lead">Hazlos en tu folio: datos con sus unidades, fórmula, sustitución y resultado razonado. Usa g = 9,81 m/s² cuando haga falta.</p>`+
       x.ex.map((e,k)=>`<div class="ex"><div class="num">${k+1}</div><div><p>${e[0]}</p><details${allSol?' open':''}><summary>Ver solución</summary><div>${e[1]}</div></details></div></div>`).join('')+
       (n<S.length?`<div class="nav"><span></span><button class="b" data-go="${n+1}/1">Siguiente apartado →</button></div>`:'');
   }
-  animate(); PZ.sync(mode==='p'?'piz':`${s}-${mode}-${i}`,mode==='p');
+  animate(); PZ.sync(mode==='p'?'piz':`${s}-${mode}-${i}-${j}-${sim}`,mode==='p');
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-go]'); if(b&&!b.disabled){allSol=false;go(b.dataset.go);window.scrollTo(0,0);}
   if(e.target.id==='allsol'){allSol=!allSol;render();}
+  const ck=e.target.closest('[data-ck]');
+  if(ck&&route.sim>=0){const key=curSim(),v=SV[key],old=v[ck.dataset.ck];v[ck.dataset.ck]=typeof old==='number'?+ck.dataset.cv:ck.dataset.cv;const y=scrollY;render();scrollTo(0,y);}
+  const sk=e.target.closest('[data-simk]');if(sk){go(`${route.s+1}/${route.i+1}/sim${sk.dataset.simk}`);}
+  const sr=e.target.closest('[data-simreset]');if(sr){SV[sr.dataset.simreset]={...SIM[sr.dataset.simreset].v};const y=scrollY;render();scrollTo(0,y);}
+});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.k;if(!k||route.sim<0)return;
+  const key=curSim(),v=SV[key],x=parseFloat(e.target.value);if(!isFinite(x))return;
+  const mi=+e.target.min,ma=+e.target.max;if(e.target.type==='range'||(x>=mi&&x<=ma)){v[k]=x;}else return;
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==e.target)o.value=x;});
+  simUpdate(key);
 });
 let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, t=0, last=null;
 const playLabel=()=>$('play').textContent=playing?'⏸ Animación':'▶ Animación';
@@ -600,6 +1059,7 @@ $('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.datas
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.target.closest&&e.target.closest('input,select,textarea')) return;
   if(e.key==='p'||e.key==='P') return $('play').click();
   const {s,mode,i}=route; if(mode!=='t') return;
   if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault(); if(i<S[s].slides.length-1)go(`${s+1}/${i+2}`); else if(s<S.length-1)go(`${s+2}/1`);}
@@ -641,6 +1101,20 @@ function animate(){
     /* la ranura apunta al disco a 180°-rot; la cruz tiene brazos cada 90° */
     set(app.querySelector('[data-malta]'),{transform:`rotate(${-rot - turn*90} 300 150)`});
   }
+  app.querySelectorAll('[data-worm]').forEach(g=>{const [p]=nums(g.dataset.worm);set(g,{transform:`translate(${f1((a*p*0.6)%p)} 0)`});});
+  app.querySelectorAll('[data-vcrank]').forEach(g=>{
+    const [cx,cy,r,l,ph]=nums(g.dataset.vcrank),an=a+ph*Math.PI/180,jx=cx+r*Math.sin(an),jy=cy-r*Math.cos(an),py=jy-Math.sqrt(l*l-(jx-cx)**2),q=n=>g.querySelector(`[data-p=${n}]`);
+    set(q('m'),{x1:cx,y1:cy,x2:f1(jx),y2:f1(jy)}); set(q('b'),{x1:f1(jx),y1:f1(jy),x2:cx,y2:f1(py)}); set(q('p'),{y:f1(py-17)}); set(q('j'),{cx:f1(jx),cy:f1(jy)});
+  });
+  app.querySelectorAll('[data-geneva]').forEach(g=>{
+    const [cx,cy,A,rc,N]=nums(g.dataset.geneva),wx=cx+A,ph=Math.PI/2-Math.PI/N;
+    const turn=Math.floor((a+Math.PI)/TAU), th=((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+    let rho;
+    if(th<-ph) rho=Math.PI/N; else if(th>ph) rho=-Math.PI/N;
+    else {rho=Math.atan2(rc*Math.sin(th),rc*Math.cos(th)-A)-Math.PI; rho=((rho+Math.PI)%TAU+TAU)%TAU-Math.PI;}
+    set(g.querySelector('[data-p=d]'),{transform:`rotate(${f1(th*180/Math.PI)} ${cx} ${cy})`});
+    set(g.querySelector('[data-p=w]'),{transform:`rotate(${f1((rho-turn*TAU/N)*180/Math.PI)} ${wx} ${cy})`});
+  });
   const m=app.querySelector('[data-motor]');
   if(m){
     const q=n=>m.querySelector(`[data-p=${n}]`), ang=((a%(2*TAU))+2*TAU)%(2*TAU), fase=Math.floor(ang/Math.PI);
