@@ -415,6 +415,36 @@ const EX=[...EXP,...EXC,...EXN,...EXS2];
 const blankT=(h,r)=>`<table class="blank"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${[...Array(r)].map(()=>`<tr>${h.map(()=>'<td></td>').join('')}</tr>`).join('')}</table>`;
 APP.plantillas['Tabla 4 var.']=blankT(['a','b','c','d','S'],16);
 APP.plantillas['Karnaugh 4']=`<table class="blank kb"><tr><th>ab\\cd</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>${['00','01','11','10'].map(r=>`<tr><th>${r}</th><td></td><td></td><td></td><td></td></tr>`).join('')}</table>`;
+/* ---------- 5 problemas resueltos, con historia y desarrollo ---------- */
+const RP=[
+{i:'🚗',n:'El aviso del coche',t:'Marta acaba de sacarse el carné y quiere entender por qué su coche no deja de pitar. El aviso solo funciona con el <b>motor encendido</b>. Entonces pita si hay una <b>puerta abierta</b>, o si hay alguien <b>sentado</b> en el asiento del conductor <b>sin el cinturón abrochado</b>.',
+ v:[['Motor','encendido','apagado'],['Asiento','ocupado','libre'],['Cinturón','abrochado','suelto'],['Puerta','abierta','cerrada']],sn:'Aviso',s:['PITA','SILENCIO'],f:(a,b,c,d)=>+!!(a&&(d||(b&&!c)))},
+{i:'🌱',n:'El riego del huerto',t:'El huerto del instituto tiene una bomba de riego automática. Riega si la <b>tierra está seca</b> y es <b>de noche</b>, para no desperdiciar agua por evaporación. El conserje tiene además un <b>pulsador manual</b> para regar cuando quiera. Si <b>está lloviendo</b>, la bomba no arranca en ningún caso.',
+ v:[['Tierra','seca','húmeda'],['Hora','de noche','de día'],['Lluvia','llueve','no llueve'],['Pulsador manual','pulsado','sin pulsar']],sn:'Bomba',s:['RIEGA','PARADA'],f:(a,b,c,d)=>+!!(!c&&((a&&b)||d))},
+{i:'🔐',n:'La caja fuerte',t:'En una joyería la caja fuerte solo se puede abrir <b>en horario comercial</b>. Hay tres llaves: la de la <b>gerente</b> y las de dos <b>empleados</b>. Por seguridad hacen falta <b>al menos dos</b> de las tres llaves puestas a la vez.',
+ v:[['Llave de la gerente','puesta','quitada'],['Llave del empleado 1','puesta','quitada'],['Llave del empleado 2','puesta','quitada'],['Horario','comercial','cerrado']],sn:'Caja',s:['SE ABRE','CERRADA'],f:(a,b,c,d)=>+!!(d&&a+b+c>=2)},
+{i:'🔥',n:'La calefacción de casa',t:'La familia de Iván quiere ahorrar. La calefacción solo se enciende si <b>hace frío</b> y las <b>ventanas están cerradas</b>. Además tiene que haber un motivo: que haya <b>alguien en casa</b> o que el <b>programador</b> esté activado para que la casa esté caliente al volver.',
+ v:[['Temperatura','hace frío','buena'],['Presencia','hay alguien','nadie'],['Ventanas','alguna abierta','cerradas'],['Programador','activado','desactivado']],sn:'Calefacción',s:['ENCENDIDA','APAGADA'],f:(a,b,c,d)=>+!!(a&&!c&&(b||d))},
+{i:'💡',n:'La luz del pasillo',t:'La luz de un pasillo se enciende sola cuando el <b>sensor detecta movimiento</b> y <b>está oscuro</b>, salvo que esté activado el <b>modo ahorro</b> nocturno. El conserje tiene un <b>interruptor</b> que enciende la luz siempre, pase lo que pase.',
+ v:[['Movimiento','detectado','no hay'],['Luz exterior','oscuro','hay luz'],['Interruptor','conectado','desconectado'],['Modo ahorro','activado','desactivado']],sn:'Luz',s:['ENCENDIDA','APAGADA'],f:(a,b,c,d)=>+!!(c||(a&&b&&!d))}];
+const RSEEN={};
+function vRes(){
+ const i=+(S.rp??=0),g=+(S.rg??=0),e=RP[i],k=n=>'r'+g+'_'+i+'_'+n,A=[0,1,2,3].map(n=>+(S[k(n)]??=0)),cur=A[0]*8+A[1]*4+A[2]*2+A[3];
+ const seen=RSEEN[g+'_'+i]??=new Set();seen.add(cur);
+ const val=m=>e.f(m>>3&1,m>>2&1,m>>1&1,m&1),on=ALL(4).filter(val),off=zeros(on,[],4),g1=minimize(on,[],4),g0=minimize(off,[],4);
+ const all=S[k('all')]=='1',done=all||seen.size==16,r=val(cur);
+ const pick=`<div class="pick">${RP.map((x,n)=>`<button data-set="rp" data-val="${n}" aria-pressed="${n==i}">${x.i} ${x.n}</button>`).join('')}</div>`;
+ const vars=table(['Variable','Vale 0','Vale 1'],[...e.v.map((x,n)=>[`<b>${V[n]}</b> · ${x[0]}`,x[2],x[1]]),[`<b>S</b> · ${e.sn}`,e.s[1].toLowerCase(),e.s[0].toLowerCase()]]);
+ const sws=`<div class="pick">${e.v.map((x,n)=>`<button data-set="${k(n)}" data-val="${A[n]?0:1}" aria-pressed="${!!A[n]}" class="${A[n]?'on1':''}">${V[n]} · ${x[0]}: <b>${A[n]?x[1]:x[2]} = ${A[n]}</b></button>`).join('')}</div><div class="fx">${e.sn}: <b>${e.s[r?0:1]} = ${r}</b></div>`;
+ const tt=`<div class="tw"><table class="tv sm"><tr><th>m</th>${V.map(v=>`<th>${v}</th>`).join('')}<th>S</th></tr>${ALL(4).map(m=>`<tr class="${m==cur?'now':''}"><td>${m}</td>${[...bin(m,4)].map(b=>`<td>${b}</td>`).join('')}<td><b>${all||seen.has(m)?val(m):'?'}</b></td></tr>`).join('')}</table></div>
+ <div class="pick"><button data-set="${k('all')}" data-val="${all?0:1}">${all?'Ocultar la salida':'Mostrar la tabla completa'}</button><button data-set="rg" data-val="${g+1}">Borrar y empezar</button></div>`;
+ const dev=done?card('4. De la tabla a la función (1.ª forma canónica)',`<p>Un producto por cada fila con S = 1: la variable va tal cual si vale 1 y negada si vale 0.</p><p>S = Σm(${on.join(', ')})</p><div class="fx">S = ${on.map(m=>T(minterm(m,4))).join(' + ')}</div>`)
+  +card('5. La otra forma canónica (2.ª)',`<p>Una suma por cada fila con S = 0: aquí la variable va tal cual si vale 0 y negada si vale 1.</p><p>S = ΠM(${off.join(', ')})</p><div class="fx">S = ${off.map(m=>T(maxterm(m,4))).join(' · ')}</div>`)
+  +card('6. Simplificación con Karnaugh',kmap(on,[],g1)+legend(g1,4)+`<p>En cada grupo desaparecen las variables que cambian.</p><div class="fx">S = ${sopH(g1,4)}</div>`)
+  +card('7. Circuito con puertas NOT, AND y OR',circuit(g1,4))
+  +card('8. El mismo circuito solo con NAND',`<p>Doble negación y De Morgan: cada puerta se cambia por una NAND.</p>`+circuit(g1,4,'nand')+'<p>Cada inversor es una NAND con las dos entradas unidas.</p>')
+  :card('Siguiente paso',`Prueba las 16 combinaciones (${seen.size}/16 vistas) o pulsa <b>Mostrar la tabla completa</b> para ver el desarrollo.`);
+ return title('5 problemas resueltos','Del enunciado al circuito, paso a paso')+pick+card('1. Enunciado',`<p>${e.t}</p>`)+split(card('2. Variables: cuándo vale 0 y cuándo 1',vars)+card('Pruébalo: pulsa cada variable',sws),card('3. Tabla de verdad (2⁴ = 16 filas)',tt))+dev}
 /* ---------- capítulos ---------- */
 const simProb=()=>{const i=+(S.sp??=1),p=PR[i],f=p[3][0],A=[0,1,2,3].map(k=>+(S['q'+k]??=0)),m=A[0]*8+A[1]*4+A[2]*2+A[3];
  const on=where(f[1]),dc=f[2]?where(f[2]):[];
@@ -464,8 +494,9 @@ const CH=[
  ['El método',()=>{const g=[{v:12,k:12},{v:3,k:3}];return title('De AND-OR a NAND','Doble negación y De Morgan')+card('',`<div class="fx">S = a·b + c·d = ${no(no('a·b + c·d'))} = ${no(no('a·b')+'·'+no('c·d'))}</div>`)+cols(card('AND-OR',circuit(g,4)),card('Solo NAND',circuit(g,4,'nand')))}]
 ]],
 ['dis','9. Diseño con 4 variables','#1d4ed8',[
- ['Los pasos',()=>title('Del problema al circuito')+card('','<ol class="big"><li>Leer el problema y definir las variables (qué es 0 y qué es 1)</li><li>Tabla de verdad: 16 filas</li><li>Función canónica (1.ª o 2.ª)</li><li>Simplificar (Boole o Karnaugh)</li><li>Dibujar el circuito</li><li>Pasarlo a NAND o NOR</li></ol>')+card('','Las combinaciones que nunca ocurren se marcan con <b>X</b> (indiferentes) y ayudan a simplificar. Practica con los problemas del botón <b>Ejercicios</b>.')],
- ['Simulador',simProb]
+ ['Los pasos',()=>title('Del problema al circuito')+card('','<ol class="big"><li>Leer el problema y definir las variables (qué es 0 y qué es 1)</li><li>Tabla de verdad: 16 filas</li><li>Función canónica (1.ª o 2.ª)</li><li>Simplificar (Boole o Karnaugh)</li><li>Dibujar el circuito</li><li>Pasarlo a NAND o NOR</li></ol>')+card('','Las combinaciones que nunca ocurren se marcan con <b>X</b> (indiferentes) y ayudan a simplificar. Tienes 5 problemas desarrollados en este capítulo y más para practicar en el capítulo <b>13. Cuadernillo de ejercicios</b>.')],
+ ['Simulador',simProb],
+ ['5 problemas resueltos',vRes]
 ]],
 ['com','10. Circuitos combinacionales integrados','#9d174d',[
  ['Decodificador',vDeco],['Codificador',vCod],['Multiplexor',vMux],['Funciones con MUX',vMux8],['Demultiplexor',vDemux],['Comparador',vComp],['Sumador',vSum]
@@ -675,6 +706,23 @@ function upd(){
 addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
 new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});
 upd();
+})();
+</script>
+<!-- capitulo-cuadernillo -->
+<style>.bigbar{display:none}</style>
+<script>
+(function(){
+const nav=document.getElementById('nav');
+function add(){
+  const s=document.getElementById('cap');
+  if(!s||s.querySelector('[value="__ej"]'))return;
+  const o=new Option('13. Cuadernillo de ejercicios','__ej');
+  s.add(o);
+  if(mode=='ej'){const p=s.querySelector('option[disabled]');if(p)p.remove();o.selected=true;document.documentElement.style.setProperty('--c','#1d4ed8')}
+}
+document.addEventListener('change',e=>{if(e.target.id=='cap'&&e.target.value=='__ej'){e.stopImmediatePropagation();e.target.blur();document.getElementById('bej').click();scrollTo(0,0)}},true);
+new MutationObserver(add).observe(nav,{childList:true,subtree:true});
+add();
 })();
 </script>
 </body>
