@@ -60,8 +60,12 @@ function evaluar(formula,celdas){
       if(k.v=='('){const a=cmp();come(')');return a}
       throw new ErrH('#¿NOMBRE?')}
     function funcion(f){come('(');const A=[];
-      if(f=='SI'){const c=cmp();const cond=!!num(uno(c));const saltar=()=>{let n=0;while(p<T.length){const v=T[p].v;if(T[p].t=='op'){if(v=='(')n++;else if(v==')'){if(!n)return;n--}else if(v==';'&&!n)return}p++}};
+      const saltar=()=>{let n=0;while(p<T.length){const v=T[p].v;if(T[p].t=='op'){if(v=='(')n++;else if(v==')'){if(!n)return;n--}else if(v==';'&&!n)return}p++}};
+      if(f=='SI'){const c=cmp();const cond=!!num(uno(c));
         come(';');let r;if(cond){r=cmp();if(ve(';')){p++;saltar()}}else{saltar();if(ve(';')){p++;r=cmp()}else r=false}come(')');return r}
+      if(f=='SI.CONJUNTO'){for(;;){const cond=!!num(uno(cmp()));come(';');
+        if(cond){const r=cmp();while(ve(';')){p++;saltar()}come(')');return r}
+        saltar();if(!ve(';'))throw new ErrH('#N/A');p++}}
       if(!ve(')')){A.push(cmp());while(ve(';')){p++;A.push(cmp())}}come(')');
       const planos=()=>A.flatMap(a=>a&&a.rango?a.rango:[a]);
       const nums=()=>A.flatMap(a=>a&&a.rango?a.rango.filter(x=>typeof x=='number'):[num(a)]);
@@ -102,8 +106,8 @@ const verValor=v=>v===null?'':v instanceof ErrH?v.c:typeof v=='boolean'?(v?'VERD
 const fila=(f,vals)=>Object.fromEntries(vals.map((v,i)=>['ABCDEF'[i]+f,v]));
 const hoja=filas=>Object.assign({},...filas.map((v,i)=>fila(i+1,v)));
 const SETS={
- 'Notas':{s:'B7',d:{...hoja([['Alumno','Nota','Estado'],['Lucía','8,5'],['Javier','4,2'],['Sofía','9,1'],['Mateo','6,7'],['Alba','3,9']]),A7:'Media',A8:'Máxima',A9:'Mínima',A10:'Aprobados'},
-  r:[{t:'En <b>B7</b> calcula la nota media.',c:'B7',f:'PROMEDIO',v:6.48},{t:'En <b>B8</b>, la nota más alta.',c:'B8',f:'MAX',v:9.1},{t:'En <b>B9</b>, la más baja.',c:'B9',f:'MIN',v:3.9},{t:'En <b>B10</b>, cuenta los aprobados (5 o más).',c:'B10',f:'CONTAR.SI',v:3},{t:'En <b>C2</b> escribe «Aprobado» o «Suspenso» según la nota de B2.',c:'C2',f:'SI',v:'Aprobado'}]},
+ 'Notas':{s:'B7',d:{...hoja([['Alumno','Nota','Estado','Calificación'],['Lucía','8,5'],['Javier','4,2'],['Sofía','9,1'],['Mateo','6,7'],['Alba','3,9']]),A7:'Media',A8:'Máxima',A9:'Mínima',A10:'Aprobados'},
+  r:[{t:'En <b>B7</b> calcula la nota media.',c:'B7',f:'PROMEDIO',v:6.48},{t:'En <b>B8</b>, la nota más alta.',c:'B8',f:'MAX',v:9.1},{t:'En <b>B9</b>, la más baja.',c:'B9',f:'MIN',v:3.9},{t:'En <b>B10</b>, cuenta los aprobados (5 o más).',c:'B10',f:'CONTAR.SI',v:3},{t:'En <b>C2</b> escribe «Aprobado» o «Suspenso» según la nota de B2.',c:'C2',f:'SI',v:'Aprobado'},{t:'En <b>D2</b>, con SI.CONJUNTO, escribe «Sobresaliente» (9 o más), «Notable» (7 o más), «Aprobado» (5 o más) o «Suspenso».',c:'D2',f:'SI.CONJUNTO',v:'Notable'}]},
  'Gastos':{s:'C9',d:{...hoja([['Concepto','Categoría','Euros'],['Bocadillo','Comida','3,5'],['Bus','Transporte','1,4'],['Cine','Ocio','7'],['Pizza','Comida','9,5'],['Metro','Transporte','1,8'],['Videojuego','Ocio','20'],['Fruta','Comida','2,2']]),A9:'Total',A10:'En comida'},
   r:[{t:'En <b>C9</b>, suma todos los gastos.',c:'C9',f:'SUMA',v:45.4},{t:'En <b>C10</b>, suma solo lo gastado en Comida.',c:'C10',f:'SUMAR.SI',v:15.2},{t:'En <b>E1</b>, cuenta cuántos gastos son de Comida.',c:'E1',f:'CONTAR.SI',v:3},{t:'En <b>E2</b>, cuenta cuántos importes hay en la columna C (de C2 a C8).',c:'E2',f:'CONTAR',v:7},{t:'En <b>E3</b>, suma los gastos de más de 5 €.',c:'E3',f:'SUMAR.SI',v:36.5}]},
  'Tienda':{s:'D2',d:{...hoja([['Producto','Precio','Unidades','Importe'],['Cuaderno','2,5','4'],['Bolígrafo','0,8','10'],['Carpeta','3,2','2'],['Regla','1,1','5']]),C6:'Total',A8:'Productos'},
@@ -127,7 +131,7 @@ function pintar(){const C=celdas();
 const poner=()=>{$('#in').value=celdas()[sel]||''};
 function guardar(){let v=$('#in').value.trim();if(v[0]=='='){const abre=(v.match(/\(/g)||[]).length-(v.match(/\)/g)||[]).length;if(abre>0)v+=')'.repeat(abre);v=v.replace(/"[^"]*"|[^"]+/g,s=>s[0]=='"'?s:s.toUpperCase())}celdas()[sel]=v;$('#in').value=v;pintar()}
 function insertar(t){const i=$('#in');i.value=(i.value||'=')+t;i.focus()}
-$('#chips').innerHTML=['=SUMA(','=PROMEDIO(','=MAX(','=MIN(','=CONTAR(','=CONTARA(','=CONTAR.SI(','=SUMAR.SI(','=SI(',':',';','"','>=','<','*','/'].map(t=>`<button data-ins='${t}'>${t}</button>`).join('');
+$('#chips').innerHTML=['=SUMA(','=PROMEDIO(','=MAX(','=MIN(','=CONTAR(','=CONTARA(','=CONTAR.SI(','=SUMAR.SI(','=SI(','=SI.CONJUNTO(',':',';','"','>=','<','*','/'].map(t=>`<button data-ins='${t}'>${t}</button>`).join('');
 document.addEventListener('mousedown',e=>{if(e.target.closest('td,[data-ins]'))e.preventDefault()});
 document.addEventListener('click',e=>{const td=e.target.closest('td'),b=e.target.closest('button');
   if(td){const k=td.dataset.k,i=$('#in');
